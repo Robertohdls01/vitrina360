@@ -39,6 +39,7 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
 .anot{font-size:14px;border-top:1px dashed #eadfce;padding:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.anot b{flex:1;min-width:140px}
 .fila{display:flex;gap:8px;flex-wrap:wrap}.fila>*{flex:1;min-width:120px}
 .fla{border:2px solid #fde0d3}
+#eChat .fm,#eChat .ym{padding:8px 12px;border-radius:16px;margin:5px 0;max-width:88%;white-space:pre-wrap}#eChat .fm{background:#fff;border:1px solid #d8ece5}#eChat .ym{background:#fde7dc;margin-left:auto}
 #vivo{border:2px solid #e63946;background:#fff7f7}#vivo h3{margin:0 0 6px;color:#c0392b}
 .punto{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e63946;margin-right:6px;animation:lat 1.2s infinite}@keyframes lat{50%{opacity:.3}}
 .vmsg{font-size:15px;padding:5px 0;border-bottom:1px dashed #f3d6d6}.vmsg small{color:#9a8a8f;margin-right:6px}
@@ -101,6 +102,18 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
     <p style="margin:0 0 6px"><b>📍 ¿Ya lo viste por internet en un local de Mar del Plata?</b> Pasanos la dirección o el link y vamos directo ahí. Al llegar arrancamos la videollamada, te lo sacan y te lo mostramos bien de cerca (te grabamos un video si querés). Si te convence, lo comprás y te lo llevamos o te lo mandamos. Mismo precio de la compra personalizada.</p>
     <p style="margin:0 0 6px"><b>👥 También en grupo, más barato:</b> si varias personas necesitan repuestos de la misma marca (por ejemplo, 4 a 8 personas con Renault), armamos una salida grupal a las casas de esa marca a <span class="precio">$14.900</span> por persona (en vez de $19.900). Sigue siendo una búsqueda personalizada: vemos el repuesto de cada uno y compramos para todos en la misma recorrida.</p>
     <p style="margin:0 0 10px;font-size:14px;color:#7a6d66">✅ Solo productos y repuestos <b>nuevos</b>. No compramos repuestos usados ni nada peligroso.</p>
+    <div id="eFl" style="background:#f3faf7;border:1px solid #cfe7de;border-radius:18px;padding:12px;margin:10px 0">
+      <b style="color:#2f6f62">🤖 Contale a Flashy qué necesitás</b> <span style="font-size:13px;color:#7a6d66">(te hace las preguntas y nos pasa todo)</span>
+      <div id="eChat" style="margin:8px 0;max-height:320px;overflow-y:auto;font-size:15px"><div class="fm">¡Hola! Soy Flashy 😊 ¿Qué producto o repuesto estás buscando?</div></div>
+      <div class="fila"><input id="eIn" placeholder="Ej: necesito una bomba de agua para un Clio" style="flex:1"><button type="button" class="btn" id="eEnv" style="flex:none">➤</button></div>
+      <div id="eFin" hidden style="margin-top:10px">
+        <div id="eRes" style="font-size:14px;background:#fff;border-radius:12px;padding:8px 10px;margin-bottom:6px"></div>
+        <label for="eWa">Tu WhatsApp (con código de área)</label><input id="eWa" inputmode="tel" placeholder="Ej: 2266 15 123456">
+        <label style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;margin-top:8px"><input type="checkbox" id="eGru2" checked style="width:22px;height:22px;flex:none"> Me sumo a un grupo de la misma marca si se arma (más barato)</label>
+        <button type="button" class="btn" id="eMan" style="width:100%;margin-top:10px">✅ Enviar mi pedido</button><div id="eOkMsg" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <details><summary style="font-size:14px;color:#7a6d66">¿Preferís escribirnos directo por WhatsApp? Tocá acá</summary>
     <label for="eTipo">¿Qué necesitás?</label><select id="eTipo"><option>🚗 Repuesto de auto</option><option>🏍️ Repuesto de moto</option><option>🧺 Repuesto de electrodoméstico (lavarropas, heladera…)</option><option>🔥 Repuesto de calefactor o calefón</option><option>🌿 Máquina de cortar pasto o herramienta</option><option>🔌 Otro producto específico</option></select>
     <label for="eQue">¿Qué producto o repuesto?</label><textarea id="eQue" placeholder="Ej: bomba de agua, pastillas de freno, bomba de desagote del lavarropas, termocupla del calefón…"></textarea>
     <label for="eDat">Datos para encontrarlo bien</label><input id="eDat" placeholder="Marca, modelo, año, código del repuesto (si tenés foto del viejo o de la etiqueta, mejor)">
@@ -109,6 +122,7 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
     <label for="eCiu">¿En qué ciudad estás?</label><input id="eCiu" placeholder="Ej: Balcarce">
     <label for="eNom">Tu nombre</label><input id="eNom">
     <div style="margin-top:12px"><button type="button" class="btn wa" id="eOk" style="width:100%">💬 Pedir la búsqueda por WhatsApp</button></div>
+    </details>
   </div>
 
   <h2>🚚 ¿Cómo te llega?</h2>
@@ -195,12 +209,15 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
       <small style="color:#7a6d66">Fuente: nuevaterminalmardel.com.ar. Confirmá horarios con cada empresa: no abren las 24 horas y la mayoría cierra domingos y feriados.</small></div></details>
     <div class="fila" style="margin-top:8px"><button type="button" class="btn sec" id="aEnvMas">➕ Ciudad</button><button type="button" class="btn" id="aEnvOk">💾 Guardar envíos</button></div>
 
-    <h3 style="margin:18px 0 6px;color:#c0553a">📞 Llamado previo (compra personalizada)</h3>
+    <h3 style="margin:18px 0 6px;color:#c0553a">🔧 Pedidos de compra personalizada (los toma Flashy)</h3>
+    <div id="aEnc" style="font-size:14.5px"><small>Todavía no hay pedidos.</small></div>
+
+    <h3 id="lpTit" style="margin:18px 0 6px;color:#c0553a">📞 Llamado previo (compra personalizada)</h3>
     <p style="margin:0 0 6px;font-size:14px;color:#7a6d66">Llamá a 3 o 4 casas, anotá lo que te dicen y Flashy te arma el mensaje para el cliente.</p>
     <label for="lpQue">¿Qué busca el cliente?</label><input id="lpQue" placeholder="Ej: bomba de agua para Renault Clio 2012">
     <div id="lpFilas"></div>
     <div class="fila" style="margin-top:8px"><button type="button" class="btn sec" id="lpMas">➕ Casa</button><button type="button" class="btn" id="lpOk">📋 Copiar mensaje para el cliente</button></div>
-    <div id="lpRes" style="font-size:14px;color:#2f6f62;margin-top:6px"></div>
+    <div id="lpRes" style="font-size:14px;color:#2f6f62;margin-top:6px"></div><div id="lpWaL"></div>
   </div>
 
   <footer>Shop Vamos de Compras · Mar del Plata<br><a href="/provideo" style="color:#a0928b">Pro Video JSRHG</a></footer>
@@ -288,6 +305,24 @@ function anotar(s, busca){
   };
 }
 $('mod').onclick = e => { if(e.target.id === 'mod') $('mod').hidden = true; };
+const EF = {hist: [], datos: {}, buscar: []};
+function eDice(txt, yo){ const d = document.createElement('div'); d.className = yo ? 'ym' : 'fm'; d.textContent = txt; $('eChat').appendChild(d); $('eChat').scrollTop = 1e6; }
+async function eManda(){ const q = $('eIn').value.trim(); if (!q) return; $('eIn').value = ''; eDice(q, 1); EF.hist.push({role: 'user', content: q});
+  const pen = document.createElement('div'); pen.className = 'fm'; pen.textContent = '…'; $('eChat').appendChild(pen);
+  try { const r = await fetch('/api/guia?accion=encargo', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, hist: EF.hist.slice(0, -1), datos: EF.datos})}); const j = await r.json(); pen.remove();
+    if (!r.ok || !j.texto) { eDice('Uy, ahora no puedo responder 😅. Escribinos por WhatsApp con el botón de abajo y te ayudamos igual.'); return; }
+    eDice(j.texto); EF.hist.push({role: 'assistant', content: j.texto}); EF.datos = j.datos || EF.datos; if (j.buscar && j.buscar.length) EF.buscar = j.buscar;
+    try { leer(j.texto); } catch (e) {}
+    if (j.listo) { const D = EF.datos; $('eRes').innerHTML = `<b>Tu pedido:</b> ${esc(D.que)}${D.datos ? ' · ' + esc(D.datos) : ''}${D.local ? '<br>📍 ' + esc(D.local) : ''}<br>📍 ${esc(D.ciudad || '')} · 🙋 ${esc(D.nombre || '')}`; $('eFin').hidden = false; $('eWa').focus(); }
+  } catch (e) { pen.remove(); eDice('Uy, se cortó la conexión. Probá de nuevo.'); } }
+$('eEnv').onclick = eManda; $('eIn').onkeydown = ev => { if (ev.key === 'Enter') eManda(); };
+$('eMan').onclick = async () => { const D = EF.datos, wa = $('eWa').value.replace(/\D/g, '');
+  if (wa.length < 8) { $('eOkMsg').textContent = 'Escribí tu WhatsApp con código de área.'; return; }
+  $('eMan').disabled = true;
+  try { const r = await fetch('/api/compras?accion=encargo', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.assign({}, D, {wa, grupo: $('eGru2').checked, buscar: EF.buscar}))}); const j = await r.json();
+    if (!r.ok) { $('eOkMsg').textContent = j.error || 'No se pudo enviar. Probá de nuevo.'; $('eMan').disabled = false; return; }
+    $('eFin').hidden = true; eDice('¡Listo, ' + (D.nombre || '') + '! 🎉 Ya tenemos toda la información. Llamamos a las casas que lo venden y te escribimos por WhatsApp con qué tiene cada una y los precios, para que elijas a cuál vamos.');
+  } catch (e) { $('eOkMsg').textContent = 'Se cortó la conexión. Probá de nuevo.'; $('eMan').disabled = false; } };
 $('eOk').onclick = () => { const m = `Hola! Quiero una compra personalizada de Shop Vamos de Compras (búsqueda en 3 o 4 casas).\nTipo: ${$('eTipo').value}\nNecesito: ${$('eQue').value || 'a coordinar'}\nDatos: ${$('eDat').value || '—'}${$('eLoc').value ? '\nLo vi en este local: ' + $('eLoc').value : ''}\nCiudad: ${$('eCiu').value || '—'}\n${$('eGru').checked ? 'Me sumo a un grupo de la misma marca si se arma' : 'La quiero solo para mí'}\nSoy ${$('eNom').value || ''}\n(Si tengo foto del repuesto viejo, la mando por acá)`; window.open(wa(m), '_blank'); };
 $('pOk').onclick = () => { const m = `Hola! Quiero una salida personalizada de Shop Vamos de Compras.\nZona: ${$('pZona').value}\nDía y hora: ${$('pDia').value || 'a coordinar'}\nBusco: ${$('pBusca').value || 'a coordinar'}\nSoy ${$('pNom').value || ''}`; window.open(wa(m), '_blank'); };
 
@@ -299,7 +334,7 @@ const COMPRA = [['', '🛍️ Compra: —'], ['nada', '🙅 No compró'], ['rete
 async function panel(){
   KEY = localStorage.getItem('mundo-admin') || prompt('Clave de administrador') || ''; if(!KEY) return;
   const r = await fetch('/api/compras?admin=' + encodeURIComponent(KEY)); if(!r.ok){ alert('Clave incorrecta'); localStorage.removeItem('mundo-admin'); return; }
-  localStorage.setItem('mundo-admin', KEY); $('panel').classList.add('on'); const j = await r.json(); listaAdmin(j.salidas || []); pintaSem(j.semana && j.semana.length ? j.semana : SEM_BASE); { const d = new Date(), k = (8 - (d.getDay() || 7)) % 7 || 7; d.setDate(d.getDate() + k); $('aGenDesde').value = d.toISOString().slice(0, 10); } pintaEnv(j.envios && j.envios.length ? j.envios : ENV_BASE);
+  localStorage.setItem('mundo-admin', KEY); $('panel').classList.add('on'); const j = await r.json(); listaAdmin(j.salidas || []); pintaSem(j.semana && j.semana.length ? j.semana : SEM_BASE); { const d = new Date(), k = (8 - (d.getDay() || 7)) % 7 || 7; d.setDate(d.getDate() + k); $('aGenDesde').value = d.toISOString().slice(0, 10); } pintaEnv(j.envios && j.envios.length ? j.envios : ENV_BASE); pintaEnc(j.encargos || []);
   if(!$('aFecha').value){ const d = new Date(); d.setDate(d.getDate() + 1); $('aFecha').value = d.toISOString().slice(0, 10); }
 }
 function listaAdmin(L){
@@ -335,6 +370,16 @@ $('aGen').onclick = async () => { await post('semana', {semana: leeSem().filter(
 const leeEnv = () => [...document.querySelectorAll('#aEnv .fila')].map(f => ({ciudad: f.querySelector('.eC').value.trim(), medio: f.querySelector('.eM').value, detalle: f.querySelector('.eD').value.trim(), precio: f.querySelector('.eP').value.trim()}));
 function pintaEnv(L){ $('aEnv').innerHTML = L.map(e => `<div class="fila" style="margin:6px 0;padding-bottom:6px;border-bottom:1px dashed #eadfce"><input class="eC" value="${esc(e.ciudad)}" placeholder="Ciudad" style="min-width:110px"><select class="eM" style="min-width:140px">${Object.keys(MED).map(m => `<option${m === e.medio ? ' selected' : ''}>${m}</option>`).join('')}</select><input class="eD" value="${esc(e.detalle || '')}" placeholder="Ej: El Rápido, sale 18 h, llega 19:30, se retira en la terminal" style="min-width:220px;flex:3"><input class="eP" value="${esc(e.precio || '')}" placeholder="Precio aprox." style="min-width:100px"></div>`).join(''); }
 $('aEnvMas').onclick = () => { const L = leeEnv(); L.push({ciudad: (L[L.length - 1] || {}).ciudad || '', medio: 'Micro (encomienda)', detalle: '', precio: ''}); pintaEnv(L); };
+let LPWA = '', ENC = [];
+const ESTE = [['nuevo', '🆕 Nuevo'], ['llamando', '📞 Llamando'], ['enviado', '📤 Opciones enviadas'], ['hecho', '✅ Hecho']];
+function pintaEnc(L){ ENC = L || []; $('aEnc').innerHTML = ENC.length ? ENC.map(e => `<div class="anot" style="display:block;padding:10px;border:1px solid #eadfce;border-radius:14px;margin:6px 0;background:${e.estado === 'nuevo' ? '#fff7f0' : '#fff'}">
+  <b>${esc(e.nombre)}</b> · ${esc(e.ciudad || '')} · <a href="https://wa.me/${e.wa}" target="_blank" rel="noopener">💬 ${e.wa}</a> <small style="color:#7a6d66">${esc(new Date(e.cuando).toLocaleString('es-AR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))}</small><br>
+  🔧 <b>${esc(e.que)}</b>${e.tipo ? ' <small>(' + esc(e.tipo) + ')</small>' : ''}${e.datos ? '<br>📝 ' + esc(e.datos) : ''}${e.local ? '<br>📍 Lo vio en: ' + esc(e.local) : ''}${e.grupo ? '<br>👥 Se suma a un grupo de la misma marca' : ''}
+  <div class="fila" style="margin-top:6px;gap:6px">${(e.buscar && e.buscar.length ? e.buscar : [e.que]).map(x => `<a class="btn sec" style="padding:6px 10px;font-size:13.5px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(x + ' Mar del Plata')}">🗺️ ${esc(x)}</a>`).join('')}
+  <button type="button" class="btn" style="padding:6px 10px;font-size:13.5px" data-lp="${e.id}">📞 Armar llamado previo</button>
+  <select data-es="${e.id}" style="width:auto;padding:6px 8px;font-size:14px">${ESTE.map(([v, t]) => `<option value="${v}"${e.estado === v ? ' selected' : ''}>${t}</option>`).join('')}<option value="borrar">🗑️ Borrar</option></select></div></div>`).join('') : '<small>Todavía no hay pedidos.</small>';
+  $('aEnc').querySelectorAll('[data-lp]').forEach(x => x.onclick = () => { const e = ENC.find(y => y.id === x.dataset.lp); $('lpQue').value = e.que + (e.datos ? ' (' + e.datos + ')' : ''); LPWA = e.wa; $('lpWaL').innerHTML = ''; $('lpRes').textContent = '📞 Llamado previo para ' + e.nombre + '. Anotá las casas y tocá "Copiar mensaje".'; $('lpTit').scrollIntoView({behavior: 'smooth'}); if (e.estado === 'nuevo') post('encargoEstado', {id: e.id, estado: 'llamando'}); });
+  $('aEnc').querySelectorAll('[data-es]').forEach(x => x.onchange = () => { if (x.value === 'borrar' && !confirm('¿Borrar este pedido?')) return; post('encargoEstado', {id: x.dataset.es, estado: x.value}); }); }
 const lpFila = () => { const d = document.createElement('div'); d.className = 'fila lp'; d.style.margin = '6px 0'; d.innerHTML = '<input class="lC" placeholder="Casa (nombre y zona)" style="min-width:140px;flex:2"><input class="lM" placeholder="Modelo o marca que tienen" style="min-width:140px;flex:2"><input class="lP" placeholder="Precio" style="min-width:90px">'; $('lpFilas').appendChild(d); };
 for (let i = 0; i < 4; i++) lpFila();
 $('lpMas').onclick = lpFila;
@@ -342,6 +387,7 @@ $('lpOk').onclick = async () => { const F = [...document.querySelectorAll('#lpFi
   if (!F.length) { $('lpRes').textContent = 'Cargá al menos una casa.'; return; }
   const n = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣'];
   const m = `Hola! 👋 Para ganar tiempo, ya hicimos un llamado previo a las casas que venden ${$('lpQue').value.trim() || 'lo que estás buscando'}. Esto es lo que tienen:\n\n` + F.map((x, i) => `${n[i] || '▪️'} *${x.c}*${x.m ? ' · ' + x.m : ''}${x.p ? ' · ' + x.p : ''}`).join('\n') + `\n\n¿A cuál querés que vayamos primero? Cuando lleguemos te hacemos la videollamada y lo ves bien antes de comprar. 🛍️\n(Los precios son los que nos pasaron por teléfono: los confirmamos en el local.)\nShop Vamos de Compras · Pro Video JSRHG`;
+  $('lpWaL').innerHTML = LPWA ? `<a class="btn wa" style="margin-top:6px;display:inline-block" target="_blank" rel="noopener" href="https://wa.me/${LPWA}?text=${encodeURIComponent(m)}">💬 Mandárselo por WhatsApp</a>` : '';
   try { await navigator.clipboard.writeText(m); $('lpRes').textContent = '✅ Mensaje copiado. Pegalo en el WhatsApp del cliente.'; } catch (e) { $('lpRes').innerHTML = '<textarea style="width:100%;min-height:160px">' + esc(m) + '</textarea>'; } };
 $('aEnvOk').onclick = () => post('envios', {envios: leeEnv().filter(e => e.ciudad && (e.detalle || e.precio))});
 [['tMan', '09:00', '11:00'], ['tMan2', '10:00', '12:00'], ['tTar', '17:00', '19:00']].forEach(([id, a, b]) => $(id).onclick = () => { $('aHora').value = a; $('aFin').value = b; });
