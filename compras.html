@@ -124,6 +124,18 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
     <h3 style="margin:18px 0 6px;color:#c0553a">🚌 Envíos a otras ciudades</h3>
     <p style="margin:0 0 6px;font-size:14px;color:#7a6d66">Una fila por cada opción: por ejemplo, para Balcarce un micro de las 9 y otro de las 18, y Correo Argentino. Poné empresa, horario de salida y llegada, y precio aproximado. El cliente elige la que le conviene, y Flashy lo usa para responder.</p>
     <div id="aEnv"></div>
+    <details style="margin-top:10px"><summary>🏢 Oficinas de encomiendas en la Terminal (Av. San Juan 1521)</summary>
+      <div style="font-size:13.5px;line-height:1.5;margin-top:6px">
+      <b>Vía Cargo</b> · San Juan 1521 · Lun a Vie 10 a 18, Sáb 10 a 12 · 223-4761507<br>
+      <b>Micromar</b> · Lun a Vie 8 a 21, Sáb 8 a 12 · 0223-561-3786<br>
+      <b>San Juan Mar del Plata</b> · cerca del hall ferroviario · Lun a Vie 8:30 a 21, Sáb 9 a 18, Dom 10 a 18 · 0223-561-3752<br>
+      <b>Flechabus</b> · frente a plataforma 5 · Lun a Sáb 9 a 21 · 0223-561-3801<br>
+      <b>Chevallier</b> · frente a plataforma 6 · Lun a Vie 9 a 20, Sáb 9 a 15 · 0223-561-3749<br>
+      <b>Empresa Argentina</b> · frente a plataforma 7 · Lun a Vie 8 a 20, Sáb 8 a 13 · 0223-561-3750<br>
+      <b>El Cóndor</b> · frente a plataforma 7 · Lun a Sáb 8 a 21 · 0223-561-3777<br>
+      <b>Plusmar</b> · frente a plataforma 8 · Lun a Sáb 8 a 21, Dom 18 a 21 · 0223-561-3763<br>
+      <b>El Rápido</b> · frente a plataformas 11 y 12 · Lun a Vie 6 a 21:30, Sáb 6 a 21 · 0223-561-3776<br>
+      <small style="color:#7a6d66">Fuente: nuevaterminalmardel.com.ar. Confirmá horarios con cada empresa: no abren las 24 horas y la mayoría cierra domingos y feriados.</small></div></details>
     <div class="fila" style="margin-top:8px"><button type="button" class="btn sec" id="aEnvMas">➕ Ciudad</button><button type="button" class="btn" id="aEnvOk">💾 Guardar envíos</button></div>
   </div>
 
@@ -137,6 +149,17 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WA = '5492235814437';
 let ENVIOS = [];
+// Horarios de referencia (fuente: omnilineas.com.ar, Plusmar Mar del Plata → Necochea). Roberto los confirma y completa desde su panel.
+const ENV_BASE = [
+ {ciudad: 'Necochea', medio: 'Micro (encomienda)', detalle: 'Plusmar, sale 08:00, llega 10:00 · se retira en la terminal de Necochea', precio: ''},
+ {ciudad: 'Necochea', medio: 'Micro (encomienda)', detalle: 'Plusmar, sale 13:00, llega 15:00 · se retira en la terminal de Necochea', precio: ''},
+ {ciudad: 'Necochea', medio: 'Micro (encomienda)', detalle: 'Plusmar, sale 18:30, llega 20:30 · se retira en la terminal de Necochea', precio: ''},
+ {ciudad: 'Necochea', medio: 'Correo Argentino', detalle: 'a domicilio, consultar demora', precio: ''},
+ {ciudad: 'Balcarce', medio: 'Micro (encomienda)', detalle: 'micro de la ruta 226 · horario a confirmar · se retira en la terminal de Balcarce', precio: ''},
+ {ciudad: 'Balcarce', medio: 'Correo Argentino', detalle: 'a domicilio, consultar demora', precio: ''},
+ {ciudad: 'Miramar', medio: 'Micro (encomienda)', detalle: 'micro a Miramar · horario a confirmar · se retira en la terminal de Miramar', precio: ''},
+ {ciudad: 'Miramar', medio: 'Correo Argentino', detalle: 'a domicilio, consultar demora', precio: ''}
+];
 const MED = {'Micro (encomienda)': '🚌', 'Uber Moto': '🛵', 'Uber Auto': '🚗', 'Correo Argentino': '📮', 'Andreani': '📦', 'Mensajería': '📦', 'Tren': '🚆', 'Retiro en persona': '🙋'};
 const ZONAS = [['🚶', 'Peatonal San Martín'], ['🏬', 'Paseo Aldrey'], ['👗', 'Güemes'], ['🛍️', 'Centro · Rivadavia'], ['🏬', 'Los Gallegos Shopping'], ['⚓', 'Puerto'], ['🛒', 'Constitución'], ['📍', 'Otra zona']];
 const ico = z => (ZONAS.find(x => x[1] === z) || ['📍'])[0];
@@ -148,7 +171,7 @@ const wa = txt => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(txt);
 
 let SAL = [];
 async function cargar(){
-  try{ const r = await fetch('/api/compras'); const j = await r.json(); SAL = j.salidas || []; ENVIOS = j.envios || []; }catch(e){ SAL = []; }
+  try{ const r = await fetch('/api/compras'); const j = await r.json(); SAL = j.salidas || []; ENVIOS = (j.envios && j.envios.length) ? j.envios : ENV_BASE; }catch(e){ SAL = []; }
   const CIUS = [...new Set(ENVIOS.map(e => e.ciudad))];
   $('envCiud').innerHTML = CIUS.length ? '<b>📍 Opciones por ciudad</b> (vos elegís la que más te conviene):' + CIUS.map(c => `<details style="margin:6px 0"><summary>🏙️ ${esc(c)}</summary>${ENVIOS.filter(e => e.ciudad === c).map(e => `<div style="padding:4px 0">${MED[e.medio] || '🚚'} <b>${esc(e.medio)}</b>${e.detalle ? ' · ' + esc(e.detalle) : ''}${e.precio ? ` · <span class="precio">${esc(e.precio)}</span>` : ''}</div>`).join('')}</details>`).join('') : '';
   $('salidas').innerHTML = SAL.length ? SAL.map(s => { const lleno = s.anotados >= s.cupo, pct = Math.min(100, Math.round(s.anotados / s.cupo * 100)), d = dia(s.fecha);
@@ -195,7 +218,7 @@ let KEY = '';
 async function panel(){
   KEY = localStorage.getItem('mundo-admin') || prompt('Clave de administrador') || ''; if(!KEY) return;
   const r = await fetch('/api/compras?admin=' + encodeURIComponent(KEY)); if(!r.ok){ alert('Clave incorrecta'); localStorage.removeItem('mundo-admin'); return; }
-  localStorage.setItem('mundo-admin', KEY); $('panel').classList.add('on'); const j = await r.json(); listaAdmin(j.salidas || []); pintaEnv(j.envios && j.envios.length ? j.envios : ['Balcarce', 'Miramar', 'Necochea'].map(c => ({ciudad: c, medio: 'Micro (encomienda)', detalle: '', precio: ''})));
+  localStorage.setItem('mundo-admin', KEY); $('panel').classList.add('on'); const j = await r.json(); listaAdmin(j.salidas || []); pintaEnv(j.envios && j.envios.length ? j.envios : ENV_BASE);
   if(!$('aFecha').value){ const d = new Date(); d.setDate(d.getDate() + 1); $('aFecha').value = d.toISOString().slice(0, 10); }
 }
 function listaAdmin(L){
