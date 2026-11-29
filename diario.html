@@ -1,7 +1,7 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mi Diario con Flashy</title>
 <meta name="description" content="Tu diario íntimo: le contás tu día a Flashy, guardás tus fotos y lo leés como un libro. Con PIN, solo en tu celular.">
-<meta name="theme-color" content="#f6efe6">
+<meta name="theme-color" content="#f6efe6"><link rel="manifest" href="/diario.webmanifest"><link rel="apple-touch-icon" href="/icons/diario-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi Diario">
 <style>
 *{box-sizing:border-box}html,body{margin:0}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#3b3340;background:#f7f2ea;min-height:100vh}
@@ -20,7 +20,7 @@ textarea{width:100%;min-height:150px;border:2px solid #eadfce;border-radius:14px
 nav.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fffaf3;border-top:1px solid #eadfce;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;border:0;background:none;padding:12px 4px;font:700 14px system-ui;color:#8a7a86;cursor:pointer}nav.tabs button.on{color:#4b3d5c;background:#f3ecf8}
 /* candado */
-#lock{position:fixed;inset:0;background:#f7f2ea;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#lock{position:fixed;inset:0;background:#f7f2ea;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px;text-align:center;overflow-y:auto;-webkit-overflow-scrolling:touch}#lock>:first-child{margin-top:auto}#lock>:last-child{margin-bottom:auto}
 #lock h1{font:700 26px Georgia,serif;color:#6b5a7a;margin:12px 0 4px}#lock p{color:#7a6a76;margin:4px 0 16px;max-width:340px}
 .pin{display:flex;gap:12px;margin:10px 0 16px}.pin span{width:18px;height:18px;border-radius:50%;border:2px solid #b7a6c6}.pin span.ok{background:#b7a6c6}
 .tec{display:grid;grid-template-columns:repeat(3,72px);gap:12px}.tec button{height:72px;border-radius:50%;border:0;background:#fffdf9;box-shadow:0 3px 10px rgba(120,100,80,.12);font:700 26px system-ui;color:#4b3d5c;cursor:pointer}
@@ -39,6 +39,11 @@ input[type=search],input[type=date]{width:100%;padding:12px;border:2px solid #ea
 .aviso{background:#eef6f1;border:1px solid #cfe5d8;border-radius:14px;padding:10px 12px;font-size:14px;color:#3f6b52}
 .ayuda{background:#fdf1f4;border:2px solid #efc6d6;border-radius:16px;padding:14px;margin:12px 0;color:#5b3a48;line-height:1.45}
 .mic.on{background:#c98a9f;color:#fff;animation:lat 1.2s infinite}@keyframes lat{50%{transform:scale(1.04)}}
+.hoja2{position:fixed;inset:0;background:rgba(59,51,64,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.hoja2 .box{background:#fffdf9;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px}
+.hoja2 label{display:block;font-weight:700;color:#6b5a7a;margin:10px 0 4px}.hoja2 input[type=text],.hoja2 input[type=email]{width:100%;padding:12px;border:2px solid #eadfce;border-radius:14px;font:16px system-ui;background:#fff}
+.met{display:grid;grid-template-columns:1fr 1fr;gap:8px}.met button{padding:12px 8px;border:2px solid #eadfce;border-radius:14px;background:#fff;font:700 15px system-ui;color:#4b3d5c;cursor:pointer}.met button.on{border-color:#8fbfa4;background:#eef6f1}
+.bienv{background:#fffdf9;border:1px solid #eadfce;border-radius:18px;padding:12px 14px;text-align:left;max-width:360px;font-size:14.5px;color:#5b4a6a;line-height:1.5;margin-bottom:10px}
 footer{text-align:center;color:#a89aa0;font-size:12px;margin-top:20px}
 [hidden]{display:none!important}
 </style><script src="/flashy/flashy.js"></script></head><body>
@@ -46,11 +51,13 @@ footer{text-align:center;color:#a89aa0;font-size:12px;margin-top:20px}
 <div id="lock">
   <div class="fl" id="flLock" style="width:110px;height:110px"></div>
   <h1>Mi Diario con Flashy</h1>
+  <div class="bienv" id="bienv" hidden>✍️ Contale tu día a Flashy, hablando o escribiendo.<br>📷 Guardá tus fotos de cada día.<br>📖 Leelo como un libro, o que Flashy te lo lea.<br>🔒 Con PIN, cifrado y solo en tu celular.<br><b>🎁 14 días gratis</b>, después <span id="precioB">$2.900</span> por mes. Leer y descargar tus días es siempre gratis.</div>
   <p id="lockTxt">Elegí un PIN de 4 números para que nadie más pueda abrir tu diario.</p>
   <div class="pin" id="pinDots"><span></span><span></span><span></span><span></span></div>
   <div id="lockMsg"></div>
   <div class="tec" id="tec"></div>
   <p style="font-size:13px;margin-top:18px">🔒 Tu diario se guarda <b>cifrado y solo en este celular</b>. Nadie puede leerlo, ni nosotros. Si te olvidás el PIN no se puede recuperar.</p>
+  <button type="button" id="bRestLock" style="border:0;background:none;color:#6b5a7a;text-decoration:underline;font:600 14px system-ui;cursor:pointer;margin-top:4px">📥 Tengo una copia de seguridad de mi diario</button>
 </div>
 
 <header><div class="fl" id="flTop"></div><div style="flex:1"><b>Mi Diario con Flashy</b><br><small id="hoyTxt"></small></div><button type="button" class="btn" id="bCerrar" style="padding:8px 12px;font-size:14px" title="Cerrar con PIN">🔒</button></header>
@@ -82,10 +89,23 @@ footer{text-align:center;color:#a89aa0;font-size:12px;margin-top:20px}
   <div class="card"><input type="search" id="qBus" placeholder="Buscar: playa, cumpleaños, mamá…"><div class="fila"><input type="date" id="qFecha"></div></div>
   <div class="card lista" id="lista"></div>
  </section>
+ <!-- MÁS -->
+ <section id="vMas" hidden>
+  <div class="card"><h3 style="margin:0 0 6px;color:#6b5a7a">⭐ Mi plan</h3><div id="planTxt"></div><div class="fila" id="planBtns"></div></div>
+  <div class="card"><h3 style="margin:0 0 6px;color:#6b5a7a">💾 Copia de seguridad</h3><p style="margin:0 0 6px;color:#5b4a6a;font-size:15px">Tu diario vive solo en este celular. Si lo perdés o lo cambiás, sin copia se pierde. Guardá una copia cada tanto (va <b>cifrada con tu PIN</b>, nadie más la puede leer).</p><div id="ultCopia" style="font-size:13px;color:#9a8a8f"></div>
+   <div class="fila"><button type="button" class="btn pri" id="bCopia">📤 Guardar copia</button><button type="button" class="btn" id="bRest">📥 Restaurar copia</button></div></div>
+  <div class="card"><h3 style="margin:0 0 6px;color:#6b5a7a">⏰ Recordatorio de cada noche</h3><p style="margin:0 0 6px;color:#5b4a6a;font-size:15px">Te aviso todos los días para que no te olvides de escribir.</p><label style="font-weight:700;color:#6b5a7a">Hora <input type="time" id="hRec" value="22:00" style="padding:8px;border:2px solid #eadfce;border-radius:12px;font:16px system-ui"></label>
+   <div class="fila"><a class="btn pri" id="bRecG" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">📅 Google Calendar</a><button type="button" class="btn" id="bRecI">📆 Calendario del celular</button></div></div>
+  <div class="card"><h3 style="margin:0 0 6px;color:#6b5a7a">📲 Tenerlo como app</h3><p style="margin:0 0 6px;color:#5b4a6a;font-size:15px">Queda el ícono en tu pantalla y se abre directo.</p><div class="fila"><button type="button" class="btn pri" id="bApp">📲 Descargar la app</button></div></div>
+  <div class="card"><h3 style="margin:0 0 6px;color:#6b5a7a">🔑 Cambiar mi PIN</h3><div class="fila"><button type="button" class="btn" id="bPin">🔑 Cambiar PIN</button></div></div>
+  <div class="card" style="font-size:14px;color:#6b5a7a">🔒 <b>Privacidad:</b> lo que escribís y tus fotos quedan cifrados en tu celular. Solo cuando usás "✨ Que Flashy lo pase en limpio", el texto de ese día viaja un momento a la inteligencia artificial para ordenarlo, y no se guarda en ningún lado. Las fotos nunca salen de tu celular.</div>
+ </section>
  <footer>Mi Diario con Flashy · <a href="/provideo" style="color:#a89aa0">Pro Video JSRHG</a></footer>
 </main>
 
-<nav class="tabs"><button type="button" data-v="vHoy" class="on">✍️ Hoy</button><button type="button" data-v="vLibro">📖 Mi libro</button><button type="button" data-v="vBuscar">🔎 Buscar</button></nav>
+<nav class="tabs"><button type="button" data-v="vHoy" class="on">✍️ Hoy</button><button type="button" data-v="vLibro">📖 Mi libro</button><button type="button" data-v="vBuscar">🔎 Buscar</button><button type="button" data-v="vMas">⚙️ Más</button></nav>
+<div class="hoja2" id="pago" hidden><div class="box" id="pagoBox"></div></div>
+<input type="file" id="fRest" accept=".json,application/json" style="position:fixed;left:-999px;top:0;width:1px;height:1px;opacity:0">
 
 <script>
 const $ = id => document.getElementById(id);
@@ -113,7 +133,7 @@ let pin = '', primero = null;
 const conf = () => { try{ return JSON.parse(localStorage.getItem('diario-conf') || 'null'); }catch(e){ return null; } };
 $('tec').innerHTML = [1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('');
 function puntos(){ [...$('pinDots').children].forEach((s, i) => s.classList.toggle('ok', i < pin.length)); }
-function textoLock(){ const c = conf(); $('lockTxt').textContent = c ? 'Escribí tu PIN para abrir tu diario.' : primero ? 'Repetí el PIN para confirmarlo.' : 'Elegí un PIN de 4 números para que nadie más pueda abrir tu diario.'; }
+function textoLock(){ const c = conf(); $('bienv').hidden = !!c; $('lockTxt').textContent = c ? 'Escribí tu PIN para abrir tu diario.' : primero ? 'Repetí el PIN para confirmarlo.' : 'Elegí un PIN de 4 números para que nadie más pueda abrir tu diario.'; }
 textoLock();
 $('tec').onclick = async e => {
   const b = e.target.closest('button'); if(!b) return; const n = b.dataset.n; $('lockMsg').textContent = '';
@@ -125,7 +145,7 @@ $('tec').onclick = async e => {
     if(!primero){ primero = pin; pin = ''; puntos(); textoLock(); return; }
     if(pin !== primero){ $('lockMsg').textContent = 'Los PIN no coinciden. Probá de nuevo.'; primero = null; pin = ''; puntos(); textoLock(); return; }
     const sal = crypto.getRandomValues(new Uint8Array(16)); KEY = await claveDe(pin, sal);
-    const prueba = await cifrar({ok: 1}); localStorage.setItem('diario-conf', JSON.stringify({sal: b64(sal), prueba}));
+    const prueba = await cifrar({ok: 1}); localStorage.setItem('diario-conf', JSON.stringify({sal: b64(sal), prueba, inicio: Date.now()}));
     abrir(); return;
   }
   try{ KEY = await claveDe(pin, unb64(c.sal)); await descifrar(c.prueba); abrir(); }
@@ -157,6 +177,7 @@ $('fotosHoy').onclick = e => { const b = e.target.closest('[data-q]'); if(b){ FO
 $('bGuardar').onclick = async () => {
   const texto = $('tx').value.trim(), dia = $('fDia').value || hoyISO();
   if(!texto && !FOTOS.length){ decir('Contame algo o agregá una foto, y lo guardo 😊'); return; }
+  if(!puedeEscribir()){ decir('🎁 Terminaron tus días gratis. Para seguir escribiendo, activá tu plan. Leer y descargar tus días sigue siendo gratis 💛'); abrirPago(); return; }
   $('bGuardar').disabled = true; $('ayuda').hidden = true;
   let titulo = '', limpio = texto, animo = '📝';
   if(texto && $('chLimpio').checked){
@@ -202,8 +223,117 @@ $('qBus').oninput = () => buscar(); $('qFecha').onchange = () => buscar();
 $('lista').onclick = e => { const a = e.target.closest('[data-d]'); if(!a) return; e.preventDefault(); POS = IDX.indexOf(a.dataset.d); ir('vLibro'); };
 
 // ================= pestañas =================
-function ir(v){ document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== v); document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); callar(); if(v === 'vLibro') verPagina(); if(v === 'vBuscar') buscar(); scrollTo(0, 0); }
+function ir(v){ document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== v); document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); callar(); if(v === 'vLibro') verPagina(); if(v === 'vBuscar') buscar(); if(v === 'vMas') verMas(); scrollTo(0, 0); }
 document.querySelector('nav.tabs').onclick = e => { const b = e.target.closest('[data-v]'); if(b) ir(b.dataset.v); };
+
+// ================= PLAN: 14 días gratis, después suscripción (leer y descargar, siempre gratis) =================
+const PRUEBA_D = 14, WAPV = '5492235814437', NOMM = {mp: 'Mercado Pago', paypal: 'PayPal', astropay: 'AstroPay', binance: 'Binance (USDT)'};
+let COD = localStorage.getItem('diario-cod') || '', ACT = false, HASTA = null, PRECIO = {ars: 2900, usd: 3}, DPAGO = {}, MET = 'mp';
+const pesos = v => new Intl.NumberFormat('es-AR', {style: 'currency', currency: 'ARS', maximumFractionDigits: 0}).format(v);
+fetch('/api/mundial?pases=1').then(r => r.json()).then(j => { if(j.diario) PRECIO = j.diario; DPAGO = j.datos || {}; $('precioB').textContent = pesos(PRECIO.ars); }).catch(() => {});
+function inicioPrueba(){ const c = conf(); if(!c) return Date.now(); if(!c.inicio){ c.inicio = Date.now(); localStorage.setItem('diario-conf', JSON.stringify(c)); } return c.inicio; }
+const diasQuedan = () => Math.max(0, Math.ceil(PRUEBA_D - (Date.now() - inicioPrueba()) / 864e5));
+const puedeEscribir = () => ACT || diasQuedan() > 0;
+async function revisarCodigo(){ if(!COD) return; try{ const r = await fetch('/api/mundial?codigo=' + encodeURIComponent(COD)); const j = await r.json(); if(r.ok){ ACT = !!j.activo; HASTA = j.hasta; } }catch(e){} }
+(() => { const u = new URLSearchParams(location.search), c = (u.get('codigo') || '').toUpperCase(); if(/^[A-Z0-9]{8}$/.test(c)){ COD = c; localStorage.setItem('diario-cod', c); history.replaceState(null, '', '/diario'); } revisarCodigo(); })();
+function verMas(){
+  const d = diasQuedan();
+  $('planTxt').innerHTML = ACT ? `✅ <b>Plan activo</b>${HASTA ? ' hasta el ' + new Date(HASTA).toLocaleDateString('es-AR') : ''}. ¡Gracias por acompañarnos! 💛<br><small style="color:#9a8a8f">Tu código: ${esc(COD)}</small>`
+    : d > 0 ? `🎁 Te quedan <b>${d} día${d > 1 ? 's' : ''} gratis</b>. Después, ${pesos(PRECIO.ars)} por mes (o US$${PRECIO.usd} desde otros países).`
+    : `⏳ Terminaron tus días gratis. Podés seguir leyendo y descargando tus días. Para escribir nuevos, activá tu plan: ${pesos(PRECIO.ars)} por mes.`;
+  $('planBtns').innerHTML = ACT ? '' : `<button type="button" class="btn pri" onclick="abrirPago()">⭐ Activar mi plan</button><button type="button" class="btn" onclick="abrirPago(true)">🔑 Ya tengo mi código</button>`;
+  const u = localStorage.getItem('diario-copia'); $('ultCopia').textContent = u ? 'Última copia: ' + new Date(+u).toLocaleDateString('es-AR') : 'Todavía no guardaste ninguna copia.';
+  pintaRec();
+}
+function abrirPago(soloCodigo){
+  const B = $('pagoBox');
+  B.innerHTML = `<button type="button" class="btn" style="float:right;padding:6px 12px" onclick="$('pago').hidden=true">✕</button><h2 style="margin:4px 0 6px;color:#6b5a7a;font:700 22px Georgia,serif">⭐ Mi Diario con Flashy</h2>` + (soloCodigo ? '' :
+   `<p style="margin:0 0 8px;color:#5b4a6a"><b>${pesos(PRECIO.ars)} por mes</b> (US$${PRECIO.usd} desde otros países). Escribís sin límite y Flashy te pasa en limpio cada día.</p>
+    <label>Tu nombre</label><input type="text" id="pgNom" maxlength="60" placeholder="Como quieras que te llamemos">
+    <label>¿Cómo pagás?</label><div class="met">${Object.entries(NOMM).map(([k, v]) => `<button type="button" data-m="${k}" class="${k === MET ? 'on' : ''}">${v}</button>`).join('')}</div>
+    <div id="pgMail"><label>Mail de tu cuenta de Mercado Pago</label><input type="email" id="pgEmail" placeholder="tu@mail.com"></div>
+    <div class="fila"><button type="button" class="btn pri" id="pgOk">Continuar</button></div><div id="pgRes"></div><hr style="border:0;border-top:1px dashed #eadfce;margin:16px 0">`) +
+   `<label>¿Ya tenés tu código?</label><div class="fila" style="margin-top:0"><input type="text" id="pgCod" maxlength="8" placeholder="Ej: AB12CD34" style="flex:2;text-transform:uppercase"><button type="button" class="btn" id="pgCodOk">Activar</button></div><div id="pgCodRes" style="margin-top:6px;color:#6b5a7a"></div>`;
+  $('pago').hidden = false;
+  const mail = () => { if($('pgMail')) $('pgMail').hidden = MET !== 'mp'; };
+  B.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { MET = b.dataset.m; B.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); mail(); }); mail();
+  if($('pgOk')) $('pgOk').onclick = async () => {
+    const nombre = $('pgNom').value.trim(), email = $('pgEmail').value.trim(); if(!nombre){ $('pgRes').textContent = 'Escribí tu nombre 😊'; return; }
+    $('pgOk').disabled = true; $('pgRes').textContent = '⏳ Un momento…';
+    try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({metodo: MET, nombre, email, producto: 'diario'})}); const j = await r.json(); if(!r.ok) throw new Error(j.error || 'No se pudo');
+      COD = j.codigo; localStorage.setItem('diario-cod', COD);
+      if(j.url){ location.href = j.url; return; }
+      const dato = MET === 'paypal' && DPAGO.paypal ? `<p>PayPal: <b>${esc(DPAGO.paypal)}</b> <button type="button" class="btn" style="padding:4px 10px;font-size:13px" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(DPAGO.paypal)}')">Copiar</button></p>` : MET === 'binance' && DPAGO.binance ? `<p><a class="btn" style="background:#f3ba2f;color:#222;text-decoration:none;display:inline-block" href="${esc(DPAGO.binance)}" target="_blank" rel="noopener">Pagar con Binance (USDT)</a></p>` : '';
+      const wa = 'https://wa.me/' + WAPV + '?text=' + encodeURIComponent(`Hola! Quiero activar Mi Diario con Flashy (1 mes). Mi código: ${COD}. Pago con ${NOMM[MET]}. Nombre: ${nombre}`);
+      $('pgRes').innerHTML = `<div class="aviso" style="margin-top:10px">Tu código es <b style="font-size:20px">${COD}</b> (guardalo).<br>1. Pagá US$${PRECIO.usd} (o ${pesos(PRECIO.ars)}) con ${NOMM[MET]}.${dato}2. Mandanos el comprobante por WhatsApp y lo activamos.</div><div class="fila"><a class="btn pri" style="text-decoration:none;text-align:center;background:#25d366" href="${wa}" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a></div>`;
+    }catch(e){ $('pgRes').textContent = '😕 ' + e.message; }
+    $('pgOk').disabled = false;
+  };
+  $('pgCodOk').onclick = async () => { const c = $('pgCod').value.trim().toUpperCase(); if(!/^[A-Z0-9]{8}$/.test(c)){ $('pgCodRes').textContent = 'El código tiene 8 letras y números.'; return; }
+    COD = c; localStorage.setItem('diario-cod', c); await revisarCodigo(); $('pgCodRes').textContent = ACT ? '✅ ¡Listo! Tu plan está activo.' : '⏳ Ese código todavía no está activo. Si ya pagaste, en un ratito lo activamos.'; if(ACT){ setTimeout(() => { $('pago').hidden = true; verMas(); }, 1200); } };
+}
+
+// ================= COPIA DE SEGURIDAD (sigue cifrada con tu PIN) =================
+const dbClear = () => tx_('readwrite', s => s.clear());
+$('bCopia').onclick = async () => {
+  const keys = ((await dbKeys()) || []).map(String); if(!keys.length){ alert('Todavía no hay días para guardar.'); return; }
+  const dias = {}; for(const k of keys) dias[k] = await dbGet(k);
+  const nom = 'mi-diario-' + hoyISO() + '.json', blob = new Blob([JSON.stringify({app: 'mi-diario-flashy', v: 1, creada: new Date().toISOString(), conf: conf(), dias})], {type: 'application/json'});
+  const file = new File([blob], nom, {type: 'application/json'});
+  try{ if(navigator.canShare && navigator.canShare({files: [file]})){ await navigator.share({files: [file], title: 'Copia de Mi Diario'}); localStorage.setItem('diario-copia', Date.now()); verMas(); return; } }catch(e){ if(e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  localStorage.setItem('diario-copia', Date.now()); verMas(); alert('✅ Copia guardada en tus descargas. Mandátela por mail o subila a Drive para tenerla a salvo.');
+};
+const restaurar = () => $('fRest').click();
+$('bRest').onclick = restaurar; $('bRestLock').onclick = restaurar;
+$('fRest').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  let j; try{ j = JSON.parse(await f.text()); }catch(_){ alert('Ese archivo no es una copia de Mi Diario.'); return; }
+  if(!j || j.app !== 'mi-diario-flashy' || !j.conf || !j.dias){ alert('Ese archivo no es una copia de Mi Diario.'); return; }
+  const c = conf(), n = Object.keys(j.dias).length;
+  if(c && c.sal === j.conf.sal){ for(const [k, v] of Object.entries(j.dias)) await dbPut(k, v); if(KEY) await cargarIndice(); alert(`✅ Listo: recuperé ${n} día${n > 1 ? 's' : ''} de la copia.`); return; }
+  if(c && ((await dbKeys()) || []).length && !confirm(`Esta copia es de otro diario (o de otro PIN). Si seguís, se reemplaza el diario de este celular por el de la copia (${n} días). ¿Seguir?`)) return;
+  await dbClear(); for(const [k, v] of Object.entries(j.dias)) await dbPut(k, v);
+  localStorage.setItem('diario-conf', JSON.stringify(Object.assign({}, j.conf, {inicio: (c && c.inicio) || j.conf.inicio || Date.now()})));
+  KEY = null; IDX = []; POS = -1; $('lock').hidden = false; textoLock(); $('lockTxt').textContent = `✅ Copia cargada (${n} día${n > 1 ? "s" : ""}). Escribí el PIN de tu diario para abrirlo.`;
+};
+
+// ================= CAMBIAR PIN =================
+$('bPin').onclick = async () => {
+  if(!KEY) return; const a = prompt('Nuevo PIN (4 números):') || ''; if(!/^\d{4}$/.test(a)){ if(a) alert('Tienen que ser 4 números.'); return; }
+  if(prompt('Repetí el nuevo PIN:') !== a){ alert('Los PIN no coinciden.'); return; }
+  const keys = ((await dbKeys()) || []).map(String), datos = {}; for(const k of keys){ datos[k] = await leerDia(k); }
+  const sal = crypto.getRandomValues(new Uint8Array(16)), c = conf(); KEY = await claveDe(a, sal);
+  for(const k of keys) if(datos[k]) await dbPut(k, await cifrar(datos[k]));
+  localStorage.setItem('diario-conf', JSON.stringify(Object.assign({}, c, {sal: b64(sal), prueba: await cifrar({ok: 1})})));
+  alert('✅ PIN cambiado. Guardá una copia nueva: las copias viejas se abren con el PIN viejo.');
+};
+
+// ================= RECORDATORIO =================
+function pintaRec(){
+  const [h, m] = ($('hRec').value || '22:00').split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); if(d < new Date()) d.setDate(d.getDate() + 1);
+  const z = x => x.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', fin = new Date(d.getTime() + 10 * 60e3);
+  const txt = '✍️ Contale tu día a Flashy', det = 'Abrí Mi Diario: https://www.vitrina360app.com.ar/diario';
+  $('bRecG').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(txt) + '&details=' + encodeURIComponent(det) + '&dates=' + z(d) + '/' + z(fin) + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY');
+  $('bRecI').onclick = () => {
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pro Video JSRHG//Mi Diario//ES', 'BEGIN:VEVENT', 'UID:diario-' + Date.now() + '@vitrina360app.com.ar', 'DTSTAMP:' + z(new Date()), 'DTSTART:' + z(d), 'DTEND:' + z(fin), 'RRULE:FREQ=DAILY', 'SUMMARY:' + txt, 'DESCRIPTION:' + det, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + txt, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'})); a.download = 'recordatorio-mi-diario.ics'; document.body.appendChild(a); a.click(); a.remove();
+  };
+}
+$('hRec').onchange = pintaRec;
+
+// ================= DESCARGAR COMO APP =================
+let BIP = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); BIP = e; });
+const enApp = () => /WhatsApp|FBAN|FBAV|Instagram|Line\/|TikTok|; wv\)/i.test(navigator.userAgent), esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+$('bApp').onclick = async () => {
+  if(BIP){ BIP.prompt(); try{ await BIP.userChoice; }catch(e){} BIP = null; return; }
+  if(enApp()) alert(esIOS() ? 'Estás adentro de otra app. Tocá Compartir → "Abrir en Safari", y ahí tocá de nuevo "Descargar la app".' : 'Estás adentro de otra app (por ejemplo WhatsApp). Tocá los tres puntitos ⋮ → "Abrir en Chrome", y ahí tocá de nuevo "Descargar la app".');
+  else if(esIOS()) alert('En iPhone: tocá el botón Compartir ⬆️ de Safari y elegí "Agregar a inicio".');
+  else alert('Tocá los tres puntitos ⋮ arriba a la derecha y elegí "Instalar app" o "Agregar a pantalla principal".');
+};
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if(matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('bApp').closest('.card').hidden = true;
+
 abrirDB().catch(() => { $('lockMsg').textContent = 'Este navegador no permite guardar el diario (¿modo incógnito?).'; });
 </script>
 </body></html>

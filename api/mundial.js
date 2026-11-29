@@ -17,6 +17,7 @@ async function listar() {
   return r.ok ? r.json().catch(() => []) : [];
 }
 const PRECIO_ARS = () => Number(process.env.MUNDIAL_PRECIO_ARS) || 5900;
+const DIARIO = () => ({ ars: Number(process.env.DIARIO_PRECIO_ARS) || 2900, usd: Number(process.env.DIARIO_PRECIO_USD) || 3 });
 const okCod = c => /^[A-Z0-9]{8}$/.test(String(c || ''));
 const nuevoCod = () => Array.from(crypto.randomBytes(8), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
 const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return a.length >= 12 && String(k || '') === a; };
@@ -69,7 +70,7 @@ module.exports = async (req, res) => {
         return res.status(200).json({ dolares: L, fuente: 'DolarApi.com' });
       } catch (e) { return res.status(502).json({ error: 'No pude traer el dólar ahora.' }); }
     }
-    if (req.method === 'GET' && q.pases) return res.status(200).json({ pases: PASES(), datos: DATOS_PAGO });
+    if (req.method === 'GET' && q.pases) return res.status(200).json({ pases: PASES(), diario: DIARIO(), datos: DATOS_PAGO });
     if (req.method === 'GET') {
       const cod = String(q.codigo || '').toUpperCase(); if (!okCod(cod)) return res.status(400).json({ error: 'Código inválido.' });
       const e = await estado(cod); if (!e) return res.status(404).json({ error: 'No encontramos ese código.' });
@@ -85,6 +86,7 @@ module.exports = async (req, res) => {
       if (guia && !dias) return res.status(400).json({ error: 'Elige un pase.' });
       const codigo = nuevoCod(), f = { codigo, metodo, email, nombre, creado: new Date().toISOString() };
       if (guia) { f.producto = 'guia'; f.dias = dias; }
+      const diario = b.producto === 'diario'; if (diario) f.producto = 'diario';
       if (guia && metodo === 'mp') {
         if (!process.env.MP_ACCESS_TOKEN) return res.status(503).json({ error: 'Mercado Pago todavía no está configurado.' });
         const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host), vuelta = origin + '/guia?pagado=1&codigo=' + codigo;
@@ -99,8 +101,8 @@ module.exports = async (req, res) => {
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Escribe el mail de tu cuenta de Mercado Pago.' });
         const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host);
         try {
-          const pre = await mp('POST', '/preapproval', { reason: 'ShopRevista Mundial · suscripción mensual', external_reference: 'mundial:' + codigo, payer_email: email, back_url: origin + '/mundial?pagado=1&codigo=' + codigo, status: 'pending',
-            auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: PRECIO_ARS(), currency_id: 'ARS' } });
+          const pre = await mp('POST', '/preapproval', { reason: diario ? 'Mi Diario con Flashy · suscripción mensual' : 'ShopRevista Mundial · suscripción mensual', external_reference: (diario ? 'diario:' : 'mundial:') + codigo, payer_email: email, back_url: origin + (diario ? '/diario' : '/mundial') + '?pagado=1&codigo=' + codigo, status: 'pending',
+            auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: diario ? DIARIO().ars : PRECIO_ARS(), currency_id: 'ARS' } });
           f.mpSus = pre.id; await guardar(DIR + codigo + '.json', f);
           return res.status(200).json({ codigo, url: pre.init_point });
         } catch (e) {
