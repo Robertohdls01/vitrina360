@@ -95,7 +95,8 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
 
   <h2>🚚 ¿Cómo te llega?</h2>
   <div class="card">
-    <p style="margin:0 0 8px"><b>🛵 En Mar del Plata (y Batán):</b> por <b>Uber Moto o Uber Auto</b>, el mismo día, al terminar la salida.</p>
+    <p style="margin:0 0 8px"><b>🛵 En Mar del Plata (y Batán):</b> como prefieras: <b>Uber Moto, Uber Auto, Rappi, motomandado o cadetería</b>, el mismo día, al terminar la salida.</p>
+    <p style="margin:0 0 8px"><b>📍 O lo retirás vos</b> en un <b>punto de encuentro</b>: nos acercamos y te lo entregamos ahí, sin costo de envío.<span id="envPuntos"></span></p>
     <p style="margin:0 0 8px"><b>🚌 A otras ciudades:</b> por <b>encomienda en micro</b> desde la Terminal de Ómnibus de Mar del Plata (Av. San Juan 1521). Las salidas de la mañana se despachan ese mismo día; las de la tarde, ese día si llegamos o a la mañana siguiente (los domingos y feriados las oficinas están cerradas: sale el lunes). La retirás en la terminal de tu ciudad. Te avisamos en qué empresa y a qué hora llega.</p>
     <p style="margin:0 0 8px"><b>📦 A domicilio en otra ciudad:</b> por correo o mensajería (Andreani, Correo Argentino u otra).</p>
     <p style="margin:0;font-size:14px;color:#7a6d66">El envío lo paga quien recibe, según la distancia y el tamaño. Te pasamos el precio antes de mandarlo.</p>
@@ -133,7 +134,7 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
 
   <h2>❓ Preguntas</h2>
   <details><summary>¿Cómo pago lo que compro?</summary><p>Directo a la tienda: por QR, transferencia o link de pago. Nos mandás el comprobante, la tienda confirma que le llegó la plata y nosotros retiramos el producto con el ticket. Nunca manejamos la plata de tus compras.</p></details>
-  <details><summary>¿Cómo me llega?</summary><p>En Mar del Plata, por Uber, moto o cadetería. Si vivís en otra ciudad (Balcarce, Miramar, Necochea…), por encomienda. El envío lo pagás vos según la distancia.</p></details>
+  <details><summary>¿Cómo me llega?</summary><p>En Mar del Plata, como prefieras: Uber, Rappi, motomandado o cadetería; o lo retirás sin costo en un punto de encuentro. Si vivís en otra ciudad (Balcarce, Miramar, Necochea…), por encomienda. El envío lo pagás vos según la distancia.</p></details>
   <details><summary>¿Y si no me queda bien el talle?</summary><p>En vivo te mostramos las medidas y preguntamos todo lo que necesites. Si igual no te sirve, <b>el cambio lo hacemos nosotros</b>: nos hacés llegar el producto sin usar, con etiqueta y ticket, y lo cambiamos en la tienda en la próxima salida por esa zona, sin costo extra (dentro del plazo de cambio de la tienda; el envío lo pagás vos).</p></details>
   <details><summary>¿Por dónde nos conectamos?</summary><p>Por WhatsApp. Con la reserva y el pago completo, media hora antes de la salida te agregamos al <b>grupo de WhatsApp</b> de esa salida. Cuando llegamos al lugar, arrancamos la <b>videollamada grupal</b> y recorremos todos juntos.</p></details>
   <details><summary>¿Quién tiene prioridad en la salida?</summary><p>Primero atendemos a quienes <b>pagaron el 100%</b>, en el orden en que se anotaron. Después, a quienes pagaron el 50%, también por orden de llegada. ¿Querés ser de los primeros? Pagá el 100% al reservar.</p></details>
@@ -197,7 +198,7 @@ const ENV_BASE = [
  {ciudad: 'Miramar', medio: 'Micro (encomienda)', detalle: 'micro a Miramar · horario a confirmar · se retira en la terminal de Miramar', precio: ''},
  {ciudad: 'Miramar', medio: 'Correo Argentino', detalle: 'a domicilio, consultar demora', precio: ''}
 ];
-const MED = {'Micro (encomienda)': '🚌', 'Uber Moto': '🛵', 'Uber Auto': '🚗', 'Correo Argentino': '📮', 'Andreani': '📦', 'Mensajería': '📦', 'Tren': '🚆', 'Retiro en persona': '🙋'};
+const MED = {'Micro (encomienda)': '🚌', 'Uber Moto': '🛵', 'Uber Auto': '🚗', 'Correo Argentino': '📮', 'Andreani': '📦', 'Mensajería': '📦', 'Tren': '🚆', 'Rappi o motomandado': '🛵', 'Punto de retiro': '📍', 'Retiro en persona': '🙋'};
 const ZONAS = [['🚶', 'Peatonal San Martín'], ['🏬', 'Paseo Aldrey'], ['🏬', 'Los Gallegos Shopping'], ['⚓', 'Puerto'], ['👗', 'Güemes'], ['🧶', 'Juan B. Justo (buzos y sweaters)'], ['🛍️', 'Av. San Juan'], ['🛍️', 'Centro · Rivadavia'], ['🛒', 'Constitución'], ['📍', 'Otra zona']];
 const ZINFO = {
   'Peatonal San Martín': ['La zona más completa: shopping de la peatonal, otro shopping, casas de bazar y muchas tiendas de ropa de distintas marcas.', 'Recomendado: 1 h y media a 2 h'],
@@ -217,7 +218,7 @@ const wa = txt => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(txt);
 
 let SAL = [];
 async function cargar(){
-  try{ const r = await fetch('/api/compras'); const j = await r.json(); SAL = j.salidas || []; ENVIOS = (j.envios && j.envios.length) ? j.envios : ENV_BASE; SEMANA = (j.semana && j.semana.length) ? j.semana : SEM_BASE;
+  try{ const r = await fetch('/api/compras'); const j = await r.json(); SAL = j.salidas || []; ENVIOS = (j.envios && j.envios.length) ? j.envios : ENV_BASE; { const P = ENVIOS.filter(e => e.medio === 'Punto de retiro'); if (P.length && $('envPuntos')) $('envPuntos').innerHTML = '<br>' + P.map(e => '📍 ' + esc(e.detalle || e.ciudad)).join('<br>'); } SEMANA = (j.semana && j.semana.length) ? j.semana : SEM_BASE;
   $('semPub').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(d => { const L = SEMANA.filter(x => x.dia === d).sort((a, b) => a.hora.localeCompare(b.hora)); return L.length ? `<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #f1e3d9"><b style="width:90px;color:#c0553a">${DIAS[d]}</b><div style="flex:1">${L.map(x => `${x.hora < '13:00' ? '☀️' : '🌇'} ${x.hora}${x.fin ? ' a ' + x.fin : ''} · ${ico(x.zona)} ${esc(x.zona)}`).join('<br>')}</div></div>` : ''; }).join(''); }catch(e){ SAL = []; }
   const CIUS = [...new Set(ENVIOS.map(e => e.ciudad))];
   $('envCiud').innerHTML = CIUS.length ? '<b>📍 Opciones por ciudad</b> (vos elegís la que más te conviene):' + CIUS.map(c => `<details style="margin:6px 0"><summary>🏙️ ${esc(c)}</summary>${ENVIOS.filter(e => e.ciudad === c).map(e => `<div style="padding:4px 0">${MED[e.medio] || '🚚'} <b>${esc(e.medio)}</b>${e.detalle ? ' · ' + esc(e.detalle) : ''}${e.precio ? ` · <span class="precio">${esc(e.precio)}</span>` : ''}</div>`).join('')}</details>`).join('') : '';
@@ -241,9 +242,10 @@ function anotar(s, busca){
     <div style="margin-top:12px"><button type="button" class="btn" id="mOk" style="width:100%">✅ Reservar mi lugar</button></div><div id="mRes"></div>`;
   const nor = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const opsEnv = () => { const c = nor($('mCiu').value), L = ENVIOS.filter(e => c && nor(e.ciudad) === c), local = !c || /mar del plata|mdp|batan/.test(c);
-    const O = L.length ? L.map(e => `${MED[e.medio] || '🚚'} ${e.medio}${e.detalle ? ' · ' + e.detalle : ''}${e.precio ? ' · ' + e.precio : ''}`) : local ? ['🛵 Uber Moto a mi casa', '🚗 Uber Auto a mi casa', '🙋 Lo paso a buscar'] : ['🚌 Encomienda en micro: la retiro en la terminal de mi ciudad', '📮 Correo Argentino a mi casa', '📦 Andreani u otra mensajería a mi casa'];
+    const fx = e => `${MED[e.medio] || '🚚'} ${e.medio}${e.detalle ? ' · ' + e.detalle : ''}${e.precio ? ' · ' + e.precio : ''}`, LP = ENVIOS.filter(e => /mar del plata|mdp|batan/.test(nor(e.ciudad)));
+    const O = local ? ['🛵 Uber Moto a mi casa', '🚗 Uber Auto a mi casa', '🛵 Rappi, motomandado o cadetería a mi casa'].concat(LP.length ? LP.map(fx) : ['📍 Lo retiro en un punto de encuentro']) : L.length ? L.map(fx) : ['🚌 Encomienda en micro: la retiro en la terminal de mi ciudad', '📮 Correo Argentino a mi casa', '📦 Andreani u otra mensajería a mi casa'];
     $('mEnv').innerHTML = O.concat(['💬 Prefiero que me digan las opciones']).map(o => `<option>${esc(o)}</option>`).join('');
-    $('mEnvTip').textContent = L.length ? 'Estas son las opciones que tenemos para ' + L[0].ciudad + '. Elegí la que más te convenga.' : local ? '' : 'Te pasamos horarios y precio del envío antes de mandarlo.'; };
+    $('mEnvTip').textContent = local ? 'Dentro de Mar del Plata te lo mandamos como prefieras, o lo retirás en un punto de encuentro.' : L.length ? 'Estas son las opciones que tenemos para ' + L[0].ciudad + '. Elegí la que más te convenga.' : local ? '' : 'Te pasamos horarios y precio del envío antes de mandarlo.'; };
   $('mCiu').oninput = opsEnv; opsEnv();
   $('mod').hidden = false;
   $('mOk').onclick = async () => {
