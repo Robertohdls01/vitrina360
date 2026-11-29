@@ -96,6 +96,7 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
   <h2 id="encargo">🔧 Compra personalizada: te buscamos un producto específico</h2>
   <div class="card">
     <p style="margin:0 0 6px">¿Necesitás algo puntual que en tu ciudad no hay? Un <b>repuesto de auto o de moto</b>, de <b>lavarropas</b> o heladera, de <b>calefactor o calefón</b> (eléctrico o a gas), una <b>máquina de cortar pasto</b>, una herramienta… <b>Nosotros averiguamos qué casas lo venden</b> y lo salimos a buscar por Mar del Plata: vamos a <b>3 o 4 casas de una misma zona</b> y en cada una te hacemos una <b>videollamada</b> para mostrarte lo que hay y los precios. Cortamos, vamos a la siguiente y te mostramos de nuevo. Al final <b>vos decidís dónde comprarlo</b> y te lo mandamos.</p>
+    <p style="margin:0 0 6px"><b>📞 Antes de salir, llamamos:</b> para ganar tiempo, primero hacemos un llamado rápido a 3 o 4 casas que lo venden y te pasamos por WhatsApp <b>qué tiene cada una, los modelos y los precios</b>. Vos elegís a cuál vamos primero, y muchas veces lo comprás ahí mismo y la búsqueda es más corta.</p>
     <p style="margin:0 0 6px"><b>Precio:</b> <span class="precio">$19.900</span> la búsqueda (hasta 1 h y media). Hora extra: $14.900. El repuesto lo pagás directo a la casa que elijas y el envío lo paga quien recibe.</p>
     <p style="margin:0 0 6px"><b>📍 ¿Ya lo viste por internet en un local de Mar del Plata?</b> Pasanos la dirección o el link y vamos directo ahí. Al llegar arrancamos la videollamada, te lo sacan y te lo mostramos bien de cerca (te grabamos un video si querés). Si te convence, lo comprás y te lo llevamos o te lo mandamos. Mismo precio de la compra personalizada.</p>
     <p style="margin:0 0 6px"><b>👥 También en grupo, más barato:</b> si varias personas necesitan repuestos de la misma marca (por ejemplo, 4 a 8 personas con Renault), armamos una salida grupal a las casas de esa marca a <span class="precio">$14.900</span> por persona (en vez de $19.900). Sigue siendo una búsqueda personalizada: vemos el repuesto de cada uno y compramos para todos en la misma recorrida.</p>
@@ -193,6 +194,13 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
       <b>El Rápido</b> · frente a plataformas 11 y 12 · Lun a Vie 6 a 21:30, Sáb 6 a 21 · 0223-561-3776<br>
       <small style="color:#7a6d66">Fuente: nuevaterminalmardel.com.ar. Confirmá horarios con cada empresa: no abren las 24 horas y la mayoría cierra domingos y feriados.</small></div></details>
     <div class="fila" style="margin-top:8px"><button type="button" class="btn sec" id="aEnvMas">➕ Ciudad</button><button type="button" class="btn" id="aEnvOk">💾 Guardar envíos</button></div>
+
+    <h3 style="margin:18px 0 6px;color:#c0553a">📞 Llamado previo (compra personalizada)</h3>
+    <p style="margin:0 0 6px;font-size:14px;color:#7a6d66">Llamá a 3 o 4 casas, anotá lo que te dicen y Flashy te arma el mensaje para el cliente.</p>
+    <label for="lpQue">¿Qué busca el cliente?</label><input id="lpQue" placeholder="Ej: bomba de agua para Renault Clio 2012">
+    <div id="lpFilas"></div>
+    <div class="fila" style="margin-top:8px"><button type="button" class="btn sec" id="lpMas">➕ Casa</button><button type="button" class="btn" id="lpOk">📋 Copiar mensaje para el cliente</button></div>
+    <div id="lpRes" style="font-size:14px;color:#2f6f62;margin-top:6px"></div>
   </div>
 
   <footer>Shop Vamos de Compras · Mar del Plata<br><a href="/provideo" style="color:#a0928b">Pro Video JSRHG</a></footer>
@@ -327,6 +335,14 @@ $('aGen').onclick = async () => { await post('semana', {semana: leeSem().filter(
 const leeEnv = () => [...document.querySelectorAll('#aEnv .fila')].map(f => ({ciudad: f.querySelector('.eC').value.trim(), medio: f.querySelector('.eM').value, detalle: f.querySelector('.eD').value.trim(), precio: f.querySelector('.eP').value.trim()}));
 function pintaEnv(L){ $('aEnv').innerHTML = L.map(e => `<div class="fila" style="margin:6px 0;padding-bottom:6px;border-bottom:1px dashed #eadfce"><input class="eC" value="${esc(e.ciudad)}" placeholder="Ciudad" style="min-width:110px"><select class="eM" style="min-width:140px">${Object.keys(MED).map(m => `<option${m === e.medio ? ' selected' : ''}>${m}</option>`).join('')}</select><input class="eD" value="${esc(e.detalle || '')}" placeholder="Ej: El Rápido, sale 18 h, llega 19:30, se retira en la terminal" style="min-width:220px;flex:3"><input class="eP" value="${esc(e.precio || '')}" placeholder="Precio aprox." style="min-width:100px"></div>`).join(''); }
 $('aEnvMas').onclick = () => { const L = leeEnv(); L.push({ciudad: (L[L.length - 1] || {}).ciudad || '', medio: 'Micro (encomienda)', detalle: '', precio: ''}); pintaEnv(L); };
+const lpFila = () => { const d = document.createElement('div'); d.className = 'fila lp'; d.style.margin = '6px 0'; d.innerHTML = '<input class="lC" placeholder="Casa (nombre y zona)" style="min-width:140px;flex:2"><input class="lM" placeholder="Modelo o marca que tienen" style="min-width:140px;flex:2"><input class="lP" placeholder="Precio" style="min-width:90px">'; $('lpFilas').appendChild(d); };
+for (let i = 0; i < 4; i++) lpFila();
+$('lpMas').onclick = lpFila;
+$('lpOk').onclick = async () => { const F = [...document.querySelectorAll('#lpFilas .lp')].map(f => ({c: f.querySelector('.lC').value.trim(), m: f.querySelector('.lM').value.trim(), p: f.querySelector('.lP').value.trim()})).filter(x => x.c);
+  if (!F.length) { $('lpRes').textContent = 'Cargá al menos una casa.'; return; }
+  const n = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣'];
+  const m = `Hola! 👋 Para ganar tiempo, ya hicimos un llamado previo a las casas que venden ${$('lpQue').value.trim() || 'lo que estás buscando'}. Esto es lo que tienen:\n\n` + F.map((x, i) => `${n[i] || '▪️'} *${x.c}*${x.m ? ' · ' + x.m : ''}${x.p ? ' · ' + x.p : ''}`).join('\n') + `\n\n¿A cuál querés que vayamos primero? Cuando lleguemos te hacemos la videollamada y lo ves bien antes de comprar. 🛍️\n(Los precios son los que nos pasaron por teléfono: los confirmamos en el local.)\nShop Vamos de Compras · Pro Video JSRHG`;
+  try { await navigator.clipboard.writeText(m); $('lpRes').textContent = '✅ Mensaje copiado. Pegalo en el WhatsApp del cliente.'; } catch (e) { $('lpRes').innerHTML = '<textarea style="width:100%;min-height:160px">' + esc(m) + '</textarea>'; } };
 $('aEnvOk').onclick = () => post('envios', {envios: leeEnv().filter(e => e.ciudad && (e.detalle || e.precio))});
 [['tMan', '09:00', '11:00'], ['tMan2', '10:00', '12:00'], ['tTar', '17:00', '19:00']].forEach(([id, a, b]) => $(id).onclick = () => { $('aHora').value = a; $('aFin').value = b; });
 $('aNueva').onclick = () => { $('aId').value = ''; ['aLugar', 'aNota'].forEach(i => $(i).value = ''); };
