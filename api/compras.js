@@ -52,7 +52,7 @@ module.exports = async (req, res) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !/^\d{2}:\d{2}$/.test(hora)) return res.status(400).json({ error: 'Fecha u hora inválida.' });
       let s = x.id && d.salidas.find(y => y.id === x.id);
       if (!s) { s = { id: crypto.randomBytes(5).toString('hex'), anotados: [], creada: new Date().toISOString() }; d.salidas.push(s); }
-      Object.assign(s, { fecha, hora, fin: /^\d{2}:\d{2}$/.test(t(x.fin, 5)) ? t(x.fin, 5) : '', zona: t(x.zona, 60) || 'Peatonal San Martín', lugar: t(x.lugar, 120), nota: t(x.nota, 300), precio: Math.max(0, Number(x.precio) || 9900), extra: Math.max(0, Number(x.extra) || 7500), cupo: Math.max(1, Math.min(50, Number(x.cupo) || 20)), cerrada: !!x.cerrada });
+      Object.assign(s, { fecha, hora, fin: /^\d{2}:\d{2}$/.test(t(x.fin, 5)) ? t(x.fin, 5) : '', zona: t(x.zona, 60) || 'Peatonal San Martín', lugar: t(x.lugar, 120), nota: t(x.nota, 300), precio: Math.max(0, Number(x.precio) || 9900), extra: Math.max(0, Number(x.extra) || 7500), cupo: Math.max(1, Math.min(50, Number(x.cupo) || 12)), cerrada: !!x.cerrada });
       await guardar(d); return res.status(200).json({ ok: true, id: s.id });
     }
     if (q.accion === 'envios') { d.envios = (Array.isArray(b.envios) ? b.envios : []).slice(0, 120).map(x => ({ ciudad: t(x.ciudad, 60), medio: t(x.medio, 40), detalle: t(x.detalle, 200), precio: t(x.precio, 40) })).filter(x => x.ciudad && x.medio); await guardar(d); return res.status(200).json({ ok: true }); }
@@ -64,7 +64,7 @@ module.exports = async (req, res) => {
         const f = new Date(Date.parse(desde + 'T12:00:00Z') + i * 864e5), fecha = f.toISOString().slice(0, 10), dia = f.getUTCDay() || 7;
         for (const x of d.semana.filter(y => y.dia === dia)) {
           if (d.salidas.some(y => y.fecha === fecha && y.hora === x.hora && y.zona === x.zona)) continue;
-          d.salidas.push({ id: crypto.randomBytes(5).toString('hex'), anotados: [], creada: new Date().toISOString(), fecha, hora: x.hora, fin: x.fin, zona: x.zona, lugar: '', nota: '', precio: Math.max(0, Number(b.precio) || 9900), extra: Math.max(0, Number(b.extra) || 7500), cupo: Math.max(1, Math.min(50, Number(b.cupo) || 20)), cerrada: false }); n++;
+          d.salidas.push({ id: crypto.randomBytes(5).toString('hex'), anotados: [], creada: new Date().toISOString(), fecha, hora: x.hora, fin: x.fin, zona: x.zona, lugar: '', nota: '', precio: Math.max(0, Number(b.precio) || 9900), extra: Math.max(0, Number(b.extra) || 7500), cupo: Math.max(1, Math.min(50, Number(b.cupo) || 12)), cerrada: false }); n++;
         }
       }
       await guardar(d); return res.status(200).json({ ok: true, creadas: n });
