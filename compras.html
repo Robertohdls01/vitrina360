@@ -69,6 +69,9 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
     <div class="paso"><b>🚚</b>Te lo mandamos (Uber, moto o encomienda)</div>
   </div>
 
+  <h2>🗓️ Nuestra semana</h2>
+  <div class="card" id="semPub"></div>
+
   <h2>📅 Próximas salidas</h2>
   <div id="salidas"><div class="vacio">Cargando…</div></div>
 
@@ -122,6 +125,12 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
     <div class="fila" style="margin-top:12px"><button type="button" class="btn" id="aOk">💾 Guardar salida</button><button type="button" class="btn sec" id="aNueva">➕ Nueva</button></div>
     <div id="aMsg"></div>
     <div id="aLista" style="margin-top:14px"></div>
+    <h3 style="margin:18px 0 6px;color:#c0553a">🗓️ Semana tipo</h3>
+    <p style="margin:0 0 6px;font-size:14px;color:#7a6d66">Qué zona recorrés cada día. Se muestra en la página y con un botón creás todas las salidas de la semana de una.</p>
+    <div id="aSem"></div>
+    <div class="fila" style="margin-top:8px"><button type="button" class="btn sec" id="aSemMas">➕ Turno</button><button type="button" class="btn" id="aSemOk">💾 Guardar semana</button></div>
+    <div class="fila" style="margin-top:8px"><div><label>Crear salidas desde</label><input type="date" id="aGenDesde"></div><div style="display:flex;align-items:flex-end"><button type="button" class="btn" id="aGen" style="width:100%">📅 Crear las salidas de esa semana</button></div></div>
+
     <h3 style="margin:18px 0 6px;color:#c0553a">🚌 Envíos a otras ciudades</h3>
     <p style="margin:0 0 6px;font-size:14px;color:#7a6d66">Una fila por cada opción: por ejemplo, para Balcarce un micro de las 9 y otro de las 18, y Correo Argentino. Poné empresa, horario de salida y llegada, y precio aproximado. El cliente elige la que le conviene, y Flashy lo usa para responder.</p>
     <div id="aEnv"></div>
@@ -162,7 +171,10 @@ const ENV_BASE = [
  {ciudad: 'Miramar', medio: 'Correo Argentino', detalle: 'a domicilio, consultar demora', precio: ''}
 ];
 const MED = {'Micro (encomienda)': '🚌', 'Uber Moto': '🛵', 'Uber Auto': '🚗', 'Correo Argentino': '📮', 'Andreani': '📦', 'Mensajería': '📦', 'Tren': '🚆', 'Retiro en persona': '🙋'};
-const ZONAS = [['🚶', 'Peatonal San Martín'], ['🏬', 'Paseo Aldrey'], ['👗', 'Güemes'], ['🛍️', 'Centro · Rivadavia'], ['🏬', 'Los Gallegos Shopping'], ['⚓', 'Puerto'], ['🛒', 'Constitución'], ['📍', 'Otra zona']];
+const ZONAS = [['🚶', 'Peatonal San Martín'], ['🏬', 'Paseo Aldrey'], ['🏬', 'Los Gallegos Shopping'], ['⚓', 'Puerto'], ['👗', 'Güemes'], ['🧶', 'Juan B. Justo (buzos y sweaters)'], ['🛍️', 'Av. San Juan'], ['🛍️', 'Centro · Rivadavia'], ['🛒', 'Constitución'], ['📍', 'Otra zona']];
+const DIAS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+const SEM_BASE = [{dia: 1, hora: '09:00', fin: '12:00', zona: 'Peatonal San Martín'}, {dia: 2, hora: '09:00', fin: '12:00', zona: 'Paseo Aldrey'}, {dia: 3, hora: '09:00', fin: '12:00', zona: 'Los Gallegos Shopping'}, {dia: 4, hora: '09:00', fin: '12:00', zona: 'Puerto'}, {dia: 5, hora: '09:00', fin: '12:00', zona: 'Güemes'}, {dia: 2, hora: '17:00', fin: '19:00', zona: 'Juan B. Justo (buzos y sweaters)'}, {dia: 4, hora: '17:00', fin: '19:00', zona: 'Av. San Juan'}];
+let SEMANA = SEM_BASE;
 const ico = z => (ZONAS.find(x => x[1] === z) || ['📍'])[0];
 const pesos = v => '$' + Number(v || 0).toLocaleString('es-AR');
 const dia = f => new Date(f + 'T12:00:00');
@@ -172,7 +184,8 @@ const wa = txt => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(txt);
 
 let SAL = [];
 async function cargar(){
-  try{ const r = await fetch('/api/compras'); const j = await r.json(); SAL = j.salidas || []; ENVIOS = (j.envios && j.envios.length) ? j.envios : ENV_BASE; }catch(e){ SAL = []; }
+  try{ const r = await fetch('/api/compras'); const j = await r.json(); SAL = j.salidas || []; ENVIOS = (j.envios && j.envios.length) ? j.envios : ENV_BASE; SEMANA = (j.semana && j.semana.length) ? j.semana : SEM_BASE;
+  $('semPub').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(d => { const L = SEMANA.filter(x => x.dia === d).sort((a, b) => a.hora.localeCompare(b.hora)); return L.length ? `<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #f1e3d9"><b style="width:90px;color:#c0553a">${DIAS[d]}</b><div style="flex:1">${L.map(x => `${x.hora < '13:00' ? '☀️' : '🌇'} ${x.hora}${x.fin ? ' a ' + x.fin : ''} · ${ico(x.zona)} ${esc(x.zona)}`).join('<br>')}</div></div>` : ''; }).join(''); }catch(e){ SAL = []; }
   const CIUS = [...new Set(ENVIOS.map(e => e.ciudad))];
   $('envCiud').innerHTML = CIUS.length ? '<b>📍 Opciones por ciudad</b> (vos elegís la que más te conviene):' + CIUS.map(c => `<details style="margin:6px 0"><summary>🏙️ ${esc(c)}</summary>${ENVIOS.filter(e => e.ciudad === c).map(e => `<div style="padding:4px 0">${MED[e.medio] || '🚚'} <b>${esc(e.medio)}</b>${e.detalle ? ' · ' + esc(e.detalle) : ''}${e.precio ? ` · <span class="precio">${esc(e.precio)}</span>` : ''}</div>`).join('')}</details>`).join('') : '';
   $('salidas').innerHTML = SAL.length ? SAL.map(s => { const lleno = s.anotados >= s.cupo, pct = Math.min(100, Math.round(s.anotados / s.cupo * 100)), d = dia(s.fecha);
@@ -219,7 +232,7 @@ let KEY = '';
 async function panel(){
   KEY = localStorage.getItem('mundo-admin') || prompt('Clave de administrador') || ''; if(!KEY) return;
   const r = await fetch('/api/compras?admin=' + encodeURIComponent(KEY)); if(!r.ok){ alert('Clave incorrecta'); localStorage.removeItem('mundo-admin'); return; }
-  localStorage.setItem('mundo-admin', KEY); $('panel').classList.add('on'); const j = await r.json(); listaAdmin(j.salidas || []); pintaEnv(j.envios && j.envios.length ? j.envios : ENV_BASE);
+  localStorage.setItem('mundo-admin', KEY); $('panel').classList.add('on'); const j = await r.json(); listaAdmin(j.salidas || []); pintaSem(j.semana && j.semana.length ? j.semana : SEM_BASE); { const d = new Date(), k = (8 - (d.getDay() || 7)) % 7 || 7; d.setDate(d.getDate() + k); $('aGenDesde').value = d.toISOString().slice(0, 10); } pintaEnv(j.envios && j.envios.length ? j.envios : ENV_BASE);
   if(!$('aFecha').value){ const d = new Date(); d.setDate(d.getDate() + 1); $('aFecha').value = d.toISOString().slice(0, 10); }
 }
 function listaAdmin(L){
@@ -234,11 +247,16 @@ function listaAdmin(L){
 }
 async function post(acc, data, quieto){
   const r = await fetch('/api/compras?accion=' + acc, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.assign({admin: KEY}, data))}); const j = await r.json();
-  $('aMsg').innerHTML = r.ok ? (quieto ? '' : '<div class="ok">✅ Listo</div>') : `<div class="err">${esc(j.error || 'Error')}</div>`;
+  $('aMsg').innerHTML = r.ok ? (quieto ? '' : `<div class="ok">✅ Listo${j.creadas != null ? ': se crearon ' + j.creadas + ' salidas' : ''}</div>`) : `<div class="err">${esc(j.error || 'Error')}</div>`;
   if(r.ok){ const k = await fetch('/api/compras?admin=' + encodeURIComponent(KEY)); listaAdmin((await k.json()).salidas || []); cargar(); }
   return r.ok;
 }
 $('aOk').onclick = () => post('guardar', {salida: {id: $('aId').value || null, fecha: $('aFecha').value, hora: $('aHora').value, fin: $('aFin').value, zona: $('aZona').value, lugar: $('aLugar').value, nota: $('aNota').value, precio: $('aPrecio').value, extra: $('aExtra').value, cupo: $('aCupo').value}});
+const leeSem = () => [...document.querySelectorAll('#aSem .fila')].map(f => ({dia: +f.querySelector('.sD').value, hora: f.querySelector('.sH').value, fin: f.querySelector('.sF').value, zona: f.querySelector('.sZ').value}));
+function pintaSem(L){ $('aSem').innerHTML = L.slice().sort((a, b) => a.dia - b.dia || a.hora.localeCompare(b.hora)).map(x => `<div class="fila" style="margin:4px 0"><select class="sD" style="min-width:110px">${DIAS.slice(1).map((d, i) => `<option value="${i + 1}"${i + 1 === x.dia ? ' selected' : ''}>${d}</option>`).join('')}</select><input type="time" class="sH" value="${x.hora}" style="min-width:95px"><input type="time" class="sF" value="${x.fin || ''}" style="min-width:95px"><select class="sZ" style="min-width:170px;flex:2">${ZONAS.map(z => `<option${z[1] === x.zona ? ' selected' : ''}>${z[1]}</option>`).join('')}<option value=""${x.zona ? '' : ' selected'}>— quitar —</option></select></div>`).join(''); }
+$('aSemMas').onclick = () => { const L = leeSem(); L.push({dia: 6, hora: '09:00', fin: '12:00', zona: 'Peatonal San Martín'}); pintaSem(L); };
+$('aSemOk').onclick = () => post('semana', {semana: leeSem().filter(x => x.zona)});
+$('aGen').onclick = async () => { await post('semana', {semana: leeSem().filter(x => x.zona)}, true); await post('generar', {desde: $('aGenDesde').value, precio: $('aPrecio').value, extra: $('aExtra').value, cupo: $('aCupo').value}); };
 const leeEnv = () => [...document.querySelectorAll('#aEnv .fila')].map(f => ({ciudad: f.querySelector('.eC').value.trim(), medio: f.querySelector('.eM').value, detalle: f.querySelector('.eD').value.trim(), precio: f.querySelector('.eP').value.trim()}));
 function pintaEnv(L){ $('aEnv').innerHTML = L.map(e => `<div class="fila" style="margin:6px 0;padding-bottom:6px;border-bottom:1px dashed #eadfce"><input class="eC" value="${esc(e.ciudad)}" placeholder="Ciudad" style="min-width:110px"><select class="eM" style="min-width:140px">${Object.keys(MED).map(m => `<option${m === e.medio ? ' selected' : ''}>${m}</option>`).join('')}</select><input class="eD" value="${esc(e.detalle || '')}" placeholder="Ej: El Rápido, sale 18 h, llega 19:30, se retira en la terminal" style="min-width:220px;flex:3"><input class="eP" value="${esc(e.precio || '')}" placeholder="Precio aprox." style="min-width:100px"></div>`).join(''); }
 $('aEnvMas').onclick = () => { const L = leeEnv(); L.push({ciudad: (L[L.length - 1] || {}).ciudad || '', medio: 'Micro (encomienda)', detalle: '', precio: ''}); pintaEnv(L); };
@@ -260,7 +278,7 @@ async function preguntar(q){
   q = String(q || '').trim(); if(!q) return; $('fTx').value = ''; flDecir('🤔 …');
   const libres = SAL.filter(x => !x.cerrada).map(x => ({id: x.id, cuando: lindo(x.fecha, x.hora, x.fin), zona: x.zona, nota: x.nota || '', precio: x.precio, libres: Math.max(0, x.cupo - x.anotados)}));
   try{
-    const r = await fetch('/api/guia?accion=compras', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, salidas: libres, envios: ENVIOS, hist: HIST})}); const j = await r.json(); if(!r.ok) throw 0;
+    const r = await fetch('/api/guia?accion=compras', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, salidas: libres, envios: ENVIOS, semana: SEMANA, hist: HIST})}); const j = await r.json(); if(!r.ok) throw 0;
     HIST = HIST.concat([{role: 'user', content: q}, {role: 'assistant', content: j.texto}]).slice(-6);
     const s = SAL.find(x => x.id === j.salida), ops = [];
     if(s && j.accion === 'reservar') ops.push([`🙋 Sí, reservame (${s.zona})`, () => anotar(s, j.busca || q), true]);

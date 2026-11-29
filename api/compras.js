@@ -12,7 +12,7 @@ const { cuerpo } = require('./_comun');
 const BUCKET = 'pedidos', ARCH = 'compras/salidas.json';
 const base = () => String(process.env.SUPABASE_URL || '').replace(/\/+$/, '') + '/storage/v1';
 const head = extra => { const k = process.env.SUPABASE_SERVICE_KEY, h = Object.assign({ apikey: k }, extra || {}); if (String(k).startsWith('eyJ')) h.Authorization = 'Bearer ' + k; return h; };
-async function leer() { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; const o = j && Array.isArray(j.salidas) ? j : { salidas: [] }; if (!Array.isArray(o.envios)) o.envios = []; return o; }
+async function leer() { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; const o = j && Array.isArray(j.salidas) ? j : { salidas: [] }; if (!Array.isArray(o.envios)) o.envios = []; if (!Array.isArray(o.semana)) o.semana = []; return o; }
 async function guardar(o) { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { method: 'POST', headers: head({ 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'no-store' }), body: JSON.stringify(o) }); if (!r.ok) throw new Error('storage ' + r.status); }
 const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return a.length >= 12 && String(k || '') === a; };
 const t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
@@ -26,8 +26,8 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
       const d = await leer();
-      if (q.admin) { if (!esAdmin(q.admin)) return res.status(403).json({ error: 'Clave incorrecta.' }); return res.status(200).json({ salidas: d.salidas.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)), envios: d.envios }); }
-      return res.status(200).json({ envios: d.envios, salidas: d.salidas.filter(vigente).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)).map(publica) });
+      if (q.admin) { if (!esAdmin(q.admin)) return res.status(403).json({ error: 'Clave incorrecta.' }); return res.status(200).json({ salidas: d.salidas.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)), envios: d.envios, semana: d.semana }); }
+      return res.status(200).json({ envios: d.envios, semana: d.semana, salidas: d.salidas.filter(vigente).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)).map(publica) });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
     const b = cuerpo(req);
@@ -56,6 +56,19 @@ module.exports = async (req, res) => {
       await guardar(d); return res.status(200).json({ ok: true, id: s.id });
     }
     if (q.accion === 'envios') { d.envios = (Array.isArray(b.envios) ? b.envios : []).slice(0, 120).map(x => ({ ciudad: t(x.ciudad, 60), medio: t(x.medio, 40), detalle: t(x.detalle, 200), precio: t(x.precio, 40) })).filter(x => x.ciudad && x.medio); await guardar(d); return res.status(200).json({ ok: true }); }
+    if (q.accion === 'semana') { d.semana = (Array.isArray(b.semana) ? b.semana : []).slice(0, 30).map(x => ({ dia: Math.max(1, Math.min(7, Number(x.dia) || 1)), hora: /^\d{2}:\d{2}$/.test(x.hora) ? x.hora : '09:00', fin: /^\d{2}:\d{2}$/.test(x.fin) ? x.fin : '', zona: t(x.zona, 60) })).filter(x => x.zona); await guardar(d); return res.status(200).json({ ok: true }); }
+    if (q.accion === 'generar') { // crea las salidas de 7 días a partir de "desde" según la semana tipo
+      const desde = /^\d{4}-\d{2}-\d{2}$/.test(b.desde) ? b.desde : null; if (!desde) return res.status(400).json({ error: 'Fecha inválida.' });
+      let n = 0;
+      for (let i = 0; i < 7; i++) {
+        const f = new Date(Date.parse(desde + 'T12:00:00Z') + i * 864e5), fecha = f.toISOString().slice(0, 10), dia = f.getUTCDay() || 7;
+        for (const x of d.semana.filter(y => y.dia === dia)) {
+          if (d.salidas.some(y => y.fecha === fecha && y.hora === x.hora && y.zona === x.zona)) continue;
+          d.salidas.push({ id: crypto.randomBytes(5).toString('hex'), anotados: [], creada: new Date().toISOString(), fecha, hora: x.hora, fin: x.fin, zona: x.zona, lugar: '', nota: '', precio: Math.max(0, Number(b.precio) || 9900), extra: Math.max(0, Number(b.extra) || 7500), cupo: Math.max(1, Math.min(50, Number(b.cupo) || 20)), cerrada: false }); n++;
+        }
+      }
+      await guardar(d); return res.status(200).json({ ok: true, creadas: n });
+    }
     if (q.accion === 'borrar') { d.salidas = d.salidas.filter(y => y.id !== String(b.id || '')); await guardar(d); return res.status(200).json({ ok: true }); }
     if (q.accion === 'pago') {
       const s = d.salidas.find(y => y.id === String(b.id || '')), a = s && (s.anotados || []).find(z => z.wa === tel(b.wa));
