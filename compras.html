@@ -1,7 +1,7 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Shop Vamos de Compras · Salí de compras sin salir de tu casa</title>
 <meta name="description" content="Salidas de compras en vivo por Mar del Plata: recorremos varios locales por videollamada, elegís lo que te gusta y te lo mandamos. Pro Video JSRHG.">
-<meta name="theme-color" content="#fdf3ec">
+<meta name="theme-color" content="#fdf3ec"><link rel="manifest" href="/compras.webmanifest"><link rel="apple-touch-icon" href="/icons/compras-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="De Compras">
 <meta property="og:title" content="Shop Vamos de Compras 🛍️"><meta property="og:description" content="Salí de compras sin salir de tu casa: recorremos Mar del Plata en vivo por vos.">
 <style>
 *{box-sizing:border-box}html,body{margin:0}
@@ -39,6 +39,11 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
 .anot{font-size:14px;border-top:1px dashed #eadfce;padding:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.anot b{flex:1;min-width:140px}
 .fila{display:flex;gap:8px;flex-wrap:wrap}.fila>*{flex:1;min-width:120px}
 .fla{border:2px solid #fde0d3}
+#vivo{border:2px solid #e63946;background:#fff7f7}#vivo h3{margin:0 0 6px;color:#c0392b}
+.punto{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e63946;margin-right:6px;animation:lat 1.2s infinite}@keyframes lat{50%{opacity:.3}}
+.vmsg{font-size:15px;padding:5px 0;border-bottom:1px dashed #f3d6d6}.vmsg small{color:#9a8a8f;margin-right:6px}
+#vMapa{width:100%;height:200px;border:0;border-radius:14px;margin-top:8px}
+.app{display:inline-block;margin-top:14px;border:0;border-radius:999px;padding:12px 18px;font:800 15px system-ui;cursor:pointer;background:#2f6f62;color:#fff}.app[hidden]{display:none}
 .flrow{display:flex;gap:12px;align-items:flex-start}.fl{width:78px;height:78px;flex:none;position:relative}
 .globo{flex:1;background:#fdf3ec;border-radius:18px;padding:12px 14px;font-size:16px;line-height:1.45}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.chips button{border:1px solid #f1d6c8;background:#fff;color:#c0553a;border-radius:999px;padding:9px 13px;font:700 14px system-ui;cursor:pointer}
@@ -52,7 +57,10 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
     <h1>Shop Vamos de Compras</h1>
     <p class="lema">Salí de compras sin salir de tu casa</p>
     <p>Recorremos <b>varios locales de Mar del Plata en vivo</b> por videollamada. Vos mirás, preguntás y elegís lo que te gusta. Le pagás directo a la tienda y <b>te lo mandamos a tu casa</b>.</p>
+    <button type="button" class="app" id="bApp">📲 Descargar la app</button>
   </div>
+
+  <div class="card" id="vivo" hidden></div>
 
   <div class="card fla" id="flashy">
     <div class="flrow"><div class="fl" id="flC"></div><div class="globo" id="fGlobo">¡Hola! Soy <b>Flashy</b> 😊 ¿Qué tenés ganas de comprar, o qué zona te gustaría recorrer?</div></div>
@@ -234,7 +242,7 @@ $('mod').onclick = e => { if(e.target.id === 'mod') $('mod').hidden = true; };
 $('pOk').onclick = () => { const m = `Hola! Quiero una salida personalizada de Shop Vamos de Compras.\nZona: ${$('pZona').value}\nDía y hora: ${$('pDia').value || 'a coordinar'}\nBusco: ${$('pBusca').value || 'a coordinar'}\nSoy ${$('pNom').value || ''}`; window.open(wa(m), '_blank'); };
 
 // ---------------- panel de Roberto (/compras?admin) ----------------
-let KEY = '';
+let KEY = '', GEO = null;
 async function panel(){
   KEY = localStorage.getItem('mundo-admin') || prompt('Clave de administrador') || ''; if(!KEY) return;
   const r = await fetch('/api/compras?admin=' + encodeURIComponent(KEY)); if(!r.ok){ alert('Clave incorrecta'); localStorage.removeItem('mundo-admin'); return; }
@@ -244,10 +252,17 @@ async function panel(){
 function listaAdmin(L){
   $('aLista').innerHTML = L.length ? L.map(s => `<div class="card" style="background:#fff"><b>${ico(s.zona)} ${esc(s.zona)}</b> · ${esc(lindo(s.fecha, s.hora, s.fin))} · ${(s.anotados || []).length}/${s.cupo}${s.cerrada ? ' · 🔒 cerrada' : ''}
     <div class="fila" style="margin:8px 0"><button class="btn sec" data-ed="${s.id}">✏️ Editar</button><button class="btn sec" data-cp="${s.id}">📋 Copiar aviso</button><button class="btn sec" data-nu="${s.id}">📱 Copiar números</button><button class="btn sec" data-bo="${s.id}">🗑️ Borrar</button></div>
+    <div style="background:#fff7f7;border:1px dashed #e63946;border-radius:14px;padding:10px;margin:6px 0">${s.vivo && s.vivo.act ? '<b style="color:#c0392b"><span class="punto"></span>EN VIVO</b>' : '<b>🔴 Contar en vivo</b>'}<div class="fila" style="margin-top:6px"><input data-vm="${s.id}" placeholder="Ej: Entramos a una tienda de zapatillas"><button class="btn" data-vs="${s.id}">Enviar</button></div><div class="chips" style="margin-top:6px">${["🚗 Saliendo para la zona", "📍 Llegamos, arrancamos", "🛍️ Entramos a un local", "☕ Pausa de 5 minutos", "⏰ Quedan 30 minutos"].map(t => `<button type="button" data-vq="${s.id}">${t}</button>`).join("")}<button type="button" data-vg="${s.id}">📍 Compartir mi ubicación</button><button type="button" data-vf="${s.id}">✅ Terminar</button></div></div>
     ${(s.anotados || []).map(a => `<div class="anot"><b>${esc(a.nombre)}</b><span>${esc(a.ciudad || '')}</span><a href="https://wa.me/${a.wa}" target="_blank" rel="noopener">💬 ${a.wa}</a><select data-pg="${s.id}|${a.wa}" style="width:auto;padding:6px 8px;font-size:14px">${[[0, "⏳ Sin pagar"], [50, "💵 Pagó 50%"], [100, "✅ Pagó todo"]].map(([v, t]) => `<option value="${v}"${(a.pagado === true ? 100 : +a.pagado || 0) === v ? " selected" : ""}>${t}</option>`).join("")}</select>${a.envio ? `<div style="width:100%;color:#2f6f62">🚚 ${esc(a.envio)}</div>` : ''}${a.busca ? `<div style="width:100%;color:#7a6d66">🔎 ${esc(a.busca)}</div>` : ''}</div>`).join('') || '<small>Todavía no hay anotados.</small>'}</div>`).join('') : '<small>Todavía no cargaste salidas.</small>';
   $('aLista').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.ed); $('aId').value = s.id; $('aFecha').value = s.fecha; $('aHora').value = s.hora; $('aFin').value = s.fin || ''; $('aZona').value = s.zona; $('aLugar').value = s.lugar || ''; $('aNota').value = s.nota || ''; $('aPrecio').value = s.precio; $('aExtra').value = s.extra; $('aCupo').value = s.cupo; scrollTo({top: $('panel').offsetTop, behavior: 'smooth'}); });
   $('aLista').querySelectorAll('[data-bo]').forEach(b => b.onclick = async () => { if(!confirm('¿Borrar esta salida y sus anotados?')) return; await post('borrar', {id: b.dataset.bo}); });
   $('aLista').querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.cp); const t = `🛍️ *SHOP VAMOS DE COMPRAS*\n_Salí de compras sin salir de tu casa_\n\n📍 ${s.zona}${s.lugar ? ' (' + s.lugar + ')' : ''}\n📅 ${lindo(s.fecha, s.hora, s.fin)}\n${s.nota ? '✨ ' + s.nota + '\n' : ''}\nRecorremos varios locales en vivo por videollamada, elegís lo que te gusta, le pagás directo a la tienda y te lo mandamos 🚚\n\n💲 ${pesos(s.precio)} por persona · hora extra ${pesos(s.extra)}\n👥 Lugares: ${s.cupo}\n\n🙋 Anotate acá: ${location.origin}/compras\n\nPro Video JSRHG`; navigator.clipboard.writeText(t).then(() => alert('✅ Aviso copiado. Pegalo en WhatsApp o Facebook.')); });
+  $('aLista').querySelectorAll('[data-vs]').forEach(b => b.onclick = () => { const i = $('aLista').querySelector(`[data-vm="${b.dataset.vs}"]`); if(i.value.trim()){ post('vivo', {id: b.dataset.vs, msg: i.value.trim()}); i.value = ''; } });
+  $('aLista').querySelectorAll('[data-vq]').forEach(b => b.onclick = () => post('vivo', {id: b.dataset.vq, msg: b.textContent}));
+  $('aLista').querySelectorAll('[data-vf]').forEach(b => b.onclick = () => { if(GEO){ navigator.geolocation.clearWatch(GEO); GEO = null; } post('vivo', {id: b.dataset.vf, fin: true}); });
+  $('aLista').querySelectorAll('[data-vg]').forEach(b => b.onclick = () => { if(!navigator.geolocation){ alert('Este celular no comparte ubicación.'); return; } if(GEO) navigator.geolocation.clearWatch(GEO); let ult = 0; const id = b.dataset.vg;
+    GEO = navigator.geolocation.watchPosition(p => { if(Date.now() - ult < 30000) return; ult = Date.now(); post('vivo', {id, lat: p.coords.latitude, lng: p.coords.longitude}, true); }, () => alert('No pude tomar tu ubicación. Revisá el permiso del GPS.'), {enableHighAccuracy: true, maximumAge: 20000});
+    b.textContent = '📍 Compartiendo ubicación…'; });
   $('aLista').querySelectorAll('[data-nu]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.nu), A = (s.anotados || []), P = A.filter(a => a.pagado === true || +a.pagado >= 50), U = P.length ? P : A; navigator.clipboard.writeText(U.map(a => '+' + a.wa + ' ' + a.nombre).join('\n')).then(() => alert(`✅ Copié ${U.length} número${U.length === 1 ? '' : 's'}${P.length ? ' (los que ya pagaron la reserva)' : ''}. Agregalos al grupo de WhatsApp de la salida.`)); });
   $('aLista').querySelectorAll('[data-pg]').forEach(c => c.onchange = async () => { const [id, w] = c.dataset.pg.split('|'); await post('pago', {id, wa: w, pagado: +c.value}, true); });
 }
@@ -284,7 +299,7 @@ async function preguntar(q){
   q = String(q || '').trim(); if(!q) return; $('fTx').value = ''; flDecir('🤔 …');
   const libres = SAL.filter(x => !x.cerrada).map(x => ({id: x.id, cuando: lindo(x.fecha, x.hora, x.fin), zona: x.zona, nota: x.nota || '', precio: x.precio, libres: Math.max(0, x.cupo - x.anotados)}));
   try{
-    const r = await fetch('/api/guia?accion=compras', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, salidas: libres, envios: ENVIOS, semana: SEMANA, hist: HIST})}); const j = await r.json(); if(!r.ok) throw 0;
+    const r = await fetch('/api/guia?accion=compras', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, salidas: libres, envios: ENVIOS, semana: SEMANA, vivo: SAL.filter(s => s.vivo && s.vivo.act).map(s => ({zona: s.zona, msgs: (s.vivo.msgs || []).slice(-8).map(m => hhmm(m.ts) + ' ' + m.txt)})), hist: HIST})}); const j = await r.json(); if(!r.ok) throw 0;
     HIST = HIST.concat([{role: 'user', content: q}, {role: 'assistant', content: j.texto}]).slice(-6);
     const s = SAL.find(x => x.id === j.salida), ops = [];
     if(s && j.accion === 'reservar') ops.push([`🙋 Sí, reservame (${s.zona})`, () => anotar(s, j.busca || q), true]);
@@ -309,7 +324,37 @@ $('fMic').onclick = () => {
   rec.onerror = () => {}; rec.start(); $('fMic').classList.add('on'); flDecir('Te escucho… 👂', []);
 };
 
-cargar().then(saludo);
+// ---------------- EN VIVO: por dónde va la salida ----------------
+const VISTOS = new Set(JSON.parse(sessionStorage.getItem('vivo-vistos') || '[]'));
+const hhmm = ts => new Date(ts).toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit'});
+function pintaVivo(){
+  const V = SAL.filter(s => s.vivo && s.vivo.act);
+  if(!V.length){ $('vivo').hidden = true; return; }
+  const s = V[0], v = s.vivo, M = (v.msgs || []).slice().reverse();
+  $('vivo').hidden = false;
+  $('vivo').innerHTML = `<h3><span class="punto"></span>EN VIVO AHORA · ${ico(s.zona)} ${esc(s.zona)}</h3><div style="font-size:14px;color:#7a6d66;margin-bottom:6px">${esc(lindo(s.fecha, s.hora, s.fin))}</div>
+    ${M.slice(0, 6).map(m => `<div class="vmsg"><small>${hhmm(m.ts)}</small>${esc(m.txt)}</div>`).join('') || '<div class="vmsg">Arrancando…</div>'}
+    ${v.lat != null ? `<iframe id="vMapa" loading="lazy" title="Por dónde vamos" src="https://www.openstreetmap.org/export/embed.html?bbox=${v.lng - .004},${v.lat - .003},${v.lng + .004},${v.lat + .003}&layer=mapnik&marker=${v.lat},${v.lng}"></iframe><div style="font-size:13px;color:#7a6d66;margin-top:4px">📍 Ubicación aproximada${v.pos ? ' · ' + hhmm(v.pos) : ''} · <a href="https://www.google.com/maps?q=${v.lat},${v.lng}" target="_blank" rel="noopener">Abrir en Google Maps</a></div>` : ''}
+    ${V.length > 1 ? `<div style="font-size:13px;margin-top:6px">También en vivo: ${V.slice(1).map(x => esc(x.zona)).join(', ')}</div>` : ''}`;
+  const nuevo = (v.msgs || []).filter(m => !VISTOS.has(s.id + m.ts));
+  if(nuevo.length){ nuevo.forEach(m => VISTOS.add(s.id + m.ts)); sessionStorage.setItem('vivo-vistos', JSON.stringify([...VISTOS].slice(-200)));
+    const u = nuevo[nuevo.length - 1]; flDecir(`🔴 <b>En vivo (${esc(s.zona)}):</b> ${esc(u.txt)}<br><small>¿Querés saber algo? Preguntame 👇</small>`, [['📍 ¿Por dónde van?', () => preguntar('¿Por dónde van ahora?'), true], ['📅 Ver salidas', () => $('salidas').scrollIntoView({behavior: 'smooth'})]]); }
+}
+async function refrescarVivo(){ try{ const r = await fetch('/api/compras'); const j = await r.json(); SAL = j.salidas || SAL; pintaVivo(); }catch(e){} setTimeout(refrescarVivo, SAL.some(s => s.vivo && s.vivo.act) ? 20000 : 60000); }
+
+// ---------------- descargar como app ----------------
+let BIP = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); BIP = e; });
+const enApp = () => /WhatsApp|FBAN|FBAV|Instagram|Line\/|TikTok|; wv\)/i.test(navigator.userAgent), esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+$('bApp').onclick = async () => {
+  if(BIP){ BIP.prompt(); try{ await BIP.userChoice; }catch(e){} BIP = null; return; }
+  if(enApp()) alert(esIOS() ? 'Estás adentro de otra app. Tocá Compartir → "Abrir en Safari", y ahí tocá de nuevo "Descargar la app".' : 'Estás adentro de otra app (por ejemplo WhatsApp). Tocá los tres puntitos ⋮ → "Abrir en Chrome", y ahí tocá de nuevo "Descargar la app".');
+  else if(esIOS()) alert('En iPhone: tocá el botón Compartir ⬆️ de Safari y elegí "Agregar a inicio".');
+  else alert('Tocá los tres puntitos ⋮ arriba a la derecha y elegí "Instalar app" o "Agregar a pantalla principal".');
+};
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if(matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('bApp').hidden = true;
+
+cargar().then(() => { saludo(); pintaVivo(); setTimeout(refrescarVivo, 20000); });
 if(new URLSearchParams(location.search).has('admin')) panel();
 </script>
 </body></html>

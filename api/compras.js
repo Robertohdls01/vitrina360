@@ -4,6 +4,7 @@
 //   GET  /api/compras?admin=CLAVE                       → todo, con los anotados (panel de Roberto)
 //   POST /api/compras?accion=guardar {admin, salida}    → crea o cambia una salida
 //   POST /api/compras?accion=envios  {admin, envios:[{ciudad, medio, detalle, precio}]}  → opciones de envío por ciudad (micro con horario, correo, Uber…)
+//   POST /api/compras?accion=vivo    {admin, id, msg?, lat?, lng?, fin?}  → salida en vivo: avisos y ubicación aproximada
 //   POST /api/compras?accion=borrar  {admin, id}
 //   POST /api/compras?accion=pago    {admin, id, wa, pagado}  → pagado: 0, 50 o 100 (%)
 const crypto = require('crypto');
@@ -18,7 +19,7 @@ const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return
 const t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
 const tel = s => String(s || '').replace(/\D/g, '').slice(0, 15);
 const vigente = s => Date.parse(s.fecha + 'T' + (s.hora || '23:59') + ':00-03:00') + 3 * 3600e3 > Date.now();
-const publica = s => ({ id: s.id, fecha: s.fecha, hora: s.hora, fin: s.fin || '', zona: s.zona, lugar: s.lugar, nota: s.nota, precio: s.precio, extra: s.extra, cupo: s.cupo, anotados: (s.anotados || []).length, cerrada: !!s.cerrada });
+const publica = s => ({ id: s.id, fecha: s.fecha, hora: s.hora, fin: s.fin || '', zona: s.zona, lugar: s.lugar, nota: s.nota, precio: s.precio, extra: s.extra, cupo: s.cupo, anotados: (s.anotados || []).length, cerrada: !!s.cerrada, vivo: s.vivo && s.vivo.act ? { act: true, lat: s.vivo.lat != null ? Math.round(s.vivo.lat * 2000) / 2000 : null, lng: s.vivo.lng != null ? Math.round(s.vivo.lng * 2000) / 2000 : null, pos: s.vivo.pos || null, msgs: (s.vivo.msgs || []).slice(-15) } : null });
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -68,6 +69,17 @@ module.exports = async (req, res) => {
         }
       }
       await guardar(d); return res.status(200).json({ ok: true, creadas: n });
+    }
+    if (q.accion === 'vivo') { // Roberto cuenta en vivo por dónde va la salida (mensajes y ubicación aproximada)
+      const s = d.salidas.find(y => y.id === String(b.id || '')); if (!s) return res.status(404).json({ error: 'No encontré la salida.' });
+      s.vivo = s.vivo || { act: false, msgs: [] };
+      if (b.fin) { s.vivo.act = false; s.vivo.msgs.push({ ts: Date.now(), txt: t(b.msg, 200) || '✅ Terminamos la salida. ¡Gracias!' }); }
+      else {
+        s.vivo.act = true;
+        if (b.msg) s.vivo.msgs.push({ ts: Date.now(), txt: t(b.msg, 200) });
+        const la = Number(b.lat), ln = Number(b.lng); if (isFinite(la) && isFinite(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180 && b.lat != null) { s.vivo.lat = la; s.vivo.lng = ln; s.vivo.pos = Date.now(); }
+      }
+      s.vivo.msgs = s.vivo.msgs.slice(-30); await guardar(d); return res.status(200).json({ ok: true });
     }
     if (q.accion === 'borrar') { d.salidas = d.salidas.filter(y => y.id !== String(b.id || '')); await guardar(d); return res.status(200).json({ ok: true }); }
     if (q.accion === 'pago') {
