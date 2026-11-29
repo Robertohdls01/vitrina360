@@ -18,7 +18,7 @@ const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return
 const t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
 const tel = s => String(s || '').replace(/\D/g, '').slice(0, 15);
 const vigente = s => Date.parse(s.fecha + 'T' + (s.hora || '23:59') + ':00-03:00') + 3 * 3600e3 > Date.now();
-const publica = s => ({ id: s.id, fecha: s.fecha, hora: s.hora, zona: s.zona, lugar: s.lugar, nota: s.nota, precio: s.precio, extra: s.extra, cupo: s.cupo, anotados: (s.anotados || []).length, cerrada: !!s.cerrada });
+const publica = s => ({ id: s.id, fecha: s.fecha, hora: s.hora, fin: s.fin || '', zona: s.zona, lugar: s.lugar, nota: s.nota, precio: s.precio, extra: s.extra, cupo: s.cupo, anotados: (s.anotados || []).length, cerrada: !!s.cerrada });
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -52,7 +52,7 @@ module.exports = async (req, res) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !/^\d{2}:\d{2}$/.test(hora)) return res.status(400).json({ error: 'Fecha u hora inválida.' });
       let s = x.id && d.salidas.find(y => y.id === x.id);
       if (!s) { s = { id: crypto.randomBytes(5).toString('hex'), anotados: [], creada: new Date().toISOString() }; d.salidas.push(s); }
-      Object.assign(s, { fecha, hora, zona: t(x.zona, 60) || 'Peatonal San Martín', lugar: t(x.lugar, 120), nota: t(x.nota, 300), precio: Math.max(0, Number(x.precio) || 9900), extra: Math.max(0, Number(x.extra) || 7500), cupo: Math.max(1, Math.min(50, Number(x.cupo) || 20)), cerrada: !!x.cerrada });
+      Object.assign(s, { fecha, hora, fin: /^\d{2}:\d{2}$/.test(t(x.fin, 5)) ? t(x.fin, 5) : '', zona: t(x.zona, 60) || 'Peatonal San Martín', lugar: t(x.lugar, 120), nota: t(x.nota, 300), precio: Math.max(0, Number(x.precio) || 9900), extra: Math.max(0, Number(x.extra) || 7500), cupo: Math.max(1, Math.min(50, Number(x.cupo) || 20)), cerrada: !!x.cerrada });
       await guardar(d); return res.status(200).json({ ok: true, id: s.id });
     }
     if (q.accion === 'envios') { d.envios = (Array.isArray(b.envios) ? b.envios : []).slice(0, 120).map(x => ({ ciudad: t(x.ciudad, 60), medio: t(x.medio, 40), detalle: t(x.detalle, 200), precio: t(x.precio, 40) })).filter(x => x.ciudad && x.medio); await guardar(d); return res.status(200).json({ ok: true }); }

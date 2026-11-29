@@ -62,7 +62,7 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
 
   <h2>¿Cómo funciona?</h2>
   <div class="pasos">
-    <div class="paso"><b>📅</b>Elegís una salida y te anotás</div>
+    <div class="paso"><b>📅</b>Elegís una salida (de mañana de 9 a 12, o a la tardecita de 17 a 19) y te anotás</div>
     <div class="paso"><b>💬</b>Pagás tu lugar y te sumamos al grupo de WhatsApp</div>
     <div class="paso"><b>📱</b>Videollamada en vivo: recorremos los locales</div>
     <div class="paso"><b>💳</b>Lo que te gusta lo pagás directo a la tienda</div>
@@ -85,7 +85,7 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
   <h2>🚚 ¿Cómo te llega?</h2>
   <div class="card">
     <p style="margin:0 0 8px"><b>🛵 En Mar del Plata (y Batán):</b> por <b>Uber Moto o Uber Auto</b>, el mismo día, al terminar la salida.</p>
-    <p style="margin:0 0 8px"><b>🚌 A otras ciudades:</b> por <b>encomienda en micro</b> desde la Terminal de Ómnibus de Mar del Plata (Av. San Juan 1521). La despachamos al terminar las compras o al día siguiente, y la retirás en la terminal de tu ciudad. Te avisamos en qué empresa y a qué hora llega.</p>
+    <p style="margin:0 0 8px"><b>🚌 A otras ciudades:</b> por <b>encomienda en micro</b> desde la Terminal de Ómnibus de Mar del Plata (Av. San Juan 1521). Las salidas de la mañana se despachan ese mismo día; las de la tarde, ese día si llegamos o a la mañana siguiente (los domingos y feriados las oficinas están cerradas: sale el lunes). La retirás en la terminal de tu ciudad. Te avisamos en qué empresa y a qué hora llega.</p>
     <p style="margin:0 0 8px"><b>📦 A domicilio en otra ciudad:</b> por correo o mensajería (Andreani, Correo Argentino u otra).</p>
     <p style="margin:0;font-size:14px;color:#7a6d66">El envío lo paga quien recibe, según la distancia y el tamaño. Te pasamos el precio antes de mandarlo.</p>
     <div id="envCiud" style="margin-top:10px;font-size:14.5px"></div>
@@ -112,7 +112,8 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
 
   <div class="card adm" id="panel">
     <h2 style="margin-top:0">🔐 Panel de salidas</h2>
-    <div class="fila"><div><label>Fecha</label><input type="date" id="aFecha"></div><div><label>Hora</label><input type="time" id="aHora" value="16:00"></div></div>
+    <div class="fila"><div><label>Fecha</label><input type="date" id="aFecha"></div><div><label>Desde</label><input type="time" id="aHora" value="09:00"></div><div><label>Hasta</label><input type="time" id="aFin" value="11:00"></div></div>
+    <div class="fila" style="margin-top:6px"><button type="button" class="btn sec" id="tMan">☀️ Mañana 9 a 11</button><button type="button" class="btn sec" id="tMan2">☀️ Mañana 10 a 12</button><button type="button" class="btn sec" id="tTar">🌇 Tarde 17 a 19</button></div>
     <label>Zona</label><select id="aZona"></select>
     <label>Punto de encuentro / detalle</label><input id="aLugar" placeholder="Ej: arrancamos en San Martín y Mitre">
     <label>Nota para la gente</label><input id="aNota" placeholder="Ej: ropa, calzado y regalos de fin de año">
@@ -165,7 +166,7 @@ const ZONAS = [['🚶', 'Peatonal San Martín'], ['🏬', 'Paseo Aldrey'], ['�
 const ico = z => (ZONAS.find(x => x[1] === z) || ['📍'])[0];
 const pesos = v => '$' + Number(v || 0).toLocaleString('es-AR');
 const dia = f => new Date(f + 'T12:00:00');
-const lindo = (f, h) => { const s = dia(f).toLocaleDateString('es-AR', {weekday: 'long', day: 'numeric', month: 'long'}); return s.charAt(0).toUpperCase() + s.slice(1) + ' · ' + h + ' h'; };
+const lindo = (f, h, fin) => { const s = dia(f).toLocaleDateString('es-AR', {weekday: 'long', day: 'numeric', month: 'long'}); return s.charAt(0).toUpperCase() + s.slice(1) + ' · ' + (fin ? 'de ' + h + ' a ' + fin : h) + ' h'; };
 const wa = txt => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(txt);
 ['pZona', 'aZona'].forEach(id => $(id).innerHTML = ZONAS.map(z => `<option>${z[1]}</option>`).join(''));
 
@@ -176,7 +177,7 @@ async function cargar(){
   $('envCiud').innerHTML = CIUS.length ? '<b>📍 Opciones por ciudad</b> (vos elegís la que más te conviene):' + CIUS.map(c => `<details style="margin:6px 0"><summary>🏙️ ${esc(c)}</summary>${ENVIOS.filter(e => e.ciudad === c).map(e => `<div style="padding:4px 0">${MED[e.medio] || '🚚'} <b>${esc(e.medio)}</b>${e.detalle ? ' · ' + esc(e.detalle) : ''}${e.precio ? ` · <span class="precio">${esc(e.precio)}</span>` : ''}</div>`).join('')}</details>`).join('') : '';
   $('salidas').innerHTML = SAL.length ? SAL.map(s => { const lleno = s.anotados >= s.cupo, pct = Math.min(100, Math.round(s.anotados / s.cupo * 100)), d = dia(s.fecha);
     return `<div class="card sal"><div class="fecha"><div class="d">${d.getDate()}</div><div class="m">${d.toLocaleDateString('es-AR', {month: 'short'})}</div><div class="h">${esc(s.hora)}</div></div>
-      <div style="flex:1;min-width:0"><h3>${ico(s.zona)} ${esc(s.zona)}</h3><div class="lug">${esc(lindo(s.fecha, s.hora))}${s.lugar ? ' · ' + esc(s.lugar) : ''}</div>${s.nota ? `<div class="nota">${esc(s.nota)}</div>` : ''}
+      <div style="flex:1;min-width:0"><h3>${ico(s.zona)} ${esc(s.zona)}</h3><div class="lug">${esc(lindo(s.fecha, s.hora, s.fin))}${s.lugar ? ' · ' + esc(s.lugar) : ''}</div>${s.nota ? `<div class="nota">${esc(s.nota)}</div>` : ''}
       <div class="barra"><i style="width:${pct}%"></i></div><div style="font-size:13px;color:#7a6d66">${s.anotados} de ${s.cupo} lugares ocupados</div>
       <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap"><span class="precio">${pesos(s.precio)} por persona</span><small style="color:#7a6d66">hora extra ${pesos(s.extra)}</small>
       <button type="button" class="btn" style="margin-left:auto" data-s="${s.id}" ${lleno || s.cerrada ? 'disabled' : ''}>${lleno ? '¡Completo!' : s.cerrada ? 'Cerrada' : '🙋 Anotarme'}</button></div></div></div>`; }).join('')
@@ -184,7 +185,7 @@ async function cargar(){
 }
 $('salidas').onclick = e => { const b = e.target.closest('[data-s]'); if(b) anotar(SAL.find(s => s.id === b.dataset.s)); };
 function anotar(s, busca){
-  $('modBox').innerHTML = `<button class="x" onclick="$('mod').hidden=true">×</button><h2 style="margin:0 0 4px">🙋 Anotarme</h2><p style="margin:0;color:#5a4f4a"><b>${ico(s.zona)} ${esc(s.zona)}</b><br>${esc(lindo(s.fecha, s.hora))}</p>
+  $('modBox').innerHTML = `<button class="x" onclick="$('mod').hidden=true">×</button><h2 style="margin:0 0 4px">🙋 Anotarme</h2><p style="margin:0;color:#5a4f4a"><b>${ico(s.zona)} ${esc(s.zona)}</b><br>${esc(lindo(s.fecha, s.hora, s.fin))}</p>
     <label for="mNom">Tu nombre</label><input id="mNom" maxlength="60">
     <label for="mWa">Tu WhatsApp (con código de área)</label><input id="mWa" inputmode="tel" placeholder="Ej: 223 555 1234">
     <label for="mCiu">¿Desde qué ciudad?</label><input id="mCiu" placeholder="Mar del Plata, Balcarce, Miramar…">
@@ -204,9 +205,9 @@ function anotar(s, busca){
     if(w.length < 8){ $('mRes').innerHTML = '<div class="err">Escribí tu WhatsApp con código de área.</div>'; return; }
     $('mOk').disabled = true;
     try{ const r = await fetch('/api/compras?accion=anotar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({salida: s.id, nombre, wa: w.length <= 10 ? '549' + w : w, ciudad: $('mCiu').value, busca: $('mBus').value, envio: $('mEnv').value})}); const j = await r.json(); if(!r.ok) throw new Error(j.error || 'No se pudo anotar');
-      const msg = `Hola! Me anoté en Shop Vamos de Compras: ${s.zona}, ${lindo(s.fecha, s.hora)}. Soy ${nombre}${$('mCiu').value ? ' de ' + $('mCiu').value : ''}. Envío: ${$('mEnv').value.replace(/^\S+\s/, '')}. ¿Cómo pago la salida?`;
+      const msg = `Hola! Me anoté en Shop Vamos de Compras: ${s.zona}, ${lindo(s.fecha, s.hora, s.fin)}. Soy ${nombre}${$('mCiu').value ? ' de ' + $('mCiu').value : ''}. Envío: ${$('mEnv').value.replace(/^\S+\s/, '')}. ¿Cómo pago la salida?`;
       $('mRes').innerHTML = `<div class="ok">🎉 <b>¡Listo, ${esc(nombre)}! ${j.ya ? 'Ya estabas anotado/a.' : 'Tenés tu lugar reservado.'}</b><br>Para confirmarlo, escribinos por WhatsApp y te pasamos cómo pagar la salida. Con el pago hecho, <b>media hora antes de salir te agregamos al grupo de WhatsApp de la salida</b>, y cuando llegamos al lugar arrancamos la videollamada todos juntos.</div><a class="btn wa" style="width:100%;margin-top:10px" href="${wa(msg)}" target="_blank" rel="noopener">💬 Confirmar por WhatsApp</a>`;
-      cargar(); flDecir(`🎉 ¡Listo, ${esc(nombre)}! Te reservé un lugar para <b>${esc(s.zona)}</b>, ${esc(lindo(s.fecha, s.hora))}. Tocá <b>Confirmar por WhatsApp</b> para pagar tu lugar; media hora antes te sumamos al grupo de WhatsApp de la salida. ¿Querés que te siga ayudando?`, [['📅 Ver otras salidas', () => $('salidas').scrollIntoView({behavior: 'smooth'})]]);
+      cargar(); flDecir(`🎉 ¡Listo, ${esc(nombre)}! Te reservé un lugar para <b>${esc(s.zona)}</b>, ${esc(lindo(s.fecha, s.hora, s.fin))}. Tocá <b>Confirmar por WhatsApp</b> para pagar tu lugar; media hora antes te sumamos al grupo de WhatsApp de la salida. ¿Querés que te siga ayudando?`, [['📅 Ver otras salidas', () => $('salidas').scrollIntoView({behavior: 'smooth'})]]);
     }catch(e){ $('mRes').innerHTML = `<div class="err">😕 ${esc(e.message)}</div>`; $('mOk').disabled = false; }
   };
 }
@@ -222,12 +223,12 @@ async function panel(){
   if(!$('aFecha').value){ const d = new Date(); d.setDate(d.getDate() + 1); $('aFecha').value = d.toISOString().slice(0, 10); }
 }
 function listaAdmin(L){
-  $('aLista').innerHTML = L.length ? L.map(s => `<div class="card" style="background:#fff"><b>${ico(s.zona)} ${esc(s.zona)}</b> · ${esc(lindo(s.fecha, s.hora))} · ${(s.anotados || []).length}/${s.cupo}${s.cerrada ? ' · 🔒 cerrada' : ''}
+  $('aLista').innerHTML = L.length ? L.map(s => `<div class="card" style="background:#fff"><b>${ico(s.zona)} ${esc(s.zona)}</b> · ${esc(lindo(s.fecha, s.hora, s.fin))} · ${(s.anotados || []).length}/${s.cupo}${s.cerrada ? ' · 🔒 cerrada' : ''}
     <div class="fila" style="margin:8px 0"><button class="btn sec" data-ed="${s.id}">✏️ Editar</button><button class="btn sec" data-cp="${s.id}">📋 Copiar aviso</button><button class="btn sec" data-nu="${s.id}">📱 Copiar números</button><button class="btn sec" data-bo="${s.id}">🗑️ Borrar</button></div>
     ${(s.anotados || []).map(a => `<div class="anot"><b>${esc(a.nombre)}</b><span>${esc(a.ciudad || '')}</span><a href="https://wa.me/${a.wa}" target="_blank" rel="noopener">💬 ${a.wa}</a><label style="margin:0;font-weight:600"><input type="checkbox" style="width:auto" data-pg="${s.id}|${a.wa}" ${a.pagado ? 'checked' : ''}> pagó</label>${a.envio ? `<div style="width:100%;color:#2f6f62">🚚 ${esc(a.envio)}</div>` : ''}${a.busca ? `<div style="width:100%;color:#7a6d66">🔎 ${esc(a.busca)}</div>` : ''}</div>`).join('') || '<small>Todavía no hay anotados.</small>'}</div>`).join('') : '<small>Todavía no cargaste salidas.</small>';
-  $('aLista').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.ed); $('aId').value = s.id; $('aFecha').value = s.fecha; $('aHora').value = s.hora; $('aZona').value = s.zona; $('aLugar').value = s.lugar || ''; $('aNota').value = s.nota || ''; $('aPrecio').value = s.precio; $('aExtra').value = s.extra; $('aCupo').value = s.cupo; scrollTo({top: $('panel').offsetTop, behavior: 'smooth'}); });
+  $('aLista').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.ed); $('aId').value = s.id; $('aFecha').value = s.fecha; $('aHora').value = s.hora; $('aFin').value = s.fin || ''; $('aZona').value = s.zona; $('aLugar').value = s.lugar || ''; $('aNota').value = s.nota || ''; $('aPrecio').value = s.precio; $('aExtra').value = s.extra; $('aCupo').value = s.cupo; scrollTo({top: $('panel').offsetTop, behavior: 'smooth'}); });
   $('aLista').querySelectorAll('[data-bo]').forEach(b => b.onclick = async () => { if(!confirm('¿Borrar esta salida y sus anotados?')) return; await post('borrar', {id: b.dataset.bo}); });
-  $('aLista').querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.cp); const t = `🛍️ *SHOP VAMOS DE COMPRAS*\n_Salí de compras sin salir de tu casa_\n\n📍 ${s.zona}${s.lugar ? ' (' + s.lugar + ')' : ''}\n📅 ${lindo(s.fecha, s.hora)}\n${s.nota ? '✨ ' + s.nota + '\n' : ''}\nRecorremos varios locales en vivo por videollamada, elegís lo que te gusta, le pagás directo a la tienda y te lo mandamos 🚚\n\n💲 ${pesos(s.precio)} por persona · hora extra ${pesos(s.extra)}\n👥 Lugares: ${s.cupo}\n\n🙋 Anotate acá: ${location.origin}/compras\n\nPro Video JSRHG`; navigator.clipboard.writeText(t).then(() => alert('✅ Aviso copiado. Pegalo en WhatsApp o Facebook.')); });
+  $('aLista').querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.cp); const t = `🛍️ *SHOP VAMOS DE COMPRAS*\n_Salí de compras sin salir de tu casa_\n\n📍 ${s.zona}${s.lugar ? ' (' + s.lugar + ')' : ''}\n📅 ${lindo(s.fecha, s.hora, s.fin)}\n${s.nota ? '✨ ' + s.nota + '\n' : ''}\nRecorremos varios locales en vivo por videollamada, elegís lo que te gusta, le pagás directo a la tienda y te lo mandamos 🚚\n\n💲 ${pesos(s.precio)} por persona · hora extra ${pesos(s.extra)}\n👥 Lugares: ${s.cupo}\n\n🙋 Anotate acá: ${location.origin}/compras\n\nPro Video JSRHG`; navigator.clipboard.writeText(t).then(() => alert('✅ Aviso copiado. Pegalo en WhatsApp o Facebook.')); });
   $('aLista').querySelectorAll('[data-nu]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.nu), A = (s.anotados || []), P = A.filter(a => a.pagado), U = P.length ? P : A; navigator.clipboard.writeText(U.map(a => '+' + a.wa + ' ' + a.nombre).join('\n')).then(() => alert(`✅ Copié ${U.length} número${U.length === 1 ? '' : 's'}${P.length ? ' (los que ya pagaron)' : ''}. Agregalos al grupo de WhatsApp de la salida.`)); });
   $('aLista').querySelectorAll('[data-pg]').forEach(c => c.onchange = async () => { const [id, w] = c.dataset.pg.split('|'); await post('pago', {id, wa: w, pagado: c.checked}, true); });
 }
@@ -237,11 +238,12 @@ async function post(acc, data, quieto){
   if(r.ok){ const k = await fetch('/api/compras?admin=' + encodeURIComponent(KEY)); listaAdmin((await k.json()).salidas || []); cargar(); }
   return r.ok;
 }
-$('aOk').onclick = () => post('guardar', {salida: {id: $('aId').value || null, fecha: $('aFecha').value, hora: $('aHora').value, zona: $('aZona').value, lugar: $('aLugar').value, nota: $('aNota').value, precio: $('aPrecio').value, extra: $('aExtra').value, cupo: $('aCupo').value}});
+$('aOk').onclick = () => post('guardar', {salida: {id: $('aId').value || null, fecha: $('aFecha').value, hora: $('aHora').value, fin: $('aFin').value, zona: $('aZona').value, lugar: $('aLugar').value, nota: $('aNota').value, precio: $('aPrecio').value, extra: $('aExtra').value, cupo: $('aCupo').value}});
 const leeEnv = () => [...document.querySelectorAll('#aEnv .fila')].map(f => ({ciudad: f.querySelector('.eC').value.trim(), medio: f.querySelector('.eM').value, detalle: f.querySelector('.eD').value.trim(), precio: f.querySelector('.eP').value.trim()}));
 function pintaEnv(L){ $('aEnv').innerHTML = L.map(e => `<div class="fila" style="margin:6px 0;padding-bottom:6px;border-bottom:1px dashed #eadfce"><input class="eC" value="${esc(e.ciudad)}" placeholder="Ciudad" style="min-width:110px"><select class="eM" style="min-width:140px">${Object.keys(MED).map(m => `<option${m === e.medio ? ' selected' : ''}>${m}</option>`).join('')}</select><input class="eD" value="${esc(e.detalle || '')}" placeholder="Ej: El Rápido, sale 18 h, llega 19:30, se retira en la terminal" style="min-width:220px;flex:3"><input class="eP" value="${esc(e.precio || '')}" placeholder="Precio aprox." style="min-width:100px"></div>`).join(''); }
 $('aEnvMas').onclick = () => { const L = leeEnv(); L.push({ciudad: (L[L.length - 1] || {}).ciudad || '', medio: 'Micro (encomienda)', detalle: '', precio: ''}); pintaEnv(L); };
 $('aEnvOk').onclick = () => post('envios', {envios: leeEnv().filter(e => e.ciudad && (e.detalle || e.precio))});
+[['tMan', '09:00', '11:00'], ['tMan2', '10:00', '12:00'], ['tTar', '17:00', '19:00']].forEach(([id, a, b]) => $(id).onclick = () => { $('aHora').value = a; $('aFin').value = b; });
 $('aNueva').onclick = () => { $('aId').value = ''; ['aLugar', 'aNota'].forEach(i => $(i).value = ''); };
 
 // ---------------- Flashy te recibe ----------------
@@ -251,12 +253,12 @@ function leer(t){ if(!HABLA || !('speechSynthesis' in window)) return; speechSyn
 function flDecir(html, ops){ $('fGlobo').innerHTML = html; leer(html); $('fChips').innerHTML = ''; (ops || []).forEach(([tx, fn, pri]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = tx; if(pri) b.className = 'pri'; b.onclick = () => { HABLA = true; fn(); }; $('fChips').appendChild(b); }); }
 function saludo(){
   const prox = SAL.filter(x => !x.cerrada && x.anotados < x.cupo).slice(0, 3);
-  flDecir('¡Hola! Soy <b>Flashy</b> 😊 ¿Qué tenés ganas de comprar, o qué zona te gustaría recorrer?' + (prox.length ? '<br><small>Próximas salidas: ' + prox.map(x => `${ico(x.zona)} ${esc(x.zona)} (${esc(lindo(x.fecha, x.hora))})`).join(' · ') + '</small>' : ''),
+  flDecir('¡Hola! Soy <b>Flashy</b> 😊 ¿Qué tenés ganas de comprar, o qué zona te gustaría recorrer?' + (prox.length ? '<br><small>Próximas salidas: ' + prox.map(x => `${ico(x.zona)} ${esc(x.zona)} (${esc(lindo(x.fecha, x.hora, x.fin))})`).join(' · ') + '</small>' : ''),
     [['👗 Ropa y calzado', () => preguntar('Quiero comprar ropa y calzado')], ['🎁 Un regalo', () => preguntar('Quiero comprar un regalo')], ['📅 ¿Cuándo salen?', () => preguntar('¿Qué salidas tienen?')], ['🙋 Una salida solo para mí', () => preguntar('Quiero una salida solo para mí')]]);
 }
 async function preguntar(q){
   q = String(q || '').trim(); if(!q) return; $('fTx').value = ''; flDecir('🤔 …');
-  const libres = SAL.filter(x => !x.cerrada).map(x => ({id: x.id, cuando: lindo(x.fecha, x.hora), zona: x.zona, nota: x.nota || '', precio: x.precio, libres: Math.max(0, x.cupo - x.anotados)}));
+  const libres = SAL.filter(x => !x.cerrada).map(x => ({id: x.id, cuando: lindo(x.fecha, x.hora, x.fin), zona: x.zona, nota: x.nota || '', precio: x.precio, libres: Math.max(0, x.cupo - x.anotados)}));
   try{
     const r = await fetch('/api/guia?accion=compras', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, salidas: libres, envios: ENVIOS, hist: HIST})}); const j = await r.json(); if(!r.ok) throw 0;
     HIST = HIST.concat([{role: 'user', content: q}, {role: 'assistant', content: j.texto}]).slice(-6);
@@ -267,7 +269,7 @@ async function preguntar(q){
     flDecir(esc(j.texto), ops);
   }catch(e){
     const s = SAL.find(x => !x.cerrada && x.anotados < x.cupo);
-    flDecir(s ? `La próxima salida es a <b>${esc(s.zona)}</b>, ${esc(lindo(s.fecha, s.hora))}. ¿Querés que te reserve un lugar?` : 'Todavía no hay salidas programadas, pero te puedo armar una <b>salida solo para vos</b>. ¿Querés?',
+    flDecir(s ? `La próxima salida es a <b>${esc(s.zona)}</b>, ${esc(lindo(s.fecha, s.hora, s.fin))}. ¿Querés que te reserve un lugar?` : 'Todavía no hay salidas programadas, pero te puedo armar una <b>salida solo para vos</b>. ¿Querés?',
       s ? [[`🙋 Sí, reservame`, () => anotar(s, q), true], ['🙋 Prefiero solo para mí', () => { $('pBusca').value = q; $('pNom').scrollIntoView({behavior: 'smooth', block: 'center'}); }]] : [['🙋 Sí, salida solo para mí', () => { $('pBusca').value = q; $('pNom').scrollIntoView({behavior: 'smooth', block: 'center'}); }, true]]);
   }
 }
