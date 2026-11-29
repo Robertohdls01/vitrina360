@@ -38,7 +38,14 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
 .adm{background:#fffbea;border:2px solid #f4e3a1}
 .anot{font-size:14px;border-top:1px dashed #eadfce;padding:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.anot b{flex:1;min-width:140px}
 .fila{display:flex;gap:8px;flex-wrap:wrap}.fila>*{flex:1;min-width:120px}
-</style></head><body>
+.fla{border:2px solid #fde0d3}
+.flrow{display:flex;gap:12px;align-items:flex-start}.fl{width:78px;height:78px;flex:none;position:relative}
+.globo{flex:1;background:#fdf3ec;border-radius:18px;padding:12px 14px;font-size:16px;line-height:1.45}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.chips button{border:1px solid #f1d6c8;background:#fff;color:#c0553a;border-radius:999px;padding:9px 13px;font:700 14px system-ui;cursor:pointer}
+.chips button.pri{background:#c0553a;color:#fff;border-color:#c0553a}
+.preg{display:flex;gap:6px;margin-top:10px}.preg input{flex:1}.preg button{border:0;border-radius:14px;padding:0 14px;font-size:20px;cursor:pointer;background:#e6f3ef}
+.mic.on{background:#c0553a;color:#fff}
+</style><script src="/flashy/flashy.js"></script></head><body>
 <div class="wrap">
   <div class="hero">
     <div style="font-size:52px">🛍️</div>
@@ -47,10 +54,17 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
     <p>Recorremos <b>varios locales de Mar del Plata en vivo</b> por videollamada. Vos mirás, preguntás y elegís lo que te gusta. Le pagás directo a la tienda y <b>te lo mandamos a tu casa</b>.</p>
   </div>
 
+  <div class="card fla" id="flashy">
+    <div class="flrow"><div class="fl" id="flC"></div><div class="globo" id="fGlobo">¡Hola! Soy <b>Flashy</b> 😊 ¿Qué tenés ganas de comprar, o qué zona te gustaría recorrer?</div></div>
+    <div class="chips" id="fChips"></div>
+    <div class="preg"><input id="fTx" placeholder="Ej: zapatillas para mi hijo, un regalo…" aria-label="Escribile a Flashy"><button type="button" class="mic" id="fMic" aria-label="Hablarle a Flashy">🎤</button><button type="button" id="fEnv" aria-label="Enviar">➤</button></div>
+  </div>
+
   <h2>¿Cómo funciona?</h2>
   <div class="pasos">
     <div class="paso"><b>📅</b>Elegís una salida y te anotás</div>
-    <div class="paso"><b>📱</b>Nos conectamos en vivo y recorremos los locales</div>
+    <div class="paso"><b>💬</b>Pagás la seña y te sumamos al grupo de WhatsApp</div>
+    <div class="paso"><b>📱</b>Videollamada en vivo: recorremos los locales</div>
     <div class="paso"><b>💳</b>Lo que te gusta lo pagás directo a la tienda</div>
     <div class="paso"><b>🚚</b>Te lo mandamos (Uber, moto o encomienda)</div>
   </div>
@@ -83,7 +97,7 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
   <details><summary>¿Cómo pago lo que compro?</summary><p>Directo a la tienda: por QR, transferencia o link de pago. Nos mandás el comprobante, la tienda confirma que le llegó la plata y nosotros retiramos el producto con el ticket. Nunca manejamos la plata de tus compras.</p></details>
   <details><summary>¿Cómo me llega?</summary><p>En Mar del Plata, por Uber, moto o cadetería. Si vivís en otra ciudad (Balcarce, Miramar, Necochea…), por encomienda. El envío lo pagás vos según la distancia.</p></details>
   <details><summary>¿Y si no me queda bien el talle?</summary><p>En vivo te mostramos las medidas y preguntamos todo lo que necesites. Los cambios y devoluciones se hacen con la tienda, como cualquier compra, y te ayudamos a coordinarlo.</p></details>
-  <details><summary>¿Por dónde nos conectamos?</summary><p>Por videollamada de WhatsApp o un vivo privado. Te avisamos unos minutos antes de salir.</p></details>
+  <details><summary>¿Por dónde nos conectamos?</summary><p>Por WhatsApp. Cuando pagás la seña, media hora antes de la salida te agregamos al <b>grupo de WhatsApp</b> de esa salida. Cuando llegamos al lugar, arrancamos la <b>videollamada grupal</b> y recorremos todos juntos.</p></details>
   <details><summary>¿Puedo pedir seguir más tiempo?</summary><p>¡Sí! Si querés seguir recorriendo, sumás una hora más y te sale más barata que la primera.</p></details>
 
   <div class="card adm" id="panel">
@@ -128,12 +142,12 @@ async function cargar(){
     : `<div class="card vacio">Pronto anunciamos las próximas salidas 🛍️<br><br><a class="btn wa" href="${wa('Hola! Quiero que me avisen cuando haya una salida de Shop Vamos de Compras')}" target="_blank" rel="noopener">💬 Avisame por WhatsApp</a></div>`;
 }
 $('salidas').onclick = e => { const b = e.target.closest('[data-s]'); if(b) anotar(SAL.find(s => s.id === b.dataset.s)); };
-function anotar(s){
+function anotar(s, busca){
   $('modBox').innerHTML = `<button class="x" onclick="$('mod').hidden=true">×</button><h2 style="margin:0 0 4px">🙋 Anotarme</h2><p style="margin:0;color:#5a4f4a"><b>${ico(s.zona)} ${esc(s.zona)}</b><br>${esc(lindo(s.fecha, s.hora))}</p>
     <label for="mNom">Tu nombre</label><input id="mNom" maxlength="60">
     <label for="mWa">Tu WhatsApp (con código de área)</label><input id="mWa" inputmode="tel" placeholder="Ej: 223 555 1234">
     <label for="mCiu">¿Desde qué ciudad?</label><input id="mCiu" placeholder="Mar del Plata, Balcarce, Miramar…">
-    <label for="mBus">¿Qué te gustaría buscar? (opcional)</label><textarea id="mBus" placeholder="Así te mostramos eso primero"></textarea>
+    <label for="mBus">¿Qué te gustaría buscar? (opcional)</label><textarea id="mBus" placeholder="Así te mostramos eso primero">${esc(busca || '')}</textarea>
     <div style="margin-top:12px"><button type="button" class="btn" id="mOk" style="width:100%">✅ Reservar mi lugar</button></div><div id="mRes"></div>`;
   $('mod').hidden = false;
   $('mOk').onclick = async () => {
@@ -143,8 +157,8 @@ function anotar(s){
     $('mOk').disabled = true;
     try{ const r = await fetch('/api/compras?accion=anotar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({salida: s.id, nombre, wa: w.length <= 10 ? '549' + w : w, ciudad: $('mCiu').value, busca: $('mBus').value})}); const j = await r.json(); if(!r.ok) throw new Error(j.error || 'No se pudo anotar');
       const msg = `Hola! Me anoté en Shop Vamos de Compras: ${s.zona}, ${lindo(s.fecha, s.hora)}. Soy ${nombre}${$('mCiu').value ? ' de ' + $('mCiu').value : ''}. ¿Cómo pago la seña?`;
-      $('mRes').innerHTML = `<div class="ok">🎉 <b>¡Listo, ${esc(nombre)}! ${j.ya ? 'Ya estabas anotado/a.' : 'Tenés tu lugar reservado.'}</b><br>Para confirmarlo, escribinos por WhatsApp y te pasamos cómo pagar la seña. Unos minutos antes de salir te mandamos el link para conectarte.</div><a class="btn wa" style="width:100%;margin-top:10px" href="${wa(msg)}" target="_blank" rel="noopener">💬 Confirmar por WhatsApp</a>`;
-      cargar();
+      $('mRes').innerHTML = `<div class="ok">🎉 <b>¡Listo, ${esc(nombre)}! ${j.ya ? 'Ya estabas anotado/a.' : 'Tenés tu lugar reservado.'}</b><br>Para confirmarlo, escribinos por WhatsApp y te pasamos cómo pagar la seña. Con la seña paga, <b>media hora antes de salir te agregamos al grupo de WhatsApp de la salida</b>, y cuando llegamos al lugar arrancamos la videollamada todos juntos.</div><a class="btn wa" style="width:100%;margin-top:10px" href="${wa(msg)}" target="_blank" rel="noopener">💬 Confirmar por WhatsApp</a>`;
+      cargar(); flDecir(`🎉 ¡Listo, ${esc(nombre)}! Te reservé un lugar para <b>${esc(s.zona)}</b>, ${esc(lindo(s.fecha, s.hora))}. Tocá <b>Confirmar por WhatsApp</b> para pagar la seña; media hora antes te sumamos al grupo de WhatsApp de la salida. ¿Querés que te siga ayudando?`, [['📅 Ver otras salidas', () => $('salidas').scrollIntoView({behavior: 'smooth'})]]);
     }catch(e){ $('mRes').innerHTML = `<div class="err">😕 ${esc(e.message)}</div>`; $('mOk').disabled = false; }
   };
 }
@@ -161,11 +175,12 @@ async function panel(){
 }
 function listaAdmin(L){
   $('aLista').innerHTML = L.length ? L.map(s => `<div class="card" style="background:#fff"><b>${ico(s.zona)} ${esc(s.zona)}</b> · ${esc(lindo(s.fecha, s.hora))} · ${(s.anotados || []).length}/${s.cupo}${s.cerrada ? ' · 🔒 cerrada' : ''}
-    <div class="fila" style="margin:8px 0"><button class="btn sec" data-ed="${s.id}">✏️ Editar</button><button class="btn sec" data-cp="${s.id}">📋 Copiar aviso</button><button class="btn sec" data-bo="${s.id}">🗑️ Borrar</button></div>
+    <div class="fila" style="margin:8px 0"><button class="btn sec" data-ed="${s.id}">✏️ Editar</button><button class="btn sec" data-cp="${s.id}">📋 Copiar aviso</button><button class="btn sec" data-nu="${s.id}">📱 Copiar números</button><button class="btn sec" data-bo="${s.id}">🗑️ Borrar</button></div>
     ${(s.anotados || []).map(a => `<div class="anot"><b>${esc(a.nombre)}</b><span>${esc(a.ciudad || '')}</span><a href="https://wa.me/${a.wa}" target="_blank" rel="noopener">💬 ${a.wa}</a><label style="margin:0;font-weight:600"><input type="checkbox" style="width:auto" data-pg="${s.id}|${a.wa}" ${a.pagado ? 'checked' : ''}> seña pagada</label>${a.busca ? `<div style="width:100%;color:#7a6d66">🔎 ${esc(a.busca)}</div>` : ''}</div>`).join('') || '<small>Todavía no hay anotados.</small>'}</div>`).join('') : '<small>Todavía no cargaste salidas.</small>';
   $('aLista').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.ed); $('aId').value = s.id; $('aFecha').value = s.fecha; $('aHora').value = s.hora; $('aZona').value = s.zona; $('aLugar').value = s.lugar || ''; $('aNota').value = s.nota || ''; $('aPrecio').value = s.precio; $('aExtra').value = s.extra; $('aCupo').value = s.cupo; scrollTo({top: $('panel').offsetTop, behavior: 'smooth'}); });
   $('aLista').querySelectorAll('[data-bo]').forEach(b => b.onclick = async () => { if(!confirm('¿Borrar esta salida y sus anotados?')) return; await post('borrar', {id: b.dataset.bo}); });
   $('aLista').querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.cp); const t = `🛍️ *SHOP VAMOS DE COMPRAS*\n_Salí de compras sin salir de tu casa_\n\n📍 ${s.zona}${s.lugar ? ' (' + s.lugar + ')' : ''}\n📅 ${lindo(s.fecha, s.hora)}\n${s.nota ? '✨ ' + s.nota + '\n' : ''}\nRecorremos varios locales en vivo por videollamada, elegís lo que te gusta, le pagás directo a la tienda y te lo mandamos 🚚\n\n💲 ${pesos(s.precio)} por persona · hora extra ${pesos(s.extra)}\n👥 Lugares: ${s.cupo}\n\n🙋 Anotate acá: ${location.origin}/compras\n\nPro Video JSRHG`; navigator.clipboard.writeText(t).then(() => alert('✅ Aviso copiado. Pegalo en WhatsApp o Facebook.')); });
+  $('aLista').querySelectorAll('[data-nu]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.nu), A = (s.anotados || []), P = A.filter(a => a.pagado), U = P.length ? P : A; navigator.clipboard.writeText(U.map(a => '+' + a.wa + ' ' + a.nombre).join('\n')).then(() => alert(`✅ Copié ${U.length} número${U.length === 1 ? '' : 's'}${P.length ? ' (los que pagaron la seña)' : ''}. Agregalos al grupo de WhatsApp de la salida.`)); });
   $('aLista').querySelectorAll('[data-pg]').forEach(c => c.onchange = async () => { const [id, w] = c.dataset.pg.split('|'); await post('pago', {id, wa: w, pagado: c.checked}, true); });
 }
 async function post(acc, data, quieto){
@@ -176,7 +191,47 @@ async function post(acc, data, quieto){
 }
 $('aOk').onclick = () => post('guardar', {salida: {id: $('aId').value || null, fecha: $('aFecha').value, hora: $('aHora').value, zona: $('aZona').value, lugar: $('aLugar').value, nota: $('aNota').value, precio: $('aPrecio').value, extra: $('aExtra').value, cupo: $('aCupo').value}});
 $('aNueva').onclick = () => { $('aId').value = ''; ['aLugar', 'aNota'].forEach(i => $(i).value = ''); };
-cargar();
+
+// ---------------- Flashy te recibe ----------------
+if(window.FLASHY_HTML) $('flC').innerHTML = FLASHY_HTML({redonda: true});
+let HIST = [], HABLA = false;
+function leer(t){ if(!HABLA || !('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g, '').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '')); u.lang = 'es-AR'; u.rate = 1; speechSynthesis.speak(u); }
+function flDecir(html, ops){ $('fGlobo').innerHTML = html; leer(html); $('fChips').innerHTML = ''; (ops || []).forEach(([tx, fn, pri]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = tx; if(pri) b.className = 'pri'; b.onclick = () => { HABLA = true; fn(); }; $('fChips').appendChild(b); }); }
+function saludo(){
+  const prox = SAL.filter(x => !x.cerrada && x.anotados < x.cupo).slice(0, 3);
+  flDecir('¡Hola! Soy <b>Flashy</b> 😊 ¿Qué tenés ganas de comprar, o qué zona te gustaría recorrer?' + (prox.length ? '<br><small>Próximas salidas: ' + prox.map(x => `${ico(x.zona)} ${esc(x.zona)} (${esc(lindo(x.fecha, x.hora))})`).join(' · ') + '</small>' : ''),
+    [['👗 Ropa y calzado', () => preguntar('Quiero comprar ropa y calzado')], ['🎁 Un regalo', () => preguntar('Quiero comprar un regalo')], ['📅 ¿Cuándo salen?', () => preguntar('¿Qué salidas tienen?')], ['🙋 Una salida solo para mí', () => preguntar('Quiero una salida solo para mí')]]);
+}
+async function preguntar(q){
+  q = String(q || '').trim(); if(!q) return; $('fTx').value = ''; flDecir('🤔 …');
+  const libres = SAL.filter(x => !x.cerrada).map(x => ({id: x.id, cuando: lindo(x.fecha, x.hora), zona: x.zona, nota: x.nota || '', precio: x.precio, libres: Math.max(0, x.cupo - x.anotados)}));
+  try{
+    const r = await fetch('/api/guia?accion=compras', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, salidas: libres, hist: HIST})}); const j = await r.json(); if(!r.ok) throw 0;
+    HIST = HIST.concat([{role: 'user', content: q}, {role: 'assistant', content: j.texto}]).slice(-6);
+    const s = SAL.find(x => x.id === j.salida), ops = [];
+    if(s && j.accion === 'reservar') ops.push([`🙋 Sí, reservame (${s.zona})`, () => anotar(s, j.busca || q), true]);
+    if(j.accion === 'personal' || !s) ops.push(['🙋 Quiero una salida solo para mí', () => { $('pBusca').value = j.busca || q; $('pNom').scrollIntoView({behavior: 'smooth', block: 'center'}); $('pZona').focus(); }, !s]);
+    ops.push(['📅 Ver todas las salidas', () => $('salidas').scrollIntoView({behavior: 'smooth'})], ['💬 Hablar con Roberto', () => window.open(wa('Hola! Vengo de Shop Vamos de Compras. ' + q), '_blank')]);
+    flDecir(esc(j.texto), ops);
+  }catch(e){
+    const s = SAL.find(x => !x.cerrada && x.anotados < x.cupo);
+    flDecir(s ? `La próxima salida es a <b>${esc(s.zona)}</b>, ${esc(lindo(s.fecha, s.hora))}. ¿Querés que te reserve un lugar?` : 'Todavía no hay salidas programadas, pero te puedo armar una <b>salida solo para vos</b>. ¿Querés?',
+      s ? [[`🙋 Sí, reservame`, () => anotar(s, q), true], ['🙋 Prefiero solo para mí', () => { $('pBusca').value = q; $('pNom').scrollIntoView({behavior: 'smooth', block: 'center'}); }]] : [['🙋 Sí, salida solo para mí', () => { $('pBusca').value = q; $('pNom').scrollIntoView({behavior: 'smooth', block: 'center'}); }, true]]);
+  }
+}
+$('fEnv').onclick = () => { HABLA = true; preguntar($('fTx').value); };
+$('fTx').addEventListener('keydown', e => { if(e.key === 'Enter'){ HABLA = true; preguntar(e.target.value); } });
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
+$('fMic').onclick = () => {
+  HABLA = true; if(!SR){ flDecir('Tu celular no me deja escucharte desde acá 😕 Escribime abajo.', []); return; }
+  if(rec){ rec.stop(); return; }
+  rec = new SR(); rec.lang = 'es-AR'; rec.interimResults = true; let fin = '';
+  rec.onresult = e => { fin = [...e.results].map(r => r[0].transcript).join(''); $('fTx').value = fin; };
+  rec.onend = () => { rec = null; $('fMic').classList.remove('on'); if(fin) preguntar(fin); };
+  rec.onerror = () => {}; rec.start(); $('fMic').classList.add('on'); flDecir('Te escucho… 👂', []);
+};
+
+cargar().then(saludo);
 if(new URLSearchParams(location.search).has('admin')) panel();
 </script>
 </body></html>

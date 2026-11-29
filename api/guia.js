@@ -3,6 +3,7 @@
 //   POST ?accion=preguntar {q, lang, ciudad, cerca:[nombres], hist:[{role,content}], perfil}  → {texto}
 //   POST ?accion=foto      {img (dataURL jpeg), lang, perfil}                                   → {texto}   "¿Qué es esto?" (plato o carta)
 //   POST ?accion=aeropuerto {aero, sent:'llega'|'sale', intl, dest, modo, lang, perfil}       → {intro, pasos:[{t,d}], consejos, ojo}
+//   POST ?accion=compras {q, salidas, hist}   → Flashy de Shop Vamos de Compras: {texto, salida, accion, busca}
 //   POST ?accion=traducir  {lang, textos:[...]}                                                  → {textos}
 // Tope global por día (GUIA_IA_DIA, 2500 por defecto) para que el costo no se dispare.
 const { cuerpo } = require('./_comun');
@@ -96,6 +97,21 @@ module.exports = async (req, res) => {
       if (process.env.MOCK_IA && !o) o = { intro: 'Te acompaño paso a paso.', pasos: [{ t: 'Retirá tus valijas', d: 'Seguí los carteles de Equipaje.' }, { t: 'Salí al hall', d: 'Buscá el mostrador de taxis oficiales.' }], consejos: ['Tené efectivo a mano.'], ojo: 'Confirmá en informes.' };
       if (!o || !Array.isArray(o.pasos)) return res.status(502).json({ error: 'sin guía' });
       return res.status(200).json({ intro: t(o.intro, 200), pasos: o.pasos.slice(0, 9).map(x => ({ t: t(x && x.t, 60), d: t(x && x.d, 260) })).filter(x => x.t), consejos: (Array.isArray(o.consejos) ? o.consejos : []).slice(0, 5).map(x => t(x, 220)), ojo: t(o.ojo, 200) });
+    }
+    if (a === 'compras') { // Shop Vamos de Compras: Flashy recibe a la gente, recomienda una salida y la ayuda a reservar
+      const q = t(b.q, 400).trim(); if (!q) return res.status(400).json({ error: 'Falta la pregunta.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const sal = (Array.isArray(b.salidas) ? b.salidas : []).slice(0, 20).map(x => ({ id: t(x.id, 20), cuando: t(x.cuando, 60), zona: t(x.zona, 60), nota: t(x.nota, 160), precio: Number(x.precio) || 0, libres: Number(x.libres) || 0 }));
+      const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-6).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: t(m.content, 600) })).filter(m => m.content);
+      const out = await claude(`Sos Flashy, la asistente de "Shop Vamos de Compras" (Pro Video JSRHG), en Mar del Plata. El servicio: salidas de compras EN VIVO por videollamada; un acompañante recorre varios locales de una zona, la persona mira y elige, le paga directo a cada tienda (QR, transferencia o link) y se lo mandan a su casa (Uber, moto o encomienda a otras ciudades). Precios: grupal $9.900 por persona la hora y media (hora extra $7.500); salida solo para la persona: $19.900 (hora extra $14.900); segunda zona lejos: +$2.500 grupal / +$5.000 personal. Se reserva anotándose en la página y pagando una seña que se coordina por WhatsApp; con la seña paga, media hora antes de la salida Roberto la agrega al grupo de WhatsApp de esa salida y, al llegar al lugar, arranca la videollamada grupal. Zonas típicas: Peatonal San Martín, Paseo Aldrey, Güemes (ropa y calzado), Centro/Rivadavia, Los Gallegos Shopping, Puerto, Constitución.
+Salidas programadas (JSON): ${JSON.stringify(sal)}
+Tu trabajo: preguntar con calidez qué quiere comprar o recorrer, recomendar LA salida programada que mejor le sirva (por zona y por lo que busca) y ofrecer reservarla; si ninguna sirve o quiere algo puntual, ofrecer la salida solo para la persona. Nunca inventes salidas, días ni locales que no estén en la lista. Respuestas cortas (máx. 3 frases), en español rioplatense, cálido, y terminá con una pregunta como "¿Querés que te reserve un lugar?" o "¿Querés que te siga ayudando?". Devolvé SOLO JSON.`,
+        `${hist.length ? 'Charla previa:\n' + hist.map(m => (m.role === 'user' ? 'Persona: ' : 'Flashy: ') + m.content).join('\n') + '\n\n' : ''}La persona dice: "${q}"\nDevolvé {"texto":"…","salida":"<id de la salida recomendada o vacío>","accion":"reservar|personal|nada","busca":"<qué busca la persona, resumido en pocas palabras o vacío>"}.`, 600);
+      let o = null; try { o = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch (e) {}
+      if (process.env.MOCK_IA && !o) o = { texto: '¡Qué lindo! Tengo una salida que te sirve. ¿Querés que te reserve un lugar?', salida: sal[0] ? sal[0].id : '', accion: sal[0] ? 'reservar' : 'personal', busca: q.slice(0, 60) };
+      if (!o || !o.texto) return res.status(502).json({ error: 'sin respuesta' });
+      const sid = sal.some(x => x.id === o.salida) ? o.salida : '';
+      return res.status(200).json({ texto: t(o.texto, 500), salida: sid, accion: ['reservar', 'personal'].includes(o.accion) ? (o.accion === 'reservar' && !sid ? 'personal' : o.accion) : 'nada', busca: t(o.busca, 120) });
     }
     if (a === 'traducir') { // con memoria compartida por idioma: lo que ya se tradujo una vez sale al instante para todos
       const L = (Array.isArray(b.textos) ? b.textos : []).slice(0, 40).map(x => t(x, 700));
