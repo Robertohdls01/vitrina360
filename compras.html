@@ -59,6 +59,7 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
     <p class="lema">Salí de compras sin salir de tu casa</p>
     <p>Recorremos <b>varios locales de Mar del Plata en vivo</b> por videollamada. Vos mirás, preguntás y elegís lo que te gusta. Le pagás directo a la tienda y <b>te lo mandamos a tu casa</b>.</p>
     <button type="button" class="app" id="bApp">📲 Descargar la app</button>
+    <a href="#viajeba" style="display:block;margin-top:10px;font-weight:700;color:#2f6f62;text-decoration:none">🚆 Próximamente: viaje de compras a Buenos Aires (Avellaneda, Once, Warnes) →</a>
   </div>
 
   <div class="card" id="vivo" hidden></div>
@@ -123,6 +124,25 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
     <label for="eNom">Tu nombre</label><input id="eNom">
     <div style="margin-top:12px"><button type="button" class="btn wa" id="eOk" style="width:100%">💬 Pedir la búsqueda por WhatsApp</button></div>
     </details>
+  </div>
+
+  <h2 id="viajeba">🚆 Viaje de compras a Buenos Aires <span style="font-size:14px;background:#e6f3ef;color:#2f6f62;border-radius:999px;padding:3px 10px;vertical-align:middle">próximamente</span></h2>
+  <div class="card">
+    <p style="margin:0 0 6px"><b>No viajes. No pagues pasajes. No cargues bolsos.</b> Viajamos nosotros a Buenos Aires y <b>compramos por vos, en vivo</b>, en los lugares más buscados:</p>
+    <p style="margin:0 0 6px">👗 <b>Avellaneda</b>: ropa a precio mayorista · 🧸 <b>Once</b>: bazar, juguetes, telas y cotillón · 🔧 <b>Warnes</b>: repuestos de auto</p>
+    <p style="margin:0 0 6px">Tenés <b>tu turno por videollamada</b>: te mostramos todo local por local, elegís, le pagás directo a cada tienda y nosotros lo <b>embalamos y despachamos desde Buenos Aires a tu ciudad</b>, a cualquier lugar del país.</p>
+    <p style="margin:0 0 6px"><b>Precio:</b> <span class="precio">$68.900</span> por persona (compra personalizada, ideal para revendedoras y negocios). El envío va aparte. Ir vos a Buenos Aires te cuesta más que eso solo en pasajes, comida y días sin trabajar.</p>
+    <p style="margin:0 0 10px;font-size:14px;color:#7a6d66">El viaje se confirma con un mínimo de 15 personas. Se reserva con el 50%; si no se llega al mínimo, pasás tu reserva al próximo viaje o te devolvemos el 100%.</p>
+    <div style="background:#f3faf7;border:1px solid #cfe7de;border-radius:18px;padding:12px">
+      <b style="color:#2f6f62">📝 Anotate en la lista de espera (gratis, sin pagar nada)</b>
+      <div id="baN" style="font-size:14px;color:#2f6f62;margin-top:2px"></div>
+      <div style="font-size:14px;margin:6px 0 2px">¿Qué te interesa?</div>
+      <div class="fila" style="font-size:14.5px;gap:4px 14px"><label style="flex:none;min-width:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="baZ" value="Avellaneda (ropa)" style="width:20px;height:20px"> 👗 Avellaneda</label><label style="flex:none;min-width:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="baZ" value="Once (bazar, juguetes, telas)" style="width:20px;height:20px"> 🧸 Once</label><label style="flex:none;min-width:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="baZ" value="Warnes (repuestos)" style="width:20px;height:20px"> 🔧 Warnes</label><label style="flex:none;min-width:0;display:flex;gap:6px;align-items:center"><input type="checkbox" class="baZ" value="Otra zona" style="width:20px;height:20px"> 📍 Otra</label></div>
+      <label for="baBus">¿Qué te gustaría comprar? (opcional)</label><textarea id="baBus" placeholder="Ej: ropa de mujer para revender, juguetes para mi local…"></textarea>
+      <div class="fila"><div><label for="baNom">Tu nombre</label><input id="baNom"></div><div><label for="baCiu">Tu ciudad</label><input id="baCiu" placeholder="Ej: Tucumán"></div></div>
+      <label for="baWa">Tu WhatsApp (con código de área)</label><input id="baWa" inputmode="tel" placeholder="Ej: 381 15 123456">
+      <button type="button" class="btn" id="baOk" style="width:100%;margin-top:10px">🙋 Anotarme en la lista de espera</button><div id="baMsg" style="margin-top:6px;font-size:14.5px"></div>
+    </div>
   </div>
 
   <h2>🚚 ¿Cómo te llega?</h2>
@@ -210,6 +230,9 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
       <small style="color:#7a6d66">Fuente: nuevaterminalmardel.com.ar. Confirmá horarios con cada empresa: no abren las 24 horas y la mayoría cierra domingos y feriados.</small></div></details>
     <div class="fila" style="margin-top:8px"><button type="button" class="btn sec" id="aEnvMas">➕ Ciudad</button><button type="button" class="btn" id="aEnvOk">💾 Guardar envíos</button></div>
 
+    <h3 style="margin:18px 0 6px;color:#c0553a">🚆 Lista de espera · Viaje a Buenos Aires</h3>
+    <div id="aBA" style="font-size:14.5px"><small>Todavía no se anotó nadie.</small></div>
+
     <h3 style="margin:18px 0 6px;color:#c0553a">🔧 Pedidos de compra personalizada (los toma Flashy)</h3>
     <div id="aEnc" style="font-size:14.5px"><small>Todavía no hay pedidos.</small></div>
 
@@ -262,7 +285,7 @@ const wa = txt => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(txt);
 
 let SAL = [];
 async function cargar(){
-  try{ const r = await fetch('/api/compras'); const j = await r.json(); SAL = j.salidas || []; ENVIOS = (j.envios && j.envios.length) ? j.envios : ENV_BASE; { const P = ENVIOS.filter(e => e.medio === 'Punto de retiro'); if (P.length && $('envPuntos')) $('envPuntos').innerHTML = '<br>' + P.map(e => '📍 ' + esc(e.detalle || e.ciudad)).join('<br>'); } SEMANA = (j.semana && j.semana.length) ? j.semana : SEM_BASE;
+  try{ const r = await fetch('/api/compras'); const j = await r.json(); SAL = j.salidas || []; if (j.esperaN) $('baN').textContent = (j.esperaN === 1 ? '👥 Ya se anotó 1 persona' : '👥 Ya se anotaron ' + j.esperaN + ' personas') + '. Con 15 confirmamos el viaje.'; ENVIOS = (j.envios && j.envios.length) ? j.envios : ENV_BASE; { const P = ENVIOS.filter(e => e.medio === 'Punto de retiro'); if (P.length && $('envPuntos')) $('envPuntos').innerHTML = '<br>' + P.map(e => '📍 ' + esc(e.detalle || e.ciudad)).join('<br>'); } SEMANA = (j.semana && j.semana.length) ? j.semana : SEM_BASE;
   $('semPub').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(d => { const L = SEMANA.filter(x => x.dia === d).sort((a, b) => a.hora.localeCompare(b.hora)); return L.length ? `<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #f1e3d9"><b style="width:90px;color:#c0553a">${DIAS[d]}</b><div style="flex:1">${L.map(x => `${x.hora < '13:00' ? '☀️' : '🌇'} ${x.hora}${x.fin ? ' a ' + x.fin : ''} · ${ico(x.zona)} ${esc(x.zona)}`).join('<br>')}</div></div>` : ''; }).join(''); }catch(e){ SAL = []; }
   const CIUS = [...new Set(ENVIOS.map(e => e.ciudad))];
   $('envCiud').innerHTML = CIUS.length ? '<b>📍 Opciones por ciudad</b> (vos elegís la que más te conviene):' + CIUS.map(c => `<details style="margin:6px 0"><summary>🏙️ ${esc(c)}</summary>${ENVIOS.filter(e => e.ciudad === c).map(e => `<div style="padding:4px 0">${MED[e.medio] || '🚚'} <b>${esc(e.medio)}</b>${e.detalle ? ' · ' + esc(e.detalle) : ''}${e.precio ? ` · <span class="precio">${esc(e.precio)}</span>` : ''}</div>`).join('')}</details>`).join('') : '';
@@ -324,6 +347,14 @@ $('eMan').onclick = async () => { const D = EF.datos, wa = $('eWa').value.replac
     if (!r.ok) { $('eOkMsg').textContent = j.error || 'No se pudo enviar. Probá de nuevo.'; $('eMan').disabled = false; return; }
     $('eFin').hidden = true; eDice('¡Listo, ' + (D.nombre || '') + '! 🎉 Ya tenemos toda la información. Llamamos a las casas que lo venden y te escribimos por WhatsApp con qué tiene cada una y los precios, para que elijas a cuál vamos.');
   } catch (e) { $('eOkMsg').textContent = 'Se cortó la conexión. Probá de nuevo.'; $('eMan').disabled = false; } };
+$('baOk').onclick = async () => { const wa = $('baWa').value.replace(/\D/g, ''), nombre = $('baNom').value.trim();
+  if (!nombre) { $('baMsg').textContent = 'Escribí tu nombre.'; return; }
+  if (wa.length < 8) { $('baMsg').textContent = 'Escribí tu WhatsApp con código de área.'; return; }
+  $('baOk').disabled = true;
+  try { const r = await fetch('/api/compras?accion=espera', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({nombre, wa, ciudad: $('baCiu').value.trim(), busca: $('baBus').value.trim(), zonas: [...document.querySelectorAll('.baZ:checked')].map(x => x.value)})}); const j = await r.json();
+    if (!r.ok) { $('baMsg').textContent = j.error || 'No se pudo anotar. Probá de nuevo.'; $('baOk').disabled = false; return; }
+    $('baMsg').innerHTML = `<b style="color:#2f6f62">✅ ¡Listo, ${esc(nombre)}! ${j.ya ? 'Actualizamos tus datos.' : 'Ya estás en la lista de espera.'}</b> Cuando tengamos la fecha del viaje te avisamos por WhatsApp para que reserves tu lugar.`; $('baN').textContent = (j.n === 1 ? '👥 Ya se anotó 1 persona' : '👥 Ya se anotaron ' + j.n + ' personas') + '. Con 15 confirmamos el viaje.';
+  } catch (e) { $('baMsg').textContent = 'Se cortó la conexión. Probá de nuevo.'; $('baOk').disabled = false; } };
 $('eOk').onclick = () => { const m = `Hola! Quiero una compra personalizada de Shop Vamos de Compras (búsqueda en 3 o 4 casas).\nTipo: ${$('eTipo').value}\nNecesito: ${$('eQue').value || 'a coordinar'}\nDatos: ${$('eDat').value || '—'}${$('eLoc').value ? '\nLo vi en este local: ' + $('eLoc').value : ''}\nCiudad: ${$('eCiu').value || '—'}\n${$('eGru').checked ? 'Me sumo a un grupo de la misma marca si se arma' : 'La quiero solo para mí'}\nSoy ${$('eNom').value || ''}\n(Si tengo foto del repuesto viejo, la mando por acá)`; window.open(wa(m), '_blank'); };
 $('pOk').onclick = () => { const m = `Hola! Quiero una salida personalizada de Shop Vamos de Compras.\nZona: ${$('pZona').value}\nDía y hora: ${$('pDia').value || 'a coordinar'}\nBusco: ${$('pBusca').value || 'a coordinar'}\nSoy ${$('pNom').value || ''}`; window.open(wa(m), '_blank'); };
 
@@ -335,7 +366,7 @@ const COMPRA = [['', '🛍️ Compra: —'], ['nada', '🙅 No compró'], ['rete
 async function panel(){
   KEY = localStorage.getItem('mundo-admin') || prompt('Clave de administrador') || ''; if(!KEY) return;
   const r = await fetch('/api/compras?admin=' + encodeURIComponent(KEY)); if(!r.ok){ alert('Clave incorrecta'); localStorage.removeItem('mundo-admin'); return; }
-  localStorage.setItem('mundo-admin', KEY); $('panel').classList.add('on'); const j = await r.json(); listaAdmin(j.salidas || []); pintaSem(j.semana && j.semana.length ? j.semana : SEM_BASE); { const d = new Date(), k = (8 - (d.getDay() || 7)) % 7 || 7; d.setDate(d.getDate() + k); $('aGenDesde').value = d.toISOString().slice(0, 10); } pintaEnv(j.envios && j.envios.length ? j.envios : ENV_BASE); pintaEnc(j.encargos || []);
+  localStorage.setItem('mundo-admin', KEY); $('panel').classList.add('on'); const j = await r.json(); listaAdmin(j.salidas || []); pintaSem(j.semana && j.semana.length ? j.semana : SEM_BASE); { const d = new Date(), k = (8 - (d.getDay() || 7)) % 7 || 7; d.setDate(d.getDate() + k); $('aGenDesde').value = d.toISOString().slice(0, 10); } pintaEnv(j.envios && j.envios.length ? j.envios : ENV_BASE); pintaEnc(j.encargos || []); pintaBA(j.espera || []);
   if(!$('aFecha').value){ const d = new Date(); d.setDate(d.getDate() + 1); $('aFecha').value = d.toISOString().slice(0, 10); }
 }
 function listaAdmin(L){
@@ -371,6 +402,13 @@ $('aGen').onclick = async () => { await post('semana', {semana: leeSem().filter(
 const leeEnv = () => [...document.querySelectorAll('#aEnv .fila')].map(f => ({ciudad: f.querySelector('.eC').value.trim(), medio: f.querySelector('.eM').value, detalle: f.querySelector('.eD').value.trim(), precio: f.querySelector('.eP').value.trim()}));
 function pintaEnv(L){ $('aEnv').innerHTML = L.map(e => `<div class="fila" style="margin:6px 0;padding-bottom:6px;border-bottom:1px dashed #eadfce"><input class="eC" value="${esc(e.ciudad)}" placeholder="Ciudad" style="min-width:110px"><select class="eM" style="min-width:140px">${Object.keys(MED).map(m => `<option${m === e.medio ? ' selected' : ''}>${m}</option>`).join('')}</select><input class="eD" value="${esc(e.detalle || '')}" placeholder="Ej: El Rápido, sale 18 h, llega 19:30, se retira en la terminal" style="min-width:220px;flex:3"><input class="eP" value="${esc(e.precio || '')}" placeholder="Precio aprox." style="min-width:100px"></div>`).join(''); }
 $('aEnvMas').onclick = () => { const L = leeEnv(); L.push({ciudad: (L[L.length - 1] || {}).ciudad || '', medio: 'Micro (encomienda)', detalle: '', precio: ''}); pintaEnv(L); };
+function pintaBA(L){ const Z = {}; L.forEach(e => (e.zonas || []).forEach(z => Z[z] = (Z[z] || 0) + 1));
+  $('aBA').innerHTML = L.length ? `<div style="margin-bottom:6px"><b>${L.length}</b> anotado${L.length === 1 ? '' : 's'}${L.length >= 15 ? ' · <b style="color:#2f6f62">✅ ¡Ya llegaron al mínimo de 15!</b>' : ' · faltan ' + (15 - L.length) + ' para el mínimo de 15'}${Object.keys(Z).length ? '<br>' + Object.entries(Z).map(([z, n]) => esc(z) + ': ' + n).join(' · ') : ''}</div>
+  <div class="fila" style="margin-bottom:6px"><button type="button" class="btn sec" id="baNums">📱 Copiar números</button><button type="button" class="btn sec" id="baAviso">📋 Copiar aviso de fecha</button></div>` + L.map(e => `<div class="anot" style="display:block;padding:8px 10px;border:1px solid #eadfce;border-radius:14px;margin:6px 0"><b>${esc(e.nombre)}</b> · ${esc(e.ciudad || '')} · <a href="https://wa.me/${e.wa}" target="_blank" rel="noopener">💬 ${e.wa}</a> <small style="color:#7a6d66">${esc(new Date(e.cuando).toLocaleDateString('es-AR', {day: 'numeric', month: 'short'}))}</small>${(e.zonas || []).length ? '<br>📍 ' + e.zonas.map(esc).join(' · ') : ''}${e.busca ? '<br>🔎 ' + esc(e.busca) : ''} <button type="button" data-bab="${e.id}" style="float:right;border:0;background:none;cursor:pointer" title="Borrar">🗑️</button></div>`).join('') : '<small>Todavía no se anotó nadie.</small>';
+  if (!L.length) return;
+  $('baNums').onclick = () => navigator.clipboard.writeText(L.map(e => '+' + e.wa + ' ' + e.nombre).join('\n')).then(() => alert('✅ Copié ' + L.length + ' números.'));
+  $('baAviso').onclick = () => navigator.clipboard.writeText(`🚆 *VIAJE DE COMPRAS A BUENOS AIRES* 🛍️\nHola! Te anotaste en la lista de espera de Shop Vamos de Compras y ya tenemos fecha:\n\n📅 [poné acá los días]\n📍 Avellaneda · Once · Warnes\n💲 $68.900 por persona · reservás con el 50% ($34.450)\n👥 Cupo: [poné el cupo] · se confirma con 15\n\nTenés tu turno por videollamada, te mostramos todo, le pagás directo a cada tienda y te lo despachamos desde Buenos Aires.\n¿Te reservo tu lugar?\n\nShop Vamos de Compras · Pro Video JSRHG`).then(() => alert('✅ Aviso copiado. Completá la fecha y el cupo antes de mandarlo.'));
+  $('aBA').querySelectorAll('[data-bab]').forEach(x => x.onclick = () => { if (confirm('¿Borrar de la lista de espera?')) post('esperaBorrar', {id: x.dataset.bab}); }); }
 let LPWA = '', ENC = [];
 const ESTE = [['nuevo', '🆕 Nuevo'], ['llamando', '📞 Llamando'], ['enviado', '📤 Opciones enviadas'], ['hecho', '✅ Hecho']];
 function pintaEnc(L){ ENC = L || []; $('aEnc').innerHTML = ENC.length ? ENC.map(e => `<div class="anot" style="display:block;padding:10px;border:1px solid #eadfce;border-radius:14px;margin:6px 0;background:${e.estado === 'nuevo' ? '#fff7f0' : '#fff'}">

@@ -7,6 +7,8 @@
 //   POST /api/compras?accion=vivo    {admin, id, msg?, lat?, lng?, fin?}  → salida en vivo: avisos y ubicación aproximada
 //   POST /api/compras?accion=encargo {nombre, wa, ciudad, tipo, que, datos, local, grupo, buscar[]}  → pedido de compra personalizada armado con Flashy
 //   POST /api/compras?accion=encargoEstado {admin, id, estado}  → nuevo | llamando | enviado | hecho | borrar
+//   POST /api/compras?accion=espera {nombre, wa, ciudad, zonas[], busca}  → lista de espera del viaje de compras a Buenos Aires (sin pagar)
+//   POST /api/compras?accion=esperaBorrar {admin, id}
 //   POST /api/compras?accion=borrar  {admin, id}
 //   POST /api/compras?accion=pago    {admin, id, wa, pagado}  → pagado: 0, 50 o 100 (%) y/o compra: '', nada, retenida, lista, enviada
 const crypto = require('crypto');
@@ -15,7 +17,7 @@ const { cuerpo } = require('./_comun');
 const BUCKET = 'pedidos', ARCH = 'compras/salidas.json';
 const base = () => String(process.env.SUPABASE_URL || '').replace(/\/+$/, '') + '/storage/v1';
 const head = extra => { const k = process.env.SUPABASE_SERVICE_KEY, h = Object.assign({ apikey: k }, extra || {}); if (String(k).startsWith('eyJ')) h.Authorization = 'Bearer ' + k; return h; };
-async function leer() { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; const o = j && Array.isArray(j.salidas) ? j : { salidas: [] }; if (!Array.isArray(o.envios)) o.envios = []; if (!Array.isArray(o.semana)) o.semana = []; if (!Array.isArray(o.encargos)) o.encargos = []; return o; }
+async function leer() { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; const o = j && Array.isArray(j.salidas) ? j : { salidas: [] }; if (!Array.isArray(o.envios)) o.envios = []; if (!Array.isArray(o.semana)) o.semana = []; if (!Array.isArray(o.encargos)) o.encargos = []; if (!Array.isArray(o.espera)) o.espera = []; return o; }
 async function guardar(o) { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { method: 'POST', headers: head({ 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'no-store' }), body: JSON.stringify(o) }); if (!r.ok) throw new Error('storage ' + r.status); }
 const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return a.length >= 12 && String(k || '') === a; };
 const t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
@@ -29,8 +31,8 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
       const d = await leer();
-      if (q.admin) { if (!esAdmin(q.admin)) return res.status(403).json({ error: 'Clave incorrecta.' }); return res.status(200).json({ salidas: d.salidas.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)), envios: d.envios, semana: d.semana, encargos: d.encargos.slice().reverse() }); }
-      return res.status(200).json({ envios: d.envios, semana: d.semana, salidas: d.salidas.filter(vigente).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)).map(publica) });
+      if (q.admin) { if (!esAdmin(q.admin)) return res.status(403).json({ error: 'Clave incorrecta.' }); return res.status(200).json({ salidas: d.salidas.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)), envios: d.envios, semana: d.semana, encargos: d.encargos.slice().reverse(), espera: d.espera.slice().reverse() }); }
+      return res.status(200).json({ esperaN: d.espera.length, envios: d.envios, semana: d.semana, salidas: d.salidas.filter(vigente).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)).map(publica) });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
     const b = cuerpo(req);
@@ -47,6 +49,14 @@ module.exports = async (req, res) => {
       s.anotados.push({ nombre, wa, ciudad: t(b.ciudad, 60), busca: t(b.busca, 300), envio: t(b.envio, 80), acepto: !!b.acepto, cuando: new Date().toISOString(), pagado: 0 });
       await guardar(d);
       return res.status(200).json({ ok: true, anotados: s.anotados.length });
+    }
+    if (q.accion === 'espera') {
+      const nombre = t(b.nombre, 60), wa = tel(b.wa);
+      if (!nombre) return res.status(400).json({ error: 'Escribí tu nombre.' });
+      if (wa.length < 8) return res.status(400).json({ error: 'Escribí tu WhatsApp con código de área.' });
+      const d = await leer(), ya = d.espera.find(e => e.wa === wa), x = { nombre, wa, ciudad: t(b.ciudad, 60), zonas: (Array.isArray(b.zonas) ? b.zonas : []).slice(0, 6).map(z => t(z, 40)).filter(Boolean), busca: t(b.busca, 300) };
+      if (ya) Object.assign(ya, x); else d.espera.push(Object.assign({ id: crypto.randomBytes(5).toString('hex'), cuando: new Date().toISOString() }, x));
+      d.espera = d.espera.slice(-500); await guardar(d); return res.status(200).json({ ok: true, n: d.espera.length, ya: !!ya });
     }
     if (q.accion === 'encargo') {
       const nombre = t(b.nombre, 60), wa = tel(b.wa), que = t(b.que, 300);
@@ -92,6 +102,7 @@ module.exports = async (req, res) => {
       }
       s.vivo.msgs = s.vivo.msgs.slice(-30); await guardar(d); return res.status(200).json({ ok: true });
     }
+    if (q.accion === 'esperaBorrar') { d.espera = d.espera.filter(e => e.id !== String(b.id || '')); await guardar(d); return res.status(200).json({ ok: true }); }
     if (q.accion === 'encargoEstado') { const id = String(b.id || ''); if (b.estado === 'borrar') d.encargos = d.encargos.filter(e => e.id !== id); else { const e = d.encargos.find(x => x.id === id); if (!e) return res.status(404).json({ error: 'No encontré ese pedido.' }); e.estado = ['nuevo', 'llamando', 'enviado', 'hecho'].includes(b.estado) ? b.estado : 'nuevo'; } await guardar(d); return res.status(200).json({ ok: true }); }
     if (q.accion === 'borrar') { d.salidas = d.salidas.filter(y => y.id !== String(b.id || '')); await guardar(d); return res.status(200).json({ ok: true }); }
     if (q.accion === 'pago') {
