@@ -113,6 +113,24 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
     <p style="font-size:14px;color:#7a6d66;margin:10px 0 0">Los productos los pagás <b>directo a cada tienda</b> y el envío se cobra aparte. Para reservar pagás <b>el 50% al anotarte</b>, o <b>el 100%</b> si querés prioridad. Durante la salida se atiende <b>primero a quienes pagaron el 100%</b> (por orden de llegada) y después a quienes pagaron el 50% (también por orden de llegada). Si comprás algo, pagás el otro 50% en el momento, <b>aunque la recorrida dure menos que lo previsto</b>; hasta que no esté pago, <b>la compra queda retenida y no se envía</b>. Si no comprás nada, el 50% de la reserva cubre la salida y no se paga más. Si la salida se suspende por nuestra parte, la pasamos a otro día sin costo extra.</p>
   </div>
 
+  <h2 id="reglas">📜 Reglas del servicio</h2>
+  <div class="card" style="font-size:15px">
+    <ol style="margin:0;padding-left:20px;line-height:1.55">
+      <li><b>Reserva.</b> Para anotarte pagás el <b>50%</b> de la salida. Si pagás el <b>100%</b>, tenés prioridad.</li>
+      <li><b>Prioridad.</b> En la salida atendemos primero a quienes pagaron el 100%, por orden de llegada. Después, a quienes pagaron el 50%, también por orden de llegada.</li>
+      <li><b>La tarifa es por la salida, no por minuto.</b> Si encontrás lo que buscabas en 20 minutos y no querés seguir, la salida se paga completa igual: el recorrido, la organización y el lugar en el grupo ya están hechos.</li>
+      <li><b>Si comprás algo,</b> pagás el otro 50% en el momento. <b>Hasta que no esté pago, la compra queda retenida y no se envía ni se entrega.</b> Queda guardada a tu nombre hasta que completes el pago.</li>
+      <li><b>Si no comprás nada,</b> el 50% de la reserva cubre la salida y no pagás nada más. La reserva no se devuelve.</li>
+      <li><b>Si no te conectás</b> a la salida, la reserva no se devuelve.</li>
+      <li><b>Los productos los pagás directo a cada tienda</b> (QR, transferencia o link). La tienda confirma que recibió el pago y nosotros retiramos el producto con el ticket. Nunca manejamos la plata de tus compras.</li>
+      <li><b>Cambios y devoluciones</b> de productos se hacen con la tienda, según sus condiciones. Te ayudamos a coordinarlo.</li>
+      <li><b>El envío</b> lo paga quien recibe. Lo de la mañana se despacha ese día; lo de la tarde, ese día o el siguiente día hábil.</li>
+      <li><b>Hora extra:</b> si querés seguir recorriendo, se paga en el momento.</li>
+      <li><b>Si suspendemos la salida</b> (lluvia fuerte, pocos anotados, un imprevisto), la pasamos a otro día sin costo; y si ninguna otra fecha te sirve, te devolvemos lo que pagaste.</li>
+      <li><b>En el grupo de WhatsApp</b> te sumamos con la reserva paga, media hora antes de salir. Pedimos respeto: el grupo es solo para la salida.</li>
+    </ol>
+  </div>
+
   <h2>❓ Preguntas</h2>
   <details><summary>¿Cómo pago lo que compro?</summary><p>Directo a la tienda: por QR, transferencia o link de pago. Nos mandás el comprobante, la tienda confirma que le llegó la plata y nosotros retiramos el producto con el ticket. Nunca manejamos la plata de tus compras.</p></details>
   <details><summary>¿Cómo me llega?</summary><p>En Mar del Plata, por Uber, moto o cadetería. Si vivís en otra ciudad (Balcarce, Miramar, Necochea…), por encomienda. El envío lo pagás vos según la distancia.</p></details>
@@ -219,7 +237,7 @@ function anotar(s, busca){
     <label for="mCiu">¿Desde qué ciudad?</label><input id="mCiu" placeholder="Mar del Plata, Balcarce, Miramar…">
     <label for="mEnv">¿Cómo querés recibir tus compras?</label><select id="mEnv"></select><div id="mEnvTip" style="font-size:13px;color:#7a6d66;margin-top:4px"></div>
     <label for="mBus">¿Qué te gustaría buscar? (opcional)</label><textarea id="mBus" placeholder="Así te mostramos eso primero">${esc(busca || '')}</textarea>
-    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:14px;margin-top:12px"><input type="checkbox" id="mAcep" style="width:22px;height:22px;flex:none"> <span>Acepto las condiciones: reservo con el 50% (o el 100% con prioridad); si compro algo pago el otro 50% aunque la salida dure menos, y mi compra se envía recién cuando esté todo pago. Si no compro nada, la reserva no se devuelve.</span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:14px;margin-top:12px"><input type="checkbox" id="mAcep" style="width:22px;height:22px;flex:none"> <span>Leí y acepto las <a href="#reglas" onclick="$('mod').hidden=true">reglas del servicio</a>: reservo con el 50% (o el 100% con prioridad); la tarifa es por salida, no por minuto; si compro algo pago el otro 50% y mi compra se entrega recién cuando esté todo pago; si no compro nada, la reserva no se devuelve.</span></label>
     <div style="margin-top:12px"><button type="button" class="btn" id="mOk" style="width:100%">✅ Reservar mi lugar</button></div><div id="mRes"></div>`;
   const nor = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const opsEnv = () => { const c = nor($('mCiu').value), L = ENVIOS.filter(e => c && nor(e.ciudad) === c), local = !c || /mar del plata|mdp|batan/.test(c);
@@ -232,7 +250,7 @@ function anotar(s, busca){
     const nombre = $('mNom').value.trim(), w = $('mWa').value.replace(/\D/g, ''); $('mRes').innerHTML = '';
     if(!nombre){ $('mRes').innerHTML = '<div class="err">Escribí tu nombre.</div>'; return; }
     if(w.length < 8){ $('mRes').innerHTML = '<div class="err">Escribí tu WhatsApp con código de área.</div>'; return; }
-    if(!$('mAcep').checked){ $('mRes').innerHTML = '<div class="err">Para reservar, aceptá las condiciones.</div>'; return; }
+    if(!$('mAcep').checked){ $('mRes').innerHTML = '<div class="err">Para reservar, aceptá las reglas del servicio.</div>'; return; }
     $('mOk').disabled = true;
     try{ const r = await fetch('/api/compras?accion=anotar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({salida: s.id, nombre, wa: w.length <= 10 ? '549' + w : w, ciudad: $('mCiu').value, busca: $('mBus').value, envio: $('mEnv').value, acepto: true})}); const j = await r.json(); if(!r.ok) throw new Error(j.error || 'No se pudo anotar');
       const msg = `Hola! Me anoté en Shop Vamos de Compras: ${s.zona}, ${lindo(s.fecha, s.hora, s.fin)}. Soy ${nombre}${$('mCiu').value ? ' de ' + $('mCiu').value : ''}. Envío: ${$('mEnv').value.replace(/^\S+\s/, '')}. ¿Cómo pago la reserva (50%, o 100% para tener prioridad)?`;
