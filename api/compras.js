@@ -3,6 +3,7 @@
 //   POST /api/compras?accion=anotar {salida, nombre, wa, ciudad, busca}   → anota a una persona en una salida grupal
 //   GET  /api/compras?admin=CLAVE                       → todo, con los anotados (panel de Roberto)
 //   POST /api/compras?accion=guardar {admin, salida}    → crea o cambia una salida
+//   POST /api/compras?accion=envios  {admin, envios:[{ciudad, medio, detalle, precio}]}  → opciones de envío por ciudad (micro con horario, correo, Uber…)
 //   POST /api/compras?accion=borrar  {admin, id}
 //   POST /api/compras?accion=pago    {admin, id, wa, pagado}  → marca la seña como pagada
 const crypto = require('crypto');
@@ -11,7 +12,7 @@ const { cuerpo } = require('./_comun');
 const BUCKET = 'pedidos', ARCH = 'compras/salidas.json';
 const base = () => String(process.env.SUPABASE_URL || '').replace(/\/+$/, '') + '/storage/v1';
 const head = extra => { const k = process.env.SUPABASE_SERVICE_KEY, h = Object.assign({ apikey: k }, extra || {}); if (String(k).startsWith('eyJ')) h.Authorization = 'Bearer ' + k; return h; };
-async function leer() { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; return j && Array.isArray(j.salidas) ? j : { salidas: [] }; }
+async function leer() { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; const o = j && Array.isArray(j.salidas) ? j : { salidas: [] }; if (!Array.isArray(o.envios)) o.envios = []; return o; }
 async function guardar(o) { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { method: 'POST', headers: head({ 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'no-store' }), body: JSON.stringify(o) }); if (!r.ok) throw new Error('storage ' + r.status); }
 const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return a.length >= 12 && String(k || '') === a; };
 const t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
@@ -25,8 +26,8 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
       const d = await leer();
-      if (q.admin) { if (!esAdmin(q.admin)) return res.status(403).json({ error: 'Clave incorrecta.' }); return res.status(200).json({ salidas: d.salidas.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)) }); }
-      return res.status(200).json({ salidas: d.salidas.filter(vigente).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)).map(publica) });
+      if (q.admin) { if (!esAdmin(q.admin)) return res.status(403).json({ error: 'Clave incorrecta.' }); return res.status(200).json({ salidas: d.salidas.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)), envios: d.envios }); }
+      return res.status(200).json({ envios: d.envios, salidas: d.salidas.filter(vigente).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)).map(publica) });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
     const b = cuerpo(req);
@@ -40,7 +41,7 @@ module.exports = async (req, res) => {
       s.anotados = s.anotados || [];
       if (s.anotados.some(a => a.wa === wa)) return res.status(200).json({ ok: true, ya: true, anotados: s.anotados.length });
       if (s.anotados.length >= (Number(s.cupo) || 20)) return res.status(409).json({ error: '¡Se llenó! Probá en otra salida.' });
-      s.anotados.push({ nombre, wa, ciudad: t(b.ciudad, 60), busca: t(b.busca, 300), cuando: new Date().toISOString(), pagado: false });
+      s.anotados.push({ nombre, wa, ciudad: t(b.ciudad, 60), busca: t(b.busca, 300), envio: t(b.envio, 80), cuando: new Date().toISOString(), pagado: false });
       await guardar(d);
       return res.status(200).json({ ok: true, anotados: s.anotados.length });
     }
@@ -54,6 +55,7 @@ module.exports = async (req, res) => {
       Object.assign(s, { fecha, hora, zona: t(x.zona, 60) || 'Peatonal San Martín', lugar: t(x.lugar, 120), nota: t(x.nota, 300), precio: Math.max(0, Number(x.precio) || 9900), extra: Math.max(0, Number(x.extra) || 7500), cupo: Math.max(1, Math.min(50, Number(x.cupo) || 20)), cerrada: !!x.cerrada });
       await guardar(d); return res.status(200).json({ ok: true, id: s.id });
     }
+    if (q.accion === 'envios') { d.envios = (Array.isArray(b.envios) ? b.envios : []).slice(0, 120).map(x => ({ ciudad: t(x.ciudad, 60), medio: t(x.medio, 40), detalle: t(x.detalle, 200), precio: t(x.precio, 40) })).filter(x => x.ciudad && x.medio); await guardar(d); return res.status(200).json({ ok: true }); }
     if (q.accion === 'borrar') { d.salidas = d.salidas.filter(y => y.id !== String(b.id || '')); await guardar(d); return res.status(200).json({ ok: true }); }
     if (q.accion === 'pago') {
       const s = d.salidas.find(y => y.id === String(b.id || '')), a = s && (s.anotados || []).find(z => z.wa === tel(b.wa));

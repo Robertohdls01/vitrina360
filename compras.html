@@ -82,6 +82,15 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
     <div style="margin-top:12px"><button type="button" class="btn wa" id="pOk" style="width:100%">💬 Pedir mi salida por WhatsApp</button></div>
   </div>
 
+  <h2>🚚 ¿Cómo te llega?</h2>
+  <div class="card">
+    <p style="margin:0 0 8px"><b>🛵 En Mar del Plata (y Batán):</b> por <b>Uber Moto o Uber Auto</b>, el mismo día, al terminar la salida.</p>
+    <p style="margin:0 0 8px"><b>🚌 A otras ciudades:</b> por <b>encomienda en micro</b> desde la Terminal de Ómnibus de Mar del Plata (Av. San Juan 1521). La despachamos al terminar las compras o al día siguiente, y la retirás en la terminal de tu ciudad. Te avisamos en qué empresa y a qué hora llega.</p>
+    <p style="margin:0 0 8px"><b>📦 A domicilio en otra ciudad:</b> por correo o mensajería (Andreani, Correo Argentino u otra).</p>
+    <p style="margin:0;font-size:14px;color:#7a6d66">El envío lo paga quien recibe, según la distancia y el tamaño. Te pasamos el precio antes de mandarlo.</p>
+    <div id="envCiud" style="margin-top:10px;font-size:14.5px"></div>
+  </div>
+
   <h2>💲 Precios</h2>
   <div class="card">
     <table class="pr"><tr><th></th><th>Grupal<br><small>(por persona)</small></th><th>Solo para vos</th></tr>
@@ -112,6 +121,10 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
     <div class="fila" style="margin-top:12px"><button type="button" class="btn" id="aOk">💾 Guardar salida</button><button type="button" class="btn sec" id="aNueva">➕ Nueva</button></div>
     <div id="aMsg"></div>
     <div id="aLista" style="margin-top:14px"></div>
+    <h3 style="margin:18px 0 6px;color:#c0553a">🚌 Envíos a otras ciudades</h3>
+    <p style="margin:0 0 6px;font-size:14px;color:#7a6d66">Una fila por cada opción: por ejemplo, para Balcarce un micro de las 9 y otro de las 18, y Correo Argentino. Poné empresa, horario de salida y llegada, y precio aproximado. El cliente elige la que le conviene, y Flashy lo usa para responder.</p>
+    <div id="aEnv"></div>
+    <div class="fila" style="margin-top:8px"><button type="button" class="btn sec" id="aEnvMas">➕ Ciudad</button><button type="button" class="btn" id="aEnvOk">💾 Guardar envíos</button></div>
   </div>
 
   <footer>Shop Vamos de Compras · Mar del Plata<br><a href="/provideo" style="color:#a0928b">Pro Video JSRHG</a></footer>
@@ -123,6 +136,8 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WA = '5492235814437';
+let ENVIOS = [];
+const MED = {'Micro (encomienda)': '🚌', 'Uber Moto': '🛵', 'Uber Auto': '🚗', 'Correo Argentino': '📮', 'Andreani': '📦', 'Mensajería': '📦', 'Tren': '🚆', 'Retiro en persona': '🙋'};
 const ZONAS = [['🚶', 'Peatonal San Martín'], ['🏬', 'Paseo Aldrey'], ['👗', 'Güemes'], ['🛍️', 'Centro · Rivadavia'], ['🏬', 'Los Gallegos Shopping'], ['⚓', 'Puerto'], ['🛒', 'Constitución'], ['📍', 'Otra zona']];
 const ico = z => (ZONAS.find(x => x[1] === z) || ['📍'])[0];
 const pesos = v => '$' + Number(v || 0).toLocaleString('es-AR');
@@ -133,7 +148,9 @@ const wa = txt => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(txt);
 
 let SAL = [];
 async function cargar(){
-  try{ const r = await fetch('/api/compras'); const j = await r.json(); SAL = j.salidas || []; }catch(e){ SAL = []; }
+  try{ const r = await fetch('/api/compras'); const j = await r.json(); SAL = j.salidas || []; ENVIOS = j.envios || []; }catch(e){ SAL = []; }
+  const CIUS = [...new Set(ENVIOS.map(e => e.ciudad))];
+  $('envCiud').innerHTML = CIUS.length ? '<b>📍 Opciones por ciudad</b> (vos elegís la que más te conviene):' + CIUS.map(c => `<details style="margin:6px 0"><summary>🏙️ ${esc(c)}</summary>${ENVIOS.filter(e => e.ciudad === c).map(e => `<div style="padding:4px 0">${MED[e.medio] || '🚚'} <b>${esc(e.medio)}</b>${e.detalle ? ' · ' + esc(e.detalle) : ''}${e.precio ? ` · <span class="precio">${esc(e.precio)}</span>` : ''}</div>`).join('')}</details>`).join('') : '';
   $('salidas').innerHTML = SAL.length ? SAL.map(s => { const lleno = s.anotados >= s.cupo, pct = Math.min(100, Math.round(s.anotados / s.cupo * 100)), d = dia(s.fecha);
     return `<div class="card sal"><div class="fecha"><div class="d">${d.getDate()}</div><div class="m">${d.toLocaleDateString('es-AR', {month: 'short'})}</div><div class="h">${esc(s.hora)}</div></div>
       <div style="flex:1;min-width:0"><h3>${ico(s.zona)} ${esc(s.zona)}</h3><div class="lug">${esc(lindo(s.fecha, s.hora))}${s.lugar ? ' · ' + esc(s.lugar) : ''}</div>${s.nota ? `<div class="nota">${esc(s.nota)}</div>` : ''}
@@ -148,16 +165,23 @@ function anotar(s, busca){
     <label for="mNom">Tu nombre</label><input id="mNom" maxlength="60">
     <label for="mWa">Tu WhatsApp (con código de área)</label><input id="mWa" inputmode="tel" placeholder="Ej: 223 555 1234">
     <label for="mCiu">¿Desde qué ciudad?</label><input id="mCiu" placeholder="Mar del Plata, Balcarce, Miramar…">
+    <label for="mEnv">¿Cómo querés recibir tus compras?</label><select id="mEnv"></select><div id="mEnvTip" style="font-size:13px;color:#7a6d66;margin-top:4px"></div>
     <label for="mBus">¿Qué te gustaría buscar? (opcional)</label><textarea id="mBus" placeholder="Así te mostramos eso primero">${esc(busca || '')}</textarea>
     <div style="margin-top:12px"><button type="button" class="btn" id="mOk" style="width:100%">✅ Reservar mi lugar</button></div><div id="mRes"></div>`;
+  const nor = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const opsEnv = () => { const c = nor($('mCiu').value), L = ENVIOS.filter(e => c && nor(e.ciudad) === c), local = !c || /mar del plata|mdp|batan/.test(c);
+    const O = L.length ? L.map(e => `${MED[e.medio] || '🚚'} ${e.medio}${e.detalle ? ' · ' + e.detalle : ''}${e.precio ? ' · ' + e.precio : ''}`) : local ? ['🛵 Uber Moto a mi casa', '🚗 Uber Auto a mi casa', '🙋 Lo paso a buscar'] : ['🚌 Encomienda en micro: la retiro en la terminal de mi ciudad', '📮 Correo Argentino a mi casa', '📦 Andreani u otra mensajería a mi casa'];
+    $('mEnv').innerHTML = O.concat(['💬 Prefiero que me digan las opciones']).map(o => `<option>${esc(o)}</option>`).join('');
+    $('mEnvTip').textContent = L.length ? 'Estas son las opciones que tenemos para ' + L[0].ciudad + '. Elegí la que más te convenga.' : local ? '' : 'Te pasamos horarios y precio del envío antes de mandarlo.'; };
+  $('mCiu').oninput = opsEnv; opsEnv();
   $('mod').hidden = false;
   $('mOk').onclick = async () => {
     const nombre = $('mNom').value.trim(), w = $('mWa').value.replace(/\D/g, ''); $('mRes').innerHTML = '';
     if(!nombre){ $('mRes').innerHTML = '<div class="err">Escribí tu nombre.</div>'; return; }
     if(w.length < 8){ $('mRes').innerHTML = '<div class="err">Escribí tu WhatsApp con código de área.</div>'; return; }
     $('mOk').disabled = true;
-    try{ const r = await fetch('/api/compras?accion=anotar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({salida: s.id, nombre, wa: w.length <= 10 ? '549' + w : w, ciudad: $('mCiu').value, busca: $('mBus').value})}); const j = await r.json(); if(!r.ok) throw new Error(j.error || 'No se pudo anotar');
-      const msg = `Hola! Me anoté en Shop Vamos de Compras: ${s.zona}, ${lindo(s.fecha, s.hora)}. Soy ${nombre}${$('mCiu').value ? ' de ' + $('mCiu').value : ''}. ¿Cómo pago la salida?`;
+    try{ const r = await fetch('/api/compras?accion=anotar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({salida: s.id, nombre, wa: w.length <= 10 ? '549' + w : w, ciudad: $('mCiu').value, busca: $('mBus').value, envio: $('mEnv').value})}); const j = await r.json(); if(!r.ok) throw new Error(j.error || 'No se pudo anotar');
+      const msg = `Hola! Me anoté en Shop Vamos de Compras: ${s.zona}, ${lindo(s.fecha, s.hora)}. Soy ${nombre}${$('mCiu').value ? ' de ' + $('mCiu').value : ''}. Envío: ${$('mEnv').value.replace(/^\S+\s/, '')}. ¿Cómo pago la salida?`;
       $('mRes').innerHTML = `<div class="ok">🎉 <b>¡Listo, ${esc(nombre)}! ${j.ya ? 'Ya estabas anotado/a.' : 'Tenés tu lugar reservado.'}</b><br>Para confirmarlo, escribinos por WhatsApp y te pasamos cómo pagar la salida. Con el pago hecho, <b>media hora antes de salir te agregamos al grupo de WhatsApp de la salida</b>, y cuando llegamos al lugar arrancamos la videollamada todos juntos.</div><a class="btn wa" style="width:100%;margin-top:10px" href="${wa(msg)}" target="_blank" rel="noopener">💬 Confirmar por WhatsApp</a>`;
       cargar(); flDecir(`🎉 ¡Listo, ${esc(nombre)}! Te reservé un lugar para <b>${esc(s.zona)}</b>, ${esc(lindo(s.fecha, s.hora))}. Tocá <b>Confirmar por WhatsApp</b> para pagar tu lugar; media hora antes te sumamos al grupo de WhatsApp de la salida. ¿Querés que te siga ayudando?`, [['📅 Ver otras salidas', () => $('salidas').scrollIntoView({behavior: 'smooth'})]]);
     }catch(e){ $('mRes').innerHTML = `<div class="err">😕 ${esc(e.message)}</div>`; $('mOk').disabled = false; }
@@ -171,13 +195,13 @@ let KEY = '';
 async function panel(){
   KEY = localStorage.getItem('mundo-admin') || prompt('Clave de administrador') || ''; if(!KEY) return;
   const r = await fetch('/api/compras?admin=' + encodeURIComponent(KEY)); if(!r.ok){ alert('Clave incorrecta'); localStorage.removeItem('mundo-admin'); return; }
-  localStorage.setItem('mundo-admin', KEY); $('panel').classList.add('on'); const j = await r.json(); listaAdmin(j.salidas || []);
+  localStorage.setItem('mundo-admin', KEY); $('panel').classList.add('on'); const j = await r.json(); listaAdmin(j.salidas || []); pintaEnv(j.envios && j.envios.length ? j.envios : ['Balcarce', 'Miramar', 'Necochea'].map(c => ({ciudad: c, medio: 'Micro (encomienda)', detalle: '', precio: ''})));
   if(!$('aFecha').value){ const d = new Date(); d.setDate(d.getDate() + 1); $('aFecha').value = d.toISOString().slice(0, 10); }
 }
 function listaAdmin(L){
   $('aLista').innerHTML = L.length ? L.map(s => `<div class="card" style="background:#fff"><b>${ico(s.zona)} ${esc(s.zona)}</b> · ${esc(lindo(s.fecha, s.hora))} · ${(s.anotados || []).length}/${s.cupo}${s.cerrada ? ' · 🔒 cerrada' : ''}
     <div class="fila" style="margin:8px 0"><button class="btn sec" data-ed="${s.id}">✏️ Editar</button><button class="btn sec" data-cp="${s.id}">📋 Copiar aviso</button><button class="btn sec" data-nu="${s.id}">📱 Copiar números</button><button class="btn sec" data-bo="${s.id}">🗑️ Borrar</button></div>
-    ${(s.anotados || []).map(a => `<div class="anot"><b>${esc(a.nombre)}</b><span>${esc(a.ciudad || '')}</span><a href="https://wa.me/${a.wa}" target="_blank" rel="noopener">💬 ${a.wa}</a><label style="margin:0;font-weight:600"><input type="checkbox" style="width:auto" data-pg="${s.id}|${a.wa}" ${a.pagado ? 'checked' : ''}> pagó</label>${a.busca ? `<div style="width:100%;color:#7a6d66">🔎 ${esc(a.busca)}</div>` : ''}</div>`).join('') || '<small>Todavía no hay anotados.</small>'}</div>`).join('') : '<small>Todavía no cargaste salidas.</small>';
+    ${(s.anotados || []).map(a => `<div class="anot"><b>${esc(a.nombre)}</b><span>${esc(a.ciudad || '')}</span><a href="https://wa.me/${a.wa}" target="_blank" rel="noopener">💬 ${a.wa}</a><label style="margin:0;font-weight:600"><input type="checkbox" style="width:auto" data-pg="${s.id}|${a.wa}" ${a.pagado ? 'checked' : ''}> pagó</label>${a.envio ? `<div style="width:100%;color:#2f6f62">🚚 ${esc(a.envio)}</div>` : ''}${a.busca ? `<div style="width:100%;color:#7a6d66">🔎 ${esc(a.busca)}</div>` : ''}</div>`).join('') || '<small>Todavía no hay anotados.</small>'}</div>`).join('') : '<small>Todavía no cargaste salidas.</small>';
   $('aLista').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.ed); $('aId').value = s.id; $('aFecha').value = s.fecha; $('aHora').value = s.hora; $('aZona').value = s.zona; $('aLugar').value = s.lugar || ''; $('aNota').value = s.nota || ''; $('aPrecio').value = s.precio; $('aExtra').value = s.extra; $('aCupo').value = s.cupo; scrollTo({top: $('panel').offsetTop, behavior: 'smooth'}); });
   $('aLista').querySelectorAll('[data-bo]').forEach(b => b.onclick = async () => { if(!confirm('¿Borrar esta salida y sus anotados?')) return; await post('borrar', {id: b.dataset.bo}); });
   $('aLista').querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { const s = L.find(x => x.id === b.dataset.cp); const t = `🛍️ *SHOP VAMOS DE COMPRAS*\n_Salí de compras sin salir de tu casa_\n\n📍 ${s.zona}${s.lugar ? ' (' + s.lugar + ')' : ''}\n📅 ${lindo(s.fecha, s.hora)}\n${s.nota ? '✨ ' + s.nota + '\n' : ''}\nRecorremos varios locales en vivo por videollamada, elegís lo que te gusta, le pagás directo a la tienda y te lo mandamos 🚚\n\n💲 ${pesos(s.precio)} por persona · hora extra ${pesos(s.extra)}\n👥 Lugares: ${s.cupo}\n\n🙋 Anotate acá: ${location.origin}/compras\n\nPro Video JSRHG`; navigator.clipboard.writeText(t).then(() => alert('✅ Aviso copiado. Pegalo en WhatsApp o Facebook.')); });
@@ -191,6 +215,10 @@ async function post(acc, data, quieto){
   return r.ok;
 }
 $('aOk').onclick = () => post('guardar', {salida: {id: $('aId').value || null, fecha: $('aFecha').value, hora: $('aHora').value, zona: $('aZona').value, lugar: $('aLugar').value, nota: $('aNota').value, precio: $('aPrecio').value, extra: $('aExtra').value, cupo: $('aCupo').value}});
+const leeEnv = () => [...document.querySelectorAll('#aEnv .fila')].map(f => ({ciudad: f.querySelector('.eC').value.trim(), medio: f.querySelector('.eM').value, detalle: f.querySelector('.eD').value.trim(), precio: f.querySelector('.eP').value.trim()}));
+function pintaEnv(L){ $('aEnv').innerHTML = L.map(e => `<div class="fila" style="margin:6px 0;padding-bottom:6px;border-bottom:1px dashed #eadfce"><input class="eC" value="${esc(e.ciudad)}" placeholder="Ciudad" style="min-width:110px"><select class="eM" style="min-width:140px">${Object.keys(MED).map(m => `<option${m === e.medio ? ' selected' : ''}>${m}</option>`).join('')}</select><input class="eD" value="${esc(e.detalle || '')}" placeholder="Ej: El Rápido, sale 18 h, llega 19:30, se retira en la terminal" style="min-width:220px;flex:3"><input class="eP" value="${esc(e.precio || '')}" placeholder="Precio aprox." style="min-width:100px"></div>`).join(''); }
+$('aEnvMas').onclick = () => { const L = leeEnv(); L.push({ciudad: (L[L.length - 1] || {}).ciudad || '', medio: 'Micro (encomienda)', detalle: '', precio: ''}); pintaEnv(L); };
+$('aEnvOk').onclick = () => post('envios', {envios: leeEnv().filter(e => e.ciudad && (e.detalle || e.precio))});
 $('aNueva').onclick = () => { $('aId').value = ''; ['aLugar', 'aNota'].forEach(i => $(i).value = ''); };
 
 // ---------------- Flashy te recibe ----------------
@@ -207,7 +235,7 @@ async function preguntar(q){
   q = String(q || '').trim(); if(!q) return; $('fTx').value = ''; flDecir('🤔 …');
   const libres = SAL.filter(x => !x.cerrada).map(x => ({id: x.id, cuando: lindo(x.fecha, x.hora), zona: x.zona, nota: x.nota || '', precio: x.precio, libres: Math.max(0, x.cupo - x.anotados)}));
   try{
-    const r = await fetch('/api/guia?accion=compras', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, salidas: libres, hist: HIST})}); const j = await r.json(); if(!r.ok) throw 0;
+    const r = await fetch('/api/guia?accion=compras', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, salidas: libres, envios: ENVIOS, hist: HIST})}); const j = await r.json(); if(!r.ok) throw 0;
     HIST = HIST.concat([{role: 'user', content: q}, {role: 'assistant', content: j.texto}]).slice(-6);
     const s = SAL.find(x => x.id === j.salida), ops = [];
     if(s && j.accion === 'reservar') ops.push([`🙋 Sí, reservame (${s.zona})`, () => anotar(s, j.busca || q), true]);
