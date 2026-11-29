@@ -172,6 +172,12 @@ const ENV_BASE = [
 ];
 const MED = {'Micro (encomienda)': '🚌', 'Uber Moto': '🛵', 'Uber Auto': '🚗', 'Correo Argentino': '📮', 'Andreani': '📦', 'Mensajería': '📦', 'Tren': '🚆', 'Retiro en persona': '🙋'};
 const ZONAS = [['🚶', 'Peatonal San Martín'], ['🏬', 'Paseo Aldrey'], ['🏬', 'Los Gallegos Shopping'], ['⚓', 'Puerto'], ['👗', 'Güemes'], ['🧶', 'Juan B. Justo (buzos y sweaters)'], ['🛍️', 'Av. San Juan'], ['🛍️', 'Centro · Rivadavia'], ['🛒', 'Constitución'], ['📍', 'Otra zona']];
+const ZINFO = {
+  'Peatonal San Martín': ['La zona más completa: shopping de la peatonal, otro shopping, casas de bazar y muchas tiendas de ropa de distintas marcas.', 'Recomendado: 1 h y media a 2 h'],
+  'Juan B. Justo (buzos y sweaters)': ['La avenida de los buzos, sweaters y tejidos.', ''],
+  'Paseo Aldrey': ['Shopping: todo bajo techo.', ''],
+  'Los Gallegos Shopping': ['Shopping: todo bajo techo.', '']
+};
 const DIAS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const SEM_BASE = [{dia: 1, hora: '09:00', fin: '12:00', zona: 'Peatonal San Martín'}, {dia: 2, hora: '09:00', fin: '12:00', zona: 'Paseo Aldrey'}, {dia: 3, hora: '09:00', fin: '12:00', zona: 'Los Gallegos Shopping'}, {dia: 4, hora: '09:00', fin: '12:00', zona: 'Puerto'}, {dia: 5, hora: '09:00', fin: '12:00', zona: 'Güemes'}, {dia: 2, hora: '17:00', fin: '19:00', zona: 'Juan B. Justo (buzos y sweaters)'}, {dia: 4, hora: '17:00', fin: '19:00', zona: 'Av. San Juan'}];
 let SEMANA = SEM_BASE;
@@ -190,7 +196,7 @@ async function cargar(){
   $('envCiud').innerHTML = CIUS.length ? '<b>📍 Opciones por ciudad</b> (vos elegís la que más te conviene):' + CIUS.map(c => `<details style="margin:6px 0"><summary>🏙️ ${esc(c)}</summary>${ENVIOS.filter(e => e.ciudad === c).map(e => `<div style="padding:4px 0">${MED[e.medio] || '🚚'} <b>${esc(e.medio)}</b>${e.detalle ? ' · ' + esc(e.detalle) : ''}${e.precio ? ` · <span class="precio">${esc(e.precio)}</span>` : ''}</div>`).join('')}</details>`).join('') : '';
   $('salidas').innerHTML = SAL.length ? SAL.map(s => { const lleno = s.anotados >= s.cupo, pct = Math.min(100, Math.round(s.anotados / s.cupo * 100)), d = dia(s.fecha);
     return `<div class="card sal"><div class="fecha"><div class="d">${d.getDate()}</div><div class="m">${d.toLocaleDateString('es-AR', {month: 'short'})}</div><div class="h">${esc(s.hora)}</div></div>
-      <div style="flex:1;min-width:0"><h3>${ico(s.zona)} ${esc(s.zona)}</h3><div class="lug">${esc(lindo(s.fecha, s.hora, s.fin))}${s.lugar ? ' · ' + esc(s.lugar) : ''}</div>${s.nota ? `<div class="nota">${esc(s.nota)}</div>` : ''}
+      <div style="flex:1;min-width:0"><h3>${ico(s.zona)} ${esc(s.zona)}</h3>${ZINFO[s.zona] ? `<div class="nota" style="color:#5a4f4a">${esc(ZINFO[s.zona][0])}${ZINFO[s.zona][1] ? ` <b style="color:#2f6f62">⏱️ ${esc(ZINFO[s.zona][1])}</b>` : ''}</div>` : ''}<div class="lug">${esc(lindo(s.fecha, s.hora, s.fin))}${s.lugar ? ' · ' + esc(s.lugar) : ''}</div>${s.nota ? `<div class="nota">${esc(s.nota)}</div>` : ''}
       <div class="barra"><i style="width:${pct}%"></i></div><div style="font-size:13px;color:#7a6d66">${s.anotados} de ${s.cupo} lugares ocupados</div>
       <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap"><span class="precio">${pesos(s.precio)} por persona</span><small style="color:#7a6d66">hora extra ${pesos(s.extra)}</small>
       <button type="button" class="btn" style="margin-left:auto" data-s="${s.id}" ${lleno || s.cerrada ? 'disabled' : ''}>${lleno ? '¡Completo!' : s.cerrada ? 'Cerrada' : '🙋 Anotarme'}</button></div></div></div>`; }).join('')
