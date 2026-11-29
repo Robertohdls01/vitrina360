@@ -97,10 +97,12 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
   <div class="card">
     <p style="margin:0 0 6px">¿Necesitás algo puntual que en tu ciudad no hay, como un <b>repuesto de auto o de moto</b>? Lo salimos a buscar por Mar del Plata: vamos a <b>3 o 4 casas de una misma zona</b> y en cada una te hacemos una <b>videollamada</b> para mostrarte lo que hay y los precios. Cortamos, vamos a la siguiente y te mostramos de nuevo. Al final <b>vos decidís dónde comprarlo</b> y te lo mandamos.</p>
     <p style="margin:0 0 6px"><b>Precio:</b> <span class="precio">$19.900</span> la búsqueda (hasta 1 h y media). Hora extra: $14.900. El repuesto lo pagás directo a la casa que elijas y el envío lo paga quien recibe.</p>
+    <p style="margin:0 0 6px"><b>👥 También en grupo, más barato:</b> si varias personas necesitan repuestos de la misma marca (por ejemplo, 4 de Renault), armamos una salida grupal a la casa de esa marca a <span class="precio">$9.900</span> por persona, y compramos para todos en la misma recorrida.</p>
     <p style="margin:0 0 10px;font-size:14px;color:#7a6d66">✅ Solo productos y repuestos <b>nuevos</b>. No compramos repuestos usados ni nada peligroso.</p>
     <label for="eTipo">¿Qué necesitás?</label><select id="eTipo"><option>🚗 Repuesto de auto</option><option>🏍️ Repuesto de moto</option><option>🔌 Otro producto específico</option></select>
     <label for="eQue">¿Qué producto o repuesto?</label><textarea id="eQue" placeholder="Ej: bomba de agua, pastillas de freno delanteras…"></textarea>
     <label for="eDat">Datos para encontrarlo bien</label><input id="eDat" placeholder="Marca, modelo, año, motor, código del repuesto (si tenés foto del viejo, mejor)">
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;margin-top:10px"><input type="checkbox" id="eGru" checked style="width:22px;height:22px;flex:none"> Me sumo a un grupo de la misma marca si se arma (más barato)</label>
     <label for="eCiu">¿En qué ciudad estás?</label><input id="eCiu" placeholder="Ej: Balcarce">
     <label for="eNom">Tu nombre</label><input id="eNom">
     <div style="margin-top:12px"><button type="button" class="btn wa" id="eOk" style="width:100%">💬 Pedir la búsqueda por WhatsApp</button></div>
@@ -213,7 +215,7 @@ const ENV_BASE = [
  {ciudad: 'Miramar', medio: 'Correo Argentino', detalle: 'a domicilio, consultar demora', precio: ''}
 ];
 const MED = {'Micro (encomienda)': '🚌', 'Uber Moto': '🛵', 'Uber Auto': '🚗', 'Correo Argentino': '📮', 'Andreani': '📦', 'Mensajería': '📦', 'Tren': '🚆', 'Rappi o motomandado': '🛵', 'Punto de retiro': '📍', 'Retiro en persona': '🙋'};
-const ZONAS = [['🚶', 'Peatonal San Martín'], ['🏬', 'Paseo Aldrey'], ['🏬', 'Los Gallegos Shopping'], ['⚓', 'Puerto'], ['👗', 'Güemes'], ['🧶', 'Juan B. Justo (buzos y sweaters)'], ['🛍️', 'Av. San Juan'], ['🛍️', 'Centro · Rivadavia'], ['🛒', 'Constitución'], ['📍', 'Otra zona']];
+const ZONAS = [['🚶', 'Peatonal San Martín'], ['🏬', 'Paseo Aldrey'], ['🏬', 'Los Gallegos Shopping'], ['⚓', 'Puerto'], ['👗', 'Güemes'], ['🧶', 'Juan B. Justo (buzos y sweaters)'], ['🛍️', 'Av. San Juan'], ['🛍️', 'Centro · Rivadavia'], ['🛒', 'Constitución'], ['🔧', 'Casas de repuestos'], ['📍', 'Otra zona']];
 const ZINFO = {
   'Peatonal San Martín': ['La zona más completa: shopping de la peatonal, otro shopping, casas de bazar y muchas tiendas de ropa de distintas marcas.', 'Recomendado: 1 h y media a 2 h'],
   'Juan B. Justo (buzos y sweaters)': ['La avenida de los buzos, sweaters y tejidos.', ''],
@@ -276,7 +278,7 @@ function anotar(s, busca){
   };
 }
 $('mod').onclick = e => { if(e.target.id === 'mod') $('mod').hidden = true; };
-$('eOk').onclick = () => { const m = `Hola! Quiero una compra personalizada de Shop Vamos de Compras (búsqueda en 3 o 4 casas).\nTipo: ${$('eTipo').value}\nNecesito: ${$('eQue').value || 'a coordinar'}\nDatos: ${$('eDat').value || '—'}\nCiudad: ${$('eCiu').value || '—'}\nSoy ${$('eNom').value || ''}\n(Si tengo foto del repuesto viejo, la mando por acá)`; window.open(wa(m), '_blank'); };
+$('eOk').onclick = () => { const m = `Hola! Quiero una compra personalizada de Shop Vamos de Compras (búsqueda en 3 o 4 casas).\nTipo: ${$('eTipo').value}\nNecesito: ${$('eQue').value || 'a coordinar'}\nDatos: ${$('eDat').value || '—'}\nCiudad: ${$('eCiu').value || '—'}\n${$('eGru').checked ? 'Me sumo a un grupo de la misma marca si se arma' : 'La quiero solo para mí'}\nSoy ${$('eNom').value || ''}\n(Si tengo foto del repuesto viejo, la mando por acá)`; window.open(wa(m), '_blank'); };
 $('pOk').onclick = () => { const m = `Hola! Quiero una salida personalizada de Shop Vamos de Compras.\nZona: ${$('pZona').value}\nDía y hora: ${$('pDia').value || 'a coordinar'}\nBusco: ${$('pBusca').value || 'a coordinar'}\nSoy ${$('pNom').value || ''}`; window.open(wa(m), '_blank'); };
 
 // ---------------- panel de Roberto (/compras?admin) ----------------
