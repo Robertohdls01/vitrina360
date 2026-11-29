@@ -6,7 +6,7 @@
 //   POST /api/compras?accion=envios  {admin, envios:[{ciudad, medio, detalle, precio}]}  → opciones de envío por ciudad (micro con horario, correo, Uber…)
 //   POST /api/compras?accion=vivo    {admin, id, msg?, lat?, lng?, fin?}  → salida en vivo: avisos y ubicación aproximada
 //   POST /api/compras?accion=borrar  {admin, id}
-//   POST /api/compras?accion=pago    {admin, id, wa, pagado}  → pagado: 0, 50 o 100 (%)
+//   POST /api/compras?accion=pago    {admin, id, wa, pagado}  → pagado: 0, 50 o 100 (%) y/o compra: '', nada, retenida, lista, enviada
 const crypto = require('crypto');
 const { cuerpo } = require('./_comun');
 
@@ -42,7 +42,7 @@ module.exports = async (req, res) => {
       s.anotados = s.anotados || [];
       if (s.anotados.some(a => a.wa === wa)) return res.status(200).json({ ok: true, ya: true, anotados: s.anotados.length });
       if (s.anotados.length >= (Number(s.cupo) || 20)) return res.status(409).json({ error: '¡Se llenó! Probá en otra salida.' });
-      s.anotados.push({ nombre, wa, ciudad: t(b.ciudad, 60), busca: t(b.busca, 300), envio: t(b.envio, 80), cuando: new Date().toISOString(), pagado: 0 });
+      s.anotados.push({ nombre, wa, ciudad: t(b.ciudad, 60), busca: t(b.busca, 300), envio: t(b.envio, 80), acepto: !!b.acepto, cuando: new Date().toISOString(), pagado: 0 });
       await guardar(d);
       return res.status(200).json({ ok: true, anotados: s.anotados.length });
     }
@@ -85,7 +85,7 @@ module.exports = async (req, res) => {
     if (q.accion === 'pago') {
       const s = d.salidas.find(y => y.id === String(b.id || '')), a = s && (s.anotados || []).find(z => z.wa === tel(b.wa));
       if (!a) return res.status(404).json({ error: 'No encontré a esa persona.' });
-      a.pagado = [0, 50, 100].includes(Number(b.pagado)) ? Number(b.pagado) : (b.pagado === true ? 100 : 0); await guardar(d); return res.status(200).json({ ok: true });
+      if (b.pagado !== undefined) a.pagado = [0, 50, 100].includes(Number(b.pagado)) ? Number(b.pagado) : (b.pagado === true ? 100 : 0); if (b.compra !== undefined) a.compra = ['', 'nada', 'retenida', 'lista', 'enviada'].includes(b.compra) ? b.compra : ''; await guardar(d); return res.status(200).json({ ok: true });
     }
     return res.status(400).json({ error: 'Acción desconocida.' });
   } catch (e) { console.error('compras', e); return res.status(500).json({ error: 'Error interno. Probá de nuevo.' }); }
