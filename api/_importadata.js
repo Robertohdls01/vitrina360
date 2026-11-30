@@ -221,5 +221,587 @@ module.exports = [
 "n": "Combo plancha alisadora + cepillo secador",
 "c": "Belleza",
 "costo": 27928
+},
+{
+"id": "vianda-electrica",
+"n": "Vianda eléctrica portátil (lunchera)",
+"c": "Cocina",
+"costo": 30826
+},
+{
+"id": "cafetera-expresso",
+"n": "Cafetera expresso 20 bares 1,5 L",
+"c": "Cocina",
+"costo": 115692
+},
+{
+"id": "sofa-inflable",
+"n": "Sofá-puff inflable con inflador",
+"c": "Hogar",
+"costo": 30904
+},
+{
+"id": "seca-platos",
+"n": "Escurridor de platos de acero doble piso",
+"c": "Cocina",
+"costo": 24121
+},
+{
+"id": "sandwichera",
+"n": "Sandwichera 750 W",
+"c": "Cocina",
+"costo": 20953
+},
+{
+"id": "mini-pimer",
+"n": "Mini pimer de acero 300 W",
+"c": "Cocina",
+"costo": 21916
+},
+{
+"id": "porta-rollo",
+"n": "Porta rollo de acero para baño",
+"c": "Hogar",
+"costo": 5904
+},
+{
+"id": "abridor-aire",
+"n": "Abridor de vino a presión de aire",
+"c": "Cocina",
+"costo": 5222
+},
+{
+"id": "jarra-termica",
+"n": "Jarra térmica 1 L (rosa y azul)",
+"c": "Cocina",
+"costo": 17953
+},
+{
+"id": "especiero",
+"n": "Especiero de vidrio con medidor",
+"c": "Cocina",
+"costo": 7914
+},
+{
+"id": "reloj-astronauta",
+"n": "Reloj despertador astronauta",
+"c": "Juguetes y chicos",
+"costo": 9682
+},
+{
+"id": "licuadora",
+"n": "Licuadora 1,5 L con molinillo",
+"c": "Cocina",
+"costo": 38859
+},
+{
+"id": "tender-metal",
+"n": "Tender de metal extensible de pared",
+"c": "Hogar",
+"costo": 33247
+},
+{
+"id": "maquina-coser",
+"n": "Máquina de coser portátil",
+"c": "Hogar",
+"costo": 19875
+},
+{
+"id": "plancha-ropa",
+"n": "Plancha de ropa 1000 W",
+"c": "Hogar",
+"costo": 21232
+},
+{
+"id": "snack-spinner",
+"n": "Snackera giratoria para aperitivos",
+"c": "Cocina",
+"costo": 14178
+},
+{
+"id": "rallador-manual",
+"n": "Rallador de verduras a manivela",
+"c": "Cocina",
+"costo": 13526
+},
+{
+"id": "kit-ligas",
+"n": "Kit de 5 bandas elásticas para gimnasia",
+"c": "Hogar",
+"costo": 9575
+},
+{
+"id": "balanza-bano",
+"n": "Balanza digital de baño",
+"c": "Hogar",
+"costo": 10905
+},
+{
+"id": "manopla",
+"n": "Manoplas de silicona para cocina",
+"c": "Cocina",
+"costo": 2726
+},
+{
+"id": "hamburguesera",
+"n": "Máquina para hamburguesas",
+"c": "Cocina",
+"costo": 41093
+},
+{
+"id": "balanza-comercial",
+"n": "Balanza comercial 40 kg",
+"c": "Hogar",
+"costo": 85751
+},
+{
+"id": "balanza-pocket",
+"n": "Balanza de bolsillo 500 g",
+"c": "Cocina",
+"costo": 5453
+},
+{
+"id": "repisa-toallero",
+"n": "Repisa toallero doble para baño",
+"c": "Hogar",
+"costo": 15916
+},
+{
+"id": "frasco-ensalada",
+"n": "Frasco portátil para ensaladas",
+"c": "Cocina",
+"costo": 11219
+},
+{
+"id": "tetera-vidrio",
+"n": "Tetera de vidrio con infusor 550 ml",
+"c": "Cocina",
+"costo": 11437
+},
+{
+"id": "cafetera-italiana",
+"n": "Cafetera italiana 600 ml",
+"c": "Cocina",
+"costo": 18020
+},
+{
+"id": "aspiradora-tacho",
+"n": "Aspiradora de tacho 10 L 600 W",
+"c": "Hogar",
+"costo": 61175
+},
+{
+"id": "ollas-marmita",
+"n": "Juego de ollas para camping 3 en 1",
+"c": "Camping y aire libre",
+"costo": 23273
+},
+{
+"id": "ollas-acero-camping",
+"n": "Set de ollas de acero para camping (8 piezas)",
+"c": "Camping y aire libre",
+"costo": 22779
+},
+{
+"id": "ollas-aluminio-camping",
+"n": "Juego de ollas de aluminio para camping (12 piezas)",
+"c": "Camping y aire libre",
+"costo": 38329
+},
+{
+"id": "mini-aspiradora",
+"n": "Mini aspiradora y sopladora USB 3 en 1",
+"c": "Hogar",
+"costo": 6649
+},
+{
+"id": "set-cuchillos",
+"n": "Set de 6 cuchillos con estuche",
+"c": "Cocina",
+"costo": 16358
+},
+{
+"id": "tosty-arepas",
+"n": "Tostadora para arepas 1400 W",
+"c": "Cocina",
+"costo": 57185
+},
+{
+"id": "rallador-electrico",
+"n": "Rallador de verduras eléctrico",
+"c": "Cocina",
+"costo": 66494
+},
+{
+"id": "ventilador-techo",
+"n": "Ventilador de techo con luz LED",
+"c": "Hogar",
+"costo": 87772
+},
+{
+"id": "panchuquera",
+"n": "Panchuquera de 6 moldes",
+"c": "Cocina",
+"costo": 31917
+},
+{
+"id": "set-vino",
+"n": "Set abridor de vino con estuche",
+"c": "Cocina",
+"costo": 5637
+},
+{
+"id": "batidora-cafe",
+"n": "Espumador de café a pila",
+"c": "Cocina",
+"costo": 2061
+},
+{
+"id": "tender-colgable",
+"n": "Tender de ropa retráctil 4,2 m",
+"c": "Hogar",
+"costo": 13250
+},
+{
+"id": "reposera",
+"n": "Silla reposera plegable",
+"c": "Camping y aire libre",
+"costo": 23938
+},
+{
+"id": "afilador",
+"n": "Afilador de cuchillos 3 en 1",
+"c": "Cocina",
+"costo": 2359
+},
+{
+"id": "utensilios-silicona",
+"n": "Set de utensilios de cocina de silicona",
+"c": "Cocina",
+"costo": 14761
+},
+{
+"id": "lonchera-electrica",
+"n": "Lonchera eléctrica 220 V / 12 V",
+"c": "Cocina",
+"costo": 20918
+},
+{
+"id": "escurridor-cuchillos",
+"n": "Porta cuchillos de acero",
+"c": "Cocina",
+"costo": 3700
+},
+{
+"id": "pimentero",
+"n": "Pimentero de acero a pistón",
+"c": "Cocina",
+"costo": 6037
+},
+{
+"id": "picador-verdura",
+"n": "Picador de verduras manual",
+"c": "Cocina",
+"costo": 5253
+},
+{
+"id": "mesa-apoyo",
+"n": "Mesa de apoyo multiuso",
+"c": "Hogar",
+"costo": 26598
+},
+{
+"id": "humidificador",
+"n": "Humidificador con luz de colores",
+"c": "Hogar",
+"costo": 15957
+},
+{
+"id": "batidora-mano",
+"n": "Batidora de mano",
+"c": "Cocina",
+"costo": 23045
+},
+{
+"id": "organizador-ducha",
+"n": "Set organizador de ducha",
+"c": "Hogar",
+"costo": 24376
+},
+{
+"id": "tijera-multiuso",
+"n": "Tijera de cocina multiuso",
+"c": "Cocina",
+"costo": 3085
+},
+{
+"id": "mesa-minimalista",
+"n": "Mesa auxiliar minimalista",
+"c": "Hogar",
+"costo": 23273
+},
+{
+"id": "vaso-mezclador",
+"n": "Vaso mezclador eléctrico 450 ml",
+"c": "Cocina",
+"costo": 13298
+},
+{
+"id": "balanza-cocina",
+"n": "Balanza de cocina 10 kg",
+"c": "Cocina",
+"costo": 5052
+},
+{
+"id": "spray-aceite",
+"n": "Botella spray para aceite",
+"c": "Cocina",
+"costo": 6063
+},
+{
+"id": "cepillo-inodoro",
+"n": "Porta cepillo para inodoro de acero",
+"c": "Hogar",
+"costo": 8337
+},
+{
+"id": "tender-12m",
+"n": "Tender de pared retráctil 12 m",
+"c": "Hogar",
+"costo": 15801
+},
+{
+"id": "pulverizador-aceite",
+"n": "Pulverizador de aceite de vidrio",
+"c": "Cocina",
+"costo": 3151
+},
+{
+"id": "tapete-canilla",
+"n": "Tapete escurridor de silicona para canilla",
+"c": "Cocina",
+"costo": 3032
+},
+{
+"id": "bacha-cocina",
+"n": "Bacha de cocina inteligente con accesorios",
+"c": "Cocina",
+"costo": 241185
+},
+{
+"id": "raqueta-mosquitos",
+"n": "Raqueta mata mosquitos recargable",
+"c": "Hogar",
+"costo": 7950
+},
+{
+"id": "set-parrillero",
+"n": "Set parrillero 16 piezas de acero",
+"c": "Camping y aire libre",
+"costo": 17225
+},
+{
+"id": "sartenes",
+"n": "Sartenes antiadherentes",
+"c": "Cocina",
+"costo": 42327
+},
+{
+"id": "mesa-marmol",
+"n": "Mesa auxiliar con cajón efecto mármol",
+"c": "Hogar",
+"costo": 104675
+},
+{
+"id": "alfombra-bebe",
+"n": "Alfombra inflable de agua para bebé",
+"c": "Juguetes y chicos",
+"costo": 3424
+},
+{
+"id": "poker",
+"n": "Set de póker Texas Hold'em",
+"c": "Juguetes y chicos",
+"costo": 17289
+},
+{
+"id": "juego-basta",
+"n": "Juego de mesa ¡Basta! interactivo",
+"c": "Juguetes y chicos",
+"costo": 13697
+},
+{
+"id": "basta-3",
+"n": "Juego de mesa ¡Basta! 3.0 con luces",
+"c": "Juguetes y chicos",
+"costo": 15426
+},
+{
+"id": "basta-2",
+"n": "Juego de mesa ¡Basta! 2.0",
+"c": "Juguetes y chicos",
+"costo": 14629
+},
+{
+"id": "secador-infantil",
+"n": "Secador de pelo infantil plegable",
+"c": "Juguetes y chicos",
+"costo": 8218
+},
+{
+"id": "consola",
+"n": "Consola retro portátil 500 juegos",
+"c": "Juguetes y chicos",
+"costo": 14629
+},
+{
+"id": "piloto-infantil",
+"n": "Piloto de lluvia infantil",
+"c": "Juguetes y chicos",
+"costo": 8313
+},
+{
+"id": "peluche-ia",
+"n": "Peluche interactivo que habla",
+"c": "Juguetes y chicos",
+"costo": 91096
+},
+{
+"id": "squeeze-butter-2",
+"n": "Squeeze antiestrés manteca (pack x2)",
+"c": "Juguetes y chicos",
+"costo": 6517
+},
+{
+"id": "squeeze-helado",
+"n": "Squeeze antiestrés helado",
+"c": "Juguetes y chicos",
+"costo": 5053
+},
+{
+"id": "inflador-globos",
+"n": "Inflador eléctrico de globos",
+"c": "Juguetes y chicos",
+"costo": 18618
+},
+{
+"id": "squeeze-butter",
+"n": "Squeeze antiestrés manteca grande",
+"c": "Juguetes y chicos",
+"costo": 8040
+},
+{
+"id": "squeeze-frutas",
+"n": "Squeeze antiestrés frutas",
+"c": "Juguetes y chicos",
+"costo": 4826
+},
+{
+"id": "mini-pelotas",
+"n": "Set de mini pelotas de playa",
+"c": "Juguetes y chicos",
+"costo": 2126
+},
+{
+"id": "peluche-frutas",
+"n": "Peluche musical sensorial de frutas",
+"c": "Juguetes y chicos",
+"costo": 10731
+},
+{
+"id": "capybara",
+"n": "Capibara que baila y canta",
+"c": "Juguetes y chicos",
+"costo": 18618
+},
+{
+"id": "carpa-castillo",
+"n": "Carpa castillo infantil",
+"c": "Juguetes y chicos",
+"costo": 14178
+},
+{
+"id": "walkie-talkie",
+"n": "Walkie talkie infantil",
+"c": "Juguetes y chicos",
+"costo": 18487
+},
+{
+"id": "carpa-juegos",
+"n": "Carpa de juegos infantil",
+"c": "Juguetes y chicos",
+"costo": 18750
+},
+{
+"id": "camara-nino",
+"n": "Cámara de fotos para chicos",
+"c": "Juguetes y chicos",
+"costo": 12174
+},
+{
+"id": "piedra-depiladora",
+"n": "Piedra depiladora mágica",
+"c": "Belleza",
+"costo": 2279
+},
+{
+"id": "cortapelo-vintage",
+"n": "Cortapelo recargable estilo vintage",
+"c": "Belleza",
+"costo": 4987
+},
+{
+"id": "puntos-negros",
+"n": "Set removedor de puntos negros",
+"c": "Belleza",
+"costo": 7150
+},
+{
+"id": "masajeador",
+"n": "Masajeador recargable con mango largo",
+"c": "Belleza",
+"costo": 26148
+},
+{
+"id": "rizador-barril",
+"n": "Rizador de cabello cerámico 19 mm",
+"c": "Belleza",
+"costo": 13033
+},
+{
+"id": "buclera-triple",
+"n": "Buclera ondulador triple",
+"c": "Belleza",
+"costo": 21278
+},
+{
+"id": "cepillo-secador",
+"n": "Cepillo secador alisador 3 en 1",
+"c": "Belleza",
+"costo": 14629
+},
+{
+"id": "cortapelo-viaje",
+"n": "Cortapelo de viaje con pantalla",
+"c": "Belleza",
+"costo": 14895
+},
+{
+"id": "depiladora",
+"n": "Depiladora eléctrica recargable 4 en 1",
+"c": "Belleza",
+"costo": 18884
+},
+{
+"id": "brochas",
+"n": "Set de 5 brochas de maquillaje",
+"c": "Belleza",
+"costo": 4522
+},
+{
+"id": "cortapelo-3en1",
+"n": "Cortapelo recargable 3 en 1",
+"c": "Belleza",
+"costo": 14629
 }
 ];
