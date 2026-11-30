@@ -17,7 +17,7 @@ const IMPORTA = require('./_importadata');
 const MARGEN = () => Math.max(0, Number(process.env.IMPORTA_MARGEN || 25)) / 100, MINIMO = 200000;
 const precioVenta = c => Math.ceil(c * (1 + MARGEN()) / 100) * 100;
 const catalogo = () => IMPORTA.map(x => ({ id: x.id, n: x.n, c: x.c, precio: precioVenta(x.costo), img: '/img/importa/' + x.id + '.jpg' }));
-const MIN_VENTA = () => Math.max(Number(process.env.IMPORTA_MIN || 250000), Math.ceil(MINIMO * (1 + MARGEN()) / 1000) * 1000);
+const MIN_VENTA = () => Math.max(Number(process.env.IMPORTA_MIN || 258000), Math.ceil(MINIMO * (1 + MARGEN()) / 1000) * 1000);
 
 const BUCKET = 'pedidos', ARCH = 'compras/salidas.json';
 const base = () => String(process.env.SUPABASE_URL || '').replace(/\/+$/, '') + '/storage/v1';
