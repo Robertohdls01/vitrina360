@@ -947,5 +947,173 @@ module.exports = [
 "n": "Candado 50 mm en caja",
 "c": "Herramientas",
 "costo": 2154
+},
+{
+"id": "velador-acrilico",
+"n": "Lámpara velador acrílica 3 tonos",
+"c": "Iluminación",
+"costo": 9275
+},
+{
+"id": "velador-morsa",
+"n": "Velador LED articulado con morsa",
+"c": "Iluminación",
+"costo": 19677
+},
+{
+"id": "lampara-luna",
+"n": "Lámpara media luna",
+"c": "Iluminación",
+"costo": 9275
+},
+{
+"id": "luz-placard",
+"n": "Set 3 luces LED para placard con control",
+"c": "Iluminación",
+"costo": 7420
+},
+{
+"id": "tira-rgb",
+"n": "Tira LED RGB 5 m con control",
+"c": "Iluminación",
+"costo": 6427
+},
+{
+"id": "tira-fuegos",
+"n": "Tira LED fuegos artificiales RGB con Bluetooth",
+"c": "Iluminación",
+"costo": 10731
+},
+{
+"id": "velador-lupa",
+"n": "Velador LED articulado con lupa",
+"c": "Iluminación",
+"costo": 25547
+},
+{
+"id": "velas-led",
+"n": "Set de 12 velas LED a pila",
+"c": "Iluminación",
+"costo": 17686
+},
+{
+"id": "linterna-3led",
+"n": "Linterna de cabeza 3 LED",
+"c": "Iluminación",
+"costo": 10905
+},
+{
+"id": "reflector-solar",
+"n": "Reflector solar con sensor y control",
+"c": "Iluminación",
+"costo": 19948
+},
+{
+"id": "proton-36",
+"n": "Luz de fiesta 36 LED RGB",
+"c": "Iluminación",
+"costo": 17953
+},
+{
+"id": "linterna-encendedor",
+"n": "Mini linterna recargable con encendedor",
+"c": "Iluminación",
+"costo": 3379
+},
+{
+"id": "velador-luna-art",
+"n": "Velador media luna con brazo articulado",
+"c": "Iluminación",
+"costo": 60297
+},
+{
+"id": "linterna-cabeza",
+"n": "Linterna de cabeza recargable",
+"c": "Iluminación",
+"costo": 3192
+},
+{
+"id": "luz-llavero",
+"n": "Luz llavero multiuso recargable",
+"c": "Iluminación",
+"costo": 6849
+},
+{
+"id": "lampara-3tonos",
+"n": "Lámpara velador recargable 3 tonos",
+"c": "Iluminación",
+"costo": 9975
+},
+{
+"id": "velador-touch",
+"n": "Velador touch 3 tonos",
+"c": "Iluminación",
+"costo": 9775
+},
+{
+"id": "velador-touch-col",
+"n": "Velador touch 3 colores",
+"c": "Iluminación",
+"costo": 10173
+},
+{
+"id": "lampara-camping",
+"n": "Lámpara de camping solar recargable",
+"c": "Iluminación",
+"costo": 8218
+},
+{
+"id": "lampara-sensor",
+"n": "Lámpara solar con sensor de movimiento",
+"c": "Iluminación",
+"costo": 5021
+},
+{
+"id": "mini-linterna",
+"n": "Mini linterna recargable llavero",
+"c": "Iluminación",
+"costo": 2119
+},
+{
+"id": "laser-fiesta",
+"n": "Láser de fiesta multipunto de colores",
+"c": "Iluminación",
+"costo": 16726
+},
+{
+"id": "foco-parlante",
+"n": "Foco parlante Bluetooth con control 12 W",
+"c": "Iluminación",
+"costo": 6758
+},
+{
+"id": "capybara-avion",
+"n": "Velador capibara avión con sacapuntas",
+"c": "Iluminación",
+"costo": 7188
+},
+{
+"id": "capybara-moto",
+"n": "Velador capibara moto con sacapuntas",
+"c": "Iluminación",
+"costo": 7256
+},
+{
+"id": "led-pared",
+"n": "Luz LED de pared RGB con sensor",
+"c": "Iluminación",
+"costo": 16256
+},
+{
+"id": "velador-pinza",
+"n": "Lámpara velador con pinza",
+"c": "Iluminación",
+"costo": 8045
+},
+{
+"id": "foco-giratorio",
+"n": "Foco giratorio de colores",
+"c": "Iluminación",
+"costo": 2219
 }
 ];
