@@ -17,7 +17,7 @@ const IMPORTA = require('./_importadata');
 const MARGEN = () => Math.max(0, Number(process.env.IMPORTA_MARGEN || 20)) / 100, MINIMO = 200000;
 const precioVenta = c => Math.ceil(c * (1 + MARGEN()) / 100) * 100;
 const catalogo = () => IMPORTA.map(x => ({ id: x.id, n: x.n, c: x.c, precio: precioVenta(x.costo), img: '/img/importa/' + x.id + '.jpg' }));
-const MIN_VENTA = () => Math.ceil(MINIMO * (1 + MARGEN()) / 1000) * 1000;
+const MIN_VENTA = () => Math.max(Number(process.env.IMPORTA_MIN || 250000), Math.ceil(MINIMO * (1 + MARGEN()) / 1000) * 1000);
 
 const BUCKET = 'pedidos', ARCH = 'compras/salidas.json';
 const base = () => String(process.env.SUPABASE_URL || '').replace(/\/+$/, '') + '/storage/v1';
@@ -47,7 +47,7 @@ module.exports = async (req, res) => {
       const items = (Array.isArray(b.items) ? b.items : []).slice(0, 60).map(x => { const it = IMPORTA.find(y => y.id === String(x.id)); const q2 = Math.max(1, Math.min(200, Math.floor(Number(x.q) || 1))); return it ? { id: it.id, n: it.n, q: q2, precio: precioVenta(it.costo), costoU: it.costo } : null; }).filter(Boolean);
       if (!items.length) return res.status(400).json({ error: 'El pedido está vacío.' });
       const total = items.reduce((a, x) => a + x.precio * x.q, 0), costo = items.reduce((a, x) => a + x.costoU * x.q, 0);
-      if (costo < MINIMO) return res.status(400).json({ error: total < MIN_VENTA() ? 'El pedido mínimo es de $' + MIN_VENTA().toLocaleString('es-AR') + '.' : 'Te falta muy poquito para el mínimo: sumá algún producto más.' });
+      if (total < MIN_VENTA() || costo < MINIMO) return res.status(400).json({ error: total < MIN_VENTA() ? 'El pedido mínimo es de $' + MIN_VENTA().toLocaleString('es-AR') + '.' : 'Te falta muy poquito para el mínimo: sumá algún producto más.' });
       const d = await leer();
       const ped = { id: crypto.randomBytes(5).toString('hex'), cuando: new Date().toISOString(), nombre, wa, ciudad: t(b.ciudad, 60), dir: t(b.dir, 160), nota: t(b.nota, 300), items: items.map(({ costoU, ...r }) => r), total, costo, estado: 'nuevo' };
       d.importa.push(ped); d.importa = d.importa.slice(-400); await guardar(d);
