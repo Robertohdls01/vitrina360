@@ -1,0 +1,180 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ShopImporta · Productos importados a precio de mayorista</title>
+<meta name="description" content="Termos, parlantes, tecnología y belleza importados a precio de mayorista. Despachamos desde Mar del Plata a todo el país. Pro Video JSRHG.">
+<meta name="theme-color" content="#eef6f4">
+<meta property="og:title" content="ShopImporta 📦 Importados a precio de mayorista"><meta property="og:description" content="Comprá por mayor sin ser comercio. Envíos a todo el país desde Mar del Plata.">
+<style>
+:root{--fondo:#eef6f4;--card:#fff;--ac:#4f9a92;--ac2:#2f6f6a;--tx:#2b3433;--mut:#6c7c7a;--line:#d6e8e4;--warm:#fdf6ec;--wline:#efdcbf}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--fondo);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 130px}
+.hero{background:linear-gradient(160deg,#e3f2ef,#fdf3ea);border-radius:26px;padding:24px 18px;text-align:center;border:1px solid var(--line)}
+.hero h1{margin:2px 0 6px;font:900 clamp(30px,8vw,44px)/1.05 system-ui;color:var(--ac2);letter-spacing:-.5px}
+.hero .lema{font-weight:800;font-size:18px;color:#b0643f;margin:0 0 10px}
+.hero p{margin:0 auto;max-width:560px;color:#4c5a58}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0 4px}
+.paso{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;font-size:14px;text-align:center}.paso b{display:block;font-size:22px}
+.barra{position:sticky;top:0;z-index:5;background:var(--fondo);padding:10px 0 8px}
+.barra input{width:100%;padding:12px 16px;border-radius:999px;border:1px solid var(--line);font:16px system-ui;background:#fff}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.cats button{flex:none;border:1px solid var(--line);background:#fff;color:var(--ac2);border-radius:999px;padding:8px 14px;font:700 14px system-ui;cursor:pointer}
+.cats button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:8px}
+.prod{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.prod img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;display:block;cursor:zoom-in}
+.prod .in{padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.prod .nm{font-size:14.5px;line-height:1.25;flex:1}.prod .pr{color:var(--ac2);font-weight:900;font-size:19px}
+.cant{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cant button{width:38px;height:38px;border-radius:12px;border:0;background:var(--fondo);color:var(--ac2);font:900 20px system-ui;cursor:pointer}
+.cant .add{flex:1;width:auto;background:var(--ac);color:#fff;font-size:15px}
+.cant span{font-weight:800;min-width:24px;text-align:center}
+.pie{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(47,111,106,.08);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.pie .in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.prog{flex:1}.prog .t{font-size:13.5px;color:var(--mut)}.prog .t b{color:var(--tx)}
+.prog .bar{height:9px;background:var(--fondo);border-radius:9px;overflow:hidden;margin-top:4px}.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8cc9bf,var(--ac));transition:width .3s}
+.btn{border:0;border-radius:14px;background:var(--ac2);color:#fff;font:800 16px system-ui;padding:12px 16px;cursor:pointer}
+.btn[disabled]{opacity:.45}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(30,45,43,.45);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px 26px}
+.sheet h2{margin:0 0 10px;color:var(--ac2);font:900 22px system-ui}
+.fila{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.fila img{width:48px;height:48px;object-fit:contain;border-radius:10px;border:1px solid var(--line)}
+.fila .x{flex:1}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+.sheet input,.sheet select,.sheet textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:16px system-ui}
+.aviso{background:var(--warm);border:1px solid var(--wline);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:12px}
+.err{color:#b0643f;font-weight:700;min-height:20px;margin-top:8px}
+.zoom{position:fixed;inset:0;z-index:30;background:rgba(255,255,255,.97);display:none;align-items:center;justify-content:center;padding:16px}
+.zoom.on{display:flex}.zoom img{max-width:100%;max-height:80vh}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}.faq summary{font-weight:800;cursor:pointer}
+h3{color:var(--ac2);margin:26px 4px 8px;font:900 20px system-ui}
+footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div style="font-size:40px">📦</div>
+    <h1>ShopImporta</h1>
+    <p class="lema">Productos importados a precio de mayorista</p>
+    <p>Termos, parlantes, tecnología y belleza a precios de mayorista, <b>sin ser comercio</b>. Ideal para revender, para regalar o para vos. Despachamos desde Mar del Plata a todo el país.</p>
+    <div class="pasos">
+      <div class="paso"><b>🛒</b>Armás tu pedido (mínimo <span class="minTx">$240.000</span>)</div>
+      <div class="paso"><b>💳</b>Pagás el total por Mercado Pago o transferencia</div>
+      <div class="paso"><b>🚚</b>Sale desde Mar del Plata en un mínimo de 4 días hábiles</div>
+    </div>
+  </div>
+
+  <div class="barra">
+    <input id="q" type="search" placeholder="🔎 Buscar: termo, parlante, cámara, secador…">
+    <div class="cats" id="cats"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <h3>Preguntas frecuentes</h3>
+  <div class="faq">
+    <details><summary>¿Por qué hay un mínimo?</summary><p>Porque compramos por mayor para conseguir estos precios. Con un pedido de <span class="minTx">$240.000</span> o más, accedés a precio de mayorista aunque no tengas un comercio. Podés juntarte con amigas, familia o vecinos y hacer un pedido entre todos.</p></details>
+    <details><summary>¿Cómo pago?</summary><p>Cuando mandás el pedido, te escribimos por WhatsApp con el total y los datos para pagar (Mercado Pago o transferencia a Pro Video). El pedido se prepara cuando se acredita el pago.</p></details>
+    <details><summary>¿Cuánto tarda y cuánto sale el envío?</summary><p>Preparamos tu pedido y lo despachamos desde Mar del Plata en un <b>mínimo de 4 días hábiles</b> después del pago; a eso se suma lo que tarde el transporte hasta tu ciudad. En Mar del Plata te lo llevamos o lo retirás; a otras ciudades va por Vía Cargo o encomienda y el envío lo pagás al recibirlo (depende del peso y la distancia). Te avisamos por WhatsApp cuando sale, con el número de seguimiento.</p></details>
+    <details><summary>¿Y si llega algo fallado?</summary><p>Avisanos por WhatsApp dentro de las 48 horas de recibirlo, con foto o video, y lo resolvemos.</p></details>
+    <details><summary>¿Los precios pueden cambiar?</summary><p>Son productos importados y los precios se actualizan seguido. Vale el precio del día en que confirmás el pedido. Si algo se agotó, te avisamos antes de cobrar y lo cambiás por otro o te lo descontamos.</p></details>
+  </div>
+  <footer>ShopImporta · Mar del Plata<br><a href="/provideo" style="color:var(--mut)">Pro Video JSRHG</a></footer>
+</div>
+
+<div class="pie"><div class="in">
+  <div class="prog"><div class="t" id="pT">Tu pedido: <b>$0</b></div><div class="bar"><i id="pB"></i></div></div>
+  <button class="btn" id="ver" disabled>Ver pedido</button>
+</div></div>
+
+<div class="modal" id="m"><div class="sheet">
+  <h2>🛒 Tu pedido</h2>
+  <div id="lista"></div>
+  <div style="display:flex;justify-content:space-between;font-size:18px;margin-top:10px"><b>Total</b><b id="tot">$0</b></div>
+  <div class="err" id="falta"></div>
+  <div id="form">
+    <label>Tu nombre</label><input id="fN" autocomplete="name">
+    <label>Tu WhatsApp</label><input id="fW" type="tel" inputmode="tel" placeholder="Ej: 223 581-4437" autocomplete="tel">
+    <label>Ciudad y provincia</label><input id="fC" placeholder="Ej: Mar del Plata, Buenos Aires">
+    <label>Entrega</label><select id="fE"><option value="Envío a otra ciudad">🚚 Envío a otra ciudad (Vía Cargo / encomienda)</option><option value="Envío en Mar del Plata">🏍️ Envío en Mar del Plata</option><option value="Retiro en Mar del Plata">📍 Lo retiro en Mar del Plata</option></select>
+    <label>Dirección (o sucursal de Vía Cargo)</label><input id="fD" placeholder="Calle, número, código postal">
+    <label>Algo más (opcional)</label><textarea id="fX" rows="2" placeholder="Colores, horarios, etc."></textarea>
+    <div class="aviso">💳 Al mandar el pedido te escribimos por WhatsApp con los datos para pagar. Se paga el <b>100%</b> por adelantado y sale desde Mar del Plata en un mínimo de 4 días hábiles. El envío a otras ciudades se paga al recibirlo.</div>
+    <div class="err" id="err"></div>
+    <button class="btn" id="enviar" style="width:100%;margin-top:6px">Mandar pedido</button>
+  </div>
+  <button class="btn" id="cerrar" style="width:100%;margin-top:10px;background:var(--fondo);color:var(--ac2)">Seguir comprando</button>
+</div></div>
+<div class="zoom" id="z"><img id="zI" alt=""></div>
+
+<script>
+const $ = id => document.getElementById(id), WA = '5492235814437';
+const pesos = n => '$' + Math.round(n).toLocaleString('es-AR');
+let ITEMS = [], MIN = 240000, CAT = 'Todos', CARRO = {};
+try { CARRO = JSON.parse(localStorage.getItem('pv-importa-carro') || '{}') || {}; } catch (e) {}
+const guardar = () => { try { localStorage.setItem('pv-importa-carro', JSON.stringify(CARRO)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function total(){ return ITEMS.reduce((a, x) => a + (CARRO[x.id] || 0) * x.precio, 0); }
+function pintarPie(){
+  const t = total(), f = Math.max(0, MIN - t);
+  $('pT').innerHTML = 'Tu pedido: <b>' + pesos(t) + '</b>' + (t ? (f ? ' · te faltan <b>' + pesos(f) + '</b> para el mínimo' : ' · ✅ ¡llegaste al mínimo!') : ' · mínimo ' + pesos(MIN));
+  $('pB').style.width = Math.min(100, t / MIN * 100) + '%'; $('ver').disabled = !t;
+}
+function tarjeta(x){
+  const q = CARRO[x.id] || 0;
+  return '<div class="prod"><img loading="lazy" src="' + x.img + '" alt="' + esc(x.n) + '" data-z="' + x.img + '"><div class="in"><div class="nm">' + esc(x.n) + '</div><div class="pr">' + pesos(x.precio) + '</div><div class="cant" data-id="' + x.id + '">' +
+    (q ? '<button data-d="-1">−</button><span>' + q + '</span><button data-d="1">+</button>' : '<button class="add" data-d="1">Agregar</button>') + '</div></div></div>';
+}
+function pintar(){
+  const s = $('q').value.trim().toLowerCase();
+  const L = ITEMS.filter(x => (CAT === 'Todos' || x.c === CAT) && (!s || (x.n + ' ' + x.c).toLowerCase().includes(s)));
+  $('grid').innerHTML = L.length ? L.map(tarjeta).join('') : '<p style="grid-column:1/-1;text-align:center;color:var(--mut)">No encontré eso. Probá con otra palabra.</p>';
+  pintarPie();
+}
+function pintarCats(){
+  const cs = ['Todos', ...new Set(ITEMS.map(x => x.c))];
+  $('cats').innerHTML = cs.map(c => '<button class="' + (c === CAT ? 'on' : '') + '">' + esc(c) + '</button>').join('');
+  [...$('cats').children].forEach((b, i) => b.onclick = () => { CAT = cs[i]; pintarCats(); pintar(); });
+}
+$('grid').onclick = e => {
+  const z = e.target.closest('img[data-z]'); if (z){ $('zI').src = z.dataset.z; $('z').classList.add('on'); return; }
+  const b = e.target.closest('button[data-d]'); if (!b) return;
+  const id = b.parentElement.dataset.id; CARRO[id] = Math.max(0, (CARRO[id] || 0) + Number(b.dataset.d)); if (!CARRO[id]) delete CARRO[id];
+  guardar(); pintar();
+};
+$('z').onclick = () => $('z').classList.remove('on');
+$('q').oninput = pintar;
+function pintarLista(){
+  const L = ITEMS.filter(x => CARRO[x.id]);
+  $('lista').innerHTML = L.map(x => '<div class="fila"><img src="' + x.img + '" alt=""><div class="x">' + esc(x.n) + '<br><small>' + CARRO[x.id] + ' × ' + pesos(x.precio) + '</small></div><div class="cant" data-id="' + x.id + '"><button data-d="-1">−</button><span>' + CARRO[x.id] + '</span><button data-d="1">+</button></div></div>').join('') || '<p>Tu pedido está vacío.</p>';
+  const t = total(), f = MIN - t; $('tot').textContent = pesos(t);
+  $('falta').textContent = f > 0 ? 'Te faltan ' + pesos(f) + ' para llegar al mínimo de ' + pesos(MIN) + '.' : '';
+  $('form').style.display = f > 0 ? 'none' : 'block';
+}
+$('lista').onclick = e => { const b = e.target.closest('button[data-d]'); if (!b) return; const id = b.parentElement.dataset.id; CARRO[id] = Math.max(0, (CARRO[id] || 0) + Number(b.dataset.d)); if (!CARRO[id]) delete CARRO[id]; guardar(); pintarLista(); pintar(); };
+$('ver').onclick = () => { pintarLista(); $('err').textContent = ''; $('m').classList.add('on'); };
+$('cerrar').onclick = () => $('m').classList.remove('on');
+$('m').onclick = e => { if (e.target === $('m')) $('m').classList.remove('on'); };
+$('enviar').onclick = async () => {
+  const nombre = $('fN').value.trim(), wa = $('fW').value.trim(), ciudad = $('fC').value.trim(), entrega = $('fE').value, dir = $('fD').value.trim();
+  if (!nombre || wa.replace(/\D/g, '').length < 8){ $('err').textContent = 'Poné tu nombre y tu WhatsApp.'; return; }
+  if (!ciudad){ $('err').textContent = 'Poné tu ciudad.'; return; }
+  const items = Object.entries(CARRO).map(([id, q]) => ({ id, q }));
+  $('enviar').disabled = true; $('err').textContent = 'Mandando…';
+  try {
+    const r = await fetch('/api/compras?accion=importa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, wa, ciudad, dir: entrega + (dir ? ' · ' + dir : ''), nota: $('fX').value.trim(), items }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || 'No se pudo mandar.');
+    const det = ITEMS.filter(x => CARRO[x.id]).map(x => '• ' + CARRO[x.id] + ' × ' + x.n + ' (' + pesos(x.precio) + ')').join('\n');
+    const msg = '¡Hola Pro Video! 📦 Hice un pedido en ShopImporta (n.º ' + j.id + ').\n\n' + det + '\n\nTotal: ' + pesos(j.total) + '\nNombre: ' + nombre + '\nCiudad: ' + ciudad + '\nEntrega: ' + entrega + (dir ? ' · ' + dir : '') + '\n\n¿Me pasan los datos para pagar?';
+    CARRO = {}; guardar(); pintar();
+    $('lista').innerHTML = '<p style="font-size:17px">✅ <b>¡Pedido recibido!</b><br>Ahora mandanos el mensaje por WhatsApp y te pasamos los datos para pagar.</p><a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">Mandar por WhatsApp</a>';
+    $('form').style.display = 'none'; $('falta').textContent = ''; $('tot').textContent = pesos(j.total);
+  } catch (e) { $('err').textContent = e.message; }
+  $('enviar').disabled = false;
+};
+fetch('/api/compras?importa=1').then(r => r.json()).then(j => {
+  ITEMS = j.items || []; MIN = j.minimo || MIN; document.querySelectorAll('.minTx').forEach(e => e.textContent = pesos(MIN));
+  Object.keys(CARRO).forEach(id => { if (!ITEMS.find(x => x.id === id)) delete CARRO[id]; });
+  pintarCats(); pintar();
+}).catch(() => { $('grid').innerHTML = '<p>No se pudo cargar el catálogo. Probá de nuevo en un rato.</p>'; });
+</script>
+</body></html>
