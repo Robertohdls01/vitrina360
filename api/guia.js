@@ -4,6 +4,7 @@
 //   POST ?accion=foto      {img (dataURL jpeg), lang, perfil}                                   → {texto}   "¿Qué es esto?" (plato o carta)
 //   POST ?accion=aeropuerto {aero, sent:'llega'|'sale', intl, dest, modo, lang, perfil}       → {intro, pasos:[{t,d}], consejos, ojo}
 //   POST ?accion=compras {q, salidas, hist}   → Flashy de Shop Vamos de Compras: {texto, salida, accion, busca}
+//   POST ?accion=importa {q, hist, carro:[{id,q}]}  → Flashy vendedora de ShopImporta: {texto, mostrar:[ids], agregar:[{id,q}]}
 //   POST ?accion=traducir  {lang, textos:[...]}                                                  → {textos}
 // Tope global por día (GUIA_IA_DIA, 2500 por defecto) para que el costo no se dispare.
 const { cuerpo } = require('./_comun');
@@ -97,6 +98,26 @@ module.exports = async (req, res) => {
       if (process.env.MOCK_IA && !o) o = { intro: 'Te acompaño paso a paso.', pasos: [{ t: 'Retirá tus valijas', d: 'Seguí los carteles de Equipaje.' }, { t: 'Salí al hall', d: 'Buscá el mostrador de taxis oficiales.' }], consejos: ['Tené efectivo a mano.'], ojo: 'Confirmá en informes.' };
       if (!o || !Array.isArray(o.pasos)) return res.status(502).json({ error: 'sin guía' });
       return res.status(200).json({ intro: t(o.intro, 200), pasos: o.pasos.slice(0, 9).map(x => ({ t: t(x && x.t, 60), d: t(x && x.d, 260) })).filter(x => x.t), consejos: (Array.isArray(o.consejos) ? o.consejos : []).slice(0, 5).map(x => t(x, 220)), ojo: t(o.ojo, 200) });
+    }
+    if (a === 'importa') { // ShopImporta: Flashy vendedora (muestra productos, explica y los agrega al pedido)
+      const q = t(b.q, 400).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const CAT = require('./_importadata'), M = 1 + Math.max(0, Number(process.env.IMPORTA_MARGEN || 25)) / 100, MIN = Math.max(Number(process.env.IMPORTA_MIN || 258000), Math.ceil(200000 * M / 1000) * 1000);
+      const items = CAT.map(x => ({ id: x.id, n: x.n, c: x.c, precio: Math.ceil(x.costo * M / 100) * 100 }));
+      const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-10).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: t(m.content, 600) })).filter(m => m.content);
+      const carro = (Array.isArray(b.carro) ? b.carro : []).slice(0, 60).map(x => ({ id: t(x.id, 40), q: Math.max(0, Math.floor(Number(x.q) || 0)) })).filter(x => x.q && items.find(i => i.id === x.id));
+      const total = carro.reduce((a2, x) => a2 + items.find(i => i.id === x.id).precio * x.q, 0);
+      const out = await claude(`Sos Flashy, la vendedora virtual de "ShopImporta", la tienda online de Pro Video JSRHG en Mar del Plata (Argentina). Hablás en castellano rioplatense, cálida, simpática y breve (2 a 4 oraciones), como una buena vendedora de local. Todos los precios son en pesos argentinos (nunca en dólares). Son NUESTROS productos importados: nunca nombres proveedores, distribuidoras, mayoristas ni de dónde vienen, ni digas que los compramos a otro; si preguntan, decí que son productos importados que vende Pro Video.
+Condiciones: compra mínima ${MIN.toLocaleString('es-AR')} pesos por pedido (es precio de mayorista, ideal para revender, regalar o juntarse entre varios); se paga el 100% por adelantado por Mercado Pago o transferencia (los datos se pasan por WhatsApp al mandar el pedido); sale desde Mar del Plata en un mínimo de 4 días hábiles; en Mar del Plata se lo llevamos o lo retira; a otras ciudades va por Vía Cargo o encomienda y el envío lo paga al recibirlo; si algo llega fallado avisa dentro de las 48 h con foto o video. No inventes características que no estén en el nombre del producto: si no sabés un dato (medida exacta, garantía, color disponible), decí que lo confirmamos por WhatsApp.
+Tu trabajo: entender qué busca (para quién, para qué, cuánto quiere gastar), mostrarle los productos que le sirven explicando en una frase por qué, recomendar algo que combine, y agregar al pedido lo que la persona pida o acepte. Si está lejos del mínimo, ayudala a llegar con ideas útiles (por ejemplo para revender o regalar). Cuando llegue al mínimo, decile que toque "Ver pedido" para mandarlo.
+Catálogo (id | nombre | rubro | precio): ${items.map(x => x.id + ' | ' + x.n + ' | ' + x.c + ' | ' + x.precio).join('\n')}
+Respondé SOLO un JSON: {"texto":"lo que le decís","mostrar":["ids a mostrar, hasta 6"],"agregar":[{"id":"…","q":1}]} ("agregar" solo si la persona pidió o aceptó agregar algo; usá solo ids del catálogo).`,
+        `Pedido actual: ${carro.length ? carro.map(x => x.q + ' × ' + items.find(i => i.id === x.id).n).join(', ') + ' (total ' + total + ' pesos, faltan ' + Math.max(0, MIN - total) + ' para el mínimo)' : 'vacío'}\n${hist.length ? 'Charla previa:\n' + hist.map(m => (m.role === 'user' ? 'Cliente: ' : 'Flashy: ') + m.content).join('\n') + '\n\n' : ''}El cliente dice: "${q}"`, 700);
+      let o = null; try { o = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch (e) {}
+      if (process.env.MOCK_IA && !o) o = { texto: '¡Para el mate te recomiendo estos dos! El termo de 1,3 L es ideal para el día entero. ¿Te agrego uno?', mostrar: ['termo-manija-13', 'termo-500-cebador'], agregar: /agreg|sum/i.test(q) ? [{ id: 'termo-manija-13', q: 1 }] : [] };
+      if (!o || !o.texto) return res.status(502).json({ error: 'sin respuesta' });
+      const ok = id => items.some(i => i.id === id);
+      return res.status(200).json({ texto: t(o.texto, 600), mostrar: (Array.isArray(o.mostrar) ? o.mostrar : []).map(x => t(x, 40)).filter(ok).slice(0, 6), agregar: (Array.isArray(o.agregar) ? o.agregar : []).map(x => ({ id: t(x && x.id, 40), q: Math.max(1, Math.min(50, Math.floor(Number(x && x.q) || 1))) })).filter(x => ok(x.id)).slice(0, 10) });
     }
     if (a === 'encargo') { // Shop Vamos de Compras: Flashy toma el pedido de una compra personalizada (repuesto o producto específico)
       const q = t(b.q, 400).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
