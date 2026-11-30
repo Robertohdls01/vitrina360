@@ -803,5 +803,149 @@ module.exports = [
 "n": "Cortapelo recargable 3 en 1",
 "c": "Belleza",
 "costo": 14629
+},
+{
+"id": "protector-mono",
+"n": "Protector de tensión monofásico 40 A",
+"c": "Herramientas",
+"costo": 8897
+},
+{
+"id": "candados-12",
+"n": "Set de 12 candados de colores 23 mm",
+"c": "Herramientas",
+"costo": 13167
+},
+{
+"id": "guantes-trabajo",
+"n": "Guantes de trabajo",
+"c": "Herramientas",
+"costo": 1699
+},
+{
+"id": "protector-ajustable",
+"n": "Protector de tensión ajustable con display",
+"c": "Herramientas",
+"costo": 16304
+},
+{
+"id": "destornilladores-6",
+"n": "Set de 6 destornilladores de golpe",
+"c": "Herramientas",
+"costo": 7779
+},
+{
+"id": "llave-impacto",
+"n": "Llave de impacto inalámbrica con maletín",
+"c": "Herramientas",
+"costo": 106390
+},
+{
+"id": "limpiadora-vapor",
+"n": "Limpiadora a vapor 1000 W",
+"c": "Hogar",
+"costo": 43222
+},
+{
+"id": "kit-tubos-108",
+"n": "Kit de llaves tubo 108 piezas con maletín",
+"c": "Herramientas",
+"costo": 57850
+},
+{
+"id": "mandril",
+"n": "Mandril para taladro 13 mm con llave",
+"c": "Herramientas",
+"costo": 5093
+},
+{
+"id": "cortacerco",
+"n": "Cortacerco y tijera de podar inalámbrica 2 en 1",
+"c": "Herramientas",
+"costo": 85762
+},
+{
+"id": "hidrolavadora",
+"n": "Hidrolavadora portátil inalámbrica",
+"c": "Herramientas",
+"costo": 47943
+},
+{
+"id": "medidor-combustible",
+"n": "Medidor de presión de combustible",
+"c": "Herramientas",
+"costo": 23990
+},
+{
+"id": "llave-tubo-12",
+"n": "Set de llave tubo 12 piezas",
+"c": "Herramientas",
+"costo": 15958
+},
+{
+"id": "llave-tubo-caja",
+"n": "Set de llave tubo 12 piezas en caja de metal",
+"c": "Herramientas",
+"costo": 20458
+},
+{
+"id": "llave-tubo-46",
+"n": "Set de llave tubo 46 piezas",
+"c": "Herramientas",
+"costo": 10639
+},
+{
+"id": "cinta-3m",
+"n": "Cinta métrica 3 m",
+"c": "Herramientas",
+"costo": 1782
+},
+{
+"id": "candado-38",
+"n": "Candado 38 mm",
+"c": "Herramientas",
+"costo": 1424
+},
+{
+"id": "pinzas-5",
+"n": "Mini set de 5 pinzas",
+"c": "Herramientas",
+"costo": 12061
+},
+{
+"id": "destornillador-precision",
+"n": "Set de destornilladores de precisión 48 en 1",
+"c": "Herramientas",
+"costo": 14841
+},
+{
+"id": "cinta-75m",
+"n": "Cinta métrica 7,5 m",
+"c": "Herramientas",
+"costo": 4240
+},
+{
+"id": "candado-20",
+"n": "Candado 20 mm en cajita",
+"c": "Herramientas",
+"costo": 685
+},
+{
+"id": "kit-68",
+"n": "Kit 68 en 1 destornilladores con trinquete",
+"c": "Herramientas",
+"costo": 29115
+},
+{
+"id": "candado-32",
+"n": "Candado 32 mm en cajita",
+"c": "Herramientas",
+"costo": 1193
+},
+{
+"id": "candado-50",
+"n": "Candado 50 mm en caja",
+"c": "Herramientas",
+"costo": 2154
 }
 ];
