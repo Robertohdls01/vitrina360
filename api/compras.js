@@ -12,10 +12,15 @@
 //   POST /api/compras?accion=borrar  {admin, id}
 //   POST /api/compras?accion=pago    {admin, id, wa, pagado}  → pagado: 0, 50 o 100 (%) y/o compra: '', nada, retenida, lista, enviada
 const crypto = require('crypto');
-const { cuerpo } = require('./_comun');
+const { cuerpo, mp } = require('./_comun');
 const IMPORTA = require('./_importadata');
 const MARGEN = () => Math.max(0, Number(process.env.IMPORTA_MARGEN || 25)) / 100, MINIMO = 200000;
 const precioVenta = c => Math.ceil(c * (1 + MARGEN()) / 100) * 100;
+async function impChequear(d, o){ // busca el pago de Mercado Pago del pedido y lo marca pagado
+  if (!o || o.estado !== 'nuevo' || !o.mp || !process.env.MP_ACCESS_TOKEN) return false;
+  if (o.mpCheck && Date.now() - Date.parse(o.mpCheck) < 30e3) return false;
+  try { const L = await mp('GET', '/v1/payments/search?external_reference=' + encodeURIComponent('importa:' + o.id) + '&sort=date_created&criteria=desc'); const ok = ((L && L.results) || []).find(p => p.status === 'approved'); o.mpCheck = new Date().toISOString(); if (ok) { o.estado = 'pagado'; o.mpPago = ok.id; o.pagadoEl = ok.date_approved || o.mpCheck; } return true; } catch (e) { console.error('importa mp', e.message); return false; }
+}
 const catalogo = () => IMPORTA.map(x => ({ id: x.id, n: x.n, c: x.c, precio: precioVenta(x.costo), img: '/img/importa/' + x.id + '.jpg' }));
 const MIN_VENTA = () => Math.max(Number(process.env.IMPORTA_MIN || 258000), Math.ceil(MINIMO * (1 + MARGEN()) / 1000) * 1000);
 
@@ -35,9 +40,10 @@ module.exports = async (req, res) => {
   const q = req.query || {};
   try {
     if (req.method === 'GET') {
+      if (q.importaPago) { const d = await leer(), o = d.importa.find(x => x.id === String(q.importaPago)); if (!o) return res.status(404).json({ error: 'No encontré ese pedido.' }); if (await impChequear(d, o)) await guardar(d); return res.status(200).json({ estado: o.estado, total: o.total }); }
       if (q.importa) { return res.status(200).json({ items: catalogo(), minimo: MIN_VENTA() }); }
       const d = await leer();
-      if (q.admin) { if (!esAdmin(q.admin)) return res.status(403).json({ error: 'Clave incorrecta.' }); return res.status(200).json({ importa: d.importa.slice().reverse(), importaMin: MINIMO, salidas: d.salidas.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)), envios: d.envios, semana: d.semana, encargos: d.encargos.slice().reverse(), espera: d.espera.slice().reverse() }); }
+      if (q.admin) { if (!esAdmin(q.admin)) return res.status(403).json({ error: 'Clave incorrecta.' }); { let cambio = false; for (const o of d.importa.filter(x => x.estado === 'nuevo' && x.mp).slice(-8)) cambio = (await impChequear(d, o)) || cambio; if (cambio) await guardar(d); } return res.status(200).json({ importa: d.importa.slice().reverse(), importaMin: MINIMO, salidas: d.salidas.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)), envios: d.envios, semana: d.semana, encargos: d.encargos.slice().reverse(), espera: d.espera.slice().reverse() }); }
       return res.status(200).json({ esperaN: d.espera.length, envios: d.envios, semana: d.semana, salidas: d.salidas.filter(vigente).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)).map(publica) });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
@@ -50,8 +56,12 @@ module.exports = async (req, res) => {
       if (total < MIN_VENTA() || costo < MINIMO) return res.status(400).json({ error: total < MIN_VENTA() ? 'El pedido mínimo es de $' + MIN_VENTA().toLocaleString('es-AR') + '.' : 'Te falta muy poquito para el mínimo: sumá algún producto más.' });
       const d = await leer();
       const ped = { id: crypto.randomBytes(5).toString('hex'), cuando: new Date().toISOString(), nombre, wa, ciudad: t(b.ciudad, 60), dir: t(b.dir, 160), nota: t(b.nota, 300), items: items.map(({ costoU, ...r }) => r), total, costo, estado: 'nuevo' };
+      let url = '';
+      if (process.env.MP_ACCESS_TOKEN) { try { const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'www.vitrina360app.com.ar'), vuelta = origin + '/importa?pago=' + ped.id;
+        const pref = await mp('POST', '/checkout/preferences', { items: [{ title: 'Pedido ShopImporta n.º ' + ped.id + ' · Pro Video JSRHG', quantity: 1, unit_price: total, currency_id: 'ARS' }], external_reference: 'importa:' + ped.id, back_urls: { success: vuelta, pending: vuelta, failure: vuelta }, auto_return: 'approved', statement_descriptor: 'PRO VIDEO' });
+        url = pref.init_point || ''; if (url) ped.mp = true; } catch (e) { console.error('importa pref', e.message); } }
       d.importa.push(ped); d.importa = d.importa.slice(-400); await guardar(d);
-      return res.status(200).json({ ok: true, id: ped.id, total });
+      return res.status(200).json({ ok: true, id: ped.id, total, pagar: url });
     }
     if (q.accion === 'anotar') {
       const nombre = t(b.nombre, 60), wa = tel(b.wa);

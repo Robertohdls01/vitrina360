@@ -88,7 +88,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px}
   <h3>Preguntas frecuentes</h3>
   <div class="faq">
     <details><summary>¿Por qué hay un mínimo?</summary><p>Porque compramos por mayor para conseguir estos precios. Con un pedido de <span class="minTx">$258.000</span> o más, accedés a precio de mayorista aunque no tengas un comercio. Podés juntarte con amigas, familia o vecinos y hacer un pedido entre todos.</p></details>
-    <details><summary>¿Cómo pago?</summary><p>Cuando mandás el pedido, te escribimos por WhatsApp con el total y los datos para pagar (Mercado Pago o transferencia a Pro Video). El pedido se prepara cuando se acredita el pago.</p></details>
+    <details><summary>¿Cómo pago?</summary><p>Al mandar el pedido te aparece el botón para <b>pagar con Mercado Pago</b> (tarjeta, débito o dinero en cuenta). Si preferís transferencia, nos escribís por WhatsApp y te pasamos los datos. El pedido se prepara cuando se acredita el pago.</p></details>
     <details><summary>¿Cuánto tarda y cuánto sale el envío?</summary><p>Preparamos tu pedido y lo despachamos desde Mar del Plata en un <b>mínimo de 4 días hábiles</b> después del pago; a eso se suma lo que tarde el transporte hasta tu ciudad. En Mar del Plata te lo llevamos o lo retirás; a otras ciudades va por Vía Cargo o encomienda y el envío lo pagás al recibirlo (depende del peso y la distancia). Te avisamos por WhatsApp cuando sale, con el número de seguimiento.</p></details>
     <details><summary>¿Y si llega algo fallado?</summary><p>Avisanos por WhatsApp dentro de las 48 horas de recibirlo, con foto o video, y lo resolvemos.</p></details>
     <details><summary>¿Los precios pueden cambiar?</summary><p>Son productos importados y los precios se actualizan seguido. Vale el precio del día en que confirmás el pedido. Si algo se agotó, te avisamos antes de cobrar y lo cambiás por otro o te lo descontamos.</p></details>
@@ -113,7 +113,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px}
     <label>Entrega</label><select id="fE"><option value="Envío a otra ciudad">🚚 Envío a otra ciudad (Vía Cargo / encomienda)</option><option value="Envío en Mar del Plata">🏍️ Envío en Mar del Plata</option><option value="Retiro en Mar del Plata">📍 Lo retiro en Mar del Plata</option></select>
     <label>Dirección (o sucursal de Vía Cargo)</label><input id="fD" placeholder="Calle, número, código postal">
     <label>Algo más (opcional)</label><textarea id="fX" rows="2" placeholder="Colores, horarios, etc."></textarea>
-    <div class="aviso">💳 Al mandar el pedido te escribimos por WhatsApp con los datos para pagar. Se paga el <b>100%</b> por adelantado y sale desde Mar del Plata en un mínimo de 4 días hábiles. El envío a otras ciudades se paga al recibirlo.</div>
+    <div class="aviso">💳 Al mandar el pedido pagás con <b>Mercado Pago</b> (o por transferencia, avisándonos por WhatsApp). Se paga el <b>100%</b> por adelantado y sale desde Mar del Plata en un mínimo de 4 días hábiles. El envío a otras ciudades se paga al recibirlo.</div>
     <div class="err" id="err"></div>
     <button class="btn" id="enviar" style="width:100%;margin-top:6px">Mandar pedido</button>
   </div>
@@ -188,7 +188,10 @@ $('enviar').onclick = async () => {
     const det = ITEMS.filter(x => CARRO[x.id]).map(x => '• ' + CARRO[x.id] + ' × ' + x.n + ' (' + pesos(x.precio) + ')').join('\n');
     const msg = '¡Hola Pro Video! 📦 Hice un pedido en ShopImporta (n.º ' + j.id + ').\n\n' + det + '\n\nTotal: ' + pesos(j.total) + '\nNombre: ' + nombre + '\nCiudad: ' + ciudad + '\nEntrega: ' + entrega + (dir ? ' · ' + dir : '') + '\n\n¿Me pasan los datos para pagar?';
     CARRO = {}; guardar(); pintar();
-    $('lista').innerHTML = '<p style="font-size:17px">✅ <b>¡Pedido recibido!</b><br>Ahora mandanos el mensaje por WhatsApp y te pasamos los datos para pagar.</p><a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">Mandar por WhatsApp</a>';
+    try { localStorage.setItem('pv-importa-ult', JSON.stringify({ id: j.id, msg })); } catch (e) {}
+    $('lista').innerHTML = j.pagar
+      ? '<p style="font-size:17px">✅ <b>¡Pedido recibido!</b> (n.º ' + j.id + ')<br>Pagá ahora con Mercado Pago y listo: apenas se acredita, lo preparamos.</p><a class="btn" style="display:block;text-align:center;text-decoration:none;background:#009ee3;margin-bottom:8px" href="' + j.pagar + '">💳 Pagar ' + pesos(j.total) + ' con Mercado Pago</a><a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(msg.replace('¿Me pasan los datos para pagar?', 'Prefiero pagar por transferencia, ¿me pasan los datos?')) + '" target="_blank" rel="noopener">Prefiero pagar por transferencia (WhatsApp)</a>'
+      : '<p style="font-size:17px">✅ <b>¡Pedido recibido!</b><br>Ahora mandanos el mensaje por WhatsApp y te pasamos los datos para pagar.</p><a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">Mandar por WhatsApp</a>';
     $('form').style.display = 'none'; $('falta').textContent = ''; $('tot').textContent = pesos(j.total);
   } catch (e) { $('err').textContent = e.message; }
   $('enviar').disabled = false;
@@ -226,6 +229,12 @@ $('fcC').onclick = e => { const b = e.target.closest('button'); if(b) flPregunta
   $('fcMic').onclick = () => { if(rec){ rec.stop(); return; } try{ speechSynthesis.cancel(); }catch(e){} rec = new SR(); rec.lang = 'es-AR'; rec.interimResults = false; $('fcMic').classList.add('on');
     rec.onresult = ev => flPreguntar(ev.results[0][0].transcript); rec.onend = () => { rec = null; $('fcMic').classList.remove('on'); }; rec.start(); }; })();
 flHtml();
+(async () => { const id = new URLSearchParams(location.search).get('pago'); if(!id) return; let ult = {}; try { ult = JSON.parse(localStorage.getItem('pv-importa-ult') || '{}'); } catch (e) {}
+  $('m').classList.add('on'); $('form').style.display = 'none'; $('falta').textContent = ''; $('lista').innerHTML = '<p>Revisando tu pago…</p>';
+  for (let i = 0; i < 4; i++) { try { const r = await fetch('/api/compras?importaPago=' + encodeURIComponent(id)); const j = await r.json(); if (r.ok) { $('tot').textContent = pesos(j.total);
+    if (j.estado !== 'nuevo') { $('lista').innerHTML = '<p style="font-size:17px">🎉 <b>¡Pago recibido!</b> Tu pedido n.º ' + id + ' ya está confirmado.<br>Lo preparamos y te avisamos por WhatsApp cuando sale, con el seguimiento.</p>' + (ult.id === id ? '<a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(ult.msg.replace('¿Me pasan los datos para pagar?', '¡Ya lo pagué con Mercado Pago! 💳')) + '" target="_blank" rel="noopener">Avisar por WhatsApp</a>' : ''); return; } } } catch (e) {} await new Promise(r => setTimeout(r, 3000)); }
+  $('lista').innerHTML = '<p style="font-size:17px">⏳ Todavía no vemos el pago acreditado de tu pedido n.º ' + id + '. Si ya pagaste, puede tardar unos minutos; si no, escribinos por WhatsApp.</p><a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('Hola Pro Video, hice el pedido ShopImporta n.º ' + id + ' y quiero confirmar el pago.') + '" target="_blank" rel="noopener">Escribir por WhatsApp</a>';
+})();
 fetch('/api/compras?importa=1').then(r => r.json()).then(j => {
   ITEMS = j.items || []; MIN = j.minimo || MIN; document.querySelectorAll('.minTx').forEach(e => e.textContent = pesos(MIN));
   Object.keys(CARRO).forEach(id => { if (!ITEMS.find(x => x.id === id)) delete CARRO[id]; });
