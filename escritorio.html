@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Escritorio IA · Pro Video JSRHG</title>
+<title>ShopEscritorio · Escritorio IA · Pro Video JSRHG</title>
 <meta name="description" content="Trabajá con varias inteligencias artificiales a la vez: Claude, ChatGPT, Meta AI y Canva, ordenadas en tu pantalla, con una mesa de trabajo para pasar prompts. Pro Video JSRHG.">
 <meta name="theme-color" content="#eef5f2">
 <style>
@@ -26,6 +26,9 @@ textarea{min-height:120px;resize:vertical}
 .pr{border-top:1px dashed #dcebe5;padding:8px 0;display:flex;gap:8px;align-items:flex-start}
 .pr div{flex:1;white-space:pre-wrap;font-size:14px;max-height:4.5em;overflow:hidden}
 .pr button{flex:none}
+.pl{display:flex;gap:6px;flex-wrap:wrap}.pl button{flex:none}.pl button.on{background:#2f6f62;color:#fff}
+details summary{cursor:pointer;font-weight:700;color:#2f6f62;margin:6px 0}
+ol{margin:4px 0 8px;padding-left:22px}li{margin:3px 0}
 .ok{color:#2f6f62;font-weight:700;font-size:14px;min-height:1.2em}
 footer{text-align:center;color:#8aa39b;font-size:13px;margin-top:30px}
 body.mesa .solo-pag{display:none}
@@ -35,7 +38,7 @@ body.mesa h1{font-size:18px;margin:0}
 </style></head><body>
 <div class="wrap">
   <div class="solo-pag">
-    <h1>🖥️ Escritorio IA</h1>
+    <h1>🖥️ ShopEscritorio</h1>
     <p>Trabajá con <b>4 inteligencias artificiales a la vez</b>, ordenadas en tu pantalla, y con una <b>mesa de trabajo</b> abajo para pasar prompts de una a otra sin perder nada.</p>
     <div class="tip">💡 <b>Cómo funciona:</b> estas IAs no se pueden meter adentro de otra página (lo bloquean por seguridad), así que el escritorio <b>abre cada una en su propia ventana y la acomoda en su cuadrante</b>. Funcionan completas y con tu sesión iniciada. La primera vez, Chrome te va a preguntar si permitís ventanas emergentes: tocá <b>"Permitir siempre"</b>. Es para computadora.</div>
 
@@ -61,6 +64,13 @@ body.mesa h1{font-size:18px;margin:0}
     <div class="fila" style="margin-top:8px" id="pasar"></div>
     <div class="ok" id="msg2"></div>
   </div>
+  <h2>🎬 Kit Tu Programa con IA</h2>
+  <div class="card" id="kitBox">
+    <p>¿Compraste el <b>Kit Tu Programa con IA</b>? Ingresá el código que vino con tu kit y se cargan acá las 7 plantillas, listas para pasar a cada IA.</p>
+    <div class="fila"><input id="kitCode" placeholder="Código del kit" style="flex:2"><button class="btn" id="kitOk">🔓 Abrir el kit</button></div>
+    <div class="ok" id="kitMsg"></div>
+  </div>
+
   <h2>⭐ Mis prompts guardados</h2>
   <div class="card"><input id="buscar" placeholder="🔎 Buscar en mis prompts…"><div id="lista"><p class="mini">Todavía no guardaste prompts.</p></div></div>
 
@@ -135,6 +145,37 @@ function pintarLista(){
 }
 $('bGuardar').onclick = () => { const t = $('txt').value.trim(); if (!t) return aviso('Escribí algo primero.'); P.unshift(t); P = P.slice(0, 200); LS('prompts', P); pintarLista(); aviso('⭐ Guardado en tus prompts.'); };
 $('buscar').oninput = pintarLista;
+// ===== Kit Tu Programa con IA =====
+let KIT = null, PL = null;
+const kitF = id => LS('kitf-' + id) || {};
+function kitTexto(t, p){ const f = kitF(p.id), V = k => (f[k] || '').trim() || '[' + ((p.campos.find(c => c[0] === k) || [0, k])[1]) + ']';
+  const ficha = p.campos.map(([k, l]) => l + ': ' + V(k)).join('\n');
+  return t.replace(/\{ficha\}/g, ficha).replace(/\{tema\}/g, (f._tema || '').trim() || '[' + p.temaL + ']').replace(/\{(\w+)\}/g, (m, k) => p.campos.some(c => c[0] === k) ? V(k) : m); }
+async function aMesa(t, que){ $('txt').value = t; LS('txt', t); await copiar(t); aviso('📋 ' + que + ' listo en la mesa y copiado. ' + (que.startsWith('Prompt maestro') ? 'Pegalo en Claude o ChatGPT (con búsqueda web).' : 'Pegalo en Meta AI con la foto del presentador.')); $('txt').scrollIntoView({behavior: 'smooth', block: 'center'}); }
+function kitPintar(){
+  const p = PL || KIT.plantillas[0]; PL = p; const f = kitF(p.id);
+  $('kitBox').innerHTML = `<div class="pl">${KIT.plantillas.map(x => `<button class="btn sec ${x.id === p.id ? 'on' : ''}" data-pl="${x.id}">${esc(x.n)}</button>`).join('')}</div>
+    <p style="margin-top:10px"><b>${esc(p.n)}</b>: ${esc(p.d)}</p>
+    <details><summary>📖 Cómo se usa el kit</summary><ol>${KIT.como.map(x => '<li>' + esc(x) + '</li>').join('')}</ol><p class="mini">${esc(KIT.tiempos)}</p></details>
+    <details ${Object.keys(f).length ? '' : 'open'}><summary>📝 Ficha del programa (se completa una sola vez)</summary>
+      ${p.campos.map(([k, l, ph]) => `<label>${esc(l)}</label><input data-kf="${k}" value="${esc(f[k] || '')}" placeholder="${esc(ph)}">`).join('')}</details>
+    <label style="font-weight:700;color:#2f6f62;font-size:15px">${esc(p.temaL)}</label><input data-kf="_tema" value="${esc(f._tema || '')}" placeholder="${esc(p.temaP)}">
+    <div class="fila" style="margin-top:10px"><button class="btn" data-kp="maestro">1️⃣ Prompt maestro (Claude / ChatGPT)</button></div>
+    <div class="fila" style="margin-top:6px">${p.entrada ? `<button class="btn sec" data-kp="entrada">🎬 ${esc(p.entradaL || 'Cortina de entrada')}</button>` : ''}${p.cierre ? '<button class="btn sec" data-kp="cierre">👋 Cortina de cierre</button>' : ''}${p.mini ? '<button class="btn sec" data-kp="mini">🖼️ Miniatura</button>' : ''}</div>
+    ${p.ojo ? `<p class="mini" style="margin-top:8px">⚠️ ${esc(p.ojo)}</p>` : ''}${p.ideas ? `<p class="mini">💡 ${esc(p.ideas)}</p>` : ''}
+    <details><summary>🎞️ Armado final (Canva o CapCut)</summary><ol>${KIT.armado.map(x => '<li>' + esc(x) + '</li>').join('')}</ol><p class="mini">✅ ${esc(KIT.responsable)}</p></details>`;
+  $('kitBox').querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { PL = KIT.plantillas.find(y => y.id === x.dataset.pl); kitPintar(); });
+  $('kitBox').querySelectorAll('[data-kf]').forEach(x => x.oninput = () => { const g = kitF(p.id); g[x.dataset.kf] = x.value; LS('kitf-' + p.id, g); });
+  const NOM = {maestro: 'Prompt maestro', entrada: p.entradaL || 'Cortina de entrada', cierre: 'Cortina de cierre', mini: 'Prompt de miniatura'};
+  $('kitBox').querySelectorAll('[data-kp]').forEach(x => x.onclick = () => aMesa(kitTexto(p[x.dataset.kp], p), NOM[x.dataset.kp]));
+}
+async function kitAbrir(code, silencio){
+  try { const r = await fetch('/api/kit?code=' + encodeURIComponent(code)); const j = await r.json();
+    if (!r.ok) { LS('kitcode', null); if (!silencio) $('kitMsg').textContent = '⚠️ ' + (j.error || 'Código incorrecto.'); return; }
+    KIT = j; LS('kitcode', code); kitPintar();
+  } catch (e) { if (!silencio) $('kitMsg').textContent = '⚠️ No se pudo abrir. Revisá tu conexión.'; } }
+$('kitOk').onclick = () => { const c = $('kitCode').value.trim(); if (c) kitAbrir(c); };
+{ const c = new URLSearchParams(location.search).get('kit') || LS('kitcode'); if (c) kitAbrir(c, true); }
 pintar(); pintarLista();
 </script>
 </body></html>
