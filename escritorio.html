@@ -1,0 +1,140 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escritorio IA · Pro Video JSRHG</title>
+<meta name="description" content="Trabajá con varias inteligencias artificiales a la vez: Claude, ChatGPT, Meta AI y Canva, ordenadas en tu pantalla, con una mesa de trabajo para pasar prompts. Pro Video JSRHG.">
+<meta name="theme-color" content="#eef5f2">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#33403c;background:#f6faf8;line-height:1.45}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 50px}
+h1{margin:6px 0 4px;font:900 clamp(26px,5vw,38px)/1.1 system-ui;color:#2f6f62}
+h2{font:800 19px system-ui;color:#2f6f62;margin:22px 0 8px}
+p{margin:0 0 8px}
+.card{background:#fff;border:1px solid #dcebe5;border-radius:18px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.q{background:#fff;border:2px solid #dcebe5;border-radius:16px;padding:10px}
+.q .n{font-weight:800;color:#2f6f62;margin-bottom:6px;display:flex;gap:6px;align-items:center}
+.q .n span{background:#e6f3ef;border-radius:999px;padding:1px 9px;font-size:13px}
+label{display:block;font-size:13px;color:#6b7a75;margin:6px 0 2px}
+input,textarea,select{width:100%;font:inherit;padding:8px 10px;border:1px solid #cfe1da;border-radius:10px;background:#fbfdfc}
+textarea{min-height:120px;resize:vertical}
+.btn{display:inline-block;border:0;border-radius:12px;padding:10px 14px;font:700 15px system-ui;background:#2f6f62;color:#fff;cursor:pointer;text-decoration:none}
+.btn.sec{background:#e6f3ef;color:#2f6f62}
+.btn.big{width:100%;padding:14px;font-size:18px;margin-top:8px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fila>*{flex:1}
+.mini{font-size:13px;color:#6b7a75}
+.tip{background:#fff8ec;border:1px solid #f1dfbf;border-radius:14px;padding:10px 12px;font-size:14px}
+.pr{border-top:1px dashed #dcebe5;padding:8px 0;display:flex;gap:8px;align-items:flex-start}
+.pr div{flex:1;white-space:pre-wrap;font-size:14px;max-height:4.5em;overflow:hidden}
+.pr button{flex:none}
+.ok{color:#2f6f62;font-weight:700;font-size:14px;min-height:1.2em}
+footer{text-align:center;color:#8aa39b;font-size:13px;margin-top:30px}
+body.mesa .solo-pag{display:none}
+body.mesa .wrap{max-width:none;padding:8px 10px}
+body.mesa h1{font-size:18px;margin:0}
+@media (max-width:600px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+  <div class="solo-pag">
+    <h1>🖥️ Escritorio IA</h1>
+    <p>Trabajá con <b>4 inteligencias artificiales a la vez</b>, ordenadas en tu pantalla, y con una <b>mesa de trabajo</b> abajo para pasar prompts de una a otra sin perder nada.</p>
+    <div class="tip">💡 <b>Cómo funciona:</b> estas IAs no se pueden meter adentro de otra página (lo bloquean por seguridad), así que el escritorio <b>abre cada una en su propia ventana y la acomoda en su cuadrante</b>. Funcionan completas y con tu sesión iniciada. La primera vez, Chrome te va a preguntar si permitís ventanas emergentes: tocá <b>"Permitir siempre"</b>. Es para computadora.</div>
+
+    <h2>1️⃣ Elegí qué va en cada cuadrante</h2>
+    <p class="mini">Podés usar las que vienen o pegar el link de cualquier otra herramienta. Se guarda solo en este navegador.</p>
+    <div class="grid" id="cuad"></div>
+    <div class="fila" style="margin-top:8px"><button class="btn sec" id="bReset">↩️ Volver a las de siempre</button></div>
+
+    <h2>2️⃣ Abrí tu escritorio</h2>
+    <button class="btn big" id="bAbrir">🖥️ Abrir mi escritorio de IA</button>
+    <div class="ok" id="msg"></div>
+    <p class="mini">Se abren las 4 ventanas en cuadrícula y la mesa de trabajo en una franja abajo. Si alguna ya estaba abierta, la vuelve a acomodar.</p>
+  </div>
+
+  <h2 class="mesa-tit">📝 Mesa de trabajo</h2>
+  <div class="card">
+    <textarea id="txt" placeholder="Escribí o pegá acá tu prompt, idea o texto. Se guarda solo."></textarea>
+    <div class="fila" style="margin-top:8px">
+      <button class="btn" id="bCopiar">📋 Copiar</button>
+      <button class="btn sec" id="bGuardar">⭐ Guardar en mis prompts</button>
+      <button class="btn sec" id="bLimpiar">🧹 Limpiar</button>
+    </div>
+    <div class="fila" style="margin-top:8px" id="pasar"></div>
+    <div class="ok" id="msg2"></div>
+  </div>
+  <h2>⭐ Mis prompts guardados</h2>
+  <div class="card"><input id="buscar" placeholder="🔎 Buscar en mis prompts…"><div id="lista"><p class="mini">Todavía no guardaste prompts.</p></div></div>
+
+  <footer>Escritorio IA · Pro Video JSRHG</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const MESA = new URLSearchParams(location.search).has('mesa');
+if (MESA) document.body.classList.add('mesa');
+const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('pv-esc-' + k)); localStorage.setItem('pv-esc-' + k, JSON.stringify(v)); } catch (e) { return null; } };
+const BASE = [
+  {n: 'Claude', u: 'https://claude.ai/new'},
+  {n: 'ChatGPT', u: 'https://chatgpt.com/'},
+  {n: 'Meta AI', u: 'https://www.meta.ai/'},
+  {n: 'Canva', u: 'https://www.canva.com/'}
+];
+let Q = LS('cuad') || BASE.map(x => Object.assign({}, x));
+const POS = ['↖️ Arriba a la izquierda', '↗️ Arriba a la derecha', '↙️ Abajo a la izquierda', '↘️ Abajo a la derecha'];
+const VEN = {};
+function pintar(){
+  $('cuad').innerHTML = Q.map((q, i) => `<div class="q"><div class="n"><span>${i + 1}</span>${POS[i]}</div>
+    <label>Nombre</label><input data-i="${i}" data-k="n" value="${esc(q.n)}">
+    <label>Link</label><input data-i="${i}" data-k="u" value="${esc(q.u)}" inputmode="url" placeholder="https://…">
+    <div class="fila" style="margin-top:6px"><button class="btn sec" data-ab="${i}">Abrir solo esta</button></div></div>`).join('');
+  $('cuad').querySelectorAll('input').forEach(x => x.oninput = () => { Q[x.dataset.i][x.dataset.k] = x.value.trim(); LS('cuad', Q); pintarPasar(); });
+  $('cuad').querySelectorAll('[data-ab]').forEach(x => x.onclick = () => abrir(+x.dataset.ab));
+  pintarPasar();
+}
+const okUrl = u => /^https?:\/\/\S+$/i.test(u || '');
+function geo(i){
+  const sx = screen.availLeft || 0, sy = screen.availTop || 0, W = screen.availWidth, H = screen.availHeight;
+  const mesaH = Math.round(H * 0.24), h = Math.floor((H - mesaH) / 2), w = Math.floor(W / 2);
+  if (i === 'mesa') return {left: sx, top: sy + 2 * h, width: W, height: mesaH};
+  return {left: sx + (i % 2) * w, top: sy + Math.floor(i / 2) * h, width: w, height: h};
+}
+const feat = g => `popup=yes,left=${g.left},top=${g.top},width=${g.width},height=${g.height}`;
+function abrir(i){
+  const q = Q[i]; if (!okUrl(q.u)) { $('msg').textContent = '⚠️ El cuadrante ' + (i + 1) + ' no tiene un link válido.'; return false; }
+  const g = geo(i), w = window.open(q.u, 'pv-ia-' + i, feat(g));
+  if (!w) return false;
+  try { w.moveTo(g.left, g.top); w.resizeTo(g.width, g.height); } catch (e) {}
+  VEN[i] = w; return true;
+}
+$('bAbrir') && ($('bAbrir').onclick = () => {
+  let ok = 0; for (let i = 0; i < 4; i++) if (abrir(i)) ok++;
+  const g = geo('mesa'), m = window.open(location.pathname + '?mesa=1', 'pv-ia-mesa', feat(g)); if (m) { ok++; try { m.moveTo(g.left, g.top); m.resizeTo(g.width, g.height); } catch (e) {} }
+  $('msg').textContent = ok >= 5 ? '✅ ¡Listo! Tu escritorio de IA está abierto.' : '⚠️ Chrome bloqueó algunas ventanas. Arriba a la derecha, en la barra de direcciones, tocá el ícono de ventana bloqueada → "Permitir siempre" y volvé a tocar el botón.';
+});
+$('bReset') && ($('bReset').onclick = () => { Q = BASE.map(x => Object.assign({}, x)); LS('cuad', Q); pintar(); });
+// Mesa de trabajo
+$('txt').value = LS('txt') || '';
+$('txt').oninput = () => LS('txt', $('txt').value);
+const aviso = t => { $('msg2').textContent = t; clearTimeout(aviso.t); aviso.t = setTimeout(() => $('msg2').textContent = '', 3500); };
+async function copiar(t){ try { await navigator.clipboard.writeText(t); return true; } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); const r = document.execCommand('copy'); a.remove(); return r; } }
+$('bCopiar').onclick = async () => aviso(await copiar($('txt').value) ? '📋 Copiado. Pegalo con Ctrl + V.' : 'No se pudo copiar.');
+$('bLimpiar').onclick = () => { if (!$('txt').value || confirm('¿Borrar el texto de la mesa?')) { $('txt').value = ''; LS('txt', ''); } };
+function pintarPasar(){
+  $('pasar').innerHTML = Q.map((q, i) => okUrl(q.u) ? `<button class="btn sec" data-pa="${i}">📋 Copiar para ${esc(q.n || 'IA ' + (i + 1))}</button>` : '').join('');
+  $('pasar').querySelectorAll('[data-pa]').forEach(x => x.onclick = async () => {
+    const i = +x.dataset.pa; await copiar($('txt').value);
+    aviso('📋 Copiado. Hacé clic en la ventana de ' + (Q[i].n || 'la IA') + ', tocá su cuadro de texto y pegá con Ctrl + V.');
+  });
+}
+let P = LS('prompts') || [];
+function pintarLista(){
+  const f = ($('buscar').value || '').toLowerCase(), L = P.map((p, i) => [p, i]).filter(([p]) => !f || p.toLowerCase().includes(f));
+  $('lista').innerHTML = L.length ? L.map(([p, i]) => `<div class="pr"><div>${esc(p)}</div><button class="btn sec" data-us="${i}" title="Pasar a la mesa">⬆️</button><button class="btn sec" data-cp="${i}" title="Copiar">📋</button><button class="btn sec" data-bo="${i}" title="Borrar">🗑️</button></div>`).join('') : '<p class="mini">' + (P.length ? 'No hay prompts con esa búsqueda.' : 'Todavía no guardaste prompts.') + '</p>';
+  $('lista').querySelectorAll('[data-us]').forEach(x => x.onclick = () => { $('txt').value = P[x.dataset.us]; LS('txt', $('txt').value); window.scrollTo({top: 0, behavior: 'smooth'}); });
+  $('lista').querySelectorAll('[data-cp]').forEach(x => x.onclick = async () => aviso(await copiar(P[x.dataset.cp]) ? '📋 Prompt copiado.' : 'No se pudo copiar.'));
+  $('lista').querySelectorAll('[data-bo]').forEach(x => x.onclick = () => { if (confirm('¿Borrar este prompt?')) { P.splice(+x.dataset.bo, 1); LS('prompts', P); pintarLista(); } });
+}
+$('bGuardar').onclick = () => { const t = $('txt').value.trim(); if (!t) return aviso('Escribí algo primero.'); P.unshift(t); P = P.slice(0, 200); LS('prompts', P); pintarLista(); aviso('⭐ Guardado en tus prompts.'); };
+$('buscar').oninput = pintarLista;
+pintar(); pintarLista();
+</script>
+</body></html>
