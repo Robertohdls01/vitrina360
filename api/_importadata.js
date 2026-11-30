@@ -1115,5 +1115,101 @@ module.exports = [
 "n": "Foco giratorio de colores",
 "c": "Iluminación",
 "costo": 2219
+},
+{
+"id": "cable-v8",
+"n": "Cable micro USB carga rápida 3.1 A",
+"c": "Cables y adaptadores",
+"costo": 1132
+},
+{
+"id": "cable-c-bolsa",
+"n": "Cable USB tipo C de colores",
+"c": "Cables y adaptadores",
+"costo": 1065
+},
+{
+"id": "cable-c-pack20",
+"n": "Pack de 20 cables tipo C blancos",
+"c": "Cables y adaptadores",
+"costo": 11371
+},
+{
+"id": "cable-c-malla",
+"n": "Cable tipo C mallado de nylon 3.1 A",
+"c": "Cables y adaptadores",
+"costo": 1590
+},
+{
+"id": "zapatilla-usb",
+"n": "Zapatilla con 4 USB y tipo C 3.4 A",
+"c": "Cables y adaptadores",
+"costo": 17289
+},
+{
+"id": "cable-12v",
+"n": "Cable adaptador 12 V para auto (antena Starlink)",
+"c": "Cables y adaptadores",
+"costo": 13671
+},
+{
+"id": "hdmi-10m",
+"n": "Cable HDMI mallado 10 m",
+"c": "Cables y adaptadores",
+"costo": 6450
+},
+{
+"id": "cable-c-corto",
+"n": "Cable corto tipo C",
+"c": "Cables y adaptadores",
+"costo": 518
+},
+{
+"id": "cable-lightning",
+"n": "Cable Lightning reforzado 3.1 A",
+"c": "Cables y adaptadores",
+"costo": 1570
+},
+{
+"id": "vga-3m",
+"n": "Cable VGA 3 m",
+"c": "Cables y adaptadores",
+"costo": 2275
+},
+{
+"id": "conversor-av-hdmi",
+"n": "Conversor AV (RCA) a HDMI",
+"c": "Cables y adaptadores",
+"costo": 7980
+},
+{
+"id": "cable-c-luz",
+"n": "Cable tipo C con luz",
+"c": "Cables y adaptadores",
+"costo": 1915
+},
+{
+"id": "hdmi-vga",
+"n": "Adaptador HDMI a VGA",
+"c": "Cables y adaptadores",
+"costo": 3179
+},
+{
+"id": "cable-c-c",
+"n": "Cable tipo C a tipo C 1 m 45 W",
+"c": "Cables y adaptadores",
+"costo": 1530
+},
+{
+"id": "adaptador-foco",
+"n": "Adaptador de enchufe para foco",
+"c": "Cables y adaptadores",
+"costo": 718
+},
+{
+"id": "hdmi-8k",
+"n": "Cable HDMI 8K 3 m",
+"c": "Cables y adaptadores",
+"costo": 4855
 }
 ];
