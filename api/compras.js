@@ -46,7 +46,7 @@ module.exports = async (req, res) => {
       s.anotados = s.anotados || [];
       if (s.anotados.some(a => a.wa === wa)) return res.status(200).json({ ok: true, ya: true, anotados: s.anotados.length });
       if (s.anotados.length >= (Number(s.cupo) || 20)) return res.status(409).json({ error: '¡Se llenó! Probá en otra salida.' });
-      s.anotados.push({ nombre, wa, ciudad: t(b.ciudad, 60), busca: t(b.busca, 300), envio: t(b.envio, 80), acepto: !!b.acepto, cuando: new Date().toISOString(), pagado: 0 });
+      s.anotados.push({ nombre, wa, ciudad: t(b.ciudad, 60), busca: t(b.busca, 300), locales: (Array.isArray(b.locales) ? b.locales : []).slice(0, 30).map(x => t(x, 50)).filter(Boolean), envio: t(b.envio, 80), acepto: !!b.acepto, cuando: new Date().toISOString(), pagado: 0 });
       await guardar(d);
       return res.status(200).json({ ok: true, anotados: s.anotados.length });
     }
