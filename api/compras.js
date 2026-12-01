@@ -17,17 +17,38 @@ const IMPORTA = require('./_importadata');
 const MARGEN = () => Math.max(0, Number(process.env.IMPORTA_MARGEN || 25)) / 100, MINIMO = 200000;
 const precioVenta = c => Math.ceil(c * (1 + MARGEN()) / 100) * 100;
 async function impChequear(d, o){ // busca el pago de Mercado Pago del pedido y lo marca pagado
-  if (!o || o.estado !== 'nuevo' || !o.mp || !process.env.MP_ACCESS_TOKEN) return false;
+  if (!o || !['nuevo', 'apagar'].includes(o.estado) || !o.mp || !process.env.MP_ACCESS_TOKEN) return false;
   if (o.mpCheck && Date.now() - Date.parse(o.mpCheck) < 30e3) return false;
   try { const L = await mp('GET', '/v1/payments/search?external_reference=' + encodeURIComponent('importa:' + o.id) + '&sort=date_created&criteria=desc'); const ok = ((L && L.results) || []).find(p => p.status === 'approved'); o.mpCheck = new Date().toISOString(); if (ok) { o.estado = 'pagado'; o.mpPago = ok.id; o.pagadoEl = ok.date_approved || o.mpCheck; } return true; } catch (e) { console.error('importa mp', e.message); return false; }
 }
 const catalogo = () => IMPORTA.map(x => ({ id: x.id, n: x.n, c: x.c, precio: precioVenta(x.costo), img: '/img/importa/' + x.id + '.jpg' }));
+const DIA = 864e5, PLAZO_GRUPO = 7, FLETE = () => Math.max(0, Number(process.env.IMPORTA_FLETE || 20000));
+const deMdp = o => !/^Envío a otra ciudad/i.test(o.dir || ''); // retira o recibe en Mar del Plata
+const partePorPersona = n => Math.ceil(FLETE() / Math.max(1, n) / 100) * 100;
+const impItems = arr => (Array.isArray(arr) ? arr : []).slice(0, 60).map(x => { const it = IMPORTA.find(y => y.id === String(x.id)); const q2 = Math.max(1, Math.min(200, Math.floor(Number(x.q) || 1))); return it ? { id: it.id, n: it.n, q: q2, precio: precioVenta(it.costo), costoU: it.costo } : null; }).filter(Boolean);
+function grupoActual(d, crear){ // compra en grupo: se juntan pedidos chicos hasta llegar al mínimo
+  let g = d.grupos.find(x => x.estado === 'abierto');
+  if (!g && crear) { g = { id: crypto.randomBytes(4).toString('hex'), abierto: new Date().toISOString(), vence: new Date(Date.now() + PLAZO_GRUPO * DIA).toISOString(), estado: 'abierto' }; d.grupos.push(g); d.grupos = d.grupos.slice(-60); }
+  return g || null;
+}
+const grupoRes = (d, g) => d.importa.filter(o => o.grupo === g.id && o.estado !== 'cancelado');
+const grupoTotal = (d, g) => grupoRes(d, g).reduce((a, o) => a + (o.productos || o.total), 0);
+function grupoPublico(d, g){ g = g || grupoActual(d); const meta = MIN_VENTA(); if (!g) return { total: 0, meta, personas: 0, estado: 'abierto' }; const L = grupoRes(d, g); const personas = new Set(L.map(o => o.wa)).size, todosMdp = L.every(deMdp); return { todosMdp, n: g.id, total: L.reduce((a, o) => a + (o.productos || o.total), 0), meta, personas, vence: g.vence, estado: g.estado, flete: FLETE(), porPersona: g.parte != null ? g.parte : (todosMdp ? partePorPersona(personas) : 0) }; }
+function grupoCompletar(d, g){ // cierra el grupo y reparte el envío Buenos Aires → Mar del Plata entre las personas
+  g.estado = 'completo'; g.completo = new Date().toISOString(); const L = grupoRes(d, g), vistos = new Set(), parte = L.every(deMdp) ? partePorPersona(new Set(L.map(o => o.wa)).size) : 0; g.parte = parte; // si hay gente de otras ciudades, el flete lo paga Pro Video
+  L.forEach(o => { if (o.productos == null) o.productos = o.total; o.envio = vistos.has(o.wa) ? 0 : parte; vistos.add(o.wa); o.total = o.productos + o.envio; if (o.estado === 'reservado') { o.estado = 'apagar'; o.pagar = ''; } }); }
+async function impLinkPago(req, o){ // preferencia de Mercado Pago para un pedido o una reserva de grupo
+  if (!process.env.MP_ACCESS_TOKEN) return '';
+  try { const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'www.vitrina360app.com.ar'), vuelta = origin + '/importa?pago=' + o.id;
+    const pref = await mp('POST', '/checkout/preferences', { items: [{ title: (o.tipo === 'grupo' ? 'Compra en grupo' : 'Pedido') + ' ShopImporta n.º ' + o.id + ' · Pro Video JSRHG', quantity: 1, unit_price: o.total, currency_id: 'ARS' }], external_reference: 'importa:' + o.id, back_urls: { success: vuelta, pending: vuelta, failure: vuelta }, auto_return: 'approved', statement_descriptor: 'PRO VIDEO' });
+    if (pref.init_point) { o.mp = true; o.pagar = pref.init_point; } return pref.init_point || ''; } catch (e) { console.error('importa pref', e.message); return ''; }
+}
 const MIN_VENTA = () => Math.max(Number(process.env.IMPORTA_MIN || 258000), Math.ceil(MINIMO * (1 + MARGEN()) / 1000) * 1000);
 
 const BUCKET = 'pedidos', ARCH = 'compras/salidas.json';
 const base = () => String(process.env.SUPABASE_URL || '').replace(/\/+$/, '') + '/storage/v1';
 const head = extra => { const k = process.env.SUPABASE_SERVICE_KEY, h = Object.assign({ apikey: k }, extra || {}); if (String(k).startsWith('eyJ')) h.Authorization = 'Bearer ' + k; return h; };
-async function leer() { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; const o = j && Array.isArray(j.salidas) ? j : { salidas: [] }; if (!Array.isArray(o.importa)) o.importa = []; if (!Array.isArray(o.envios)) o.envios = []; if (!Array.isArray(o.semana)) o.semana = []; if (!Array.isArray(o.encargos)) o.encargos = []; if (!Array.isArray(o.espera)) o.espera = []; return o; }
+async function leer() { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; const o = j && Array.isArray(j.salidas) ? j : { salidas: [] }; if (!Array.isArray(o.importa)) o.importa = []; if (!Array.isArray(o.grupos)) o.grupos = []; if (!Array.isArray(o.envios)) o.envios = []; if (!Array.isArray(o.semana)) o.semana = []; if (!Array.isArray(o.encargos)) o.encargos = []; if (!Array.isArray(o.espera)) o.espera = []; return o; }
 async function guardar(o) { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { method: 'POST', headers: head({ 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'no-store' }), body: JSON.stringify(o) }); if (!r.ok) throw new Error('storage ' + r.status); }
 const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return a.length >= 12 && String(k || '') === a; };
 const t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
@@ -41,27 +62,38 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
       if (q.importaPago) { const d = await leer(), o = d.importa.find(x => x.id === String(q.importaPago)); if (!o) return res.status(404).json({ error: 'No encontré ese pedido.' }); if (await impChequear(d, o)) await guardar(d); return res.status(200).json({ estado: o.estado, total: o.total }); }
-      if (q.importa) { return res.status(200).json({ items: catalogo(), minimo: MIN_VENTA() }); }
+      if (q.importaReserva) { const d = await leer(), o = d.importa.find(x => x.id === String(q.importaReserva)); if (!o) return res.status(404).json({ error: 'No encontré esa reserva.' }); const g = d.grupos.find(x => x.id === o.grupo);
+        let cambio = await impChequear(d, o); if (o.estado === 'apagar' && !o.pagar) { await impLinkPago(req, o); cambio = true; } if (cambio) await guardar(d);
+        return res.status(200).json({ id: o.id, tipo: o.tipo || 'propio', estado: o.estado, total: o.total, productos: o.productos || o.total, envio: o.envio || 0, items: o.items, pagar: o.estado === 'apagar' ? (o.pagar || '') : '', grupo: g ? grupoPublico(d, g) : null }); }
+      if (q.importa) { let grupo = { total: 0, meta: MIN_VENTA(), personas: 0 }; try { grupo = grupoPublico(await leer()); } catch (e) {} return res.status(200).json({ items: catalogo(), minimo: MIN_VENTA(), grupo, plazo: PLAZO_GRUPO }); }
       const d = await leer();
-      if (q.admin) { if (!esAdmin(q.admin)) return res.status(403).json({ error: 'Clave incorrecta.' }); { let cambio = false; for (const o of d.importa.filter(x => x.estado === 'nuevo' && x.mp).slice(-8)) cambio = (await impChequear(d, o)) || cambio; if (cambio) await guardar(d); } return res.status(200).json({ importa: d.importa.slice().reverse(), importaMin: MINIMO, salidas: d.salidas.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)), envios: d.envios, semana: d.semana, encargos: d.encargos.slice().reverse(), espera: d.espera.slice().reverse() }); }
+      if (q.admin) { if (!esAdmin(q.admin)) return res.status(403).json({ error: 'Clave incorrecta.' }); { let cambio = false; for (const o of d.importa.filter(x => ['nuevo', 'apagar'].includes(x.estado) && x.mp).slice(-8)) cambio = (await impChequear(d, o)) || cambio; if (cambio) await guardar(d); } return res.status(200).json({ importa: d.importa.slice().reverse(), importaMin: MINIMO, grupos: d.grupos.slice(-8).reverse().map(g => Object.assign({}, g, grupoPublico(d, g))), salidas: d.salidas.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)), envios: d.envios, semana: d.semana, encargos: d.encargos.slice().reverse(), espera: d.espera.slice().reverse() }); }
       return res.status(200).json({ esperaN: d.espera.length, envios: d.envios, semana: d.semana, salidas: d.salidas.filter(vigente).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)).map(publica) });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
     const b = cuerpo(req);
     if (q.accion === 'importa') { // pedido de ShopImporta (precios recalculados en el servidor)
       const nombre = t(b.nombre, 60), wa = tel(b.wa); if (!nombre || wa.length < 8) return res.status(400).json({ error: 'Poné tu nombre y tu WhatsApp.' });
-      const items = (Array.isArray(b.items) ? b.items : []).slice(0, 60).map(x => { const it = IMPORTA.find(y => y.id === String(x.id)); const q2 = Math.max(1, Math.min(200, Math.floor(Number(x.q) || 1))); return it ? { id: it.id, n: it.n, q: q2, precio: precioVenta(it.costo), costoU: it.costo } : null; }).filter(Boolean);
+      const items = impItems(b.items);
       if (!items.length) return res.status(400).json({ error: 'El pedido está vacío.' });
       const total = items.reduce((a, x) => a + x.precio * x.q, 0), costo = items.reduce((a, x) => a + x.costoU * x.q, 0);
       if (total < MIN_VENTA() || costo < MINIMO) return res.status(400).json({ error: total < MIN_VENTA() ? 'El pedido mínimo es de $' + MIN_VENTA().toLocaleString('es-AR') + '.' : 'Te falta muy poquito para el mínimo: sumá algún producto más.' });
       const d = await leer();
       const ped = { id: crypto.randomBytes(5).toString('hex'), cuando: new Date().toISOString(), nombre, wa, ciudad: t(b.ciudad, 60), dir: t(b.dir, 160), nota: t(b.nota, 300), items: items.map(({ costoU, ...r }) => r), total, costo, estado: 'nuevo' };
-      let url = '';
-      if (process.env.MP_ACCESS_TOKEN) { try { const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'www.vitrina360app.com.ar'), vuelta = origin + '/importa?pago=' + ped.id;
-        const pref = await mp('POST', '/checkout/preferences', { items: [{ title: 'Pedido ShopImporta n.º ' + ped.id + ' · Pro Video JSRHG', quantity: 1, unit_price: total, currency_id: 'ARS' }], external_reference: 'importa:' + ped.id, back_urls: { success: vuelta, pending: vuelta, failure: vuelta }, auto_return: 'approved', statement_descriptor: 'PRO VIDEO' });
-        url = pref.init_point || ''; if (url) ped.mp = true; } catch (e) { console.error('importa pref', e.message); } }
+      const url = await impLinkPago(req, ped);
       d.importa.push(ped); d.importa = d.importa.slice(-400); await guardar(d);
       return res.status(200).json({ ok: true, id: ped.id, total, pagar: url });
+    }
+    if (q.accion === 'importaGrupo') { // se suma a la compra en grupo: reserva sin pagar
+      const nombre = t(b.nombre, 60), wa = tel(b.wa); if (!nombre || wa.length < 8) return res.status(400).json({ error: 'Poné tu nombre y tu WhatsApp.' });
+      const items = impItems(b.items); if (!items.length) return res.status(400).json({ error: 'Elegí al menos un producto.' });
+      const total = items.reduce((a, x) => a + x.precio * x.q, 0), costo = items.reduce((a, x) => a + x.costoU * x.q, 0);
+      const d = await leer(), g = grupoActual(d, true);
+      const res2 = { id: crypto.randomBytes(5).toString('hex'), tipo: 'grupo', grupo: g.id, cuando: new Date().toISOString(), nombre, wa, ciudad: t(b.ciudad, 60), dir: t(b.dir, 160), nota: t(b.nota, 300), items: items.map(({ costoU, ...r }) => r), productos: total, total, costo, estado: 'reservado' };
+      d.importa.push(res2); d.importa = d.importa.slice(-400);
+      let completo = false; if (grupoTotal(d, g) >= MIN_VENTA()) { grupoCompletar(d, g); completo = true; await impLinkPago(req, res2); }
+      await guardar(d);
+      return res.status(200).json({ ok: true, id: res2.id, total: res2.total, productos: res2.productos, envio: res2.envio || 0, completo, grupo: grupoPublico(d, g) });
     }
     if (q.accion === 'anotar') {
       const nombre = t(b.nombre, 60), wa = tel(b.wa);
@@ -129,7 +161,13 @@ module.exports = async (req, res) => {
       }
       s.vivo.msgs = s.vivo.msgs.slice(-30); await guardar(d); return res.status(200).json({ ok: true });
     }
-    if (q.accion === 'importaEstado') { const id = String(b.id || ''); if (b.estado === 'borrar') d.importa = d.importa.filter(e => e.id !== id); else { const e = d.importa.find(x => x.id === id); if (!e) return res.status(404).json({ error: 'No encontré ese pedido.' }); e.estado = ['nuevo', 'pagado', 'pedido', 'enviado'].includes(b.estado) ? b.estado : 'nuevo'; } await guardar(d); return res.status(200).json({ ok: true }); }
+    if (q.accion === 'importaEstado') { const id = String(b.id || ''); if (b.estado === 'borrar') d.importa = d.importa.filter(e => e.id !== id); else { const e = d.importa.find(x => x.id === id); if (!e) return res.status(404).json({ error: 'No encontré ese pedido.' }); e.estado = ['nuevo', 'reservado', 'apagar', 'pagado', 'pedido', 'enviado', 'cancelado'].includes(b.estado) ? b.estado : 'nuevo'; } await guardar(d); return res.status(200).json({ ok: true }); }
+    if (q.accion === 'importaGrupoAdm') { const g = d.grupos.find(x => x.id === String(b.id || '')); if (!g) return res.status(404).json({ error: 'No encontré ese grupo.' });
+      if (b.op === 'extender') { g.vence = new Date(Math.max(Date.now(), Date.parse(g.vence) || 0) + PLAZO_GRUPO * DIA).toISOString(); g.estado = 'abierto'; }
+      else if (b.op === 'completar') grupoCompletar(d, g);
+      else if (b.op === 'cancelar') { g.estado = 'cancelado'; d.importa.forEach(o => { if (o.grupo === g.id && ['reservado', 'apagar'].includes(o.estado)) o.estado = 'cancelado'; }); }
+      else return res.status(400).json({ error: 'Acción desconocida.' });
+      await guardar(d); return res.status(200).json({ ok: true }); }
     if (q.accion === 'esperaBorrar') { d.espera = d.espera.filter(e => e.id !== String(b.id || '')); await guardar(d); return res.status(200).json({ ok: true }); }
     if (q.accion === 'encargoEstado') { const id = String(b.id || ''); if (b.estado === 'borrar') d.encargos = d.encargos.filter(e => e.id !== id); else { const e = d.encargos.find(x => x.id === id); if (!e) return res.status(404).json({ error: 'No encontré ese pedido.' }); e.estado = ['nuevo', 'llamando', 'enviado', 'hecho'].includes(b.estado) ? b.estado : 'nuevo'; } await guardar(d); return res.status(200).json({ ok: true }); }
     if (q.accion === 'borrar') { d.salidas = d.salidas.filter(y => y.id !== String(b.id || '')); await guardar(d); return res.status(200).json({ ok: true }); }

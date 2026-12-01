@@ -43,6 +43,7 @@ body{background:var(--fondo);color:var(--tx);font:16px/1.45 system-ui,-apple-sys
 .fila .x{flex:1}
 label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
 .sheet input,.sheet select,.sheet textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:16px system-ui}
+.formas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:14px 0 4px;text-align:left}.forma{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;font-size:14.5px}.forma b.t{display:block;font-size:17px;color:var(--ac2);margin-bottom:2px}.forma.gr{background:#fdf6ec;border-color:var(--wline)}.gbar{height:10px;background:#fff;border:1px solid var(--wline);border-radius:9px;overflow:hidden;margin:8px 0 4px}.gbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f3c9a8,#d98b5f)}.modo{display:flex;gap:6px;margin:10px 0 2px}.modo button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ac2);border-radius:14px;padding:10px 8px;font:800 14.5px system-ui;cursor:pointer}.modo button.on{background:var(--ac2);color:#fff;border-color:var(--ac2)}.modo button[disabled]{opacity:.45}
 .aviso{background:var(--warm);border:1px solid var(--wline);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:12px}
 .err{color:#b0643f;font-weight:700;min-height:20px;margin-top:8px}
 .zoom{position:fixed;inset:0;z-index:30;background:rgba(255,255,255,.97);display:none;align-items:center;justify-content:center;padding:16px}
@@ -71,10 +72,15 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px}
     <div style="font-size:40px">📦</div>
     <h1>ShopImporta</h1>
     <p class="lema">Productos importados a precio de mayorista</p>
-    <p>Cocina, hogar, iluminación, herramientas, cables, juguetes, termos, parlantes, tecnología, belleza y camping a precios de mayorista, <b>sin ser comercio</b>. Ideal para revender, para regalar o para vos. Despachamos desde Mar del Plata a todo el país.</p>
+    <p>Cocina, hogar, iluminación, herramientas, cables, juguetes, termos, parlantes, tecnología, belleza y camping a precios de mayorista, <b>sin ser comercio</b>. Para vos, para regalar o para revender. Despachamos desde Mar del Plata a todo el país.</p>
+    <div class="formas">
+      <div class="forma gr"><b class="t">👥 Compra en grupo</b>¿Querés 1 o 2 cosas para vos? <b>Comprá lo que quieras, sin mínimo.</b> Te sumás al grupo sin pagar nada y, cuando entre todos llegamos a <span class="minTx">$258.000</span>, te avisamos por WhatsApp para pagar y sale tu pedido.
+        <div class="gbar"><i id="gB"></i></div><small id="gT">Cargando el grupo…</small></div>
+      <div class="forma"><b class="t">💼 Pedido propio</b>Para revendedores o compras grandes: armás tu pedido desde <span class="minTx">$258.000</span>, lo pagás y sale enseguida, sin esperar a nadie.</div>
+    </div>
     <div class="pasos">
-      <div class="paso"><b>🛒</b>Armás tu pedido (mínimo <span class="minTx">$258.000</span>)</div>
-      <div class="paso"><b>💳</b>Pagás el total por Mercado Pago o transferencia</div>
+      <div class="paso"><b>🛒</b>Elegís tus productos</div>
+      <div class="paso"><b>💳</b>Pagás por Mercado Pago o transferencia (en grupo, cuando se completa)</div>
       <div class="paso"><b>🚚</b>Sale desde Mar del Plata en un mínimo de 4 días hábiles</div>
       <div class="paso"><b>📸</b>Te mandamos la foto de tu pedido armado antes de despacharlo</div>
     </div>
@@ -88,10 +94,11 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px}
 
   <h3>Preguntas frecuentes</h3>
   <div class="faq">
-    <details><summary>¿Por qué hay un mínimo?</summary><p>Porque compramos por mayor para conseguir estos precios. Con un pedido de <span class="minTx">$258.000</span> o más, accedés a precio de mayorista aunque no tengas un comercio. Podés juntarte con amigas, familia o vecinos y hacer un pedido entre todos.</p></details>
+    <details><summary>¿Por qué hay un mínimo?</summary><p>Porque compramos por mayor para conseguir estos precios. Con un pedido de <span class="minTx">$258.000</span> o más, accedés a precio de mayorista aunque no tengas un comercio. Si querés algo más chico, te sumás a la <b>compra en grupo</b> y llegamos al mínimo entre todos.</p></details>
+    <details open><summary>👥 ¿Cómo funciona la compra en grupo?</summary><p>Elegís lo que quieras (aunque sea un solo producto), ponés tus datos y tocás <b>"Sumarme al grupo"</b>. <b>No pagás nada todavía.</b> Cuando entre todos los del grupo llegamos a <span class="minTx">$258.000</span>, te mandamos por WhatsApp el link para pagar tu parte (tenés 48 horas). <b>Envío:</b> si todos los del grupo son de Mar del Plata, el envío desde Buenos Aires se divide entre todos (por ejemplo, $17.000 entre 17 personas son $1.000 cada uno). Si hay gente de otras ciudades, ese envío lo pagamos nosotros. Después, cada uno paga su envío hasta su casa (Uber, motomandado o encomienda), o lo retira gratis en un punto de encuentro de Mar del Plata. Con todos los pagos hacemos el pedido y te llega igual que un pedido propio. Cada grupo tiene <b>7 días</b> para completarse; si no llega, te avisamos y elegís si seguís esperando o te bajás, sin costo.</p></details>
     <details><summary>¿De dónde vienen los productos? ¿Puedo ir a retirarlos?</summary><p>Pro Video trabaja con una <b>empresa mayorista de productos importados de Buenos Aires</b>, que vende solo por cantidad: por eso el pedido mínimo. No hay local para ir a buscar: hacés tu pedido acá, los productos llegan a <b>Mar del Plata</b> y desde acá los repartimos. En Mar del Plata te lo mandamos a tu casa por <b>Uber o motomandado</b> (el envío lo pagás vos al recibirlo) o coordinamos la entrega en un <b>punto de encuentro seguro</b> (por ejemplo Independencia y Luro, Independencia y Colón o Juan B. Justo e Independencia); a otras ciudades te lo despachamos.</p></details>
     <details><summary>¿Cómo pago?</summary><p>Al mandar el pedido te aparece el botón para <b>pagar con Mercado Pago</b> (tarjeta, débito o dinero en cuenta). Si preferís transferencia, nos escribís por WhatsApp y te pasamos los datos. El pedido se prepara cuando se acredita el pago.</p></details>
-    <details><summary>¿Cuánto tarda y cuánto sale el envío?</summary><p>Preparamos tu pedido y lo despachamos desde Mar del Plata en un <b>mínimo de 4 días hábiles</b> después del pago; a eso se suma lo que tarde el transporte hasta tu ciudad. En Mar del Plata te lo llevamos o lo retirás; a otras ciudades va por Vía Cargo o encomienda y el envío lo pagás al recibirlo (depende del peso y la distancia). Te avisamos por WhatsApp cuando sale desde Mar del Plata, con el número de seguimiento.</p></details>
+    <details><summary>¿Cuánto tarda y cuánto sale el envío?</summary><p>Si comprás poquito en grupo y estás fuera de Mar del Plata, consultanos el envío antes: a veces conviene juntarte con alguien de tu ciudad. Preparamos tu pedido y lo despachamos desde Mar del Plata en un <b>mínimo de 4 días hábiles</b> después del pago; a eso se suma lo que tarde el transporte hasta tu ciudad. En Mar del Plata te lo llevamos o lo retirás; a otras ciudades va por Vía Cargo o encomienda y el envío lo pagás al recibirlo (depende del peso y la distancia). Te avisamos por WhatsApp cuando sale desde Mar del Plata, con el número de seguimiento.</p></details>
     <details><summary>¿Cómo sé que mi pedido está en camino?</summary><p>Cuando tu pedido está armado, te mandamos por WhatsApp una <b>foto con todos tus productos juntos</b>. Después viaja a nuestro depósito de Mar del Plata y, cuando sale desde acá hacia vos, te mandamos el <b>número de seguimiento</b> (o coordinamos la entrega si estás en Mar del Plata).</p></details>
     <details><summary>¿Y si llega algo fallado?</summary><p>Avisanos por WhatsApp dentro de las 48 horas de recibirlo, con foto o video, y lo resolvemos.</p></details>
     <details><summary>¿Los precios pueden cambiar?</summary><p>Son productos importados y los precios se actualizan seguido. Vale el precio del día en que confirmás el pedido. Si algo se agotó, te avisamos antes de cobrar y lo cambiás por otro o te lo descontamos.</p></details>
@@ -109,6 +116,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px}
   <div id="lista"></div>
   <div style="display:flex;justify-content:space-between;font-size:18px;margin-top:10px"><b>Total</b><b id="tot">$0</b></div>
   <div class="err" id="falta"></div>
+  <div class="modo" id="modo"><button data-m="grupo">👥 Compra en grupo</button><button data-m="propio">💼 Pedido propio</button></div>
   <div id="form">
     <label>Tu nombre</label><input id="fN" autocomplete="name">
     <label>Tu WhatsApp</label><input id="fW" type="tel" inputmode="tel" placeholder="Ej: 223 581-4437" autocomplete="tel">
@@ -116,7 +124,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px}
     <label>Entrega</label><select id="fE"><option value="Envío a otra ciudad">🚚 Envío a otra ciudad (Vía Cargo / encomienda)</option><option value="Envío a domicilio en Mar del Plata (Uber o motomandado)">🏍️ A mi casa en Mar del Plata (Uber o motomandado)</option><option value="Retiro en Mar del Plata">📍 Lo retiro en un punto de encuentro (Mar del Plata)</option></select>
     <label>Dirección, sucursal de Vía Cargo o punto de encuentro que te quede cómodo</label><input id="fD" placeholder="Calle, número, código postal">
     <label>Algo más (opcional)</label><textarea id="fX" rows="2" placeholder="Colores, horarios, etc."></textarea>
-    <div class="aviso">💳 Al mandar el pedido pagás con <b>Mercado Pago</b> (o por transferencia, avisándonos por WhatsApp). Se paga el <b>100%</b> por adelantado y sale desde Mar del Plata en un mínimo de 4 días hábiles. El envío a otras ciudades se paga al recibirlo.</div>
+    <div class="aviso" id="avG">👥 <b>No pagás nada ahora.</b> Te sumás al grupo y, cuando entre todos llegamos a <span class="minTx">$258.000</span>, te mandamos por WhatsApp el link para pagar tu parte (48 horas para pagar). Sale desde Mar del Plata en un mínimo de 4 días hábiles después. El envío se paga aparte.</div>
+    <div class="aviso" id="avP">💳 Al mandar el pedido pagás con <b>Mercado Pago</b> (o por transferencia, avisándonos por WhatsApp). Se paga el <b>100%</b> por adelantado y sale desde Mar del Plata en un mínimo de 4 días hábiles. El envío a otras ciudades se paga al recibirlo.</div>
     <div class="err" id="err"></div>
     <button class="btn" id="enviar" style="width:100%;margin-top:6px">Mandar pedido</button>
   </div>
@@ -134,16 +143,33 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:26px}
 <script>
 const $ = id => document.getElementById(id), WA = '5492235814437';
 const pesos = n => '$' + Math.round(n).toLocaleString('es-AR');
-let ITEMS = [], MIN = 258000, CAT = 'Todos', CARRO = {};
+let ITEMS = [], MIN = 258000, CAT = 'Todos', CARRO = {}, MODO = 'grupo', GRUPO = null;
 try { CARRO = JSON.parse(localStorage.getItem('pv-importa-carro') || '{}') || {}; } catch (e) {}
 const guardar = () => { try { localStorage.setItem('pv-importa-carro', JSON.stringify(CARRO)); } catch (e) {} };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function total(){ return ITEMS.reduce((a, x) => a + (CARRO[x.id] || 0) * x.precio, 0); }
 function pintarPie(){
   const t = total(), f = Math.max(0, MIN - t);
-  $('pT').innerHTML = 'Tu pedido: <b>' + pesos(t) + '</b>' + (t ? (f ? ' · te faltan <b>' + pesos(f) + '</b> para el mínimo' : ' · ✅ ¡llegaste al mínimo!') : ' · mínimo ' + pesos(MIN));
+  $('pT').innerHTML = 'Tu pedido: <b>' + pesos(t) + '</b>' + (t ? (f ? ' · 👥 lo sumás a la compra en grupo' : ' · ✅ ¡alcanza para pedido propio!') : ' · comprá lo que quieras');
   $('pB').style.width = Math.min(100, t / MIN * 100) + '%'; $('ver').disabled = !t;
 }
+const fecha = s => { try { return new Date(s).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } };
+function pintarGrupo(){
+  if (!GRUPO) return; const g = GRUPO, f = Math.max(0, g.meta - g.total);
+  $('gB').style.width = Math.min(100, g.total / g.meta * 100) + '%';
+  $('gT').innerHTML = g.personas ? '<b>Grupo actual: ' + pesos(g.total) + ' de ' + pesos(g.meta) + '</b> · ' + g.personas + (g.personas === 1 ? ' persona' : ' personas') + (f ? ' · faltan ' + pesos(f) : '') + (g.vence ? ' · cierra el ' + fecha(g.vence) : '') + '<br>🚚 ' + (g.todosMdp ? 'Como por ahora son todos de Mar del Plata, el envío desde Buenos Aires (' + pesos(g.flete) + ') se divide entre todos: hoy serían <b>' + pesos(g.porPersona) + ' por persona</b>, y baja con cada persona que se suma.' : 'Hay gente de otras ciudades en este grupo: <b>el envío desde Buenos Aires lo pagamos nosotros</b>. Cada uno paga solo su envío hasta su casa.')
+    : '<b>¡Empezá el grupo!</b> Sé la primera persona en sumarse. 🚚 Si son todos de Mar del Plata, el envío desde Buenos Aires se divide entre todos (casi nada por persona). Si hay gente de otras ciudades, ese envío lo pagamos nosotros.';
+}
+function pintarModo(){
+  const t = total(), alcanza = t >= MIN; if (!alcanza) MODO = 'grupo';
+  [...$('modo').children].forEach(b => { b.classList.toggle('on', b.dataset.m === MODO); if (b.dataset.m === 'propio') { b.disabled = !alcanza; b.textContent = alcanza ? '💼 Pedido propio' : '💼 Pedido propio (desde ' + pesos(MIN) + ')'; } });
+  $('avG').style.display = MODO === 'grupo' ? 'block' : 'none'; $('avP').style.display = MODO === 'propio' ? 'block' : 'none';
+  $('enviar').textContent = MODO === 'grupo' ? '👥 Sumarme al grupo (sin pagar ahora)' : 'Mandar pedido';
+  if (GRUPO && MODO === 'grupo') { const n = GRUPO.personas + 1, parte = Math.ceil((GRUPO.flete || 20000) / n / 100) * 100, otra = /^Envío a otra ciudad/.test($('fE').value), mdp = !otra && (GRUPO.todosMdp !== false);
+    $('avG').innerHTML = '👥 <b>No pagás nada ahora.</b> Te sumás al grupo y, cuando entre todos llegamos a ' + pesos(MIN) + ', te mandamos por WhatsApp el link para pagar (tenés 48 horas).<br>🚚 ' + (mdp ? 'Si el grupo es todo de Mar del Plata, el envío desde Buenos Aires se divide entre todos: con vos serían <b>' + pesos(parte) + ' por persona</b> como máximo, y baja si se suman más. Lo retirás en un punto de encuentro o te lo llevamos por Uber o motomandado (eso lo pagás vos).' : 'Si hay gente de otras ciudades, <b>el envío desde Buenos Aires lo pagamos nosotros</b>. Vos pagás solo el envío desde Mar del Plata hasta tu casa.'); }
+}
+$('fE').onchange = () => pintarModo();
+$('modo').onclick = e => { const b = e.target.closest('button[data-m]'); if (!b || b.disabled) return; MODO = b.dataset.m; pintarModo(); };
 function tarjeta(x){
   const q = CARRO[x.id] || 0;
   return '<div class="prod"><img loading="lazy" src="' + x.img + '" alt="' + esc(x.n) + '" data-z="' + x.img + '"><div class="in"><div class="nm">' + esc(x.n) + '</div><div class="pr">' + pesos(x.precio) + '</div><div class="cant" data-id="' + x.id + '">' +
@@ -172,8 +198,8 @@ function pintarLista(){
   const L = ITEMS.filter(x => CARRO[x.id]);
   $('lista').innerHTML = L.map(x => '<div class="fila"><img src="' + x.img + '" alt=""><div class="x">' + esc(x.n) + '<br><small>' + CARRO[x.id] + ' × ' + pesos(x.precio) + '</small></div><div class="cant" data-id="' + x.id + '"><button data-d="-1">−</button><span>' + CARRO[x.id] + '</span><button data-d="1">+</button></div></div>').join('') || '<p>Tu pedido está vacío.</p>';
   const t = total(), f = MIN - t; $('tot').textContent = pesos(t);
-  $('falta').textContent = f > 0 ? 'Te faltan ' + pesos(f) + ' para llegar al mínimo de ' + pesos(MIN) + '.' : '';
-  $('form').style.display = f > 0 ? 'none' : 'block';
+  $('falta').textContent = ''; $('modo').style.display = L.length ? 'flex' : 'none';
+  $('form').style.display = L.length ? 'block' : 'none'; pintarModo();
 }
 $('lista').onclick = e => { const b = e.target.closest('button[data-d]'); if (!b) return; const id = b.parentElement.dataset.id; CARRO[id] = Math.max(0, (CARRO[id] || 0) + Number(b.dataset.d)); if (!CARRO[id]) delete CARRO[id]; guardar(); pintarLista(); pintar(); };
 $('ver').onclick = () => { pintarLista(); $('err').textContent = ''; $('m').classList.add('on'); };
@@ -185,6 +211,20 @@ $('enviar').onclick = async () => {
   if (!ciudad){ $('err').textContent = 'Poné tu ciudad.'; return; }
   const items = Object.entries(CARRO).map(([id, q]) => ({ id, q }));
   $('enviar').disabled = true; $('err').textContent = 'Mandando…';
+  if (MODO === 'grupo') { try {
+    const r = await fetch('/api/compras?accion=importaGrupo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, wa, ciudad, dir: entrega + (dir ? ' · ' + dir : ''), nota: $('fX').value.trim(), items }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || 'No se pudo mandar.');
+    const det = ITEMS.filter(x => CARRO[x.id]).map(x => '• ' + CARRO[x.id] + ' × ' + x.n + ' (' + pesos(x.precio) + ')').join('\n');
+    const link = location.origin + '/importa?reserva=' + j.id;
+    const msg = '¡Hola Pro Video! 👥 Me sumé a la compra en grupo de ShopImporta (reserva n.º ' + j.id + ').\n\n' + det + '\n\nProductos: ' + pesos(j.productos) + '\nNombre: ' + nombre + '\nCiudad: ' + ciudad + '\nEntrega: ' + entrega + (dir ? ' · ' + dir : '') + '\n\nMi reserva: ' + link;
+    CARRO = {}; guardar(); pintar(); GRUPO = j.grupo; pintarGrupo();
+    try { localStorage.setItem('pv-importa-res', j.id); } catch (e) {}
+    $('modo').style.display = 'none'; $('form').style.display = 'none'; $('falta').textContent = ''; $('tot').textContent = pesos(j.total);
+    $('lista').innerHTML = (j.completo
+      ? '<p style="font-size:17px">🎉 <b>¡Con tu compra se completó el grupo!</b> (reserva n.º ' + j.id + ')<br>Tu parte: productos ' + pesos(j.productos) + ' + envío desde Buenos Aires ' + pesos(j.envio) + '. Ya podés pagar:</p><a class="btn" style="display:block;text-align:center;text-decoration:none;background:#009ee3;margin-bottom:8px" href="' + link + '">💳 Ver y pagar mi parte</a>'
+      : '<p style="font-size:17px">✅ <b>¡Te sumaste al grupo!</b> (reserva n.º ' + j.id + ')<br>No pagás nada ahora. El grupo va <b>' + pesos(j.grupo.total) + ' de ' + pesos(j.grupo.meta) + '</b>. Cuando se complete te mandamos por WhatsApp el link para pagar tu parte.</p><p>Guardá este link para ver cómo va el grupo:<br><a href="' + link + '">' + link + '</a></p>')
+      + '<a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">Avisar por WhatsApp</a>';
+  } catch (e) { $('err').textContent = e.message; } $('enviar').disabled = false; return; }
   try {
     const r = await fetch('/api/compras?accion=importa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, wa, ciudad, dir: entrega + (dir ? ' · ' + dir : ''), nota: $('fX').value.trim(), items }) });
     const j = await r.json(); if (!r.ok) throw new Error(j.error || 'No se pudo mandar.');
@@ -235,11 +275,23 @@ flHtml();
 (async () => { const id = new URLSearchParams(location.search).get('pago'); if(!id) return; let ult = {}; try { ult = JSON.parse(localStorage.getItem('pv-importa-ult') || '{}'); } catch (e) {}
   $('m').classList.add('on'); $('form').style.display = 'none'; $('falta').textContent = ''; $('lista').innerHTML = '<p>Revisando tu pago…</p>';
   for (let i = 0; i < 4; i++) { try { const r = await fetch('/api/compras?importaPago=' + encodeURIComponent(id)); const j = await r.json(); if (r.ok) { $('tot').textContent = pesos(j.total);
-    if (j.estado !== 'nuevo') { $('lista').innerHTML = '<p style="font-size:17px">🎉 <b>¡Pago recibido!</b> Tu pedido n.º ' + id + ' ya está confirmado.<br>Lo preparamos y te avisamos por WhatsApp cuando sale, con el seguimiento.</p>' + (ult.id === id ? '<a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(ult.msg.replace('¿Me pasan los datos para pagar?', '¡Ya lo pagué con Mercado Pago! 💳')) + '" target="_blank" rel="noopener">Avisar por WhatsApp</a>' : ''); return; } } } catch (e) {} await new Promise(r => setTimeout(r, 3000)); }
+    if (['pagado', 'pedido', 'enviado'].includes(j.estado)) { $('lista').innerHTML = '<p style="font-size:17px">🎉 <b>¡Pago recibido!</b> Tu pedido n.º ' + id + ' ya está confirmado.<br>Lo preparamos y te avisamos por WhatsApp cuando sale, con el seguimiento.</p>' + (ult.id === id ? '<a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(ult.msg.replace('¿Me pasan los datos para pagar?', '¡Ya lo pagué con Mercado Pago! 💳')) + '" target="_blank" rel="noopener">Avisar por WhatsApp</a>' : ''); return; } } } catch (e) {} await new Promise(r => setTimeout(r, 3000)); }
   $('lista').innerHTML = '<p style="font-size:17px">⏳ Todavía no vemos el pago acreditado de tu pedido n.º ' + id + '. Si ya pagaste, puede tardar unos minutos; si no, escribinos por WhatsApp.</p><a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('Hola Pro Video, hice el pedido ShopImporta n.º ' + id + ' y quiero confirmar el pago.') + '" target="_blank" rel="noopener">Escribir por WhatsApp</a>';
 })();
+(async () => { const id = new URLSearchParams(location.search).get('reserva'); if (!id) return;
+  $('m').classList.add('on'); $('form').style.display = 'none'; $('modo').style.display = 'none'; $('falta').textContent = ''; $('lista').innerHTML = '<p>Buscando tu reserva…</p>';
+  try { const r = await fetch('/api/compras?importaReserva=' + encodeURIComponent(id)); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'No encontré esa reserva.');
+    const g = j.grupo || {}, det = (j.items || []).map(x => '• ' + x.q + ' × ' + esc(x.n) + ' (' + pesos(x.precio) + ')').join('<br>'); $('tot').textContent = pesos(j.total);
+    let h = '<p><b>Reserva n.º ' + esc(j.id) + '</b><br>' + det + '</p>';
+    if (j.estado === 'reservado') h += '<p style="font-size:16px">⏳ <b>Esperando que se complete el grupo.</b><br>Va ' + pesos(g.total) + ' de ' + pesos(g.meta) + ' · ' + g.personas + ' personas' + (g.vence ? ' · cierra el ' + fecha(g.vence) : '') + '.<br>🚚 Envío desde Buenos Aires hoy: ' + pesos(g.porPersona) + ' por persona (baja si se suman más).<br>No tenés que pagar nada todavía. ¡Compartí la página para que se complete antes!</p><div class="gbar"><i style="width:' + Math.min(100, g.total / g.meta * 100) + '%"></i></div><a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366;margin-top:8px" href="https://wa.me/?text=' + encodeURIComponent('Mirá, me sumé a una compra en grupo de productos importados a precio de mayorista 📦 ' + location.origin + '/importa') + '" target="_blank" rel="noopener">📲 Compartir con amigos</a>';
+    else if (j.estado === 'apagar') h += '<p style="font-size:16px">🎉 <b>¡Se completó el grupo!</b><br>Tu parte: productos ' + pesos(j.productos) + ' + envío desde Buenos Aires ' + pesos(j.envio) + ' = <b>' + pesos(j.total) + '</b>.<br>Tenés 48 horas para pagar.</p>' + (j.pagar ? '<a class="btn" style="display:block;text-align:center;text-decoration:none;background:#009ee3;margin-bottom:8px" href="' + j.pagar + '">💳 Pagar ' + pesos(j.total) + ' con Mercado Pago</a>' : '') + '<a class="btn" style="display:block;text-align:center;text-decoration:none;background:#25d366" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('Hola Pro Video, quiero pagar por transferencia mi parte de la compra en grupo (reserva n.º ' + j.id + ', ' + pesos(j.total) + ').') + '" target="_blank" rel="noopener">Prefiero transferencia</a>';
+    else if (j.estado === 'cancelado') h += '<p>Esta reserva quedó cancelada. Si querés, armá una nueva y sumate al grupo actual.</p>';
+    else h += '<p style="font-size:16px">✅ <b>¡Pago recibido!</b> Tu pedido está en marcha. Te mandamos la foto cuando esté armado y te avisamos cuando sale desde Mar del Plata.</p>';
+    $('lista').innerHTML = h;
+  } catch (e) { $('lista').innerHTML = '<p>' + esc(e.message) + '</p>'; }
+})();
 fetch('/api/compras?importa=1').then(r => r.json()).then(j => {
-  ITEMS = j.items || []; MIN = j.minimo || MIN; document.querySelectorAll('.minTx').forEach(e => e.textContent = pesos(MIN));
+  ITEMS = j.items || []; MIN = j.minimo || MIN; GRUPO = j.grupo || null; pintarGrupo(); document.querySelectorAll('.minTx').forEach(e => e.textContent = pesos(MIN));
   Object.keys(CARRO).forEach(id => { if (!ITEMS.find(x => x.id === id)) delete CARRO[id]; });
   pintarCats(); pintar();
 }).catch(() => { $('grid').innerHTML = '<p>No se pudo cargar el catálogo. Probá de nuevo en un rato.</p>'; });
