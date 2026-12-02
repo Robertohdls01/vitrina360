@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bahía Propiedades · Mar del Plata (página de ejemplo)</title>
+<meta name="description" content="Página de ejemplo de Pro Video Páginas Web: inmobiliaria con asistente Flashy.">
+<style>
+:root{--bg:#f7f4ef;--card:#fff;--line:#e7e1d7;--tx:#1f2a36;--mu:#6b7380;--ac:#1f4e5f;--co:#d98b5f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:inherit}.w{max-width:1180px;margin:0 auto;padding:0 22px}
+.demo{background:#1f4e5f;color:#d9eef5;text-align:center;font-size:13px;padding:7px 12px}.demo a{color:#fff}
+header{position:sticky;top:0;z-index:20;background:rgba(247,244,239,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:18px;height:66px}.logo{font:700 22px/1 Georgia,serif;color:var(--ac)}.logo span{color:var(--co)}
+nav{margin-left:auto;display:flex;gap:22px;font-size:14px;color:var(--mu)}nav a{text-decoration:none}
+.btn{display:inline-block;border:0;border-radius:999px;background:var(--ac);color:#fff;font:700 15px system-ui;padding:12px 20px;text-decoration:none;cursor:pointer}.btn.co{background:var(--co)}.btn.o{background:#fff;color:var(--ac);border:1px solid var(--ac)}
+@media(max-width:760px){nav{display:none}header .btn{margin-left:auto;padding:9px 14px;font-size:13px}}
+.hero{position:relative;color:#fff;overflow:hidden}.hero svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.hero .w{position:relative;padding-top:70px;padding-bottom:110px}h1{font:700 clamp(36px,5.5vw,62px)/1.05 Georgia,serif;margin:0 0 12px;max-width:760px;text-shadow:0 2px 20px rgba(0,0,0,.25)}
+.hero p{font-size:19px;max-width:560px;opacity:.95;margin:0}
+.busca{position:relative;margin:-64px auto 0;max-width:1080px;background:#fff;border-radius:22px;box-shadow:0 20px 50px rgba(31,42,54,.16);padding:16px;display:grid;grid-template-columns:repeat(4,1fr) auto;gap:10px;z-index:2}
+.busca label{font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}.busca select{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;font:15px system-ui;background:#fbfaf8;color:var(--tx)}
+.busca .btn{align-self:end;height:46px}@media(max-width:860px){.busca{grid-template-columns:1fr 1fr;margin:-50px 16px 0}.busca .btn{grid-column:1/-1}}
+.fl{margin:22px auto 0;max-width:1080px;display:flex;align-items:center;gap:14px;background:#eaf3f1;border:1px solid #cfe5df;border-radius:18px;padding:12px 16px;font-size:15px}.fl .av{width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;background:#fff}.fl .btn{margin-left:auto;white-space:nowrap}
+@media(max-width:640px){.fl{flex-wrap:wrap}.fl .btn{margin:0;width:100%}}
+section{padding:60px 0}h2{font:700 clamp(28px,4vw,40px)/1.1 Georgia,serif;margin:0 0 6px}.sub{color:var(--mu);margin:0 0 24px}
+.cnt{color:var(--mu);font-size:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.prop{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s}.prop:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(31,42,54,.12)}
+.prop .im{position:relative}.prop svg{display:block;width:100%;aspect-ratio:4/3}.op{position:absolute;top:12px;left:12px;background:#fff;color:var(--ac);font:800 12px system-ui;border-radius:99px;padding:4px 10px;text-transform:uppercase;letter-spacing:.05em}
+.prop .tx{padding:14px 16px 18px}.prop .pr{font:700 22px Georgia,serif;color:var(--ac)}.prop b{display:block;font-size:17px;margin:2px 0}.prop .dt{display:flex;gap:12px;color:var(--mu);font-size:14px;flex-wrap:wrap}
+.vac{grid-column:1/-1;text-align:center;color:var(--mu);padding:30px;background:#fff;border-radius:18px;border:1px dashed var(--line)}
+.serv{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.serv div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}.serv b{display:block;font-size:18px;margin:8px 0 4px}.serv p{margin:0;color:var(--mu);font-size:15px}
+.tas{background:var(--ac);color:#fff;border-radius:26px;padding:36px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}.tas p{opacity:.9}@media(max-width:820px){.tas{grid-template-columns:1fr}}
+form.f{display:grid;gap:10px}form.f input,form.f select{border:0;border-radius:12px;padding:13px;font:15px system-ui}.ok{display:none;background:#e9f6ef;color:#1d5b3f;border-radius:12px;padding:12px}
+footer{padding:30px 0 110px;color:var(--mu);font-size:14px;border-top:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:rgba(20,30,40,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}.modal.on{display:flex}.modal .c{background:#fff;border-radius:22px;max-width:760px;width:100%;max-height:92vh;overflow-y:auto}.modal .c>div{padding:18px 22px 24px}.modal .x{float:right;background:none;border:0;font-size:24px;cursor:pointer;color:var(--tx)}
+.ficha{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.ficha div{background:var(--bg);border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--mu)}.ficha b{display:block;font-size:18px;color:var(--tx)}
+</style><script src="/flashy/flashy.js"></script></head><body>
+<div class="demo">🧪 <b>Página de ejemplo</b> (inmobiliaria ficticia) hecha por <a href="/paginas">Pro Video Páginas Web</a>. ¿Querés una así para tu negocio? <a href="/paginas">Mirá los planes</a></div>
+<header><div class="w"><div class="logo">Bahía <span>Propiedades</span></div><nav><a href="#props">Propiedades</a><a href="#servicios">Servicios</a><a href="#tasar">Tasaciones</a></nav><a class="btn co" href="#tasar">Tasá tu propiedad</a></div></header>
+
+<div class="hero"><svg class="bg" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4e5f"/><stop offset=".6" stop-color="#5f8f96"/><stop offset="1" stop-color="#e9b48f"/></linearGradient></defs>
+  <rect width="1200" height="500" fill="url(#hs)"/><circle cx="560" cy="330" r="70" fill="#f6d2a6" opacity=".9"/>
+  <path d="M0 360 C200 340 400 380 600 360 S1000 340 1200 360 V500 H0Z" fill="#3f7381"/><path d="M0 400 C250 385 500 420 750 400 S1100 390 1200 405 V500 H0Z" fill="#2c5d6a"/>
+  <g fill="#173a47" opacity=".9" transform="translate(640 0)"><rect x="60" y="250" width="70" height="120"/><rect x="140" y="200" width="60" height="170"/><rect x="210" y="270" width="90" height="100"/><rect x="310" y="230" width="50" height="140"/><rect x="370" y="290" width="110" height="80"/><rect x="490" y="255" width="60" height="115"/></g>
+  <g fill="#f3c987" opacity=".7" transform="translate(640 0)"><rect x="150" y="215" width="10" height="8"/><rect x="170" y="235" width="10" height="8"/><rect x="75" y="270" width="10" height="8"/><rect x="320" y="250" width="10" height="8"/><rect x="230" y="285" width="10" height="8"/><rect x="505" y="270" width="10" height="8"/></g>
+</svg><div class="w"><h1>Tu próximo hogar en Mar del Plata te está esperando</h1><p>Venta, alquileres anuales y temporarios. Te ayudamos a encontrar la propiedad justa, sin vueltas.</p></div></div>
+
+<div class="w"><form class="busca" id="bf">
+  <div><label>Operación</label><select id="fOp"><option value="">Todas</option><option value="venta">Comprar</option><option value="alquiler">Alquiler anual</option><option value="temporario">Alquiler temporario</option></select></div>
+  <div><label>Tipo</label><select id="fTi"><option value="">Todos</option><option value="casa">Casa</option><option value="chalet">Chalet</option><option value="departamento">Departamento</option><option value="ph">PH</option></select></div>
+  <div><label>Barrio</label><select id="fBa"><option value="">Todos</option></select></div>
+  <div><label>Ambientes</label><select id="fAm"><option value="">Cualquiera</option><option value="1">1 o más</option><option value="2">2 o más</option><option value="3">3 o más</option><option value="4">4 o más</option></select></div>
+  <button class="btn">Buscar</button></form>
+<div class="fl"><span class="av" id="flAv"></span><div><b>¿No sabés por dónde empezar?</b><br>Contale a Flashy qué buscás (casa o chalet, cuántos metros, zona y presupuesto) y te muestra las que te sirven.</div><button class="btn" type="button" onclick="flashyDemo()">Hablar con Flashy</button></div></div>
+
+<section id="props"><div class="w"><h2>Propiedades destacadas</h2><p class="sub">Tocá una para ver la ficha y agendar una visita.</p><div class="cnt" id="cnt"></div><div class="grid" id="grid"></div></div></section>
+
+<section id="servicios" style="padding-top:10px"><div class="w"><h2>Te acompañamos en todo</h2><p class="sub">Atención personal, de lunes a sábado.</p><div class="serv">
+  <div>🔑<b>Compra y venta</b><p>Te asesoramos desde la búsqueda hasta la escritura.</p></div>
+  <div>📅<b>Alquiler anual</b><p>Contratos claros y propiedades revisadas.</p></div>
+  <div>🏖️<b>Temporada de verano</b><p>Casas y departamentos cerca del mar, por semana o quincena.</p></div>
+  <div>🤖<b>Atención 24 h con Flashy</b><p>Consultas y visitas agendadas a cualquier hora, incluso de noche.</p></div>
+</div></div></section>
+
+<section id="tasar" style="padding-top:10px"><div class="w"><div class="tas"><div><h2 style="color:#fff">¿Querés vender o alquilar tu propiedad?</h2><p>Te hacemos la tasación sin cargo y la publicamos con fotos profesionales. Dejanos tus datos y te llamamos.</p></div>
+<form class="f" id="tf"><input required placeholder="Nombre"><input required placeholder="WhatsApp" inputmode="tel"><select><option>Quiero vender</option><option>Quiero alquilar</option></select><input placeholder="Barrio de la propiedad"><button class="btn co">Pedir tasación sin cargo</button><div class="ok" id="ok">✅ ¡Listo! En la página real, esta consulta le llega al instante al WhatsApp de la inmobiliaria.</div></form></div></div></section>
+
+<footer><div class="w"><b>Bahía Propiedades</b> · inmobiliaria ficticia de ejemplo · Mar del Plata<br>Página hecha por <a href="/paginas">Pro Video Páginas Web</a> · Pro Video JSRHG</div></footer>
+<div class="modal" id="m"><div class="c"><div id="mI" style="padding:0"></div><div><button class="x" onclick="document.getElementById('m').classList.remove('on')">✕</button><div class="op" id="mO" style="position:static;display:inline-block;background:var(--bg)"></div><h2 id="mN" style="margin-top:8px"></h2><div class="pr" id="mP" style="font:700 26px Georgia,serif;color:var(--ac)"></div><div class="ficha" id="mF"></div><p id="mD" style="color:var(--mu)"></p><button class="btn co" type="button" id="mB">📅 Agendar una visita</button></div></div></div>
+<script>
+const P = [
+  { id: 'p1', n: 'Chalet en Los Troncos', tipo: 'chalet', op: 'venta', barrio: 'Los Troncos', amb: 4, m2: 180, precio: 285000, mon: 'US$', x: 'Jardín, parrilla y cochera doble' },
+  { id: 'p2', n: 'Departamento frente al mar', tipo: 'departamento', op: 'venta', barrio: 'Playa Grande', amb: 3, m2: 82, precio: 168000, mon: 'US$', x: 'Balcón con vista al mar y amenities' },
+  { id: 'p3', n: 'Casa en Chauvín', tipo: 'casa', op: 'venta', barrio: 'Chauvín', amb: 3, m2: 120, precio: 145000, mon: 'US$', x: 'Cochera y patio con parrilla' },
+  { id: 'p4', n: 'PH en La Perla', tipo: 'ph', op: 'venta', barrio: 'La Perla', amb: 3, m2: 95, precio: 98000, mon: 'US$', x: 'Terraza propia, sin expensas' },
+  { id: 'p5', n: 'Casa quinta en Sierra de los Padres', tipo: 'casa', op: 'venta', barrio: 'Sierra de los Padres', amb: 5, m2: 210, precio: 235000, mon: 'US$', x: 'Lote de 1.500 m² con pileta', q: 1 },
+  { id: 'p6', n: 'Monoambiente en el Centro', tipo: 'departamento', op: 'venta', barrio: 'Centro', amb: 1, m2: 32, precio: 52000, mon: 'US$', x: 'Ideal inversión o primera vivienda' },
+  { id: 'p7', n: 'Departamento en Güemes', tipo: 'departamento', op: 'alquiler', barrio: 'Güemes', amb: 2, m2: 50, precio: 650000, mon: '$', per: '/mes', x: 'Luminoso, a una cuadra de Güemes' },
+  { id: 'p8', n: 'Chalet en Punta Mogotes', tipo: 'chalet', op: 'temporario', barrio: 'Punta Mogotes', amb: 4, m2: 140, precio: 1400000, mon: '$', per: '/semana', x: 'A 3 cuadras del mar, para 6 personas' },
+  { id: 'p9', n: 'Casa en Constitución', tipo: 'casa', op: 'alquiler', barrio: 'Constitución', amb: 3, m2: 100, precio: 900000, mon: '$', per: '/mes', x: 'Patio y cochera' }
+];
+const OPN = { venta: 'Venta', alquiler: 'Alquiler', temporario: 'Temporario' };
+const $ = id => document.getElementById(id), num = n => n.toLocaleString('es-AR'), precio = p => p.mon + ' ' + num(p.precio) + (p.per || '');
+function casa(p){ // ilustración de cada propiedad (en la página real van las fotos)
+  const i = P.indexOf(p), cie = ['#9cc3c9', '#f0c9a8', '#b7cfe0', '#e8d3b5', '#a8c8b0', '#c9d6e4', '#f2d0b5', '#a9cdd3', '#e6d7c4'][i % 9], w = (x, y, a, b) => '<rect x="' + x + '" y="' + y + '" width="' + a + '" height="' + b + '" rx="2" fill="#fdf3dd" stroke="#3b4b57" stroke-width="2"/>';
+  let s = '<rect width="400" height="300" fill="' + cie + '"/><circle cx="330" cy="70" r="26" fill="#fff" opacity=".6"/>';
+  if (p.tipo === 'departamento') s += '<rect y="230" width="400" height="70" fill="#6f9aa3"/><rect x="130" y="40" width="140" height="210" fill="#f4f1ec" stroke="#3b4b57" stroke-width="3"/>' + [0, 1, 2, 3, 4].map(k => w(148, 58 + k * 38, 44, 24) + w(208, 58 + k * 38, 44, 24)).join('') + '<rect x="120" y="128" width="160" height="6" fill="#3b4b57"/>';
+  else if (p.tipo === 'ph') s += '<rect y="240" width="400" height="60" fill="#c8b89f"/><rect x="70" y="110" width="260" height="130" fill="#f6efe5" stroke="#3b4b57" stroke-width="3"/><rect x="70" y="100" width="260" height="12" fill="#3b4b57"/><path d="M90 100 V80 H180 V100" fill="none" stroke="#3b4b57" stroke-width="3"/><circle cx="110" cy="72" r="12" fill="#7fa67f"/>' + w(95, 140, 55, 45) + w(175, 140, 55, 45) + w(255, 140, 55, 45) + '<rect x="185" y="195" width="30" height="45" fill="#d98b5f"/>';
+  else if (p.tipo === 'chalet') s += '<rect y="235" width="400" height="65" fill="#8fb486"/><rect x="100" y="140" width="200" height="100" fill="#f7efe2" stroke="#3b4b57" stroke-width="3"/><path d="M80 145 L200 70 L320 145Z" fill="#b0563f" stroke="#3b4b57" stroke-width="3"/><rect x="240" y="80" width="22" height="40" fill="#8a4a37"/>' + w(120, 165, 45, 40) + w(235, 165, 45, 40) + '<rect x="180" y="185" width="40" height="55" fill="#d98b5f" stroke="#3b4b57" stroke-width="2"/><circle cx="50" cy="215" r="28" fill="#5f8f5a"/><circle cx="355" cy="220" r="22" fill="#5f8f5a"/>';
+  else s += '<rect y="235" width="400" height="65" fill="#9dbf8f"/><rect x="70" y="135" width="170" height="100" fill="#f4f1ec" stroke="#3b4b57" stroke-width="3"/><rect x="200" y="105" width="130" height="130" fill="#e6ddd0" stroke="#3b4b57" stroke-width="3"/><rect x="60" y="128" width="190" height="9" fill="#3b4b57"/><rect x="192" y="98" width="146" height="9" fill="#3b4b57"/>' + w(90, 160, 55, 40) + w(220, 125, 90, 38) + w(220, 180, 40, 55) + (p.q ? '<rect x="40" y="255" width="150" height="26" rx="13" fill="#7fc3d6" stroke="#3b4b57" stroke-width="2"/>' : '<rect x="270" y="190" width="45" height="45" fill="#d98b5f" stroke="#3b4b57" stroke-width="2"/>');
+  return '<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+}
+const tarjeta = p => '<div class="prop" data-id="' + p.id + '"><div class="im">' + casa(p) + '<span class="op">' + OPN[p.op] + '</span></div><div class="tx"><div class="pr">' + precio(p) + '</div><b>' + p.n + '</b><div class="dt"><span>📍 ' + p.barrio + '</span><span>🚪 ' + p.amb + ' amb.</span><span>📐 ' + p.m2 + ' m²</span></div></div></div>';
+$('fBa').innerHTML += [...new Set(P.map(p => p.barrio))].sort().map(b => '<option>' + b + '</option>').join('');
+function filtrar(){ const op = $('fOp').value, ti = $('fTi').value, ba = $('fBa').value, am = +$('fAm').value || 0;
+  const L = P.filter(p => (!op || p.op === op) && (!ti || p.tipo === ti) && (!ba || p.barrio === ba) && p.amb >= am);
+  $('cnt').textContent = L.length + (L.length === 1 ? ' propiedad' : ' propiedades');
+  $('grid').innerHTML = L.length ? L.map(tarjeta).join('') : '<div class="vac">No encontramos propiedades con esos filtros. <a href="#" onclick="flashyDemo(\'Busco algo y no lo encuentro en la lista\');return false">Contale a Flashy qué buscás</a> y te avisamos cuando entre algo así.</div>'; }
+$('bf').onsubmit = e => { e.preventDefault(); filtrar(); document.getElementById('props').scrollIntoView({ behavior: 'smooth' }); };
+['fOp', 'fTi', 'fBa', 'fAm'].forEach(id => $(id).onchange = filtrar);
+function ver(id){ const p = P.find(x => x.id === id); if (!p) return; $('mI').innerHTML = casa(p); $('mO').textContent = OPN[p.op]; $('mN').textContent = p.n; $('mP').textContent = precio(p);
+  $('mF').innerHTML = '<div><b>' + p.amb + '</b>ambientes</div><div><b>' + p.m2 + '</b>m²</div><div><b>' + p.tipo[0].toUpperCase() + p.tipo.slice(1) + '</b>tipo</div><div><b>' + p.barrio.split(' ')[0] + '</b>barrio</div>';
+  $('mD').textContent = p.x + '. Ubicada en ' + p.barrio + ', Mar del Plata.'; $('mB').onclick = () => { $('m').classList.remove('on'); flashyDemo('Quiero visitar ' + p.n); }; $('m').classList.add('on'); }
+$('grid').onclick = e => { const c = e.target.closest('.prop'); if (c) ver(c.dataset.id); };
+$('tf').onsubmit = e => { e.preventDefault(); $('ok').style.display = 'block'; };
+filtrar(); if (window.FLASHY_HTML) $('flAv').innerHTML = FLASHY_HTML({ redonda: true });
+window.DEMO = { rubro: 'inmobiliaria', nombre: 'Bahía Propiedades', acento: '#1f4e5f', globo: '¡Hola! ¿Qué propiedad estás buscando?',
+  saludo: '¡Hola! Soy Flashy, de Bahía Propiedades. ¿Estás buscando para comprar, para alquilar todo el año o para la temporada?',
+  chips: ['Quiero comprar', 'Busco alquiler anual', 'Para el verano', 'Busco un chalet', 'Tasar mi propiedad'],
+  tarjeta: id => { const p = P.find(x => x.id === id); return p ? '<div onclick="ver(\'' + p.id + '\')">' + casa(p) + '<div class="t"><b>' + p.n + '</b><br>' + precio(p) + '</div></div>' : ''; } };
+</script><script src="/demo/flashy-demo.js"></script>
+</body></html>

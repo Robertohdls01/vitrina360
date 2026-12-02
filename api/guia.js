@@ -99,6 +99,23 @@ module.exports = async (req, res) => {
       if (!o || !Array.isArray(o.pasos)) return res.status(502).json({ error: 'sin guía' });
       return res.status(200).json({ intro: t(o.intro, 200), pasos: o.pasos.slice(0, 9).map(x => ({ t: t(x && x.t, 60), d: t(x && x.d, 260) })).filter(x => x.t), consejos: (Array.isArray(o.consejos) ? o.consejos : []).slice(0, 5).map(x => t(x, 220)), ojo: t(o.ojo, 200) });
     }
+    if (a === 'demo') { // Pro Video Páginas Web: Flashy atiende en las páginas de ejemplo (constructora, inmobiliaria)
+      const D = require('./_demodata')[String(b.rubro || '')]; if (!D) return res.status(400).json({ error: 'Rubro desconocido.' });
+      const q = t(b.q, 400).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-10).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: t(m.content, 600) })).filter(m => m.content);
+      const out = await claude(`Sos Flashy, la asistente virtual de "${D.nombre}" (${D.rubro} de Mar del Plata, Argentina) en su página web. Hablás en castellano rioplatense, cálida, profesional y breve (2 a 4 oraciones), como la mejor persona de atención al cliente.
+Datos de la empresa: ${D.info}
+Tu trabajo: entender qué necesita la persona haciendo UNA pregunta por vez (averiguá ${D.pide}), mostrarle lo que le sirve de la lista explicando en una frase por qué, y al final ${D.cierre}. Cuando ya tengas nombre y día u horario, confirmá que la consulta quedó agendada y que la empresa la va a contactar por WhatsApp. Nunca inventes datos que no estén acá (precios, direcciones exactas, teléfonos); si no sabés algo, decí que un asesor se lo confirma.
+Lista (id | nombre | detalle): ${D.items.map(x => x.id + ' | ' + x.n + ' | ' + x.d).join('\n')}
+Respondé SOLO un JSON: {"texto":"lo que le decís","mostrar":["ids de la lista a mostrar, hasta 4"],"agenda":null o {"nombre":"…","cuando":"…","que":"resumen de lo que busca"}} ("agenda" solo cuando ya tenés nombre y día u horario).`,
+        `${hist.length ? 'Charla previa:\n' + hist.map(m => (m.role === 'user' ? 'Cliente: ' : 'Flashy: ') + m.content).join('\n') + '\n\n' : ''}El cliente dice: "${q}"`, 600);
+      let o = null; try { o = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch (e) {}
+      if (process.env.MOCK_IA && !o) o = { texto: '¡Hola! Te ayudo. ¿Buscás comprar o alquilar? Mirá estas que te pueden servir.', mostrar: D.items.slice(0, 2).map(x => x.id), agenda: /lunes|martes|ma[ñn]ana/i.test(q) ? { nombre: 'Prueba', cuando: 'mañana', que: 'consulta' } : null };
+      if (!o || !o.texto) return res.status(502).json({ error: 'sin respuesta' });
+      const ag = o.agenda && typeof o.agenda === 'object' ? { nombre: t(o.agenda.nombre, 60), cuando: t(o.agenda.cuando, 80), que: t(o.agenda.que, 200) } : null;
+      return res.status(200).json({ texto: t(o.texto, 600), mostrar: (Array.isArray(o.mostrar) ? o.mostrar : []).map(x => t(x, 30)).filter(id => D.items.some(i => i.id === id)).slice(0, 4), agenda: ag && ag.nombre ? ag : null });
+    }
     if (a === 'importa') { // ShopImporta: Flashy vendedora (muestra productos, explica y los agrega al pedido)
       const q = t(b.q, 400).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
       if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
