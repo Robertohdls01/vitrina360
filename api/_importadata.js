@@ -1211,5 +1211,149 @@ module.exports = [
 "n": "Cable HDMI 8K 3 m",
 "c": "Cables y adaptadores",
 "costo": 4855
+},
+{
+"id": "soporte-tv-2663",
+"n": "Soporte de TV fijo de 26\" a 63\"",
+"c": "Hogar y tecnología",
+"costo": 4638
+},
+{
+"id": "parasol-auto",
+"n": "Parasol tipo paraguas para auto con funda",
+"c": "Auto y bici",
+"costo": 9137
+},
+{
+"id": "soporte-tv-articulado",
+"n": "Soporte de TV articulado de 14\" a 55\"",
+"c": "Hogar y tecnología",
+"costo": 10600
+},
+{
+"id": "holder-cuello",
+"n": "Soporte de celular con brazo flexible largo",
+"c": "Auto y bici",
+"costo": 2309
+},
+{
+"id": "kit-parches-bici",
+"n": "Kit de reparación de cubiertas",
+"c": "Auto y bici",
+"costo": 2395
+},
+{
+"id": "funda-bici",
+"n": "Funda cubre bici o moto",
+"c": "Auto y bici",
+"costo": 4921
+},
+{
+"id": "luz-bici-led",
+"n": "Luz LED recargable para bici",
+"c": "Auto y bici",
+"costo": 3674
+},
+{
+"id": "inflador-pie",
+"n": "Inflador de pie doble",
+"c": "Auto y bici",
+"costo": 9575
+},
+{
+"id": "inflador-multiuso",
+"n": "Inflador de mano metalizado",
+"c": "Auto y bici",
+"costo": 4123
+},
+{
+"id": "ejercitador-mano",
+"n": "Kit ejercitador de mano",
+"c": "Hogar y tecnología",
+"costo": 10109
+},
+{
+"id": "holder-rejilla",
+"n": "Soporte de celular para rejilla del auto",
+"c": "Auto y bici",
+"costo": 2860
+},
+{
+"id": "soporte-tv-1442",
+"n": "Soporte de TV fijo de 14\" a 42\"",
+"c": "Hogar y tecnología",
+"costo": 3357
+},
+{
+"id": "inflador-portatil",
+"n": "Inflador portátil digital recargable",
+"c": "Auto y bici",
+"costo": 34350
+},
+{
+"id": "pizarra-led",
+"n": "Pizarra LED de dibujo con marcadores neón",
+"c": "Juguetes y chicos",
+"costo": 8277
+},
+{
+"id": "perro-robot",
+"n": "Perro robot acrobático a control remoto",
+"c": "Juguetes y chicos",
+"costo": 39232
+},
+{
+"id": "lunchera-infantil",
+"n": "Lunchera térmica infantil",
+"c": "Juguetes y chicos",
+"costo": 12876
+},
+{
+"id": "peluche-monito",
+"n": "Peluche monito con cierre (sin relleno)",
+"c": "Juguetes y chicos",
+"costo": 4794
+},
+{
+"id": "camara-impresora",
+"n": "Cámara infantil con impresora de fotos",
+"c": "Juguetes y chicos",
+"costo": 36971
+},
+{
+"id": "alfombra-bebe-100",
+"n": "Alfombra inflable de agua para bebé 100 x 100",
+"c": "Juguetes y chicos",
+"costo": 5373
+},
+{
+"id": "auricular-gamer",
+"n": "Auriculares inalámbricos bluetooth gamer",
+"c": "Auriculares",
+"costo": 6625
+},
+{
+"id": "auricular-pantalla",
+"n": "Auriculares inalámbricos con pantalla",
+"c": "Auriculares",
+"costo": 5963
+},
+{
+"id": "auricular-cable",
+"n": "Auriculares con cable (negro o blanco)",
+"c": "Auriculares",
+"costo": 1292
+},
+{
+"id": "auricular-time",
+"n": "Auriculares bluetooth en estuche (rosa o negro)",
+"c": "Auriculares",
+"costo": 9709
+},
+{
+"id": "auricular-powerbank",
+"n": "Auriculares inalámbricos con power bank",
+"c": "Auriculares",
+"costo": 10440
 }
 ];
