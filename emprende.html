@@ -103,7 +103,7 @@ textarea.borr{width:100%;min-height:110px;border:1.5px solid #ddd5ec;border-radi
       <h3 class="sec">💰 Revendé la tecnología de Pro Video</h3>
       <div class="box" style="margin-bottom:10px"><b>¿Cómo funciona?</b><p style="margin:6px 0 0;font-size:14.5px">Cada herramienta tiene <b>tu link y tu QR</b>, con tu código. Compartilos con tus clientes: lo que consigas es tuyo, vos ponés tu precio y te quedás con la ganancia. Pro Video se queda con un porcentaje chico (se arregla al activar cada cliente) y te da la tecnología y el soporte. Lo técnico lo resolvemos nosotros.</p></div>
       <div class="rev" id="rev"></div>
-      <p class="nota">🔜 Pronto: ver en tu panel cuánta gente entró con tu link y cuánto vendiste.</p>
+      <p class="nota" id="revTot"></p>
     </div>
     <div id="tRad" hidden>
       <h3 class="sec">📡 Radar de Oportunidades</h3>
@@ -292,7 +292,7 @@ function pintaMods(){
   $('mods2').innerHTML = resto.map(m => tarjeta(m, false)).join('');
 }
 async function guardarMods(){
-  try{ const r = await fetch('/api/compras?accion=emprendeMods', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: ID, k: K, mods: CTA.mods})}); const j = await r.json(); if(!r.ok) throw new Error(j.error); CTA = j.cuenta; }
+  try{ const r = await fetch('/api/compras?accion=emprendeMods', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: ID, k: K, mods: CTA.mods})}); const j = await r.json(); if(!r.ok) throw new Error(j.error); CTA = Object.assign(j.cuenta, {vis: CTA.vis, radar: CTA.radar}); }
   catch(e){ hablar('jefa', 'Uy, no se pudo guardar el cambio. Probá de nuevo en un ratito.'); }
 }
 function sumar(k, ir){
@@ -315,8 +315,9 @@ function tab(id){
 }
 // ---------- revender: link y QR con su código ----------
 function pintaRev(){
-  const lst = MODS.filter(m => m[5]);
-  $('rev').innerHTML = lst.map(m => { const a = AG[m[1]] || AG.jefa, u = location.origin + m[4] + '?ref=' + ID; return `<div class="mod" style="--ac:${a.c}"><canvas data-qr="${esc(u)}" width="192" height="192"></canvas><div class="txt"><b>${esc(m[2])}</b><code>${esc(u)}</code><div class="row"><button type="button" class="btn sec" data-cop="${esc(u)}">📋 Copiar</button><button type="button" class="btn" data-share="${esc(u)}" data-nom="${esc(m[2])}">📲 Compartir</button><button type="button" class="btn sec" data-bajar="${m[0]}">⬇️ QR</button></div></div></div>`; }).join('');
+  const lst = MODS.filter(m => m[5]), vis = (CTA && CTA.vis) || {}, tot = Object.values(vis).reduce((a, n) => a + n, 0);
+  $('revTot').textContent = tot ? `👀 En total entraron ${tot} vez${tot === 1 ? '' : 'es'} con tus links. Cuando alguien te compre, avisanos por WhatsApp y lo anotamos a tu nombre.` : '👀 Acá vas a ver cuánta gente entra con tus links. Todavía no entró nadie: ¡compartilos!';
+  $('rev').innerHTML = lst.map(m => { const a = AG[m[1]] || AG.jefa, u = location.origin + m[4] + '?ref=' + ID; return `<div class="mod" style="--ac:${a.c}"><canvas data-qr="${esc(u)}" width="192" height="192"></canvas><div class="txt"><b>${esc(m[2])}</b><small style="color:#3f8a72;font-weight:800">👀 ${vis[m[4]] || 0} visita${(vis[m[4]] || 0) === 1 ? '' : 's'} con tu link</small><code>${esc(u)}</code><div class="row"><button type="button" class="btn sec" data-cop="${esc(u)}">📋 Copiar</button><button type="button" class="btn" data-share="${esc(u)}" data-nom="${esc(m[2])}">📲 Compartir</button><button type="button" class="btn sec" data-bajar="${m[0]}">⬇️ QR</button></div></div></div>`; }).join('');
   if(window.qrcode) document.querySelectorAll('canvas[data-qr]').forEach(c => { try{ const q = qrcode(0, 'M'); q.addData(c.dataset.qr); q.make(); const n = q.getModuleCount(), s = c.width, m = s / (n + 4), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, s, s); x.fillStyle = '#2f2a3a'; for(let r = 0; r < n; r++) for(let k = 0; k < n; k++) if(q.isDark(r, k)) x.fillRect(Math.floor((k + 2) * m), Math.floor((r + 2) * m), Math.ceil(m), Math.ceil(m)); }catch(e){} });
 }
 document.addEventListener('click', async e => {

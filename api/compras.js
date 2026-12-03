@@ -84,7 +84,7 @@ module.exports = async (req, res) => {
       if (q.importaReserva) { const d = await leer(), o = d.importa.find(x => x.id === String(q.importaReserva)); if (!o) return res.status(404).json({ error: 'No encontré esa reserva.' }); const g = d.grupos.find(x => x.id === o.grupo);
         let cambio = await impChequear(d, o); if (o.estado === 'apagar' && !o.pagar) { await impLinkPago(req, o); cambio = true; } if (cambio) await guardar(d);
         return res.status(200).json({ id: o.id, tipo: o.tipo || 'propio', estado: o.estado, total: o.total, productos: o.productos || o.total, envio: o.envio || 0, descCoins: o.descCoins || 0, items: o.items, pagar: o.estado === 'apagar' ? (o.pagar || '') : '', grupo: g ? grupoPublico(d, g) : null }); }
-      if (q.emprende) { const E = await leerE(), u = E.u[String(q.emprende)]; if (!u || u.k !== String(q.k || '')) return res.status(404).json({ error: 'No encontré tu cuenta. Revisá el link.' }); return res.status(200).json(Object.assign(emprPublico(String(q.emprende), u), { radar: u.radar || null })); }
+      if (q.emprende) { const E = await leerE(), u = E.u[String(q.emprende)]; if (!u || u.k !== String(q.k || '')) return res.status(404).json({ error: 'No encontré tu cuenta. Revisá el link.' }); return res.status(200).json(Object.assign(emprPublico(String(q.emprende), u), { radar: u.radar || null, vis: u.vis || {} })); }
       if (q.emprendeAdmin) { if (!esAdmin(q.emprendeAdmin)) return res.status(403).json({ error: 'Clave incorrecta.' }); const E = await leerE(); return res.status(200).json({ cuentas: Object.entries(E.u).map(([id, u]) => Object.assign(emprPublico(id, u), { wa: u.wa })).sort((a, b) => String(b.creado).localeCompare(String(a.creado))) }); }
       if (q.vital) { const V = await leerV(), u = V.u[String(q.vital)]; if (!u) return res.status(404).json({ error: 'No encontré ese equipo.' }); return res.status(200).json(vitalPublico(u)); }
       if (q.coins) { const d = await leer(), c = (d.puntos || {})[tel(q.coins)]; return res.status(200).json({ saldo: c ? c.s : 0, val: COIN.val, por: COIN.por, salida: COIN.salida, tope: COIN.tope, mov: c ? c.mov.slice(0, 15).map(({ c: f, p, m }) => ({ c: f, p, m })) : [] }); }
@@ -122,6 +122,14 @@ module.exports = async (req, res) => {
       if (!u || u.k !== String(b.k || '')) return res.status(403).json({ error: 'Clave incorrecta.' });
       u.mods = (Array.isArray(b.mods) ? b.mods : []).map(x => t(x, 20)).filter(x => MODS_E.includes(x));
       await guardarE(E); return res.status(200).json({ ok: true, cuenta: emprPublico(id, u) });
+    }
+    if (q.accion === 'refVisita') { // ShopEmprende: alguien entró con el link de un revendedor
+      const ref = t(b.ref, 20), mod = t(b.mod, 40).replace(/\.html$/, '');
+      if (!/^[a-f0-9]{6,20}$/.test(ref)) return res.status(200).json({ ok: false });
+      const E = await leerE(), u = E.u[ref]; if (!u) return res.status(200).json({ ok: false });
+      u.vis = u.vis && typeof u.vis === 'object' ? u.vis : {}; const m = mod || '/';
+      if (Object.keys(u.vis).length < 40 || u.vis[m]) { u.vis[m] = (u.vis[m] || 0) + 1; await guardarE(E); }
+      return res.status(200).json({ ok: true });
     }
     if (q.accion === 'emprendeRadar') { // ShopEmprende: Radar de Oportunidades (productos, lugares y registro)
       const E = await leerE(), id = t(b.id, 20), u = E.u[id];
