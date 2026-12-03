@@ -49,6 +49,13 @@ const BUCKET = 'pedidos', ARCH = 'compras/salidas.json';
 const base = () => String(process.env.SUPABASE_URL || '').replace(/\/+$/, '') + '/storage/v1';
 const head = extra => { const k = process.env.SUPABASE_SERVICE_KEY, h = Object.assign({ apikey: k }, extra || {}); if (String(k).startsWith('eyJ')) h.Authorization = 'Bearer ' + k; return h; };
 async function leer() { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; const o = j && Array.isArray(j.salidas) ? j : { salidas: [] }; if (!Array.isArray(o.importa)) o.importa = []; if (!Array.isArray(o.grupos)) o.grupos = []; if (!Array.isArray(o.envios)) o.envios = []; if (!Array.isArray(o.semana)) o.semana = []; if (!Array.isArray(o.encargos)) o.encargos = []; if (!Array.isArray(o.espera)) o.espera = []; return o; }
+// ShopVital · equipo de apoyo y promesas (archivo aparte)
+async function leerV() { const r = await fetch(base() + '/object/' + BUCKET + '/vital.json', { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; return j && typeof j === 'object' && j.u ? j : { u: {} }; }
+async function guardarV(o) { const r = await fetch(base() + '/object/' + BUCKET + '/vital.json', { method: 'POST', headers: head({ 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'no-store' }), body: JSON.stringify(o) }); if (!r.ok) throw new Error('storage ' + r.status); }
+const semanaDe = f => { const d = new Date(f + 'T12:00:00Z'); const dia = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - dia); return d.toISOString().slice(0, 10); };
+function vitalPublico(u){ const hoy = new Date().toISOString().slice(0, 10), sem = semanaDe(hoy), pr = u.promesa;
+  return { nombre: u.nombre, modo: u.modo, promesa: pr || null, estaSemana: u.log.filter(l => semanaDe(l.f) === sem).length, racha: u.racha || 0, total: u.log.length, logros: (u.logros || []).slice(0, 20),
+    log: u.log.slice(-21).reverse().map(l => ({ id: l.id, f: l.f, r: l.r, min: l.min, prueba: !!l.prueba, ok: l.ok || null })), aplausos: (u.aplausos || []).slice(0, 30) }; }
 async function guardar(o) { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { method: 'POST', headers: head({ 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'no-store' }), body: JSON.stringify(o) }); if (!r.ok) throw new Error('storage ' + r.status); }
 const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return a.length >= 12 && String(k || '') === a; };
 const t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
@@ -72,6 +79,7 @@ module.exports = async (req, res) => {
       if (q.importaReserva) { const d = await leer(), o = d.importa.find(x => x.id === String(q.importaReserva)); if (!o) return res.status(404).json({ error: 'No encontré esa reserva.' }); const g = d.grupos.find(x => x.id === o.grupo);
         let cambio = await impChequear(d, o); if (o.estado === 'apagar' && !o.pagar) { await impLinkPago(req, o); cambio = true; } if (cambio) await guardar(d);
         return res.status(200).json({ id: o.id, tipo: o.tipo || 'propio', estado: o.estado, total: o.total, productos: o.productos || o.total, envio: o.envio || 0, descCoins: o.descCoins || 0, items: o.items, pagar: o.estado === 'apagar' ? (o.pagar || '') : '', grupo: g ? grupoPublico(d, g) : null }); }
+      if (q.vital) { const V = await leerV(), u = V.u[String(q.vital)]; if (!u) return res.status(404).json({ error: 'No encontré ese equipo.' }); return res.status(200).json(vitalPublico(u)); }
       if (q.coins) { const d = await leer(), c = (d.puntos || {})[tel(q.coins)]; return res.status(200).json({ saldo: c ? c.s : 0, val: COIN.val, por: COIN.por, salida: COIN.salida, tope: COIN.tope, mov: c ? c.mov.slice(0, 15).map(({ c: f, p, m }) => ({ c: f, p, m })) : [] }); }
       if (q.importa) { let grupo = { total: 0, meta: MIN_VENTA(), personas: 0 }; try { grupo = grupoPublico(await leer()); } catch (e) {} return res.status(200).json({ items: catalogo(), minimo: MIN_VENTA(), grupo, plazo: PLAZO_GRUPO }); }
       const d = await leer();
@@ -92,6 +100,24 @@ module.exports = async (req, res) => {
       const url = await impLinkPago(req, ped);
       d.importa.push(ped); d.importa = d.importa.slice(-400); await guardar(d);
       return res.status(200).json({ ok: true, id: ped.id, total: ped.total, descCoins: ped.descCoins || 0, pagar: url });
+    }
+    if (q.accion === 'vitalSync') { // la persona sube su progreso (solo con su clave)
+      const V = await leerV(); let id = t(b.id, 20), u = id && V.u[id];
+      if (u && u.k !== String(b.k || '')) return res.status(403).json({ error: 'Clave incorrecta.' });
+      if (!u) { id = crypto.randomBytes(5).toString('hex'); u = V.u[id] = { k: crypto.randomBytes(8).toString('hex'), creado: new Date().toISOString(), log: [], aplausos: [] }; }
+      u.nombre = t(b.nombre, 40) || 'Alguien'; u.modo = b.modo === 'promesa' ? 'promesa' : 'apoyo'; u.racha = Math.max(0, Math.min(999, Number(b.racha) || 0)); u.logros = (Array.isArray(b.logros) ? b.logros : []).slice(0, 20).map(x => t(x, 60));
+      u.promesa = u.modo === 'promesa' && b.promesa ? { texto: t(b.promesa.texto, 200), porSemana: Math.max(1, Math.min(7, Number(b.promesa.porSemana) || 3)), desde: t(b.promesa.desde, 10), hasta: t(b.promesa.hasta, 10) } : null;
+      const viejos = Object.fromEntries(u.log.map(l => [l.id, l]));
+      u.log = (Array.isArray(b.log) ? b.log : []).slice(-60).map(l => { const id2 = t(l.id, 20), o = viejos[id2] || {}; return { id: id2, f: t(l.f, 10), r: t(l.r, 20), min: Math.max(0, Math.min(300, Number(l.min) || 0)), prueba: !!(l.prueba || o.prueba), ok: o.ok || null }; }).filter(l => l.id && l.f);
+      if (Object.keys(V.u).length > 5000) return res.status(507).json({ error: 'lleno' });
+      await guardarV(V); return res.status(200).json({ ok: true, id, k: u.k, equipo: vitalPublico(u) });
+    }
+    if (q.accion === 'vitalAplauso' || q.accion === 'vitalAprobar') { // el equipo aplaude o aprueba una prueba
+      const V = await leerV(), u = V.u[t(b.id, 20)]; if (!u) return res.status(404).json({ error: 'No encontré ese equipo.' });
+      const quien = t(b.n, 30) || 'Tu equipo';
+      if (q.accion === 'vitalAprobar') { const l = u.log.find(x => x.id === t(b.dia, 20)); if (!l) return res.status(404).json({ error: 'No encontré ese día.' }); l.ok = { n: quien, c: new Date().toISOString() }; }
+      u.aplausos = u.aplausos || []; u.aplausos.unshift({ n: quien, t: q.accion === 'vitalAprobar' ? '✅ Aprobó tu prueba del ' + (u.log.find(x => x.id === t(b.dia, 20)) || {}).f : (t(b.t, 140) || '👏'), c: new Date().toISOString() }); u.aplausos = u.aplausos.slice(0, 50);
+      await guardarV(V); return res.status(200).json({ ok: true });
     }
     if (q.accion === 'importaGrupo') { // se suma a la compra en grupo: reserva sin pagar
       const nombre = t(b.nombre, 60), wa = tel(b.wa); if (!nombre || wa.length < 8) return res.status(400).json({ error: 'Poné tu nombre y tu WhatsApp.' });

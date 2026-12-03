@@ -50,6 +50,7 @@ textarea,input[type=text],input[type=number]{width:100%;border:1px solid var(--l
   <div class="nums"><div><b id="nRacha">0</b><small>🔥 días seguidos</small></div><div><b id="nTot">0</b><small>💪 entrenamientos</small></div><div><b id="nMin">0</b><small>⏱️ minutos</small></div></div>
   <h2>Tu plan de hoy</h2><div class="dia" id="dia"></div>
   <div class="card" style="margin-top:12px" id="msgF"></div>
+  <div class="card" id="eqCard"></div>
   <div class="aviso" id="avSalud" style="display:none">🩺 Como nos contaste que tenés una condición de salud, te armamos rutinas suaves. Antes de subir la intensidad, consultá con tu médico.</div>
 </div>
 
@@ -91,6 +92,9 @@ textarea,input[type=text],input[type=number]{width:100%;border:1px solid var(--l
   <p class="src">Flashy no da dietas ni consejos médicos. Ante cualquier dolor o duda de salud, consultá a un profesional.</p>
 </div>
 
+<!-- VISTA DEL EQUIPO (familiares) -->
+<div class="w pg" id="sEq"><div class="top"><span class="av" data-av></span><div><b id="eqT">Equipo</b><small>ShopVital · Pro Video JSRHG</small></div></div><div id="eqB"></div></div>
+<input type="file" id="vidIn" accept="video/*" capture="user" hidden>
 <nav class="nav" id="nav"><button data-s="sHoy" class="on"><span>🏠</span>Hoy</button><button data-s="sCue"><span>💪</span>Cuerpo</button><button data-s="sMen"><span>🧠</span>Mente y alma</button><button data-s="sEvo"><span>📈</span>Evolución</button><button data-s="sFla"><span>💬</span>Flashy</button></nav>
 
 <div class="player" id="pl"><div class="ph"><b id="plT"></b><button class="btn sec" style="padding:8px 12px" onclick="cerrarPl()">✕</button></div><div class="pb" id="plB"></div><div class="pf" id="plF"></div></div>
@@ -179,7 +183,7 @@ function pintar(){ const pf = D.perfil, h = hoy(), r = rutDeHoy(), R = RUT[r] ||
   $('ruts').innerHTML = Object.entries(RUT).map(([k, x]) => '<div class="card rut" onclick="empezar(\'' + k + '\')"><i>' + x.i + '</i><div><b>' + x.n + '</b><small>' + x.d + ' · ' + x.ej.length * x.vueltas + ' ejercicios</small></div></div>').join('');
   $('yogas').innerHTML = Object.entries(YOGA).map(([k, x]) => '<div class="card rut" onclick="empezar(\'' + k + '\')"><i>' + x.i + '</i><div><b>' + x.n + '</b><small>' + x.d + '</small></div></div>').join('');
   $('lecTx').textContent = LEC[idx % LEC.length]; $('gesTx').textContent = GES[idx % GES.length];
-  evolucion(); }
+  evolucion(); pintarEq(); }
 function ir(s){ document.querySelectorAll('.pg').forEach(x => x.classList.toggle('on', x.id === s)); document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === s)); scrollTo(0, 0); }
 $('nav').onclick = e => { const b = e.target.closest('button'); if (b) ir(b.dataset.s); };
 
@@ -205,8 +209,9 @@ function sigue(v){ const id = PL.lista[PL.i]; if (v) { PL.hechos.push({ id, v })
 function fin(){ clearInterval(TM); const min = Math.max(1, Math.round((Date.now() - PL.ini) / 60000)); const mejoras = [];
   const porEj = {}; PL.hechos.forEach(x => porEj[x.id] = Math.max(porEj[x.id] || 0, x.v));
   Object.entries(porEj).forEach(([id, v]) => { const pr = D.prog[id]; pr.hist.push({ f: hoyStr(), v }); pr.hist = pr.hist.slice(-30); if (EX[id].t === 'r' && v >= pr.meta) { pr.meta = pr.meta + 1; mejoras.push(EX[id].n + ': la próxima vez ' + pr.meta); } if (EX[id].t === 't' && v >= pr.meta && !id.startsWith('y_') && id !== 'estira' && id !== 'marcha') { pr.meta = pr.meta + 5; mejoras.push(EX[id].n + ': la próxima vez ' + pr.meta + ' s'); } });
-  D.log.push({ f: hoyStr(), r: PL.k, min }); hoy().cuerpo = true; guardar();
+  const lid = Math.random().toString(36).slice(2, 10); D.log.push({ id: lid, f: hoyStr(), r: PL.k, min }); hoy().cuerpo = true; guardar(); sync();
   $('plB').innerHTML = '<div class="ex">🎉</div><h3>¡Rutina completa!</h3><p>' + min + ' minutos de movimiento. Racha: <b>' + racha() + (racha() === 1 ? ' día' : ' días') + '</b> 🔥</p>' + (mejoras.length ? '<div class="card" style="text-align:left"><b>📈 Subís de nivel:</b><ul style="margin:6px 0 0;padding-left:20px">' + mejoras.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul></div>' : '') + '<p>Ahora hidratate y estirá un poquito más si querés 💧</p>';
+  const eq = D.equipo; if (eq) $('plB').innerHTML += '<div class="card" style="text-align:left"><b>' + (eq.modo === 'promesa' ? '🤞 Tu promesa pide prueba' : '🤝 ¿Le contás a tu equipo?') + '</b><p style="margin:6px 0;color:var(--mu)">Grabá un video corto (5 a 10 segundos) haciendo un ejercicio y mandáselo al grupo de tu familia o a los familiares que quieras. Ellos lo aprueban desde su link.</p><button class="btn full" onclick="grabarPrueba(\'' + lid + '\')">📹 Grabar y mandar mi prueba</button>' + (eq.modo === 'apoyo' ? '<button class="btn full sec" style="margin-top:8px" onclick="contar()">👏 Solo contarles que entrené</button>' : '') + '</div>';
   $('plF').innerHTML = '<button class="btn full" onclick="cerrarPl();pintar();ir(\'sEvo\')">Ver mi evolución</button>'; hablar('¡Excelente! Rutina completa. Cada día sos un poco más fuerte.'); }
 
 // ===== Mente y alma =====
@@ -219,7 +224,7 @@ function guardarMeta(){ const t = $('metaTx').value.trim(); if (!t) return; D.di
 function guardarGratitud(){ const t = $('gra').value.trim(); if (!t) return; D.diario.unshift({ f: hoyStr(), t: '🙏 ' + t, gra: 1 }); $('gra').value = ''; hecho('alma'); }
 
 // ===== Evolución =====
-const LOGROS = [['🎉', 'Primera rutina', () => D.log.length >= 1], ['🔥', '3 días seguidos', () => racha() >= 3], ['🏆', '7 días seguidos', () => racha() >= 7], ['💪', '10 rutinas', () => D.log.length >= 10], ['⏱️', '150 min en una semana (meta OMS)', () => minSemana() >= 150], ['🧘', 'Primera clase de yoga', () => D.log.some(l => l.r.startsWith('y'))], ['📖', 'Primera lectura', () => D.diario.some(x => x.lec)], ['📚', '10 lecturas', () => D.diario.filter(x => x.lec).length >= 10], ['🙏', '7 días de gratitud', () => D.diario.filter(x => x.gra).length >= 7]];
+const LOGROS = [['🎉', 'Primera rutina', () => D.log.length >= 1], ['🔥', '3 días seguidos', () => racha() >= 3], ['🏆', '7 días seguidos', () => racha() >= 7], ['💪', '10 rutinas', () => D.log.length >= 10], ['⏱️', '150 min en una semana (meta OMS)', () => minSemana() >= 150], ['🧘', 'Primera clase de yoga', () => D.log.some(l => l.r.startsWith('y'))], ['📖', 'Primera lectura', () => D.diario.some(x => x.lec)], ['📚', '10 lecturas', () => D.diario.filter(x => x.lec).length >= 10], ['🙏', '7 días de gratitud', () => D.diario.filter(x => x.gra).length >= 7], ['🤞', 'Promesa cumplida', () => promesaCumplida()]];
 function evolucion(){ $('eRacha').textContent = racha(); const sem = minSemana(); $('eSem').textContent = sem; $('eLec').textContent = D.diario.filter(x => x.lec).length; $('pctOMS').textContent = Math.min(100, Math.round(sem / 150 * 100)) + '%';
   const dias = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const f = hoyStr(d); dias.push({ f, m: D.log.filter(x => x.f === f).reduce((a, x) => a + x.min, 0) }); }
   const mx = Math.max(10, ...dias.map(d => d.m)); $('chart').innerHTML = dias.map(d => '<div style="height:' + (d.m / mx * 100) + '%;' + (d.m ? 'background:var(--cu)' : '') + '">' + (d.m ? '<b>' + d.m + '</b>' : '') + '</div>').join('');
@@ -237,6 +242,60 @@ async function preguntar(q){ q = String(q || '').trim(); if (!q) return; $('ci')
 $('cf').onsubmit = ev => { ev.preventDefault(); preguntar($('ci').value); };
 ['¿Cómo vengo?', 'Hoy no tengo ganas', '¿Qué rutina hago hoy?', 'Me cuesta la plancha', 'Recomendame un libro'].forEach(c => { const b = document.createElement('button'); b.textContent = c; b.onclick = () => preguntar(c); $('chips').appendChild(b); });
 
+// ===== Equipo: apoyo y promesa =====
+const LINK = id => location.origin + '/vital?equipo=' + id;
+const semanaDe = f => { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+const estaSemana = () => D.log.filter(l => semanaDe(l.f) === semanaDe(hoyStr())).length;
+function promesaCumplida(){ const p = D.equipo && D.equipo.promesa; if (!p || hoyStr() < p.hasta) return false; const sems = {}; D.log.filter(l => l.f >= p.desde && l.f <= p.hasta).forEach(l => sems[semanaDe(l.f)] = (sems[semanaDe(l.f)] || 0) + 1);
+  for (let d = new Date(p.desde + 'T12:00:00Z'); d.toISOString().slice(0, 10) <= p.hasta; d.setUTCDate(d.getUTCDate() + 7)) { if ((sems[semanaDe(d.toISOString().slice(0, 10))] || 0) < p.porSemana) return false; } return true; }
+let EQ = null;
+async function sync(){ if (!D.equipo) return; D.log.forEach(l => { if (!l.id) l.id = Math.random().toString(36).slice(2, 10); });
+  try { const r = await fetch('/api/compras?accion=vitalSync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: D.equipo.id, k: D.equipo.k, nombre: D.perfil.nombre, modo: D.equipo.modo, promesa: D.equipo.promesa, racha: racha(), log: D.log.slice(-60), logros: LOGROS.filter(x => x[2]()).map(x => x[0] + ' ' + x[1]) }) }); const j = await r.json();
+    if (r.ok) { D.equipo.id = j.id; D.equipo.k = j.k; EQ = j.equipo; guardar(); pintarEq(); } } catch (e) {} }
+function pintarEq(){ const B = $('eqCard'); if (!B) return; const eq = D.equipo;
+  if (!eq) { B.innerHTML = '<b>👨‍👩‍👧 Mi equipo de apoyo</b><p style="margin:6px 0;color:var(--mu)">Sumá a tu familia o amigos para que te acompañen. Podés solo compartir tus logros o hacerles una promesa.</p><button class="btn full" onclick="armarEquipo()">Armar mi equipo</button>'; return; }
+  const p = eq.promesa, n = estaSemana(), ap = (EQ && EQ.aplausos) || [];
+  B.innerHTML = '<b>' + (eq.modo === 'promesa' ? '🤞 Mi promesa' : '🤝 Mi equipo de apoyo') + '</b>' + (p ? '<p style="margin:6px 0">"' + esc(p.texto) + '"</p><div class="bar"><i style="width:' + Math.min(100, n / p.porSemana * 100) + '%"></i></div><small>Esta semana: <b>' + n + ' de ' + p.porSemana + '</b> rutinas · hasta el ' + new Date(p.hasta + 'T12:00').toLocaleDateString('es-AR') + '</small>' : '<p style="margin:6px 0;color:var(--mu)">Compartís cuando quieras y tu equipo te aplaude.</p>')
+    + (ap.length ? '<ul class="lista">' + ap.slice(0, 3).map(a => '<li style="display:block"><b>' + esc(a.n) + ':</b> ' + esc(a.t) + '</li>').join('') + '</ul>' : '')
+    + '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn sec" style="flex:1" onclick="invitar()">➕ Invitar</button><button class="btn sec" style="flex:1" onclick="armarEquipo()">⚙️ Cambiar</button></div>'; }
+function armarEquipo(){ $('plT').textContent = '👨‍👩‍👧 Mi equipo'; $('pl').classList.add('on'); const eq = D.equipo || {};
+  $('plB').innerHTML = '<div style="text-align:left"><p>¿Cómo querés que te acompañe tu equipo? <b>Vos elegís</b> y lo podés cambiar cuando quieras.</p><div class="opts"><button class="opt' + (eq.modo !== 'promesa' ? ' on' : '') + '" data-m="apoyo">🤝 Modo Apoyo<small>Compartís tus logros cuando quieras y tu equipo te aplaude. Sin obligación.</small></button><button class="opt' + (eq.modo === 'promesa' ? ' on' : '') + '" data-m="promesa">🤞 Modo Promesa<small>Le prometés a tu familia entrenar X veces por semana. Ellos siguen tu avance y aprueban tus videos de prueba.</small></button></div>'
+    + '<div id="prF" style="display:' + (eq.modo === 'promesa' ? 'block' : 'none') + ';margin-top:12px"><label>Rutinas por semana</label><select id="prN" style="width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);font:16px system-ui">' + [2, 3, 4, 5].map(n => '<option' + (n === ((eq.promesa || {}).porSemana || 3) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select><label style="display:block;margin-top:8px">Durante</label><select id="prS" style="width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);font:16px system-ui"><option value="2">2 semanas</option><option value="4" selected>4 semanas (1 mes)</option><option value="8">8 semanas</option></select><label style="display:block;margin-top:8px">Tu promesa, en tus palabras</label><textarea id="prT" rows="2"></textarea></div></div>';
+  let modo = eq.modo || 'apoyo'; const upd = () => { const n = $('prN') ? $('prN').value : 3, sm = $('prS') ? $('prS').value : 4; if ($('prT') && !$('prT').dataset.edit) $('prT').value = 'Prometo entrenar ' + n + ' veces por semana durante ' + sm + ' semanas 💪'; };
+  $('plB').querySelectorAll('.opt').forEach(o => o.onclick = () => { modo = o.dataset.m; $('plB').querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === o)); $('prF').style.display = modo === 'promesa' ? 'block' : 'none'; });
+  $('prN').onchange = upd; $('prS').onchange = upd; $('prT').oninput = () => $('prT').dataset.edit = 1; if (eq.promesa) { $('prT').value = eq.promesa.texto; $('prT').dataset.edit = 1; } else upd();
+  $('plF').innerHTML = '<button class="btn full" id="eqOk">Guardar y conseguir mi link</button>';
+  $('eqOk').onclick = async () => { const d = new Date(); d.setDate(d.getDate() + 7 * (+$('prS').value) - 1);
+    D.equipo = Object.assign(D.equipo || {}, { modo, promesa: modo === 'promesa' ? { texto: $('prT').value.trim() || 'Prometo entrenar', porSemana: +$('prN').value, desde: hoyStr(), hasta: hoyStr(d) } : null }); guardar();
+    $('eqOk').disabled = true; $('eqOk').textContent = 'Guardando…'; await sync(); if (!D.equipo.id) { $('eqOk').disabled = false; $('eqOk').textContent = 'No se pudo guardar, probá de nuevo'; return; } cerrarPl(); pintar(); invitar(); }; }
+function invitar(){ if (!D.equipo || !D.equipo.id) return; const eq = D.equipo, txt = eq.modo === 'promesa' ? '¡Hola! 🤞 Te hago una promesa: "' + eq.promesa.texto + '". Te sumo a mi equipo de ShopVital para que sigas mi avance y apruebes mis videos de prueba: ' + LINK(eq.id) : '¡Hola! 💪 Empecé a entrenar con ShopVital. Te sumo a mi equipo de apoyo para que veas mis avances y me mandes aplausos: ' + LINK(eq.id);
+  location.href = 'https://wa.me/?text=' + encodeURIComponent(txt); }
+function contar(){ location.href = 'https://wa.me/?text=' + encodeURIComponent('💪 ¡Hoy entrené! Llevo ' + racha() + (racha() === 1 ? ' día' : ' días') + ' seguidos con ShopVital.' + (D.equipo && D.equipo.id ? ' Mirá mi avance: ' + LINK(D.equipo.id) : '')); }
+let PRUEBA = null;
+function grabarPrueba(lid){ PRUEBA = lid; $('vidIn').value = ''; $('vidIn').click(); }
+$('vidIn').onchange = async () => { const f = $('vidIn').files[0]; if (!f || !PRUEBA) return; const l = D.log.find(x => x.id === PRUEBA);
+  const txt = '📹 Mi prueba de hoy en ShopVital 💪' + (D.equipo && D.equipo.id ? ' Aprobala acá: ' + LINK(D.equipo.id) : '');
+  try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: txt }); if (l) l.prueba = true; guardar(); sync(); alert('✅ ¡Prueba enviada! Cuando tu equipo la vea, la aprueba desde su link.'); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  if (l) l.prueba = true; guardar(); sync(); alert('Tu celular no deja mandar el video directo desde acá. Te abro WhatsApp: adjuntá el video que acabás de grabar (está en tu galería) 📎'); location.href = 'https://wa.me/?text=' + encodeURIComponent(txt); };
+
+// ===== Vista del equipo (familiares) =====
+async function vistaEquipo(id){ $('nav').style.display = 'none'; document.querySelectorAll('.pg').forEach(x => x.classList.toggle('on', x.id === 'sEq')); const B = $('eqB'); B.innerHTML = '<p>Cargando…</p>';
+  let j; try { const r = await fetch('/api/compras?vital=' + encodeURIComponent(id)); j = await r.json(); if (!r.ok) throw new Error(j.error); } catch (e) { B.innerHTML = '<div class="card">No encontré este equipo. Pedile el link de nuevo a quien te invitó.</div>'; return; }
+  let yo = ''; try { yo = localStorage.getItem('pv-vital-yo') || ''; } catch (e) {}
+  $('eqT').textContent = 'Equipo de ' + j.nombre; const p = j.promesa, falta = p ? Math.max(0, p.porSemana - j.estaSemana) : 0;
+  B.innerHTML = '<div class="card"><b style="font-size:18px">' + (j.modo === 'promesa' ? '🤞 La promesa de ' + esc(j.nombre) : '🤝 Acompañás a ' + esc(j.nombre)) + '</b>' + (p ? '<p style="margin:6px 0">"' + esc(p.texto) + '"</p><div class="bar"><i style="width:' + Math.min(100, j.estaSemana / p.porSemana * 100) + '%"></i></div><small>Esta semana: <b>' + j.estaSemana + ' de ' + p.porSemana + '</b> rutinas' + (falta ? ' · ¡le faltan ' + falta + ', mandale fuerzas! 💪' : ' · ¡cumplió la semana! 🎉') + '<br>La promesa va hasta el ' + new Date(p.hasta + 'T12:00').toLocaleDateString('es-AR') + '</small>' : '<p style="margin:6px 0;color:var(--mu)">Acá ves sus avances y le podés mandar aplausos.</p>') + '</div>'
+    + '<div class="nums"><div><b>' + j.racha + '</b><small>🔥 días seguidos</small></div><div><b>' + j.total + '</b><small>💪 rutinas</small></div><div><b>' + j.logros.length + '</b><small>🏅 logros</small></div></div>'
+    + '<div class="card" style="margin-top:12px"><b>Sus entrenamientos</b><ul class="lista">' + (j.log.length ? j.log.map(l => '<li style="align-items:center"><span>' + new Date(l.f + 'T12:00').toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + l.min + ' min' + (l.prueba ? ' · 📹 mandó prueba' : '') + '</span>' + (l.ok ? '<b style="color:var(--ok)">✅ ' + esc(l.ok.n) + '</b>' : l.prueba ? '<button class="btn" style="padding:8px 12px;font-size:14px" onclick="aprobar(\'' + id + '\',\'' + l.id + '\')">✅ Aprobar</button>' : '') + '</li>').join('') : '<li>Todavía no entrenó. ¡Mandale ánimo para que arranque!</li>') + '</ul><small style="color:var(--mu)">Las pruebas en video te llegan por WhatsApp. Cuando la veas, aprobala acá.</small></div>'
+    + '<div class="card"><b>👏 Mandale ánimo</b><input type="text" id="apN" placeholder="Tu nombre (ej: Mamá)" value="' + esc(yo) + '" style="margin-top:8px"><div class="chips" id="apCh"></div><form id="apF" style="display:flex;gap:6px"><input type="text" id="apT" placeholder="Escribile algo lindo…" style="flex:1"><button class="btn" style="padding:0 14px">➤</button></form></div>'
+    + '<div class="card"><b>Mensajes del equipo</b><ul class="lista">' + (j.aplausos.length ? j.aplausos.map(a => '<li style="display:block"><b>' + esc(a.n) + ':</b> ' + esc(a.t) + '</li>').join('') : '<li>¡Sé el primero en mandarle ánimo!</li>') + '</ul></div>'
+    + '<p class="src">¿Querés entrenar vos también? <a href="/vital">Empezá gratis con ShopVital</a></p>';
+  ['👏 ¡Bien ahí!', '💪 ¡Vamos que podés!', '🔥 ¡Qué racha!', '❤️ ¡Estoy orgullosa/o de vos!'].forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => aplaudir(id, t); $('apCh').appendChild(b); });
+  $('apF').onsubmit = e => { e.preventDefault(); aplaudir(id, $('apT').value); }; }
+function quienSoy(){ const n = ($('apN') && $('apN').value.trim()) || ''; if (!n) { alert('Escribí tu nombre primero (ej: Mamá) 😊'); return ''; } try { localStorage.setItem('pv-vital-yo', n); } catch (e) {} return n; }
+async function aplaudir(id, t){ t = String(t || '').trim(); if (!t) return; const n = quienSoy(); if (!n) return; await fetch('/api/compras?accion=vitalAplauso', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, n, t }) }).catch(() => {}); vistaEquipo(id); }
+async function aprobar(id, dia){ const n = quienSoy(); if (!n) return; await fetch('/api/compras?accion=vitalAprobar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, n, dia }) }).catch(() => {}); vistaEquipo(id); }
+
 function iniciar(){ document.querySelectorAll('.pg').forEach(x => x.classList.remove('on')); $('nav').style.display = 'flex'; msg('¡Hola ' + D.perfil.nombre + '! Estoy acá para acompañarte. Preguntame lo que quieras sobre tus rutinas, cómo seguir motivado o qué leer 💚', 'b'); pintar(); ir('sHoy'); }
-if (D.perfil) iniciar(); else { $('nav').style.display = 'none'; $('sIni').classList.add('on'); pasoIni(); }
+const EQID = new URLSearchParams(location.search).get('equipo');
+if (EQID) vistaEquipo(EQID); else if (D.perfil) { iniciar(); if (D.equipo && D.equipo.id) sync(); } else { $('nav').style.display = 'none'; $('sIni').classList.add('on'); pasoIni(); }
 </script></body></html>
