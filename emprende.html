@@ -60,9 +60,16 @@ input{width:100%;border:1.5px solid #ddd5ec;border-radius:12px;padding:11px 12px
 .rad small{color:#7a7290}.frm{display:grid;gap:8px}.frm select{width:100%;border:1.5px solid #ddd5ec;border-radius:12px;padding:10px;font:inherit;background:#fcfbfe}
 .chk{display:flex;gap:6px;align-items:center;font-size:14px}.chk input{width:auto}
 textarea.borr{width:100%;min-height:110px;border:1.5px solid #ddd5ec;border-radius:12px;padding:10px;font:inherit;background:#fcfbfe}
-.don{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
-.don a{display:flex;flex-direction:column;gap:4px;background:#fff;border:1.5px solid #e2efe9;border-left:5px solid #8fc5b4;border-radius:16px;padding:12px;text-decoration:none;color:#2f2a3a}
-.don a b{font-size:15.5px;color:#3f6f60}.don a span{font-size:13.5px;color:#5d5670}.don a em{font:800 12.5px system-ui;color:#3f8a72;font-style:normal}
+.sala{background:linear-gradient(180deg,#f3eefb 0,#f3eefb 58%,#e9e1d6 58%,#e9e1d6 100%);border-radius:22px;padding:14px 12px 10px;border:1.5px solid #e6dff3}
+.piz{background:#fbfdfb;border:6px solid #cdbfa8;border-radius:10px;min-height:120px;padding:10px 12px;box-shadow:inset 0 0 0 1px #e8e3da;position:relative}
+.piz h4{margin:0 0 6px;font:900 14px system-ui;color:#6b7c74;letter-spacing:.4px}.piz ul{margin:0;padding:0 0 0 2px;list-style:none;font:600 14.5px 'Comic Sans MS','Segoe Print',system-ui;color:#3d4a7a}
+.piz li{margin:3px 0}.piz li a{color:#3f8a72}.piz .vac{color:#a7a2b5;font-style:italic}
+.mesa{position:relative;margin:14px 4px 0;padding-top:4px}
+.sillas{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 4px;position:relative;z-index:1}
+.silla{width:62px;text-align:center;transition:transform .25s}.silla .cara{width:46px;height:46px;margin:0 auto;border-radius:50% 50% 44% 44%;display:grid;place-items:center;font-size:23px;background:#fff;border:3px solid var(--c);box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.silla small{display:block;font:800 10.5px system-ui;color:#6b6386;margin-top:2px;line-height:1.1}
+.silla.on{transform:translateY(-6px)}.silla.on .cara{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent)}
+.tabla{height:22px;margin:-8px 6px 0;background:#c7ae8c;border-radius:12px 12px 6px 6px;box-shadow:0 6px 0 #b39773}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="wrap">
@@ -99,7 +106,7 @@ textarea.borr{width:100%;min-height:110px;border:1.5px solid #ddd5ec;border-radi
 
   <!-- 3) panel -->
   <section id="vPanel" hidden>
-    <div class="tabs" role="tablist"><button role="tab" data-t="tMods" aria-selected="true">🧩 Mis herramientas</button><button role="tab" data-t="tRev" aria-selected="false">💰 Revender</button><button role="tab" data-t="tRad" aria-selected="false">📡 Radar</button><button role="tab" data-t="tPronto" aria-selected="false">🚀 Lo que viene</button><button role="tab" data-t="tCuenta" aria-selected="false">🔑 Mi cuenta</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-t="tMods" aria-selected="true">🧩 Mis herramientas</button><button role="tab" data-t="tRev" aria-selected="false">💰 Revender</button><button role="tab" data-t="tRad" aria-selected="false">📡 Radar</button><button role="tab" data-t="tSala" aria-selected="false">🏢 Sala Ejecutiva</button><button role="tab" data-t="tPronto" aria-selected="false">🚀 Lo que viene</button><button role="tab" data-t="tCuenta" aria-selected="false">🔑 Mi cuenta</button></div>
     <div id="tMods"><h3 class="sec" id="hHola">Tus herramientas</h3><div class="mods" id="mods"></div>
       <h3 class="sec">Sumá más herramientas</h3><div class="mods" id="mods2"></div></div>
     <div id="tRev" hidden>
@@ -137,10 +144,23 @@ textarea.borr{width:100%;min-height:110px;border:1.5px solid #ddd5ec;border-radi
       <h3 class="sec">📒 Registro</h3>
       <div class="rad" id="rOps"></div>
     </div>
+    <div id="tSala" hidden>
+      <h3 class="sec">🏢 Sala Ejecutiva</h3>
+      <div class="sala">
+        <div class="piz"><h4>📋 PIZARRÓN · TUS PLANES</h4><ul id="pizL"></ul></div>
+        <div class="mesa"><div class="sillas" id="sillas"></div><div class="tabla"></div></div>
+      </div>
+      <div class="frm box" style="margin-top:10px">
+        <label for="salaQ" style="margin:0">Contale a las Flashy Ejecutivas qué querés hacer</label>
+        <input id="salaQ" placeholder="Ej: tengo un café y quiero vender más los fines de semana">
+        <button class="btn" id="salaB" type="button">🗣️ Contarles</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sec" id="salaWa" type="button">📲 Mandar el pizarrón a Pro Video</button><button class="btn sec" id="salaX" type="button">🧽 Borrar pizarrón</button></div>
+      </div>
+      <p class="nota">Las Flashy Ejecutivas escuchan tu idea, cada una anota en el pizarrón lo que puede hacer por vos y te deja el botón para empezar.</p>
+    </div>
     <div id="tPronto" hidden>
       <h3 class="sec">🚀 Lo que viene (vas a tenerlo incluido)</h3>
       <div class="pronto">
-        <div><b>🏢 Sala Ejecutiva</b>Sentate a la mesa con las Flashy Ejecutivas: les contás qué querés y lo van anotando en el pizarrón.</div>
         <div><b>📱 Flashy Redes</b>Te arma los reels y anuncios para Meta, te ayuda a editarlos y te enseña a subirlos.</div>
         <div><b>💻 Flashy PC</b>Te enseña los atajos de la compu: capturas, copiar y pegar, ventanas y más.</div>
         <div><b>✨ Sección con IA</b>Pedile a Flashy una sección nueva para tu página y la arma con Claude.</div>
@@ -154,34 +174,6 @@ textarea.borr{width:100%;min-height:110px;border:1.5px solid #ddd5ec;border-radi
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn sec" id="bCopLink" type="button">📋 Copiar</button><a class="btn verde" id="bWaLink" target="_blank" rel="noopener">📲 Mandármelo por WhatsApp</a></div>
         <p class="nota">¿Dudas? Escribinos al WhatsApp de Pro Video: <a href="https://wa.me/5492235814437" target="_blank" rel="noopener">223 581-4437</a></p>
         <button class="btn sec full" id="bSalir" type="button">🚪 Salir de este celular</button></div>
-    </div>
-  </section>
-
-  <section id="vDona">
-    <h3 class="sec">💚 Ayudá a quienes ayudan</h3>
-    <p class="nota" style="margin:0 4px 10px">Si querés dar una mano, acá tenés organizaciones reconocidas. Donás <b>directo en su página oficial</b>: Pro Video no recibe ni maneja ese dinero y no tiene acuerdo con ellas, solo te acercamos los links.</p>
-    <h4 style="margin:14px 4px 8px;color:#3f6f60">🧒 Cuidado de los chicos</h4>
-    <div class="don">
-      <a href="https://www.unicef.org/argentina/actua/don%C3%A1-unicef-y-hac%C3%A9-la-diferencia" target="_blank" rel="noopener"><b>🌍 UNICEF Argentina</b><span>Salud, educación, protección y buen trato a chicos y chicas.</span><em>Donar en su web oficial ↗</em></a>
-      <a href="https://www.aldeasinfantiles.org.ar" target="_blank" rel="noopener"><b>🏡 Aldeas Infantiles SOS</b><span>Cuida a chicos sin cuidado familiar. Tiene una aldea en Mar del Plata.</span><em>Donar en su web oficial ↗</em></a>
-      <a href="https://www.fundaciongarrahan.org.ar" target="_blank" rel="noopener"><b>🏥 Fundación Garrahan</b><span>Apoya al Hospital Garrahan, de pediatría, y a las familias de los chicos.</span><em>Donar en su web oficial ↗</em></a>
-    </div>
-    <h4 style="margin:14px 4px 8px;color:#3f6f60">🎗️ Cáncer y corazón</h4>
-    <div class="don">
-      <a href="https://www.fundacionflexer.org" target="_blank" rel="noopener"><b>💛 Fundación Natalí Dafne Flexer</b><span>Acompaña a chicos y jóvenes con cáncer y a sus familias.</span><em>Donar en su web oficial ↗</em></a>
-      <a href="https://www.lalcec.org.ar" target="_blank" rel="noopener"><b>🎀 LALCEC</b><span>Liga Argentina de Lucha Contra el Cáncer: prevención y detección temprana.</span><em>Donar en su web oficial ↗</em></a>
-      <a href="https://www.fundacioncardiologica.org" target="_blank" rel="noopener"><b>❤️ Fundación Cardiológica Argentina</b><span>Prevención de enfermedades del corazón y cursos de RCP.</span><em>Donar en su web oficial ↗</em></a>
-    </div>
-    <h4 style="margin:14px 4px 8px;color:#3f6f60">🤝 Emergencias y ayuda social</h4>
-    <div class="don">
-      <a href="https://www.caritas.org.ar/sumate" target="_blank" rel="noopener"><b>🤝 Cáritas Argentina</b><span>Ayuda a familias en situación de pobreza en todo el país.</span><em>Donar en su web oficial ↗</em></a>
-      <a href="https://www.cruzroja.org.ar/dona" target="_blank" rel="noopener"><b>➕ Cruz Roja Argentina</b><span>Emergencias, inundaciones, incendios y primeros auxilios.</span><em>Donar en su web oficial ↗</em></a>
-      <a href="https://www.msf.org.ar" target="_blank" rel="noopener"><b>🩺 Médicos Sin Fronteras</b><span>Atención médica en guerras, epidemias y catástrofes.</span><em>Donar en su web oficial ↗</em></a>
-    </div>
-    <h4 style="margin:14px 4px 8px;color:#3f6f60">🐾 Animales y naturaleza</h4>
-    <div class="don">
-      <a href="https://elcampitorefugio.org/donar/" target="_blank" rel="noopener"><b>🐶 El Campito Refugio</b><span>Rescata, cura y da en adopción perros abandonados.</span><em>Donar en su web oficial ↗</em></a>
-      <a href="https://www.vidasilvestre.org.ar/como_sumarte/dona/" target="_blank" rel="noopener"><b>🐋 Fundación Vida Silvestre</b><span>Cuida la naturaleza y los animales silvestres de Argentina.</span><em>Donar en su web oficial ↗</em></a>
     </div>
   </section>
 
@@ -339,9 +331,10 @@ document.addEventListener('click', e => {
 });
 function tab(id){
   document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === id)));
-  ['tMods', 'tRev', 'tRad', 'tPronto', 'tCuenta'].forEach(x => $(x).hidden = x !== id);
+  ['tMods', 'tRev', 'tRad', 'tSala', 'tPronto', 'tCuenta'].forEach(x => $(x).hidden = x !== id);
   if(id === 'tRev') hablar('jefa', 'Acá tenés tu link y tu QR de cada herramienta. Compartilos con tus clientes: lo que consigas es tuyo 💰', [['📋 ¿Cómo lo ofrezco?', () => hablar('jefa', 'Elegí una herramienta, mostrale la demo al cliente desde tu celular y pasale tu link o tu QR. Si te trabás con algo técnico, nos escribís y lo resolvemos nosotros.')]]);
   if(id === 'tRad'){ pintaRadar(); hablar('radar', RAD.prods.length ? 'Soy Flashy Radar 📡 Elegí el producto y te digo dónde conviene publicar hoy.' : 'Soy Flashy Radar 📡 Primero contame qué querés vender y dónde lo podés ofrecer. Yo te digo dónde hay más oportunidad.'); }
+  if(id === 'tSala'){ pintaSala(); hablar('jefa', `Bienvenido a la Sala Ejecutiva${CTA ? ', ' + CTA.nombre.split(' ')[0] : ''} 🏢 Contanos qué querés lograr y cada una de nosotras lo anota en el pizarrón.`); }
   if(id === 'tPronto') hablar('jefa', 'Esto es lo que viene. Todo se suma solo a tu panel cuando esté listo 🚀');
 }
 // ---------- revender: link y QR con su código ----------
@@ -439,6 +432,59 @@ document.addEventListener('click', e => {
   const bp = e.target.closest('[data-rbp]'); if(bp){ if(!confirm('¿Borrar este producto de la prueba?')) return; RAD.prods = RAD.prods.filter(z => z.id !== bp.dataset.rbp); pintaRadar(); guardarRadar(); return; }
   const bl = e.target.closest('[data-rbl]'); if(bl){ if(!confirm('¿Borrar este lugar?')) return; RAD.lugares = RAD.lugares.filter(z => z.id !== bl.dataset.rbl); pintaRadar(); guardarRadar(); }
 });
+// ---------- Sala Ejecutiva ----------
+const SALA = [
+  ['menu', /men[uú]|caf[eé]|restau|resto|bar\b|comida|pizzer|parrill|helader|pedidos? (de|en) (la )?mesa/i, 'Te armo el menú QR con moza virtual que toma pedidos desde la mesa.', 'menu'],
+  ['tienda', /tienda|vend|producto|ropa|local|catálogo|catalogo|negocio/i, 'Te armo la tienda online con carrito, Mercado Pago y vendedoras virtuales.', 'tienda'],
+  ['radar', /client|vender m[aá]s|d[oó]nde (publico|vendo)|publicar|grupos?|oportunidad|difusi|redes/i, 'Te digo dónde publicar cada día y anoto tus consultas y ventas en el Radar.', 'radar'],
+  ['oficios', /plomer|gasist|electric|jard|parque|oficio|presupuest|arreglo|pintor|alba[ñn]il|cerraj/i, 'Te armo la página de tu oficio para que te pidan presupuesto con una foto.', 'oficios'],
+  ['guia', /turis|hotel|hosped|caba[ñn]a|hostel|paseo|excursi/i, 'Le ofrecemos a tus turistas la guía de la ciudad con tu nombre.', 'guia'],
+  ['fiesta', /fiesta|cumple|evento|casamiento|\b15\b|quince|invitaci|sal[oó]n/i, 'Te armo las invitaciones virtuales, las confirmaciones y la app de la fiesta.', 'fiesta'],
+  ['importa', /import|mayorist|revend|reventa|stock|mercader/i, 'Te consigo productos importados a precio mayorista para que revendas.', 'importa'],
+  ['mundial', /f[aá]brica|china|exterior|mundo|export|proveedor/i, 'Te busco fábricas y proveedores de todo el mundo.', 'mundial'],
+  ['vital', /gimnas|entren|yoga|bajar de peso|m[uú]sculo|bienestar|fitness/i, 'Te armo el plan de cuerpo, mente y alma con seguimiento.', 'vital'],
+  ['familia', /familia|hijos|chicos|tareas de la casa|agenda/i, 'Organizamos la casa con avisos, tareas y estrellas para los chicos.', 'familia'],
+  ['jefa', /p[aá]gina|web|sitio|marca|logo/i, 'Pro Video te arma tu página web a medida, con Flashy adentro, en 72 horas.', 'paginas']
+];
+let PIZ = [];
+function salaKey(){ return 'emp-sala-' + (ID || 'x'); }
+function pintaSala(){
+  try{ PIZ = JSON.parse(localStorage.getItem(salaKey()) || '[]'); }catch(e){ PIZ = []; }
+  const ags = ['jefa', 'menu', 'tienda', 'radar', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia'];
+  $('sillas').innerHTML = ags.map(k => { const a = AG[k]; return `<div class="silla" data-ag="${k}" style="--c:${a.c}"><div class="cara">${a.e}</div><small>${esc(a.n.replace('Flashy ', '') || 'Jefa')}</small></div>`; }).join('');
+  pintaPiz();
+}
+function pintaPiz(){
+  $('pizL').innerHTML = PIZ.length ? PIZ.map(n => { const a = AG[n.ag] || AG.jefa, m = n.mod === 'radar' ? null : MODS.find(x => x[0] === n.mod);
+    return `<li>${a.e} <b>${esc(a.n)}:</b> ${esc(n.txt)} ${n.mod === 'radar' ? '<a href="#" data-t="tRad">→ Abrir Radar</a>' : m ? `<a href="${m[4]}" target="_blank" rel="noopener">→ Empezar</a>` : ''}</li>`; }).join('') : '<li class="vac">Todavía no hay nada anotado. Contanos tu idea 👇</li>';
+}
+function guardaPiz(){ try{ localStorage.setItem(salaKey(), JSON.stringify(PIZ.slice(-30))); }catch(e){} }
+const pausa = ms => new Promise(r => setTimeout(r, ms));
+let salaOcupada = false;
+$('salaB').onclick = async () => {
+  const q = $('salaQ').value.trim(); if(!q) return hablar('jefa', 'Escribinos qué querés hacer, aunque sea en dos palabras 🙂');
+  if(salaOcupada) return; salaOcupada = true; $('salaB').disabled = true;
+  let hits = SALA.filter(x => x[1].test(q));
+  if(!hits.length) hits = [['jefa', null, 'Lo anoto y se lo paso a Pro Video para armarte algo a tu medida.', '']];
+  hits = hits.slice(0, 4);
+  hablar('jefa', `Buenísimo. Escuchemos a ${hits.length === 1 ? 'la que sabe de esto' : 'las que saben de esto'}… 📝`);
+  await pausa(1200);
+  PIZ.push({ag: 'jefa', txt: '“' + q.slice(0, 120) + '”', mod: ''});
+  for(const [ag, , txt, mod] of hits){
+    document.querySelectorAll('.silla').forEach(s => s.classList.toggle('on', s.dataset.ag === ag));
+    hablar(ag, txt); PIZ.push({ag, txt, mod}); guardaPiz(); pintaPiz();
+    await pausa(2600);
+  }
+  document.querySelectorAll('.silla').forEach(s => s.classList.remove('on'));
+  hablar('jefa', 'Listo, quedó todo en el pizarrón ✅ Tocá "Empezar" en lo que quieras, o mandale el pizarrón a Pro Video y te ayudamos.', [['📲 Mandar a Pro Video', () => $('salaWa').click()]]);
+  $('salaQ').value = ''; salaOcupada = false; $('salaB').disabled = false;
+};
+$('salaQ').addEventListener('keydown', e => { if(e.key === 'Enter') $('salaB').click(); });
+$('salaX').onclick = () => { if(!PIZ.length || !confirm('¿Borrar todo el pizarrón?')) return; PIZ = []; guardaPiz(); pintaPiz(); hablar('jefa', 'Pizarrón limpio. ¿Qué planeamos ahora?'); };
+$('salaWa').onclick = () => { if(!PIZ.length) return hablar('jefa', 'Primero contanos tu idea así queda anotada 🙂');
+  const t = `¡Hola Pro Video! Soy ${CTA ? CTA.nombre : ''}. Esto quedó en mi pizarrón de la Sala Ejecutiva:\n` + PIZ.slice(-12).map(n => `• ${(AG[n.ag] || AG.jefa).n}: ${n.txt}`).join('\n');
+  window.open('https://wa.me/5492235814437?text=' + encodeURIComponent(t), '_blank', 'noopener'); };
+document.addEventListener('click', e => { const a = e.target.closest('#pizL a[data-t]'); if(a) e.preventDefault(); });
 // ---------- botones de arriba ----------
 $('bVoz').onclick = () => { VOZ = !VOZ; try{ localStorage.setItem('emp-voz', VOZ ? '1' : '0'); }catch(e){} pintaVoz(); if(VOZ) hablar(ultAg, ultimo || '¡Hola!'); else try{ speechSynthesis.cancel(); }catch(e){} };
 let CHICO_MANUAL = false;
