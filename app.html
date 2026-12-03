@@ -9759,7 +9759,7 @@ Respondé SOLO con JSON: {"min": número, "max": número, "suggested": número}.
     else delete HELPERS.duena;
   }
   // los vendedores elegidos de esta tienda (antes se guardaba 'sofi', 'tomas' o 'ambos'); la dueña va primero
-  const hList = () => { syncOwner(); const h = brand.helpers; const own = ownOn() ? ['duena'] : []; if(Array.isArray(h)) return own.concat(h.filter(id => HELPERS[id] && id !== 'duena')); return own.concat(h === 'ambos' ? ['sofi', 'tomas'] : HELPERS[h] ? [h] : []); };
+  const hList = () => { syncOwner(); const h = brand.helpers; const own = ownOn() ? ['duena'] : []; const fl = brand.sinFlashy ? [] : ['flashy']; /* Flashy (la chica) va en todas las tiendas, también en las viejas, salvo que la dueña la saque */ if(Array.isArray(h)) return own.concat(fl, h.filter(id => HELPERS[id] && id !== 'duena' && id !== 'flashy')); return own.concat(fl, h === 'ambos' ? ['sofi', 'tomas'] : HELPERS[h] && h !== 'flashy' ? [h] : []); };
   const HCOLORS = ['', '#e63946', '#ff8c00', '#2a9d8f', '#1d4ed8', '#7c3aed', '#111827', '#db2777', '#ff2fd6', '#39ff14', '#00e5ff', '#ff6a00', '#f5ff00'];
   function helperSVG(h, shirt){
     if(h.style === 'flashy' && window.FLASHY_HTML) return FLASHY_HTML();
@@ -9961,7 +9961,7 @@ Respondé SOLO con JSON: {"min": número, "max": número, "suggested": número}.
   }
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-hset]'), c = e.target.closest('[data-hcol]');
-    if(a){ const id = a.dataset.hset, cur = hList(); brand.helpers = !id ? [] : cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]; save(); renderHelpers(); }
+    if(a){ const id = a.dataset.hset, cur = hList(); brand.helpers = !id ? [] : cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]; if(id === 'flashy') brand.sinFlashy = !brand.helpers.includes('flashy'); else if(!id) brand.sinFlashy = true; save(); renderHelpers(); }
     if(e.target.closest('#hShopBtn')){ brand.shopper = brand.shopper === false; if(brand.shopper) delete brand.shopper; save(); renderHelpers(); }
     if(e.target.closest('#hCashBtn')){ brand.cashier = brand.cashier === false; save(); renderHelpers(); }
     if(e.target.closest('#hWalkBtn')){ brand.helperWalk = brand.helperWalk === false; save(); renderHelpers(); }
