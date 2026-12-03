@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashy Coins · Pro Video JSRHG</title>
+<meta name="description" content="Tus puntos de Pro Video: ganá Flashy Coins con tus compras y usalas como descuento.">
+<style>
+:root{--bg:#fbf6ea;--card:#fff;--line:#eadfc6;--tx:#3d3427;--mu:#857a68;--ac:#b9862f;--ac2:#2f6f62}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:620px;margin:0 auto;padding:22px 18px 60px}
+.top{text-align:center}.av{width:96px;height:96px;border-radius:50%;overflow:hidden;margin:0 auto;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+h1{font:800 30px/1.1 system-ui;margin:14px 0 4px}h1 span{color:var(--ac)}.sub{color:var(--mu);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+label{font-weight:700;font-size:14px;color:var(--mu)}.row{display:flex;gap:8px;margin-top:6px}
+input{flex:1;border:1px solid var(--line);border-radius:14px;padding:13px;font:17px system-ui;background:#fffdf7}
+.btn{border:0;border-radius:14px;background:var(--ac);color:#fff;font:800 16px system-ui;padding:0 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.saldo{text-align:center;display:none}.saldo .n{font:800 56px/1 system-ui;color:var(--ac)}.saldo .p{color:var(--ac2);font-weight:800;font-size:18px}
+.mov{list-style:none;padding:0;margin:10px 0 0}.mov li{display:flex;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0;font-size:15px}.mov b.mas{color:#2f6f62}.mov b.menos{color:#b0563f}.mov small{color:var(--mu);display:block}
+.como{display:grid;gap:10px}.como div{display:flex;gap:12px;align-items:flex-start}.como i{font-style:normal;font-size:26px}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px}.links a{height:52px}
+footer{text-align:center;color:var(--mu);font-size:13px;margin-top:22px}footer a{color:inherit}
+</style><script src="/flashy/flashy.js"></script></head><body><div class="w">
+<div class="top"><div class="av" id="av"></div><h1>🪙 Flashy <span>Coins</span></h1><p class="sub">Los puntos de Pro Video: comprás, sumás y ahorrás en tu próxima compra.</p></div>
+<div class="card"><label for="w">Tu número de WhatsApp</label><form class="row" id="f"><input id="w" type="tel" inputmode="tel" placeholder="Ej: 223 581-4437" autocomplete="tel"><button class="btn">Ver</button></form><div id="err" style="color:#b0563f;margin-top:6px"></div></div>
+<div class="card saldo" id="s"><div>Tenés</div><div class="n" id="n">0</div><div>Flashy Coins</div><div class="p" id="p"></div><ul class="mov" id="mov"></ul></div>
+<div class="card"><b style="font-size:18px">¿Cómo gano coins?</b><div class="como" style="margin-top:10px">
+  <div><i>📦</i><span><b>Comprando en ShopImporta:</b> 1 coin por cada $1.000 que pagás.</span></div>
+  <div><i>🛍️</i><span><b>Saliendo de compras con Shop Vamos de Compras:</b> 20 coins por cada salida.</span></div>
+  <div><i>💸</i><span><b>Cada coin vale $50</b> de descuento en tu próxima compra en ShopImporta, hasta el 20% del pedido. Al hacer el pedido, tildá "Usar mis Flashy Coins".</span></div>
+</div></div>
+<div class="links"><a class="btn" href="/importa">📦 ShopImporta</a><a class="btn" style="background:var(--ac2)" href="/compras">🛍️ Vamos de Compras</a></div>
+<footer>Las coins se guardan con tu número de WhatsApp y no se pueden cambiar por dinero.<br><a href="/provideo">Pro Video JSRHG</a></footer>
+</div><script>
+const $ = id => document.getElementById(id), pesos = n => '$' + Math.round(n).toLocaleString('es-AR');
+if (window.FLASHY_HTML) $('av').innerHTML = FLASHY_HTML({ redonda: true });
+async function ver(){ const w = $('w').value.replace(/\D/g, ''); $('err').textContent = ''; if (w.length < 8) { $('err').textContent = 'Escribí tu WhatsApp con código de área.'; return; }
+  try { localStorage.setItem('pv-coins-wa', w); } catch (e) {}
+  try { const j = await (await fetch('/api/compras?coins=' + w)).json(); $('s').style.display = 'block'; $('n').textContent = j.saldo; $('p').textContent = j.saldo ? '= ' + pesos(j.saldo * j.val) + ' para tu próxima compra' : 'Todavía no tenés coins: ¡con tu primera compra empezás a sumar!';
+    $('mov').innerHTML = (j.mov || []).map(m => '<li><span>' + m.m.replace(/[<>&]/g, '') + '<small>' + new Date(m.c).toLocaleDateString('es-AR') + '</small></span><b class="' + (m.p > 0 ? 'mas' : 'menos') + '">' + (m.p > 0 ? '+' : '') + m.p + '</b></li>').join('');
+  } catch (e) { $('err').textContent = 'No pude consultar ahora. Probá en un ratito.'; } }
+$('f').onsubmit = e => { e.preventDefault(); ver(); };
+try { const w = localStorage.getItem('pv-coins-wa'); if (w) { $('w').value = w; ver(); } } catch (e) {}
+</script></body></html>

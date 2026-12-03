@@ -19,7 +19,7 @@ const precioVenta = c => Math.ceil(c * (1 + MARGEN()) / 100) * 100;
 async function impChequear(d, o){ // busca el pago de Mercado Pago del pedido y lo marca pagado
   if (!o || !['nuevo', 'apagar'].includes(o.estado) || !o.mp || !process.env.MP_ACCESS_TOKEN) return false;
   if (o.mpCheck && Date.now() - Date.parse(o.mpCheck) < 30e3) return false;
-  try { const L = await mp('GET', '/v1/payments/search?external_reference=' + encodeURIComponent('importa:' + o.id) + '&sort=date_created&criteria=desc'); const ok = ((L && L.results) || []).find(p => p.status === 'approved'); o.mpCheck = new Date().toISOString(); if (ok) { o.estado = 'pagado'; o.mpPago = ok.id; o.pagadoEl = ok.date_approved || o.mpCheck; } return true; } catch (e) { console.error('importa mp', e.message); return false; }
+  try { const L = await mp('GET', '/v1/payments/search?external_reference=' + encodeURIComponent('importa:' + o.id) + '&sort=date_created&criteria=desc'); const ok = ((L && L.results) || []).find(p => p.status === 'approved'); o.mpCheck = new Date().toISOString(); if (ok) { o.estado = 'pagado'; coinsPagado(d, o); o.mpPago = ok.id; o.pagadoEl = ok.date_approved || o.mpCheck; } return true; } catch (e) { console.error('importa mp', e.message); return false; }
 }
 const catalogo = () => IMPORTA.map(x => ({ id: x.id, n: x.n, c: x.c, precio: precioVenta(x.costo), img: '/img/importa/' + x.id + '.jpg' }));
 const DIA = 864e5, PLAZO_GRUPO = 7, FLETE = () => Math.max(0, Number(process.env.IMPORTA_FLETE || 20000));
@@ -36,7 +36,7 @@ const grupoTotal = (d, g) => grupoRes(d, g).reduce((a, o) => a + (o.productos ||
 function grupoPublico(d, g){ g = g || grupoActual(d); const meta = MIN_VENTA(); if (!g) return { total: 0, meta, personas: 0, estado: 'abierto' }; const L = grupoRes(d, g); const personas = new Set(L.map(o => o.wa)).size, todosMdp = L.every(deMdp); return { todosMdp, n: g.id, total: L.reduce((a, o) => a + (o.productos || o.total), 0), meta, personas, vence: g.vence, estado: g.estado, flete: FLETE(), porPersona: g.parte != null ? g.parte : (todosMdp ? partePorPersona(personas) : 0) }; }
 function grupoCompletar(d, g){ // cierra el grupo y reparte el envío Buenos Aires → Mar del Plata entre las personas
   g.estado = 'completo'; g.completo = new Date().toISOString(); const L = grupoRes(d, g), vistos = new Set(), parte = L.every(deMdp) ? partePorPersona(new Set(L.map(o => o.wa)).size) : 0; g.parte = parte; // si hay gente de otras ciudades, el flete lo paga Pro Video
-  L.forEach(o => { if (o.productos == null) o.productos = o.total; o.envio = vistos.has(o.wa) ? 0 : parte; vistos.add(o.wa); o.total = o.productos + o.envio; if (o.estado === 'reservado') { o.estado = 'apagar'; o.pagar = ''; } }); }
+  L.forEach(o => { if (o.productos == null) o.productos = o.total; o.envio = vistos.has(o.wa) ? 0 : parte; vistos.add(o.wa); o.total = o.productos + o.envio - (o.descCoins || 0); if (o.estado === 'reservado') { o.estado = 'apagar'; o.pagar = ''; } }); }
 async function impLinkPago(req, o){ // preferencia de Mercado Pago para un pedido o una reserva de grupo
   if (!process.env.MP_ACCESS_TOKEN) return '';
   try { const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'www.vitrina360app.com.ar'), vuelta = origin + '/importa?pago=' + o.id;
@@ -53,6 +53,13 @@ async function guardar(o) { const r = await fetch(base() + '/object/' + BUCKET +
 const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return a.length >= 12 && String(k || '') === a; };
 const t = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
 const tel = s => String(s || '').replace(/\D/g, '').slice(0, 15);
+// Flashy Coins: puntos de Pro Video. 1 coin cada $1.000 de compra; 1 coin = $50 de descuento (hasta 20% de un pedido).
+const COIN = { val: 50, por: 1000, salida: 20, tope: 0.2 };
+function coinsCta(d, wa, nombre){ d.puntos = d.puntos || {}; const k = tel(wa); if (!k) return null; const c = d.puntos[k] || (d.puntos[k] = { n: '', s: 0, mov: [] }); if (nombre) c.n = nombre; return c; }
+function coinsMov(d, wa, p, m, r, nombre){ const c = coinsCta(d, wa, nombre); if (!c || !p) return; c.s = Math.max(0, c.s + p); c.mov.unshift({ c: new Date().toISOString(), p, m, r }); c.mov = c.mov.slice(0, 40); }
+function coinsPagado(d, o){ if (!o || o.coinsOk || !['pagado', 'pedido', 'enviado'].includes(o.estado)) return; o.coinsOk = true; coinsMov(d, o.wa, Math.floor(o.total / COIN.por), 'Compra en ShopImporta n.º ' + o.id, o.id, o.nombre); }
+function coinsDevolver(d, o){ if (o && o.coinsUsados && !o.coinsDev && !o.coinsOk) { o.coinsDev = true; coinsMov(d, o.wa, o.coinsUsados, 'Te devolvimos las coins del pedido cancelado n.º ' + o.id, o.id); } }
+function coinsUsar(d, o, base){ const c = coinsCta(d, o.wa, o.nombre); if (!c) return 0; const n = Math.min(c.s, Math.floor(base * COIN.tope / COIN.val)); if (n <= 0) return 0; o.coinsUsados = n; o.descCoins = n * COIN.val; coinsMov(d, o.wa, -n, 'Descuento en el pedido n.º ' + o.id, o.id); return o.descCoins; }
 const vigente = s => Date.parse(s.fecha + 'T' + (s.hora || '23:59') + ':00-03:00') + 3 * 3600e3 > Date.now();
 const publica = s => ({ id: s.id, fecha: s.fecha, hora: s.hora, fin: s.fin || '', zona: s.zona, lugar: s.lugar, nota: s.nota, precio: s.precio, extra: s.extra, cupo: s.cupo, anotados: (s.anotados || []).length, cerrada: !!s.cerrada, vivo: s.vivo && s.vivo.act ? { act: true, lat: s.vivo.lat != null ? Math.round(s.vivo.lat * 2000) / 2000 : null, lng: s.vivo.lng != null ? Math.round(s.vivo.lng * 2000) / 2000 : null, pos: s.vivo.pos || null, msgs: (s.vivo.msgs || []).slice(-15) } : null });
 
@@ -64,10 +71,11 @@ module.exports = async (req, res) => {
       if (q.importaPago) { const d = await leer(), o = d.importa.find(x => x.id === String(q.importaPago)); if (!o) return res.status(404).json({ error: 'No encontré ese pedido.' }); if (await impChequear(d, o)) await guardar(d); return res.status(200).json({ estado: o.estado, total: o.total }); }
       if (q.importaReserva) { const d = await leer(), o = d.importa.find(x => x.id === String(q.importaReserva)); if (!o) return res.status(404).json({ error: 'No encontré esa reserva.' }); const g = d.grupos.find(x => x.id === o.grupo);
         let cambio = await impChequear(d, o); if (o.estado === 'apagar' && !o.pagar) { await impLinkPago(req, o); cambio = true; } if (cambio) await guardar(d);
-        return res.status(200).json({ id: o.id, tipo: o.tipo || 'propio', estado: o.estado, total: o.total, productos: o.productos || o.total, envio: o.envio || 0, items: o.items, pagar: o.estado === 'apagar' ? (o.pagar || '') : '', grupo: g ? grupoPublico(d, g) : null }); }
+        return res.status(200).json({ id: o.id, tipo: o.tipo || 'propio', estado: o.estado, total: o.total, productos: o.productos || o.total, envio: o.envio || 0, descCoins: o.descCoins || 0, items: o.items, pagar: o.estado === 'apagar' ? (o.pagar || '') : '', grupo: g ? grupoPublico(d, g) : null }); }
+      if (q.coins) { const d = await leer(), c = (d.puntos || {})[tel(q.coins)]; return res.status(200).json({ saldo: c ? c.s : 0, val: COIN.val, por: COIN.por, salida: COIN.salida, tope: COIN.tope, mov: c ? c.mov.slice(0, 15).map(({ c: f, p, m }) => ({ c: f, p, m })) : [] }); }
       if (q.importa) { let grupo = { total: 0, meta: MIN_VENTA(), personas: 0 }; try { grupo = grupoPublico(await leer()); } catch (e) {} return res.status(200).json({ items: catalogo(), minimo: MIN_VENTA(), grupo, plazo: PLAZO_GRUPO }); }
       const d = await leer();
-      if (q.admin) { if (!esAdmin(q.admin)) return res.status(403).json({ error: 'Clave incorrecta.' }); { let cambio = false; for (const o of d.importa.filter(x => ['nuevo', 'apagar'].includes(x.estado) && x.mp).slice(-8)) cambio = (await impChequear(d, o)) || cambio; if (cambio) await guardar(d); } return res.status(200).json({ importa: d.importa.slice().reverse(), importaMin: MINIMO, grupos: d.grupos.slice(-8).reverse().map(g => Object.assign({}, g, grupoPublico(d, g))), salidas: d.salidas.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)), envios: d.envios, semana: d.semana, encargos: d.encargos.slice().reverse(), espera: d.espera.slice().reverse() }); }
+      if (q.admin) { if (!esAdmin(q.admin)) return res.status(403).json({ error: 'Clave incorrecta.' }); { let cambio = false; for (const o of d.importa.filter(x => ['nuevo', 'apagar'].includes(x.estado) && x.mp).slice(-8)) cambio = (await impChequear(d, o)) || cambio; if (cambio) await guardar(d); } return res.status(200).json({ coins: Object.entries(d.puntos || {}).map(([wa, c]) => ({ wa, n: c.n, s: c.s })).filter(c => c.s > 0).sort((x, y) => y.s - x.s).slice(0, 60), importa: d.importa.slice().reverse(), importaMin: MINIMO, grupos: d.grupos.slice(-8).reverse().map(g => Object.assign({}, g, grupoPublico(d, g))), salidas: d.salidas.slice().sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)), envios: d.envios, semana: d.semana, encargos: d.encargos.slice().reverse(), espera: d.espera.slice().reverse() }); }
       return res.status(200).json({ esperaN: d.espera.length, envios: d.envios, semana: d.semana, salidas: d.salidas.filter(vigente).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora)).map(publica) });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
@@ -79,10 +87,11 @@ module.exports = async (req, res) => {
       const total = items.reduce((a, x) => a + x.precio * x.q, 0), costo = items.reduce((a, x) => a + x.costoU * x.q, 0);
       if (total < MIN_VENTA() || costo < MINIMO) return res.status(400).json({ error: total < MIN_VENTA() ? 'El pedido mínimo es de $' + MIN_VENTA().toLocaleString('es-AR') + '.' : 'Te falta muy poquito para el mínimo: sumá algún producto más.' });
       const d = await leer();
-      const ped = { id: crypto.randomBytes(5).toString('hex'), cuando: new Date().toISOString(), nombre, wa, ciudad: t(b.ciudad, 60), dir: t(b.dir, 160), nota: t(b.nota, 300), items: items.map(({ costoU, ...r }) => r), total, costo, estado: 'nuevo' };
+      const ped = { id: crypto.randomBytes(5).toString('hex'), cuando: new Date().toISOString(), nombre, wa, ciudad: t(b.ciudad, 60), dir: t(b.dir, 160), nota: t(b.nota, 300), items: items.map(({ costoU, ...r }) => r), productos: total, total, costo, estado: 'nuevo' };
+      if (b.usarCoins) ped.total = total - coinsUsar(d, ped, total);
       const url = await impLinkPago(req, ped);
       d.importa.push(ped); d.importa = d.importa.slice(-400); await guardar(d);
-      return res.status(200).json({ ok: true, id: ped.id, total, pagar: url });
+      return res.status(200).json({ ok: true, id: ped.id, total: ped.total, descCoins: ped.descCoins || 0, pagar: url });
     }
     if (q.accion === 'importaGrupo') { // se suma a la compra en grupo: reserva sin pagar
       const nombre = t(b.nombre, 60), wa = tel(b.wa); if (!nombre || wa.length < 8) return res.status(400).json({ error: 'Poné tu nombre y tu WhatsApp.' });
@@ -90,10 +99,11 @@ module.exports = async (req, res) => {
       const total = items.reduce((a, x) => a + x.precio * x.q, 0), costo = items.reduce((a, x) => a + x.costoU * x.q, 0);
       const d = await leer(), g = grupoActual(d, true);
       const res2 = { id: crypto.randomBytes(5).toString('hex'), tipo: 'grupo', grupo: g.id, cuando: new Date().toISOString(), nombre, wa, ciudad: t(b.ciudad, 60), dir: t(b.dir, 160), nota: t(b.nota, 300), items: items.map(({ costoU, ...r }) => r), productos: total, total, costo, estado: 'reservado' };
+      if (b.usarCoins) res2.total = total - coinsUsar(d, res2, total);
       d.importa.push(res2); d.importa = d.importa.slice(-400);
       let completo = false; if (grupoTotal(d, g) >= MIN_VENTA()) { grupoCompletar(d, g); completo = true; await impLinkPago(req, res2); }
       await guardar(d);
-      return res.status(200).json({ ok: true, id: res2.id, total: res2.total, productos: res2.productos, envio: res2.envio || 0, completo, grupo: grupoPublico(d, g) });
+      return res.status(200).json({ ok: true, id: res2.id, total: res2.total, productos: res2.productos, envio: res2.envio || 0, descCoins: res2.descCoins || 0, completo, grupo: grupoPublico(d, g) });
     }
     if (q.accion === 'anotar') {
       const nombre = t(b.nombre, 60), wa = tel(b.wa);
@@ -161,11 +171,11 @@ module.exports = async (req, res) => {
       }
       s.vivo.msgs = s.vivo.msgs.slice(-30); await guardar(d); return res.status(200).json({ ok: true });
     }
-    if (q.accion === 'importaEstado') { const id = String(b.id || ''); if (b.estado === 'borrar') d.importa = d.importa.filter(e => e.id !== id); else { const e = d.importa.find(x => x.id === id); if (!e) return res.status(404).json({ error: 'No encontré ese pedido.' }); e.estado = ['nuevo', 'reservado', 'apagar', 'pagado', 'pedido', 'enviado', 'cancelado'].includes(b.estado) ? b.estado : 'nuevo'; } await guardar(d); return res.status(200).json({ ok: true }); }
+    if (q.accion === 'importaEstado') { const id = String(b.id || ''); if (b.estado === 'borrar') { coinsDevolver(d, d.importa.find(e => e.id === id)); d.importa = d.importa.filter(e => e.id !== id); } else { const e = d.importa.find(x => x.id === id); if (!e) return res.status(404).json({ error: 'No encontré ese pedido.' }); e.estado = ['nuevo', 'reservado', 'apagar', 'pagado', 'pedido', 'enviado', 'cancelado'].includes(b.estado) ? b.estado : 'nuevo'; if (e.estado === 'cancelado') coinsDevolver(d, e); else coinsPagado(d, e); } await guardar(d); return res.status(200).json({ ok: true }); }
     if (q.accion === 'importaGrupoAdm') { const g = d.grupos.find(x => x.id === String(b.id || '')); if (!g) return res.status(404).json({ error: 'No encontré ese grupo.' });
       if (b.op === 'extender') { g.vence = new Date(Math.max(Date.now(), Date.parse(g.vence) || 0) + PLAZO_GRUPO * DIA).toISOString(); g.estado = 'abierto'; }
       else if (b.op === 'completar') grupoCompletar(d, g);
-      else if (b.op === 'cancelar') { g.estado = 'cancelado'; d.importa.forEach(o => { if (o.grupo === g.id && ['reservado', 'apagar'].includes(o.estado)) o.estado = 'cancelado'; }); }
+      else if (b.op === 'cancelar') { g.estado = 'cancelado'; d.importa.forEach(o => { if (o.grupo === g.id && ['reservado', 'apagar'].includes(o.estado)) { o.estado = 'cancelado'; coinsDevolver(d, o); } }); }
       else return res.status(400).json({ error: 'Acción desconocida.' });
       await guardar(d); return res.status(200).json({ ok: true }); }
     if (q.accion === 'esperaBorrar') { d.espera = d.espera.filter(e => e.id !== String(b.id || '')); await guardar(d); return res.status(200).json({ ok: true }); }
@@ -174,7 +184,7 @@ module.exports = async (req, res) => {
     if (q.accion === 'pago') {
       const s = d.salidas.find(y => y.id === String(b.id || '')), a = s && (s.anotados || []).find(z => z.wa === tel(b.wa));
       if (!a) return res.status(404).json({ error: 'No encontré a esa persona.' });
-      if (b.pagado !== undefined) a.pagado = [0, 50, 100].includes(Number(b.pagado)) ? Number(b.pagado) : (b.pagado === true ? 100 : 0); if (b.compra !== undefined) a.compra = ['', 'nada', 'retenida', 'lista', 'enviada'].includes(b.compra) ? b.compra : ''; await guardar(d); return res.status(200).json({ ok: true });
+      if (b.pagado !== undefined) a.pagado = [0, 50, 100].includes(Number(b.pagado)) ? Number(b.pagado) : (b.pagado === true ? 100 : 0); if (a.pagado === 100 && !a.coinsOk) { a.coinsOk = true; coinsMov(d, a.wa, COIN.salida, 'Salida de compras del ' + s.fecha, s.id, a.nombre); } if (b.compra !== undefined) a.compra = ['', 'nada', 'retenida', 'lista', 'enviada'].includes(b.compra) ? b.compra : ''; await guardar(d); return res.status(200).json({ ok: true });
     }
     return res.status(400).json({ error: 'Acción desconocida.' });
   } catch (e) { console.error('compras', e); return res.status(500).json({ error: 'Error interno. Probá de nuevo.' }); }
