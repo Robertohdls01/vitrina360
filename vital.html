@@ -59,6 +59,13 @@ textarea,input[type=text],input[type=number]{width:100%;border:1px solid var(--l
   <h2>💪 Cuerpo</h2><p style="color:var(--mu);margin-top:-4px">Elegí una rutina. Flashy te guía con la voz, paso a paso.</p>
   <div id="ruts"></div>
   <h2>🧘 Yoga</h2><div id="yogas"></div>
+  <h2>🏅 Entrená como…</h2>
+  <div class="card"><p style="margin:0 0 8px;color:var(--mu)">Elegí un deporte y Flashy te arma una sesión inspirada en cómo entrenan sus jugadores, adaptada a vos.</p>
+    <div class="chips" id="depCh" style="flex-wrap:wrap"></div><input type="text" id="depTx" placeholder="U otro deporte (ej: pádel, natación, artes marciales)">
+    <div class="opts" style="grid-template-columns:1fr 1fr;margin-top:10px"><button class="opt on" data-mo="individual">🙋 Individual</button><button class="opt" data-mo="grupal">👥 Grupal</button></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><select id="depL" style="flex:1;padding:12px;border-radius:14px;border:1px solid var(--line);font:15px system-ui"><option>casa</option><option>plaza o parque</option><option>cancha</option></select><select id="depM" style="flex:1;padding:12px;border-radius:14px;border:1px solid var(--line);font:15px system-ui"><option value="20">20 min</option><option value="30" selected>30 min</option><option value="45">45 min</option></select></div>
+    <button class="btn full" style="margin-top:10px" id="depGo">✨ Armar mi entrenamiento</button><div id="depMsg" style="margin-top:6px;color:var(--mu);font-size:14px"></div></div>
+  <div id="planes"></div>
   <p class="src">Rutinas generales basadas en las recomendaciones de actividad física de la OMS (150 minutos de movimiento por semana y fuerza 2 días o más). Rutinas en revisión por profesores de educación física. Si sentís dolor, mareo o falta de aire, pará y consultá a un médico.</p>
 </div>
 
@@ -166,6 +173,16 @@ function pasoIni(){ const s = P.paso, B = $('paso');
 }
 
 // ===== App =====
+// ===== Entrená como… =====
+const DEP = ['⚽ Fútbol', '🎾 Tenis', '🏀 Básquet', '🏃 Running', '🥊 Boxeo', '🏐 Vóley', '🏑 Hockey', '🏉 Rugby'];
+let DEPSEL = '', MODO = 'individual';
+function pintarPlanes(){ const P = D.planes || []; $('planes').innerHTML = P.map((p, i) => '<div class="card rut" onclick="empezar(\'p' + i + '\')"><i>🏅</i><div><b>' + esc(p.titulo) + '</b><small>' + (p.modo === 'grupal' ? '👥 Grupal' : '🙋 Individual') + ' · ' + p.ejercicios.length + ' ejercicios · ' + esc(p.lugar) + '</small></div></div>').join(''); }
+function initDep(){ $('depCh').innerHTML = DEP.map(d => '<button type="button">' + d + '</button>').join(''); $('depCh').onclick = e => { const b = e.target.closest('button'); if (!b) return; DEPSEL = b.textContent.replace(/^\S+\s/, ''); $('depTx').value = ''; $('depCh').querySelectorAll('button').forEach(x => x.style.background = x === b ? '#e6efed' : ''); };
+  document.querySelectorAll('[data-mo]').forEach(o => o.onclick = () => { MODO = o.dataset.mo; document.querySelectorAll('[data-mo]').forEach(x => x.classList.toggle('on', x === o)); });
+  $('depGo').onclick = async () => { const dep = $('depTx').value.trim() || DEPSEL; if (!dep) { $('depMsg').textContent = 'Elegí un deporte primero 😊'; return; } $('depGo').disabled = true; $('depMsg').textContent = '✨ Flashy está armando tu entrenamiento de ' + dep + '…';
+    try { const r = await fetch('/api/guia?accion=vitalPlan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deporte: dep, modo: MODO, lugar: $('depL').value, min: +$('depM').value, perfil: perfilTx() }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error === 'cupo' ? 'Ahora hay muchas consultas, probá en un ratito 🙏' : 'No pude armarlo, probá de nuevo.');
+      D.planes = [Object.assign(j, { modo: MODO, lugar: $('depL').value }), ...(D.planes || [])].slice(0, 6); guardar(); pintarPlanes(); $('depMsg').textContent = '¡Listo! Tocalo para empezar 👇'; hablar('¡Listo! ' + (j.intro || ''));
+    } catch (e) { $('depMsg').textContent = e.message; } $('depGo').disabled = false; }; pintarPlanes(); }
 function rutDeHoy(){ const pf = D.perfil; if (pf.salud.length) return new Date().getDay() % 2 ? 'suave' : 'y2'; return META[pf.meta].r; }
 function hoy(){ if (D.hoy.f !== hoyStr()) D.hoy = { f: hoyStr() }; return D.hoy; }
 function hecho(k){ hoy()[k] = true; guardar(); pintar(); if (k === 'alma') alert('✨ ¡Qué lindo! Quedó anotado en tu día.'); }
@@ -193,7 +210,8 @@ let voz = true; function hablar(t){ if (!voz || !window.speechSynthesis) return;
 // ===== Reproductor de rutinas =====
 let PL = null, TM = 0;
 function meta(id){ return Math.max(EX[id].v, D.prog[id] ? D.prog[id].meta : 0); }
-function empezar(k){ const R = RUT[k] || YOGA[k]; const lista = []; for (let v = 0; v < R.vueltas; v++) R.ej.forEach(e => lista.push(e)); PL = { k, R, lista, i: 0, ini: Date.now(), hechos: [] }; $('plT').textContent = R.i + ' ' + R.n; $('pl').classList.add('on'); hablar('¡Vamos! Arrancamos con ' + R.n + '.'); paso(); }
+function planR(k){ const i = +String(k).slice(1), pl = (D.planes || [])[i]; if (!pl) return null; const ids = pl.ejercicios.map((e, j) => { const id = 'ai_' + i + '_' + j; EX[id] = { n: e.n, i: e.i, t: e.t, v: e.v, d: e.d }; return id; }); return { n: pl.titulo, i: '🏅', d: pl.intro, ej: ids, vueltas: 1 }; }
+function empezar(k){ const R = RUT[k] || YOGA[k] || planR(k); if (!R) return; const lista = []; for (let v = 0; v < R.vueltas; v++) R.ej.forEach(e => lista.push(e)); PL = { k, R, lista, i: 0, ini: Date.now(), hechos: [] }; $('plT').textContent = R.i + ' ' + R.n; $('pl').classList.add('on'); hablar('¡Vamos! Arrancamos con ' + R.n + '.'); paso(); }
 function cerrarPl(){ clearInterval(TM); $('pl').classList.remove('on'); try { speechSynthesis.cancel(); } catch (e) {} }
 function paso(){ clearInterval(TM); const id = PL.lista[PL.i], E = EX[id], m = meta(id), pct = PL.i / PL.lista.length * 100;
   let h = '<div class="bar"><i style="width:' + pct + '%"></i></div><small style="color:var(--mu)">Ejercicio ' + (PL.i + 1) + ' de ' + PL.lista.length + '</small><div class="ex">' + E.i + '</div><h3>' + E.n + '</h3><p>' + E.d + '</p>';
@@ -295,7 +313,7 @@ function quienSoy(){ const n = ($('apN') && $('apN').value.trim()) || ''; if (!n
 async function aplaudir(id, t){ t = String(t || '').trim(); if (!t) return; const n = quienSoy(); if (!n) return; await fetch('/api/compras?accion=vitalAplauso', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, n, t }) }).catch(() => {}); vistaEquipo(id); }
 async function aprobar(id, dia){ const n = quienSoy(); if (!n) return; await fetch('/api/compras?accion=vitalAprobar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, n, dia }) }).catch(() => {}); vistaEquipo(id); }
 
-function iniciar(){ document.querySelectorAll('.pg').forEach(x => x.classList.remove('on')); $('nav').style.display = 'flex'; msg('¡Hola ' + D.perfil.nombre + '! Estoy acá para acompañarte. Preguntame lo que quieras sobre tus rutinas, cómo seguir motivado o qué leer 💚', 'b'); pintar(); ir('sHoy'); }
+function iniciar(){ initDep(); document.querySelectorAll('.pg').forEach(x => x.classList.remove('on')); $('nav').style.display = 'flex'; msg('¡Hola ' + D.perfil.nombre + '! Estoy acá para acompañarte. Preguntame lo que quieras sobre tus rutinas, cómo seguir motivado o qué leer 💚', 'b'); pintar(); ir('sHoy'); }
 const EQID = new URLSearchParams(location.search).get('equipo');
 if (EQID) vistaEquipo(EQID); else if (D.perfil) { iniciar(); if (D.equipo && D.equipo.id) sync(); } else { $('nav').style.display = 'none'; $('sIni').classList.add('on'); pasoIni(); }
 </script></body></html>

@@ -99,6 +99,19 @@ module.exports = async (req, res) => {
       if (!o || !Array.isArray(o.pasos)) return res.status(502).json({ error: 'sin guía' });
       return res.status(200).json({ intro: t(o.intro, 200), pasos: o.pasos.slice(0, 9).map(x => ({ t: t(x && x.t, 60), d: t(x && x.d, 260) })).filter(x => x.t), consejos: (Array.isArray(o.consejos) ? o.consejos : []).slice(0, 5).map(x => t(x, 220)), ojo: t(o.ojo, 200) });
     }
+    if (a === 'vitalPlan') { // ShopVital "Entrená como…": rutina de preparación física para un deporte
+      const dep = t(b.deporte, 40).trim(); if (!dep) return res.status(400).json({ error: 'Elegí un deporte.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const modo = b.modo === 'grupal' ? 'grupal (2 a 10 personas)' : 'individual', lugar = t(b.lugar, 30) || 'casa', min = Math.max(15, Math.min(60, Number(b.min) || 30)), pf = t(b.perfil, 400);
+      const out = await claude(`Sos Flashy, entrenadora de ShopVital. Armás una sesión de preparación física inspirada en cómo entrenan los jugadores de ${dep} (trabajo de piernas, agilidad, resistencia, fuerza y técnicas básicas típicas de ese deporte), adaptada a una persona común. Datos de la persona: ${pf || 'principiante'}.
+Reglas: entrenamiento ${modo}, en ${lugar}, de unos ${min} minutos en total. Empezá con entrada en calor y terminá con estiramiento. Usá el propio peso y elementos simples (pelota, conos o botellas, una pared, una soga); nada de pesas pesadas ni ejercicios riesgosos. Nivel principiante a intermedio. Si la persona tiene alguna condición de salud, todo suave y de bajo impacto. Si es grupal, incluí ejercicios en parejas o en equipo (pases, relevos, juegos). No inventes que es la rutina exacta de un jugador o club famoso: decí que está inspirada en el entrenamiento de ese deporte. Entre 6 y 10 ejercicios.
+Respondé SOLO un JSON: {"titulo":"…","intro":"1 o 2 oraciones motivadoras","ejercicios":[{"n":"nombre corto","d":"cómo se hace, en 1 o 2 oraciones claras","t":"r" (repeticiones) o "t" (segundos),"v":número,"i":"un emoji"}]}`, `Quiero entrenar como alguien que juega ${dep}, ${modo}, en ${lugar}, ${min} minutos.`, 1400);
+      let o = null; try { o = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch (e) {}
+      if (!o && process.env.MOCK_IA) o = { titulo: 'Entrená como un jugador de ' + dep, intro: '¡Vamos! Una sesión inspirada en el entrenamiento de ' + dep + '.', ejercicios: [{ n: 'Entrada en calor: trote suave', d: 'Trotá en el lugar moviendo los brazos.', t: 't', v: 60, i: '🏃' }, { n: 'Skipping', d: 'Rodillas arriba, rápido y en el lugar.', t: 't', v: 30, i: '⚡' }, { n: 'Sentadillas', d: 'Bajá y subí con la espalda derecha.', t: 'r', v: 12, i: '🦵' }, { n: 'Pases contra la pared', d: 'Pateá la pelota contra la pared y controlala.', t: 'r', v: 20, i: '⚽' }, { n: 'Estiramiento', d: 'Estirá piernas y espalda.', t: 't', v: 60, i: '🙆' }] };
+      const ej = (o && Array.isArray(o.ejercicios) ? o.ejercicios : []).slice(0, 12).map(x => ({ n: t(x.n, 60), d: t(x.d, 220), t: x.t === 'r' ? 'r' : 't', v: Math.max(5, Math.min(x.t === 'r' ? 50 : 300, Math.round(Number(x.v) || 30))), i: t(x.i, 4) || '💪' })).filter(x => x.n);
+      if (ej.length < 3) return res.status(502).json({ error: 'sin respuesta' });
+      return res.status(200).json({ titulo: t(o.titulo, 80) || 'Entrená como ' + dep, intro: t(o.intro, 300), ejercicios: ej });
+    }
     if (a === 'vital') { // ShopVital: Flashy como entrenadora de cuerpo, mente y alma (sin dietas ni consejos médicos)
       const q = t(b.q, 400).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
       if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
