@@ -72,6 +72,12 @@ textarea.borr{width:100%;min-height:110px;border:1.5px solid #ddd5ec;border-radi
 .silla small{display:block;font:800 10.5px system-ui;color:#6b6386;margin-top:2px;line-height:1.1}
 .silla.on{transform:translateY(-6px)}.silla.on .cara{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent)}
 .tabla{height:22px;margin:-8px 6px 0;background:#c7ae8c;border-radius:12px 12px 6px 6px;box-shadow:0 6px 0 #b39773}
+.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.pcs .at{background:#fff;border:1.5px solid #e4e9f2;border-left:5px solid #8aa6c8;border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;font:inherit;color:#2f2a3a}
+.pcs .at span{font-size:13.5px;color:#5d5670}
+kbd{display:inline-block;font:800 12.5px ui-monospace,Consolas,monospace;background:#f4f6fa;border:1.5px solid #cfd8e6;border-bottom-width:3px;border-radius:7px;padding:2px 7px;margin:1px 2px;color:#34405a}
+.pcCats{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pcCats button{border:0;background:#eef2f8;border-radius:999px;padding:7px 12px;font-weight:800;color:#4a5b7a}.pcCats button[aria-pressed="true"]{background:#8aa6c8;color:#fff}
+.prac{background:#f4f8fc;border:2px dashed #b9cbe2;border-radius:18px;padding:14px;text-align:center}.prac b{font-size:17px;color:#3b5276}.prac .ok{font-size:26px}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="wrap">
@@ -108,7 +114,7 @@ textarea.borr{width:100%;min-height:110px;border:1.5px solid #ddd5ec;border-radi
 
   <!-- 3) panel -->
   <section id="vPanel" hidden>
-    <div class="tabs" role="tablist"><button role="tab" data-t="tMods" aria-selected="true">🧩 Mis herramientas</button><button role="tab" data-t="tRev" aria-selected="false">💰 Revender</button><button role="tab" data-t="tRad" aria-selected="false">📡 Radar</button><button role="tab" data-t="tSala" aria-selected="false">🏢 Sala Ejecutiva</button><button role="tab" data-t="tPronto" aria-selected="false">🚀 Lo que viene</button><button role="tab" data-t="tCuenta" aria-selected="false">🔑 Mi cuenta</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-t="tMods" aria-selected="true">🧩 Mis herramientas</button><button role="tab" data-t="tRev" aria-selected="false">💰 Revender</button><button role="tab" data-t="tRad" aria-selected="false">📡 Radar</button><button role="tab" data-t="tSala" aria-selected="false">🏢 Sala Ejecutiva</button><button role="tab" data-t="tPC" aria-selected="false">💻 Flashy PC</button><button role="tab" data-t="tPronto" aria-selected="false">🚀 Lo que viene</button><button role="tab" data-t="tCuenta" aria-selected="false">🔑 Mi cuenta</button></div>
     <div id="tMods"><h3 class="sec" id="hHola">Tus herramientas</h3><div class="mods" id="mods"></div>
       <h3 class="sec">Sumá más herramientas</h3><div class="mods" id="mods2"></div></div>
     <div id="tRev" hidden>
@@ -160,11 +166,20 @@ textarea.borr{width:100%;min-height:110px;border:1.5px solid #ddd5ec;border-radi
       </div>
       <p class="nota">Las Flashy Ejecutivas escuchan tu idea, cada una anota en el pizarrón lo que puede hacer por vos y te deja el botón para empezar.</p>
     </div>
+    <div id="tPC" hidden>
+      <h3 class="sec">💻 Flashy PC · Atajos de la compu</h3>
+      <div class="box"><p style="margin:0;font-size:14.5px">Los atajos son <b>combinaciones de teclas</b> que te ahorran un montón de tiempo. Se aprietan juntas: primero la primera tecla, la mantenés apretada y tocás la otra. Tocá cualquier atajo y Flashy PC te lo explica.</p>
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn sec" id="pcWin" type="button" aria-pressed="true">🪟 Windows</button><button class="btn sec" id="pcMac" type="button" aria-pressed="false">🍎 Mac</button></div></div>
+      <input id="pcQ" placeholder="🔎 Buscá: copiar, captura, emojis, cerrar…" style="margin-top:10px">
+      <div class="pcCats" id="pcCats"></div>
+      <div class="pcs" id="pcL"></div>
+      <h3 class="sec">🎯 Practicá con Flashy PC</h3>
+      <div class="prac" id="prac"><p style="margin:0 0 8px">Si estás en una compu con teclado, Flashy te pide un atajo y vos lo apretás. ¡A ver cuántas estrellas juntás!</p><button class="btn" id="pracB" type="button">▶️ Empezar a practicar</button></div>
+    </div>
     <div id="tPronto" hidden>
       <h3 class="sec">🚀 Lo que viene (vas a tenerlo incluido)</h3>
       <div class="pronto">
         <div><b>📱 Flashy Redes</b>Te arma los reels y anuncios para Meta, te ayuda a editarlos y te enseña a subirlos.</div>
-        <div><b>💻 Flashy PC</b>Te enseña los atajos de la compu: capturas, copiar y pegar, ventanas y más.</div>
         <div><b>✨ Sección con IA</b>Pedile a Flashy una sección nueva para tu página y la arma con Claude.</div>
         <div><b>🚁 ShopDron · en desarrollo</b>Rutas para drones en Mar del Plata y después en todo el país.</div>
       </div>
@@ -197,7 +212,8 @@ const AG = {
   vital:   {n:'Flashy Vital', e:'💪', c:'#74b59c'},
   familia: {n:'Flashy Familia', e:'👨‍👩‍👧', c:'#a2bf8c'},
   compras: {n:'Flashy Compras', e:'🛍️', c:'#e0a58f'},
-  radar:   {n:'Flashy Radar', e:'📡', c:'#7fb0a8'}
+  radar:   {n:'Flashy Radar', e:'📡', c:'#7fb0a8'},
+  pc:      {n:'Flashy PC', e:'💻', c:'#8aa6c8'}
 };
 // herramientas: id, agente, nombre, para qué, link, si se puede revender
 const MODS = [
@@ -333,10 +349,11 @@ document.addEventListener('click', e => {
 });
 function tab(id){
   document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === id)));
-  ['tMods', 'tRev', 'tRad', 'tSala', 'tPronto', 'tCuenta'].forEach(x => $(x).hidden = x !== id);
+  ['tMods', 'tRev', 'tRad', 'tSala', 'tPC', 'tPronto', 'tCuenta'].forEach(x => $(x).hidden = x !== id);
   if(id === 'tRev') hablar('jefa', 'Acá tenés tu link y tu QR de cada herramienta. Compartilos con tus clientes: lo que consigas es tuyo 💰', [['📋 ¿Cómo lo ofrezco?', () => hablar('jefa', 'Elegí una herramienta, mostrale la demo al cliente desde tu celular y pasale tu link o tu QR. Si te trabás con algo técnico, nos escribís y lo resolvemos nosotros.')]]);
   if(id === 'tRad'){ pintaRadar(); hablar('radar', RAD.prods.length ? 'Soy Flashy Radar 📡 Elegí el producto y te digo dónde conviene publicar hoy.' : 'Soy Flashy Radar 📡 Primero contame qué querés vender y dónde lo podés ofrecer. Yo te digo dónde hay más oportunidad.'); }
   if(id === 'tSala'){ pintaSala(); hablar('jefa', `Bienvenido a la Sala Ejecutiva${CTA ? ', ' + CTA.nombre.split(' ')[0] : ''} 🏢 Contanos qué querés lograr y cada una de nosotras lo anota en el pizarrón.`); }
+  if(id === 'tPC'){ pintaPC(); hablar('pc', 'Hola, soy Flashy PC 💻 Te enseño los atajos de la compu para que trabajes el doble de rápido. Tocá uno o practicá conmigo.'); }
   if(id === 'tPronto') hablar('jefa', 'Esto es lo que viene. Todo se suma solo a tu panel cuando esté listo 🚀');
 }
 // ---------- revender: link y QR con su código ----------
@@ -446,19 +463,20 @@ const SALA = [
   ['mundial', /f[aá]brica|china|exterior|mundo|export|proveedor/i, 'Te busco fábricas y proveedores de todo el mundo.', 'mundial'],
   ['vital', /gimnas|entren|yoga|bajar de peso|m[uú]sculo|bienestar|fitness/i, 'Te armo el plan de cuerpo, mente y alma con seguimiento.', 'vital'],
   ['familia', /familia|hijos|chicos|tareas de la casa|agenda/i, 'Organizamos la casa con avisos, tareas y estrellas para los chicos.', 'familia'],
+  ['pc', /compu|computadora|\bpc\b|notebook|atajo|teclado|captura|copiar|pegar|windows/i, 'Te enseño los atajos de la compu para que trabajes más rápido.', 'pc'],
   ['jefa', /p[aá]gina|web|sitio|marca|logo/i, 'Pro Video te arma tu página web a medida, con Flashy adentro, en 72 horas.', 'paginas']
 ];
 let PIZ = [];
 function salaKey(){ return 'emp-sala-' + (ID || 'x'); }
 function pintaSala(){
   try{ PIZ = JSON.parse(localStorage.getItem(salaKey()) || '[]'); }catch(e){ PIZ = []; }
-  const ags = ['jefa', 'menu', 'tienda', 'radar', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia'];
+  const ags = ['jefa', 'menu', 'tienda', 'radar', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia', 'pc'];
   $('sillas').innerHTML = ags.map(k => { const a = AG[k]; return `<div class="silla" data-ag="${k}" style="--c:${a.c}"><div class="cara"><span class="ins">${a.e}</span></div><div class="sil"></div><small>${esc(a.n.replace('Flashy ', '') || 'Jefa')}</small></div>`; }).join('');
   pintaPiz();
 }
 function pintaPiz(){
-  $('pizL').innerHTML = PIZ.length ? PIZ.map(n => { const a = AG[n.ag] || AG.jefa, m = n.mod === 'radar' ? null : MODS.find(x => x[0] === n.mod);
-    return `<li>${a.e} <b>${esc(a.n)}:</b> ${esc(n.txt)} ${n.mod === 'radar' ? '<a href="#" data-t="tRad">→ Abrir Radar</a>' : m ? `<a href="${m[4]}" target="_blank" rel="noopener">→ Empezar</a>` : ''}</li>`; }).join('') : '<li class="vac">Todavía no hay nada anotado. Contanos tu idea 👇</li>';
+  $('pizL').innerHTML = PIZ.length ? PIZ.map(n => { const a = AG[n.ag] || AG.jefa, m = (n.mod === 'radar' || n.mod === 'pc') ? null : MODS.find(x => x[0] === n.mod);
+    return `<li>${a.e} <b>${esc(a.n)}:</b> ${esc(n.txt)} ${n.mod === 'pc' ? '<a href="#" data-t="tPC">→ Abrir Flashy PC</a>' : n.mod === 'radar' ? '<a href="#" data-t="tRad">→ Abrir Radar</a>' : m ? `<a href="${m[4]}" target="_blank" rel="noopener">→ Empezar</a>` : ''}</li>`; }).join('') : '<li class="vac">Todavía no hay nada anotado. Contanos tu idea 👇</li>';
 }
 function guardaPiz(){ try{ localStorage.setItem(salaKey(), JSON.stringify(PIZ.slice(-30))); }catch(e){} }
 const pausa = ms => new Promise(r => setTimeout(r, ms));
@@ -487,6 +505,78 @@ $('salaWa').onclick = () => { if(!PIZ.length) return hablar('jefa', 'Primero con
   const t = `¡Hola Pro Video! Soy ${CTA ? CTA.nombre : ''}. Esto quedó en mi pizarrón de la Sala Ejecutiva:\n` + PIZ.slice(-12).map(n => `• ${(AG[n.ag] || AG.jefa).n}: ${n.txt}`).join('\n');
   window.open('https://wa.me/5492235814437?text=' + encodeURIComponent(t), '_blank', 'noopener'); };
 document.addEventListener('click', e => { const a = e.target.closest('#pizL a[data-t]'); if(a) e.preventDefault(); });
+// ---------- Flashy PC: atajos ----------
+// [categoría, qué hace, Windows, Mac, explicación, tecla para practicar (o '')]
+const PC = [
+  ['Básicos', 'Copiar', 'Ctrl+C', 'Cmd+C', 'Seleccioná un texto, foto o archivo y copiá. Queda guardado para pegarlo donde quieras.', 'c'],
+  ['Básicos', 'Pegar', 'Ctrl+V', 'Cmd+V', 'Pega lo último que copiaste o cortaste.', 'v'],
+  ['Básicos', 'Cortar', 'Ctrl+X', 'Cmd+X', 'Como copiar, pero lo saca de donde estaba. Ideal para mover cosas.', 'x'],
+  ['Básicos', 'Deshacer', 'Ctrl+Z', 'Cmd+Z', '¡El salvavidas! Si borraste algo sin querer, esto lo vuelve atrás.', 'z'],
+  ['Básicos', 'Rehacer', 'Ctrl+Y', 'Cmd+Shift+Z', 'Si deshiciste de más, esto lo vuelve a hacer.', 'y'],
+  ['Básicos', 'Seleccionar todo', 'Ctrl+A', 'Cmd+A', 'Selecciona todo el texto o todos los archivos de la carpeta.', 'a'],
+  ['Básicos', 'Guardar', 'Ctrl+S', 'Cmd+S', 'Guarda lo que estás haciendo. Usalo seguido, por las dudas.', 's'],
+  ['Básicos', 'Imprimir', 'Ctrl+P', 'Cmd+P', 'Abre la ventana para imprimir o guardar como PDF.', 'p'],
+  ['Básicos', 'Buscar una palabra', 'Ctrl+F', 'Cmd+F', 'Busca una palabra dentro de la página o el documento.', 'f'],
+  ['Capturas', 'Recortar una parte de la pantalla', 'Win+Shift+S', 'Cmd+Shift+4', 'Marcás con el mouse lo que querés y queda copiado para pegarlo (por ejemplo en WhatsApp).', ''],
+  ['Capturas', 'Captura de toda la pantalla', 'Win+ImpPant', 'Cmd+Shift+3', 'Saca una foto de toda la pantalla y la guarda en la carpeta de imágenes.', ''],
+  ['Ventanas', 'Cambiar de ventana', 'Alt+Tab', 'Cmd+Tab', 'Mantené Alt (o Cmd) y tocá Tab varias veces para elegir la ventana.', ''],
+  ['Ventanas', 'Ir al escritorio', 'Win+D', 'Cmd+F3', 'Esconde todas las ventanas de golpe. Repetilo para que vuelvan.', ''],
+  ['Ventanas', 'Ventana a la mitad de la pantalla', 'Win+← / Win+→', 'Ctrl+Fn+← / Ctrl+Fn+→', 'Pone la ventana a la izquierda o a la derecha. Ideal para ver dos cosas a la vez.', ''],
+  ['Ventanas', 'Cerrar el programa', 'Alt+F4', 'Cmd+Q', 'Cierra el programa que estás usando. ¡Guardá antes!', ''],
+  ['Ventanas', 'Bloquear la compu', 'Win+L', 'Ctrl+Cmd+Q', 'Si te levantás, bloqueala para que nadie toque tus cosas.', ''],
+  ['Ventanas', 'Abrir mis archivos', 'Win+E', 'Cmd+Opción+Espacio', 'Abre el explorador de archivos (o el Finder en Mac).', ''],
+  ['Internet', 'Nueva pestaña', 'Ctrl+T', 'Cmd+T', 'Abre una pestaña nueva en el navegador.', ''],
+  ['Internet', 'Cerrar pestaña', 'Ctrl+W', 'Cmd+W', 'Cierra la pestaña que estás mirando.', ''],
+  ['Internet', 'Recuperar la pestaña que cerraste', 'Ctrl+Shift+T', 'Cmd+Shift+T', '¿Cerraste una pestaña sin querer? Esto la vuelve a abrir.', ''],
+  ['Internet', 'Agrandar o achicar la página', 'Ctrl+Más / Ctrl+Menos', 'Cmd+Más / Cmd+Menos', 'Para leer más cómodo. Ctrl+0 la deja como estaba.', ''],
+  ['Internet', 'Recargar la página', 'F5', 'Cmd+R', 'Vuelve a cargar la página si se trabó.', ''],
+  ['Internet', 'Guardar en favoritos', 'Ctrl+D', 'Cmd+D', 'Guarda la página para encontrarla rápido después.', 'd'],
+  ['Escribir', 'Negrita', 'Ctrl+B', 'Cmd+B', 'Pone el texto seleccionado en negrita (en Word, Docs y más).', 'b'],
+  ['Escribir', 'Emojis 😀', 'Win+.', 'Ctrl+Cmd+Espacio', 'Abre el panel de emojis para ponerlos en cualquier lado.', ''],
+  ['Escribir', 'Historial de lo copiado', 'Win+V', '—', 'En Windows muestra las últimas cosas que copiaste para elegir cuál pegar.', ''],
+  ['Escribir', 'Dictar con la voz', 'Win+H', 'Fn Fn', 'Hablás y la compu escribe por vos.', '']
+];
+let PCSO = 'win', PCCAT = 'Todos';
+try{ PCSO = localStorage.getItem('emp-pcso') || 'win'; }catch(e){}
+const teclas = t => t === '—' ? '<span style="color:#9aa">(no hay en Mac)</span>' : t.split(' / ').map(g => g.split('+').map(k => `<kbd>${esc(k)}</kbd>`).join('+')).join(' <small>o</small> ');
+function pintaPC(){
+  $('pcWin').setAttribute('aria-pressed', PCSO === 'win'); $('pcMac').setAttribute('aria-pressed', PCSO === 'mac');
+  $('pcWin').className = 'btn ' + (PCSO === 'win' ? '' : 'sec'); $('pcMac').className = 'btn ' + (PCSO === 'mac' ? '' : 'sec');
+  const cats = ['Todos', ...new Set(PC.map(x => x[0]))];
+  $('pcCats').innerHTML = cats.map(c => `<button type="button" data-pccat="${c}" aria-pressed="${c === PCCAT}">${c}</button>`).join('');
+  const q = $('pcQ').value.trim().toLowerCase();
+  const l = PC.map((x, i) => [x, i]).filter(([x]) => (PCCAT === 'Todos' || x[0] === PCCAT) && (!q || (x[1] + ' ' + x[4]).toLowerCase().includes(q)));
+  $('pcL').innerHTML = l.map(([x, i]) => `<button type="button" class="at" data-pc="${i}"><b>${esc(x[1])}</b><div>${teclas(PCSO === 'mac' ? x[3] : x[2])}</div><span>${esc(x[4])}</span></button>`).join('') || '<p class="nota">No encontré ese atajo. Probá con otra palabra 🙂</p>';
+}
+$('pcWin').onclick = () => { PCSO = 'win'; try{ localStorage.setItem('emp-pcso', 'win'); }catch(e){} pintaPC(); };
+$('pcMac').onclick = () => { PCSO = 'mac'; try{ localStorage.setItem('emp-pcso', 'mac'); }catch(e){} pintaPC(); };
+$('pcQ').addEventListener('input', pintaPC);
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-pccat]'); if(c){ PCCAT = c.dataset.pccat; pintaPC(); return; }
+  const a = e.target.closest('[data-pc]'); if(a){ const x = PC[+a.dataset.pc], t = (PCSO === 'mac' ? x[3] : x[2]); hablar('pc', `${x[1]}: ${t === '—' ? 'en Mac no hay atajo para esto' : 'apretá ' + t.replace(/ \/ /g, ' o ').replace(/\+/g, ' más ')}. ${x[4]}`); }
+});
+// práctica: solo atajos seguros que la página puede atrapar sin cerrar nada
+let PRAC = null, ESTR = 0;
+function nuevaPrac(){
+  const ops = PC.filter(x => x[5]); PRAC = ops[Math.floor(Math.random() * ops.length)];
+  const t = PCSO === 'mac' ? PRAC[3] : PRAC[2];
+  $('prac').innerHTML = `<p style="margin:0 0 6px">Apretá el atajo para:</p><b>${esc(PRAC[1])}</b><p class="nota" style="margin:8px 0">Pista: ${teclas(t)}</p><p style="margin:6px 0 0">⭐ ${ESTR} estrella${ESTR === 1 ? '' : 's'}</p><button class="btn sec" id="pracOtro" type="button" style="margin-top:8px">🔄 Otro</button> <button class="btn sec" id="pracFin" type="button" style="margin-top:8px">⏹️ Terminar</button>`;
+  hablar('pc', `A ver… apretá el atajo para ${PRAC[1].toLowerCase()}.`);
+}
+document.addEventListener('click', e => {
+  if(e.target.id === 'pracB' || e.target.id === 'pracOtro') nuevaPrac();
+  if(e.target.id === 'pracFin'){ PRAC = null; $('prac').innerHTML = `<p style="margin:0 0 8px">¡Muy bien! Juntaste ⭐ ${ESTR}. Volvé cuando quieras a practicar.</p><button class="btn" id="pracB" type="button">▶️ Practicar de nuevo</button>`; hablar('pc', `¡Bien ahí! Juntaste ${ESTR} estrella${ESTR === 1 ? '' : 's'} ⭐`); }
+});
+document.addEventListener('keydown', e => {
+  if(!PRAC || $('tPC').hidden) return;
+  const mod = PCSO === 'mac' ? e.metaKey : e.ctrlKey; if(!mod) return;
+  const k = (e.key || '').toLowerCase(); if(k === 'control' || k === 'meta') return;
+  const quiere = PRAC[5], shift = PCSO === 'mac' && PRAC[1] === 'Rehacer';
+  const bien = shift ? (k === 'z' && e.shiftKey) : (k === quiere && !e.shiftKey);
+  if(['a', 'b', 'c', 'd', 'f', 'p', 's', 'v', 'x', 'y', 'z'].includes(k)) e.preventDefault();
+  if(bien){ ESTR++; hablar('pc', ['¡Perfecto! ⭐', '¡Eso! Lo sacaste ⭐', '¡Crack! ⭐', '¡Muy bien! ⭐'][ESTR % 4]); setTimeout(nuevaPrac, 900); $('prac').querySelector('b').innerHTML = '✅ ' + esc(PRAC[1]); }
+  else hablar('pc', 'Casi… fijate la pista y probá de nuevo 😉');
+});
 // ---------- botones de arriba ----------
 $('bVoz').onclick = () => { VOZ = !VOZ; try{ localStorage.setItem('emp-voz', VOZ ? '1' : '0'); }catch(e){} pintaVoz(); if(VOZ) hablar(ultAg, ultimo || '¡Hola!'); else try{ speechSynthesis.cancel(); }catch(e){} };
 let CHICO_MANUAL = false;
