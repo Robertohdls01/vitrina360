@@ -88,8 +88,40 @@
   try{
     if(window.speechSynthesis && !speechSynthesis.__flashy){
       var orig = speechSynthesis.speak.bind(speechSynthesis);
+      // Como en ShopGuía: los textos largos se dicen en frases cortas, una tras otra.
+      // Así los celulares lentos no se traban y Chrome no corta la voz a la mitad.
+      var fire = function(u, type){
+        try{
+          var ev = null;
+          try{ ev = type === 'error' ? new SpeechSynthesisErrorEvent('error', {utterance: u, error: 'interrupted'}) : new SpeechSynthesisEvent(type, {utterance: u, charIndex: 0, elapsedTime: 0, name: ''}); }catch(_){ ev = null; }
+          if(ev) u.dispatchEvent(ev); else if(typeof u['on' + type] === 'function') u['on' + type]({type: type, utterance: u});
+        }catch(e){}
+      };
+      var partir = function(t){
+        var fr = String(t).match(/[^.!?…\n]+[.!?…]*[\s\n]*|[.!?…\n]+/g) || [t], out = [], cur = '';
+        fr.forEach(function(f){ if(cur && (cur + f).length > 160){ out.push(cur); cur = f; } else cur += f; });
+        if(cur.trim()) out.push(cur);
+        return out.map(function(s){ return s.trim(); }).filter(Boolean);
+      };
       speechSynthesis.speak = function(u){
         try{ aMujer(u); if(hayFlashy()) u.volume = 1; }catch(e){}
+        try{
+          var partes = (!u.__parte && hayFlashy() && u.text && u.text.length > 140) ? partir(u.text) : null;
+          if(partes && partes.length > 1){
+            try{ u.addEventListener('start', empezar); u.addEventListener('end', terminar); u.addEventListener('error', terminar); }catch(e){}
+            var listo = false;
+            partes.forEach(function(p, i){
+              var v = new SpeechSynthesisUtterance(p); v.__parte = 1;
+              v.lang = u.lang; if(u.voice) v.voice = u.voice; v.rate = u.rate; v.pitch = u.pitch; v.volume = u.volume;
+              v.addEventListener('boundary', palabra);
+              if(i === 0) v.addEventListener('start', function(){ fire(u, 'start'); });
+              v.addEventListener('end', function(){ if(i === partes.length - 1 && !listo){ listo = true; fire(u, 'end'); } });
+              v.addEventListener('error', function(){ if(!listo){ listo = true; fire(u, 'error'); } });
+              orig(v);
+            });
+            return;
+          }
+        }catch(e){}
         try{ u.addEventListener('start', empezar); u.addEventListener('boundary', palabra); u.addEventListener('end', terminar); u.addEventListener('error', terminar); }catch(e){}
         return orig(u);
       };
