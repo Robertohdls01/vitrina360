@@ -78,6 +78,11 @@ textarea.borr{width:100%;min-height:110px;border:1.5px solid #ddd5ec;border-radi
 kbd{display:inline-block;font:800 12.5px ui-monospace,Consolas,monospace;background:#f4f6fa;border:1.5px solid #cfd8e6;border-bottom-width:3px;border-radius:7px;padding:2px 7px;margin:1px 2px;color:#34405a}
 .pcCats{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pcCats button{border:0;background:#eef2f8;border-radius:999px;padding:7px 12px;font-weight:800;color:#4a5b7a}.pcCats button[aria-pressed="true"]{background:#8aa6c8;color:#fff}
 .prac{background:#f4f8fc;border:2px dashed #b9cbe2;border-radius:18px;padding:14px;text-align:center}.prac b{font-size:17px;color:#3b5276}.prac .ok{font-size:26px}
+.rcard{background:#fff;border:1.5px solid #f0e3ea;border-left:5px solid #d9a3bd;border-radius:14px;padding:10px 12px;margin-top:8px}
+.rcard b{display:block;color:#8a4f6c;font-size:14px;margin-bottom:4px}.rcard p{margin:0 0 8px;white-space:pre-wrap;font-size:14.5px}
+.pasos{margin:0;padding-left:20px;font-size:14.5px}.pasos li{margin:4px 0}
+details.guia{background:#fff;border:1.5px solid #ebe5f5;border-radius:14px;padding:10px 12px;margin-top:8px}details.guia summary{font-weight:800;color:#5b4b8a;cursor:pointer}
+#rVid video{width:100%;max-height:420px;border-radius:14px;background:#000;margin-top:8px}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="wrap">
@@ -114,7 +119,7 @@ kbd{display:inline-block;font:800 12.5px ui-monospace,Consolas,monospace;backgro
 
   <!-- 3) panel -->
   <section id="vPanel" hidden>
-    <div class="tabs" role="tablist"><button role="tab" data-t="tMods" aria-selected="true">🧩 Mis herramientas</button><button role="tab" data-t="tRev" aria-selected="false">💰 Revender</button><button role="tab" data-t="tRad" aria-selected="false">📡 Radar</button><button role="tab" data-t="tSala" aria-selected="false">🏢 Sala Ejecutiva</button><button role="tab" data-t="tPC" aria-selected="false">💻 Flashy PC</button><button role="tab" data-t="tPronto" aria-selected="false">🚀 Lo que viene</button><button role="tab" data-t="tCuenta" aria-selected="false">🔑 Mi cuenta</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-t="tMods" aria-selected="true">🧩 Mis herramientas</button><button role="tab" data-t="tRev" aria-selected="false">💰 Revender</button><button role="tab" data-t="tRad" aria-selected="false">📡 Radar</button><button role="tab" data-t="tSala" aria-selected="false">🏢 Sala Ejecutiva</button><button role="tab" data-t="tPC" aria-selected="false">💻 Flashy PC</button><button role="tab" data-t="tRedes" aria-selected="false">📱 Flashy Redes</button><button role="tab" data-t="tPronto" aria-selected="false">🚀 Lo que viene</button><button role="tab" data-t="tCuenta" aria-selected="false">🔑 Mi cuenta</button></div>
     <div id="tMods"><h3 class="sec" id="hHola">Tus herramientas</h3><div class="mods" id="mods"></div>
       <h3 class="sec">Sumá más herramientas</h3><div class="mods" id="mods2"></div></div>
     <div id="tRev" hidden>
@@ -176,10 +181,32 @@ kbd{display:inline-block;font:800 12.5px ui-monospace,Consolas,monospace;backgro
       <h3 class="sec">🎯 Practicá con Flashy PC</h3>
       <div class="prac" id="prac"><p style="margin:0 0 8px">Si estás en una compu con teclado, Flashy te pide un atajo y vos lo apretás. ¡A ver cuántas estrellas juntás!</p><button class="btn" id="pracB" type="button">▶️ Empezar a practicar</button></div>
     </div>
+    <div id="tRedes" hidden>
+      <h3 class="sec">📱 Flashy Redes · Tus reels y anuncios</h3>
+      <div class="box"><p style="margin:0;font-size:14.5px">Contale a Flashy Redes qué querés mostrar. Ella te arma el <b>pedido para Meta AI</b> (para generar el video), el <b>título</b>, la <b>descripción</b> y los <b>hashtags</b>, listos para copiar. Después guardás tu video acá y te enseña a subirlo.</p></div>
+      <h3 class="sec">1️⃣ ¿Qué querés mostrar?</h3>
+      <div class="frm box">
+        <input id="rdQ" placeholder="Ej: el café con medialunas de la mañana, o mi nuevo termo de acero">
+        <input id="rdN" placeholder="Tu negocio (opcional)">
+        <select id="rdO"><option value="vender">Quiero vender</option><option value="conseguir clientes nuevos">Quiero clientes nuevos</option><option value="dar a conocer mi negocio">Quiero que me conozcan</option><option value="anunciar una promo o evento">Anunciar una promo o evento</option></select>
+        <select id="rdR"><option>Facebook e Instagram</option><option>Facebook</option><option>Instagram</option><option>TikTok</option><option>WhatsApp Estados</option></select>
+        <select id="rdS"><option value="10">Video de 10 segundos</option><option value="20">Video de 20 segundos</option><option value="30">Video de 30 segundos</option></select>
+        <button class="btn" id="rdB" type="button">✨ Armar mi reel</button>
+      </div>
+      <div id="rdOut"></div>
+      <h3 class="sec">2️⃣ Tu video</h3>
+      <div class="box" id="rVid"><p style="margin:0 0 8px;font-size:14.5px">Cuando Meta AI te dé el video, descargalo y cargalo acá. Queda guardado <b>en este celular o compu</b> para compartirlo directo a tus redes.</p>
+        <label class="btn sec" style="margin:0;cursor:pointer">📂 Elegir mi video<input id="rvF" type="file" accept="video/*" hidden></label>
+        <div id="rvBox"></div></div>
+      <h3 class="sec">3️⃣ Cómo subirlo</h3>
+      <details class="guia"><summary>📘 Facebook (reel)</summary><ol class="pasos"><li>Abrí Facebook y tocá <b>"Reel"</b> (o el ➕ de arriba → Reel).</li><li>Elegí tu video de la galería.</li><li>Tocá <b>Siguiente</b>, pegá la <b>descripción</b> y los <b>hashtags</b>.</li><li>Tocá <b>Compartir reel</b>. ¡Listo!</li><li>Para un grupo: entrá al grupo → <b>Escribí algo</b> → Foto/video → pegá el texto.</li></ol></details>
+      <details class="guia"><summary>📸 Instagram (reel)</summary><ol class="pasos"><li>Abrí Instagram y tocá el <b>➕</b> → <b>Reel</b>.</li><li>Elegí tu video y tocá <b>Siguiente</b>.</li><li>Pegá la <b>descripción</b> y los <b>hashtags</b> en "Escribí un pie de foto".</li><li>Activá <b>"Compartir también en Facebook"</b> si querés que salga en los dos.</li><li>Tocá <b>Compartir</b>.</li></ol></details>
+      <details class="guia"><summary>🎵 TikTok</summary><ol class="pasos"><li>Abrí TikTok y tocá el <b>➕</b> de abajo.</li><li>Tocá <b>Subir</b> y elegí tu video.</li><li>Tocá <b>Siguiente</b> y pegá la descripción con los hashtags.</li><li>Tocá <b>Publicar</b>.</li></ol></details>
+      <details class="guia"><summary>💬 Estado de WhatsApp</summary><ol class="pasos"><li>Abrí WhatsApp → pestaña <b>Novedades</b> (o Estados).</li><li>Tocá el ✏️ o 📷 → elegí tu video.</li><li>Pegá un texto corto y tocá enviar. Lo ven tus contactos por 24 horas.</li></ol></details>
+    </div>
     <div id="tPronto" hidden>
       <h3 class="sec">🚀 Lo que viene (vas a tenerlo incluido)</h3>
       <div class="pronto">
-        <div><b>📱 Flashy Redes</b>Te arma los reels y anuncios para Meta, te ayuda a editarlos y te enseña a subirlos.</div>
         <div><b>✨ Sección con IA</b>Pedile a Flashy una sección nueva para tu página y la arma con Claude.</div>
         <div><b>🚁 ShopDron · en desarrollo</b>Rutas para drones en Mar del Plata y después en todo el país.</div>
       </div>
@@ -213,7 +240,8 @@ const AG = {
   familia: {n:'Flashy Familia', e:'👨‍👩‍👧', c:'#a2bf8c'},
   compras: {n:'Flashy Compras', e:'🛍️', c:'#e0a58f'},
   radar:   {n:'Flashy Radar', e:'📡', c:'#7fb0a8'},
-  pc:      {n:'Flashy PC', e:'💻', c:'#8aa6c8'}
+  pc:      {n:'Flashy PC', e:'💻', c:'#8aa6c8'},
+  redes:   {n:'Flashy Redes', e:'📱', c:'#d9a3bd'}
 };
 // herramientas: id, agente, nombre, para qué, link, si se puede revender
 const MODS = [
@@ -349,10 +377,11 @@ document.addEventListener('click', e => {
 });
 function tab(id){
   document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === id)));
-  ['tMods', 'tRev', 'tRad', 'tSala', 'tPC', 'tPronto', 'tCuenta'].forEach(x => $(x).hidden = x !== id);
+  ['tMods', 'tRev', 'tRad', 'tSala', 'tPC', 'tRedes', 'tPronto', 'tCuenta'].forEach(x => $(x).hidden = x !== id);
   if(id === 'tRev') hablar('jefa', 'Acá tenés tu link y tu QR de cada herramienta. Compartilos con tus clientes: lo que consigas es tuyo 💰', [['📋 ¿Cómo lo ofrezco?', () => hablar('jefa', 'Elegí una herramienta, mostrale la demo al cliente desde tu celular y pasale tu link o tu QR. Si te trabás con algo técnico, nos escribís y lo resolvemos nosotros.')]]);
   if(id === 'tRad'){ pintaRadar(); hablar('radar', RAD.prods.length ? 'Soy Flashy Radar 📡 Elegí el producto y te digo dónde conviene publicar hoy.' : 'Soy Flashy Radar 📡 Primero contame qué querés vender y dónde lo podés ofrecer. Yo te digo dónde hay más oportunidad.'); }
   if(id === 'tSala'){ pintaSala(); hablar('jefa', `Bienvenido a la Sala Ejecutiva${CTA ? ', ' + CTA.nombre.split(' ')[0] : ''} 🏢 Contanos qué querés lograr y cada una de nosotras lo anota en el pizarrón.`); }
+  if(id === 'tRedes'){ if(CTA && CTA.negocio && !$('rdN').value) $('rdN').value = CTA.negocio; cargaVid(); hablar('redes', 'Hola, soy Flashy Redes 📱 Contame qué querés mostrar y te armo todo para tu reel: el pedido para Meta, el título, la descripción y los hashtags.'); }
   if(id === 'tPC'){ pintaPC(); hablar('pc', 'Hola, soy Flashy PC 💻 Te enseño los atajos de la compu para que trabajes el doble de rápido. Tocá uno o practicá conmigo.'); }
   if(id === 'tPronto') hablar('jefa', 'Esto es lo que viene. Todo se suma solo a tu panel cuando esté listo 🚀');
 }
@@ -463,6 +492,7 @@ const SALA = [
   ['mundial', /f[aá]brica|china|exterior|mundo|export|proveedor/i, 'Te busco fábricas y proveedores de todo el mundo.', 'mundial'],
   ['vital', /gimnas|entren|yoga|bajar de peso|m[uú]sculo|bienestar|fitness/i, 'Te armo el plan de cuerpo, mente y alma con seguimiento.', 'vital'],
   ['familia', /familia|hijos|chicos|tareas de la casa|agenda/i, 'Organizamos la casa con avisos, tareas y estrellas para los chicos.', 'familia'],
+  ['redes', /reel|video|anuncio|publicidad|instagram|facebook|tiktok|historias|estados/i, 'Te armo el reel: el pedido para Meta AI, el título, la descripción y los hashtags.', 'redes'],
   ['pc', /compu|computadora|\bpc\b|notebook|atajo|teclado|captura|copiar|pegar|windows/i, 'Te enseño los atajos de la compu para que trabajes más rápido.', 'pc'],
   ['jefa', /p[aá]gina|web|sitio|marca|logo/i, 'Pro Video te arma tu página web a medida, con Flashy adentro, en 72 horas.', 'paginas']
 ];
@@ -470,13 +500,13 @@ let PIZ = [];
 function salaKey(){ return 'emp-sala-' + (ID || 'x'); }
 function pintaSala(){
   try{ PIZ = JSON.parse(localStorage.getItem(salaKey()) || '[]'); }catch(e){ PIZ = []; }
-  const ags = ['jefa', 'menu', 'tienda', 'radar', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia', 'pc'];
+  const ags = ['jefa', 'menu', 'tienda', 'radar', 'redes', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia', 'pc'];
   $('sillas').innerHTML = ags.map(k => { const a = AG[k]; return `<div class="silla" data-ag="${k}" style="--c:${a.c}"><div class="cara"><span class="ins">${a.e}</span></div><div class="sil"></div><small>${esc(a.n.replace('Flashy ', '') || 'Jefa')}</small></div>`; }).join('');
   pintaPiz();
 }
 function pintaPiz(){
-  $('pizL').innerHTML = PIZ.length ? PIZ.map(n => { const a = AG[n.ag] || AG.jefa, m = (n.mod === 'radar' || n.mod === 'pc') ? null : MODS.find(x => x[0] === n.mod);
-    return `<li>${a.e} <b>${esc(a.n)}:</b> ${esc(n.txt)} ${n.mod === 'pc' ? '<a href="#" data-t="tPC">→ Abrir Flashy PC</a>' : n.mod === 'radar' ? '<a href="#" data-t="tRad">→ Abrir Radar</a>' : m ? `<a href="${m[4]}" target="_blank" rel="noopener">→ Empezar</a>` : ''}</li>`; }).join('') : '<li class="vac">Todavía no hay nada anotado. Contanos tu idea 👇</li>';
+  $('pizL').innerHTML = PIZ.length ? PIZ.map(n => { const a = AG[n.ag] || AG.jefa, m = ['radar', 'pc', 'redes'].includes(n.mod) ? null : MODS.find(x => x[0] === n.mod);
+    return `<li>${a.e} <b>${esc(a.n)}:</b> ${esc(n.txt)} ${n.mod === 'redes' ? '<a href="#" data-t="tRedes">→ Abrir Flashy Redes</a>' : n.mod === 'pc' ? '<a href="#" data-t="tPC">→ Abrir Flashy PC</a>' : n.mod === 'radar' ? '<a href="#" data-t="tRad">→ Abrir Radar</a>' : m ? `<a href="${m[4]}" target="_blank" rel="noopener">→ Empezar</a>` : ''}</li>`; }).join('') : '<li class="vac">Todavía no hay nada anotado. Contanos tu idea 👇</li>';
 }
 function guardaPiz(){ try{ localStorage.setItem(salaKey(), JSON.stringify(PIZ.slice(-30))); }catch(e){} }
 const pausa = ms => new Promise(r => setTimeout(r, ms));
@@ -576,6 +606,39 @@ document.addEventListener('keydown', e => {
   if(['a', 'b', 'c', 'd', 'f', 'p', 's', 'v', 'x', 'y', 'z'].includes(k)) e.preventDefault();
   if(bien){ ESTR++; hablar('pc', ['¡Perfecto! ⭐', '¡Eso! Lo sacaste ⭐', '¡Crack! ⭐', '¡Muy bien! ⭐'][ESTR % 4]); setTimeout(nuevaPrac, 900); $('prac').querySelector('b').innerHTML = '✅ ' + esc(PRAC[1]); }
   else hablar('pc', 'Casi… fijate la pista y probá de nuevo 😉');
+});
+// ---------- Flashy Redes ----------
+function tarjetaR(tit, txt, extra){ return `<div class="rcard"><b>${tit}</b><p>${esc(txt)}</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sec" type="button" data-cop="${esc(txt)}">📋 Copiar</button>${extra || ''}</div></div>`; }
+$('rdB').onclick = async () => {
+  const que = $('rdQ').value.trim(); if(!que) return hablar('redes', 'Contame qué querés mostrar en el video, aunque sea en pocas palabras 🙂');
+  $('rdB').disabled = true; $('rdB').textContent = '⏳ Flashy Redes está escribiendo…'; hablar('redes', 'Dame unos segundos que te armo todo ✍️');
+  try{
+    const r = await fetch('/api/guia?accion=redes', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({que, negocio: $('rdN').value.trim(), ciudad: (CTA && CTA.ciudad) || '', objetivo: $('rdO').value, red: $('rdR').value, seg: +$('rdS').value})});
+    const j = await r.json(); if(!r.ok) throw new Error(j.error === 'cupo' ? 'Hoy ya se usó mucho la IA. Probá mañana 🙏' : j.error);
+    const hs = (j.hashtags || []).join(' ');
+    $('rdOut').innerHTML = tarjetaR('🎬 Pedido para Meta AI (pegalo en Meta y pedí el video)', j.prompt, '<a class="btn" href="https://www.meta.ai" target="_blank" rel="noopener">↗ Abrir Meta AI</a>') + tarjetaR('🏷️ Título', j.titulo) + tarjetaR('📝 Descripción', j.descripcion) + tarjetaR('#️⃣ Hashtags', hs) + tarjetaR('📝 Todo junto (descripción + hashtags)', j.descripcion + '\n\n' + hs) + (j.consejo ? `<p class="nota">💡 ${esc(j.consejo)}</p>` : '');
+    hablar('redes', '¡Listo! 🎉 Copiá el pedido, pegalo en Meta AI y pedile el video. Cuando lo tengas, cargalo abajo en "Tu video".', [['↗ Abrir Meta AI', () => window.open('https://www.meta.ai', '_blank', 'noopener')]]);
+  }catch(e){ hablar('redes', e.message || 'Se cortó la señal, probá de nuevo.'); }
+  $('rdB').disabled = false; $('rdB').textContent = '✨ Armar mi reel';
+};
+// el video queda guardado en este dispositivo (IndexedDB)
+function vdb(){ return new Promise((ok, no) => { const r = indexedDB.open('emp-redes', 1); r.onupgradeneeded = () => r.result.createObjectStore('v'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function vPut(f){ const d = await vdb(); return new Promise((ok, no) => { const tx = d.transaction('v', 'readwrite'); tx.objectStore('v').put(f, 'ultimo'); tx.oncomplete = ok; tx.onerror = () => no(tx.error); }); }
+async function vGet(){ const d = await vdb(); return new Promise(ok => { const q = d.transaction('v').objectStore('v').get('ultimo'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); }
+let VID = null;
+async function cargaVid(){ try{ VID = await vGet(); }catch(e){ VID = null; } pintaVid(); }
+function pintaVid(){
+  if(!VID){ $('rvBox').innerHTML = ''; return; }
+  const u = URL.createObjectURL(VID);
+  $('rvBox').innerHTML = `<video src="${u}" controls playsinline></video><p class="nota">🎞️ ${esc(VID.name || 'mi-video')} · ${(VID.size / 1048576).toFixed(1)} MB</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn verde" id="rvSh" type="button">📲 Compartir a mis redes</button><a class="btn sec" href="${u}" download="${esc(VID.name || 'mi-video.mp4')}">⬇️ Descargar</a><button class="btn sec" id="rvDel" type="button">🗑️ Sacar</button></div>`;
+}
+$('rvF').onchange = async e => { const f = e.target.files[0]; if(!f) return; if(f.size > 300 * 1048576) return hablar('redes', 'Ese video es muy pesado (más de 300 MB). Probá con uno más corto 🙂');
+  VID = f; pintaVid(); try{ await vPut(f); hablar('redes', '¡Guardado! 🎬 Ahora tocá "Compartir a mis redes" o seguí los pasos de abajo.'); }catch(_){ hablar('redes', 'Lo puedo mostrar, pero este navegador no me deja guardarlo. Compartilo ahora 🙂'); } };
+document.addEventListener('click', async e => {
+  if(e.target.id === 'rvSh' && VID){ const f = new File([VID], VID.name || 'mi-video.mp4', {type: VID.type || 'video/mp4'});
+    if(navigator.canShare && navigator.canShare({files: [f]})){ try{ await navigator.share({files: [f], title: 'Mi reel'}); }catch(_){} }
+    else hablar('redes', 'Desde acá tu navegador no deja compartir videos. Tocá "Descargar" y subilo siguiendo los pasos de abajo 👇'); }
+  if(e.target.id === 'rvDel'){ VID = null; try{ const d = await vdb(); d.transaction('v', 'readwrite').objectStore('v').delete('ultimo'); }catch(_){} pintaVid(); }
 });
 // ---------- botones de arriba ----------
 $('bVoz').onclick = () => { VOZ = !VOZ; try{ localStorage.setItem('emp-voz', VOZ ? '1' : '0'); }catch(e){} pintaVoz(); if(VOZ) hablar(ultAg, ultimo || '¡Hola!'); else try{ speechSynthesis.cancel(); }catch(e){} };

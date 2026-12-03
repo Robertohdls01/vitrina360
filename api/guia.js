@@ -5,6 +5,7 @@
 //   POST ?accion=aeropuerto {aero, sent:'llega'|'sale', intl, dest, modo, lang, perfil}       → {intro, pasos:[{t,d}], consejos, ojo}
 //   POST ?accion=compras {q, salidas, hist}   → Flashy de Shop Vamos de Compras: {texto, salida, accion, busca}
 //   POST ?accion=importa {q, hist, carro:[{id,q}]}  → Flashy vendedora de ShopImporta: {texto, mostrar:[ids], agregar:[{id,q}]}
+//   POST ?accion=redes {que, negocio, ciudad, objetivo, red, seg} → Flashy Redes: pedido para Meta AI, título, descripción, hashtags
 //   POST ?accion=mundialChat {q, hist, lang, pais} → Flashy de ShopRevista Mundial conversa: {texto, buscar}
 //   POST ?accion=traducir  {lang, textos:[...]}                                                  → {textos}
 // Tope global por día (GUIA_IA_DIA, 2500 por defecto) para que el costo no se dispare.
@@ -56,6 +57,21 @@ module.exports = async (req, res) => {
       if (!o) o = { es: q, en: q };
       Object.keys(o).forEach(k => { o[k] = t(o[k], 160); });
       return res.status(200).json(o);
+    }
+    if (a === 'redes') { // ShopEmprende: Flashy Redes arma el pedido para Meta AI + título, descripción y hashtags
+      const que = t(b.que, 300).trim(); if (!que) return res.status(400).json({ error: 'Contame qué querés mostrar en el video.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const neg = t(b.negocio, 80), ciu = t(b.ciudad, 60) || 'Argentina', obj = t(b.objetivo, 40) || 'vender', red = t(b.red, 20) || 'Facebook e Instagram', seg = Math.max(5, Math.min(60, Number(b.seg) || 10));
+      const sys = `Sos Flashy Redes, de Pro Video JSRHG: ayudás a emprendedores y comercios a hacer reels y anuncios para redes sociales, de forma honesta y simple.
+La persona genera el video con Meta AI y lo sube ella misma. Escribí en castellano rioplatense, cálido y claro.
+Reglas: nada de promesas falsas ni datos inventados (precios, descuentos, premios, testimonios o "últimas unidades" que la persona no dijo). No uses marcas, personajes ni famosos. Sin links (la persona los agrega si quiere).
+Devolvé SOLO un objeto JSON: {"prompt":"pedido para Meta AI, detallado: escena, cámara, luz, movimiento, estilo, ${seg} segundos, formato vertical 9:16, sin texto en pantalla","titulo":"máx. 60 caracteres, con 1 emoji","descripcion":"2 a 4 oraciones con llamada a la acción para escribir por privado o WhatsApp","hashtags":["5 a 8 hashtags sin espacios"],"consejo":"un consejo corto para que llegue a más gente (horario, primera imagen, etc.)"}`;
+      const out = await claude(sys, `Negocio: ${neg || 'emprendimiento'}. Ciudad: ${ciu}. Qué quiere mostrar: ${que}. Objetivo: ${obj}. Red: ${red}. Duración: ${seg} segundos.`, 900);
+      let o = null; try { o = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch (e) {}
+      if (process.env.MOCK_IA && !o) o = { prompt: 'Video vertical 9:16 de ' + seg + ' segundos: ' + que + ', luz cálida de tarde, cámara que se acerca despacio, estilo realista, sin texto en pantalla.', titulo: '✨ ' + que.slice(0, 40), descripcion: '¡Mirá lo que tenemos! Escribinos por privado y te pasamos todos los detalles.', hashtags: ['#MarDelPlata', '#Emprendedores', '#Ofertas'], consejo: 'Publicalo entre las 19 y las 22, cuando más gente mira.' };
+      if (!o || !o.prompt) return res.status(502).json({ error: 'Se me cortó la señal, probá de nuevo.' });
+      const hs = (Array.isArray(o.hashtags) ? o.hashtags : String(o.hashtags || '').split(/\s+/)).map(h => '#' + String(h).replace(/[#\s]/g, '')).filter(h => h.length > 2).slice(0, 10);
+      return res.status(200).json({ prompt: t(o.prompt, 1500), titulo: t(o.titulo, 90), descripcion: t(o.descripcion, 700), hashtags: hs, consejo: t(o.consejo, 250) });
     }
     if (a === 'mundialChat') { // ShopRevista Mundial: Flashy conversa (preguntas, dudas), recordando la charla
       const q = t(b.q, 400).trim(); if (!q) return res.status(400).json({ error: 'Escribí tu pregunta.' });
