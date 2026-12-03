@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ShopGuía · Flashy, tu guía de Mar del Plata</title>
-<meta name="description" content="Flashy te guía por Mar del Plata: te arma el paseo, te cuenta la historia, te dice dónde comer y te cuida. En tu idioma, sin bajar nada.">
+<meta name="description" content="Flashy te guía por Mar del Plata, Buenos Aires, Bariloche, Córdoba, Mendoza, Iguazú y Salta: te arma el paseo, te cuenta la historia, te dice dónde comer y te cuida. En tu idioma, sin bajar nada.">
 <meta property="og:title" content="ShopGuía · Flashy, tu guía de Mar del Plata"><meta property="og:description" content="Te guía, te cuida y te dice qué comer. Escaneá y probalo."><meta property="og:image" content="https://www.vitrina360app.com.ar/pv-logo-180.jpg?v=2">
 <meta name="theme-color" content="#c8008f"><link rel="manifest" href="/guia.webmanifest">
 <style>
@@ -32,7 +32,7 @@ button{font:inherit;cursor:pointer}a{color:inherit}
 'use strict';
 const FL='';
 const $=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-const CIUDAD='Mar del Plata';
+let CIUDAD='Mar del Plata';
 // ---------- idioma ----------
 let LANG=(()=>{try{const g=localStorage.getItem('guiaLang');if(g)return g;}catch(e){}const n=(navigator.language||'es').slice(0,2);return ['es','en','pt'].includes(n)?n:'es';})();
 const T=(es,en,pt)=>LANG==='en'?(en||es):LANG==='pt'?(pt||es):es;
@@ -40,7 +40,7 @@ const T=(es,en,pt)=>LANG==='en'?(en||es):LANG==='pt'?(pt||es):es;
 let P={};try{P=JSON.parse(localStorage.getItem('guiaPerfil')||'{}')||{};}catch(e){}
 const guardaP=()=>{try{localStorage.setItem('guiaPerfil',JSON.stringify(P));}catch(e){}};
 // ---------- lugares (coordenadas aproximadas: "Cómo llego" busca por nombre en Google Maps) ----------
-const L={
+const L_MDP={
  rambla:{n:'Rambla y Casino Central',ll:[-38.0049,-57.5426],tg:['historia','playa','chicos','mayores','clasico'],min:40,acc:1,
   tx:'La Rambla es el corazón de Mar del Plata. El Casino y el Hotel Provincial, frente al mar, son obra del arquitecto Alejandro Bustillo, de fines de los años treinta. Caminá hasta los famosos lobos marinos de piedra: son la foto obligada de la ciudad.'},
  lobos:{n:'Lobos marinos de la Rambla',ll:[-38.0057,-57.5431],tg:['historia','chicos','clasico','foto'],min:15,acc:1,
@@ -81,7 +81,7 @@ const L={
   tx:'El Bosque Peralta Ramos es un barrio entre pinos, a pocos minutos de la costa sur. Ideal para un paseo tranquilo con olor a bosque.'},
 };
 // ---------- paseos ----------
-const PASEOS=[
+const PASEOS_MDP=[
  {id:'clasico',e:'🌊',n:T('Clásico de la costa','Coastal classic','Clássico da costa'),tg:['clasico','historia','playa','mayores','pareja','chicos'],p:['rambla','lobos','torreon','cabo','playagrande'],comer:'Playa Grande o Güemes',h:4},
  {id:'puerto',e:'🦭',n:T('Puerto y lobos marinos','Harbor & sea lions','Porto e lobos-marinhos'),tg:['chicos','comer','foto','clasico'],p:['puerto','reservalobos'],comer:'el Puerto (pescados y mariscos)',h:3},
  {id:'historia',e:'🏛️',n:T('Historia y chalets','History & villas','História e casarões'),tg:['historia','cultura','mayores','pareja','tranquilo'],p:['catedral','victoria','basualdo','troncos','guemes'],comer:'un café en Güemes',h:4},
@@ -90,6 +90,202 @@ const PASEOS=[
  {id:'lluvia',e:'☔',n:T('Plan para día de lluvia','Rainy-day plan','Plano para dia de chuva'),tg:['lluvia','cultura','mayores','chicos'],p:['mar','catedral','basualdo','guemes'],comer:'un café con medialunas en Güemes',h:4},
  {id:'sur',e:'🏖️',n:T('Playas del sur','Southern beaches','Praias do sul'),tg:['playa','chicos','amigos','naturaleza'],p:['playagrande','mogotes','peralta'],comer:'un parador en Punta Mogotes',h:6},
 ];
+// ---------- otras ciudades (mismo formato que Mar del Plata; ids con prefijo de la ciudad) ----------
+const L_CABA={
+ ba_obelisco:{n:'Obelisco y Avenida 9 de Julio',ll:[-34.6037,-58.3816],tg:['historia','clasico','foto'],min:20,acc:1,
+  tx:'El Obelisco es el símbolo de Buenos Aires. Se inauguró en 1936 para festejar los 400 años de la primera fundación de la ciudad. Está sobre la 9 de Julio, una de las avenidas más anchas del mundo: cruzala con paciencia, en varios semáforos.'},
+ ba_colon:{n:'Teatro Colón',ll:[-34.6011,-58.3833],tg:['cultura','historia','lluvia','mayores','pareja'],min:60,acc:1,
+  tx:'El Teatro Colón es uno de los teatros de ópera más importantes del mundo, famoso por su acústica. Se inauguró en 1908. Tiene visitas guiadas casi todos los días: conviene sacar la entrada con anticipación.'},
+ ba_plaza:{n:'Plaza de Mayo y Casa Rosada',ll:[-34.6083,-58.3712],tg:['historia','clasico','mayores','cultura','foto'],min:45,acc:1,
+  tx:'En la Plaza de Mayo empezó la historia del país: acá está el Cabildo, donde en 1810 se formó el primer gobierno patrio. Enfrente, la Casa Rosada, sede del gobierno, y a un costado la Catedral Metropolitana, donde descansa el general San Martín.'},
+ ba_santelmo:{n:'San Telmo y Plaza Dorrego',ll:[-34.6211,-58.3731],tg:['historia','cultura','comer','pareja','foto'],min:60,acc:1,
+  tx:'San Telmo es el barrio más antiguo de Buenos Aires: calles empedradas, casonas viejas, anticuarios y tango. Los domingos la calle Defensa se llena con la feria. Tomate algo en la Plaza Dorrego y mirá bailar a las parejas.'},
+ ba_caminito:{n:'Caminito (La Boca)',ll:[-34.6390,-58.3628],tg:['clasico','foto','chicos','cultura'],min:45,acc:1,
+  tx:'Caminito es la calle de las casas de chapa pintadas de colores, como las hacían los inmigrantes que vivían cerca del puerto. Hay artistas, tango y la cancha de Boca a pocas cuadras. Recorrelo de día y quedate en la zona turística.'},
+ ba_madero:{n:'Puerto Madero y Puente de la Mujer',ll:[-34.6081,-58.3653],tg:['pareja','foto','comer','tranquilo','mayores'],min:45,acc:1,
+  tx:'Puerto Madero era el viejo puerto: sus galpones de ladrillo hoy son restaurantes y oficinas. El Puente de la Mujer, blanco y con forma de pareja bailando tango, es del arquitecto Santiago Calatrava. Ideal para caminar al atardecer.'},
+ ba_recoleta:{n:'Cementerio de la Recoleta',ll:[-34.5875,-58.3934],tg:['historia','cultura','mayores','tranquilo'],min:60,acc:1,
+  tx:'El Cementerio de la Recoleta parece una ciudad de mármol, con bóvedas y esculturas impresionantes. Acá descansan presidentes, escritores y Eva Perón, en la bóveda de la familia Duarte. Pedí el plano en la entrada.'},
+ ba_bellas:{n:'Museo Nacional de Bellas Artes',ll:[-34.5838,-58.3930],tg:['cultura','lluvia','mayores','tranquilo'],min:90,acc:1,
+  tx:'El Museo Nacional de Bellas Artes es uno de los más importantes del país, con obras argentinas y europeas. Es un plan perfecto para un día de lluvia. Fijate el horario antes de ir: los lunes suele estar cerrado.'},
+ ba_floralis:{n:'Floralis Genérica',ll:[-34.5816,-58.3940],tg:['foto','pareja','chicos'],min:20,acc:1,
+  tx:'La Floralis Genérica es una flor gigante de acero y aluminio, obra del arquitecto Eduardo Catalano, que la regaló a la ciudad. Está en una plaza con un espejo de agua: una foto clásica de Buenos Aires.'},
+ ba_ateneo:{n:'El Ateneo Grand Splendid',ll:[-34.5959,-58.3942],tg:['cultura','lluvia','foto','tranquilo'],min:30,acc:1,
+  tx:'El Ateneo Grand Splendid es una librería dentro de un antiguo teatro de 1919: los palcos y el escenario siguen ahí. En el escenario hay un café. Está considerada una de las librerías más lindas del mundo.'},
+ ba_palermo:{n:'Bosques de Palermo y el Rosedal',ll:[-34.5717,-58.4176],tg:['naturaleza','chicos','picnic','tranquilo','pareja'],min:90,acc:1,
+  tx:'Los Bosques de Palermo son el gran pulmón verde de la ciudad: lagos, bicis, gente tomando mate. El Rosedal tiene miles de rosas y un puentecito blanco muy fotogénico. Ideal para un picnic.'},
+};
+const PASEOS_CABA=[
+ {id:'ba_clasico',e:'🏛️',n:T('Buenos Aires clásico','Classic Buenos Aires','Buenos Aires clássica'),tg:['clasico','historia','mayores','cultura'],p:['ba_obelisco','ba_colon','ba_plaza','ba_santelmo'],comer:'un bodegón en San Telmo',h:5},
+ {id:'ba_colores',e:'🎨',n:T('Tango y colores del sur','Tango & colors of the south','Tango e cores do sul'),tg:['foto','cultura','chicos','pareja'],p:['ba_santelmo','ba_caminito'],comer:'una parrilla en La Boca',h:4},
+ {id:'ba_recoleta',e:'🌸',n:T('Recoleta y arte','Recoleta & art','Recoleta e arte'),tg:['cultura','historia','mayores','foto','tranquilo'],p:['ba_recoleta','ba_bellas','ba_floralis','ba_ateneo'],comer:'un café en Recoleta',h:5},
+ {id:'ba_verde',e:'🌳',n:T('Verde en Palermo','Green Palermo','Verde em Palermo'),tg:['naturaleza','chicos','picnic','tranquilo','pareja'],p:['ba_palermo','ba_floralis'],comer:'algún lugar de Palermo',h:4},
+ {id:'ba_rio',e:'🌉',n:T('Atardecer en Puerto Madero','Sunset at Puerto Madero','Pôr do sol em Puerto Madero'),tg:['pareja','foto','comer','tranquilo','mayores'],p:['ba_plaza','ba_madero'],comer:'Puerto Madero',h:3},
+ {id:'ba_lluvia',e:'☔',n:T('Plan para día de lluvia','Rainy-day plan','Plano para dia de chuva'),tg:['lluvia','cultura','mayores'],p:['ba_colon','ba_ateneo','ba_bellas'],comer:'un café notable',h:5},
+];
+const L_BRC={
+ br_civico:{n:'Centro Cívico',ll:[-41.1335,-71.3103],tg:['historia','clasico','foto','chicos','mayores'],min:30,acc:1,
+  tx:'El Centro Cívico es la postal de Bariloche: edificios de piedra y madera de los años cuarenta, frente al lago Nahuel Huapi. En la plaza vas a ver perros San Bernardo para la foto. Desde la costanera se ve todo el lago.'},
+ br_catedral:{n:'Catedral de Bariloche',ll:[-41.1376,-71.2983],tg:['historia','cultura','foto','mayores','tranquilo'],min:20,acc:1,
+  tx:'La Catedral Nuestra Señora del Nahuel Huapi es de piedra, con vitrales, y la proyectó el arquitecto Alejandro Bustillo. Está justo sobre el lago, así que la vista desde atrás es hermosa.'},
+ br_mitre:{n:'Calle Mitre y las chocolaterías',ll:[-41.1340,-71.3040],tg:['comer','chicos','clasico','lluvia'],min:45,acc:1,
+  tx:'La calle Mitre es la peatonal comercial: chocolaterías, regalerías y cafés. Bariloche es famosa por su chocolate en rama. Muchas chocolaterías te dejan probar antes de comprar.'},
+ br_otto:{n:'Cerro Otto',ll:[-41.1440,-71.3380],tg:['naturaleza','chicos','foto','diversion'],min:120,acc:1,
+  tx:'Al Cerro Otto se sube en teleférico, muy cerca del centro. Arriba hay una confitería giratoria con vista a los lagos y, según la época, actividades en la nieve o caminatas. Llevá abrigo: arriba hace más frío.'},
+ br_campanario:{n:'Cerro Campanario (aerosilla)',ll:[-41.0717,-71.4994],tg:['naturaleza','foto','pareja','clasico'],min:60,acc:0,auto:1,
+  tx:'El Cerro Campanario tiene una de las vistas más lindas de la zona: desde arriba ves los lagos, las islas y las montañas a la vez. Se sube en aerosilla en pocos minutos. Andá con día despejado.'},
+ br_llao:{n:'Hotel Llao Llao y Circuito Chico',ll:[-41.0548,-71.5302],tg:['naturaleza','foto','pareja','auto','tranquilo'],min:90,acc:1,auto:1,
+  tx:'El Circuito Chico es un recorrido entre bosques y lagos. En el medio está el Hotel Llao Llao, de madera y piedra, un clásico de la Patagonia, también de Alejandro Bustillo. Hay miradores para parar y sacar fotos.'},
+ br_panuelo:{n:'Puerto Pañuelo',ll:[-41.0597,-71.5194],tg:['naturaleza','chicos','foto','auto'],min:180,acc:1,auto:1,
+  tx:'Desde Puerto Pañuelo salen las excursiones en barco por el lago, por ejemplo a la Isla Victoria y al Bosque de Arrayanes, un bosque de árboles de corteza color canela. Conviene reservar un día antes.'},
+ br_colonia:{n:'Colonia Suiza',ll:[-41.0961,-71.5216],tg:['comer','cultura','tranquilo','auto'],min:90,acc:1,auto:1,
+  tx:'Colonia Suiza es un pueblito fundado por familias de inmigrantes suizos. Tiene feria de artesanos y casas de té, y algunos días preparan curanto, una comida cocinada bajo tierra con piedras calientes.'},
+ br_bonita:{n:'Playa Bonita',ll:[-41.1172,-71.4170],tg:['naturaleza','playa','chicos','picnic','tranquilo'],min:60,acc:1,
+  tx:'Playa Bonita es una playa de piedritas sobre el Nahuel Huapi, con vista a la Isla Huemul. En verano es lindo para pasar la tarde. Ojo: el agua del lago es muy fría todo el año.'},
+};
+const PASEOS_BRC=[
+ {id:'br_centro',e:'🏔️',n:T('Centro y chocolates','Downtown & chocolate','Centro e chocolates'),tg:['clasico','historia','chicos','mayores','comer','lluvia'],p:['br_civico','br_catedral','br_mitre'],comer:'una chocolatería de la calle Mitre',h:3},
+ {id:'br_chico',e:'🚗',n:T('Circuito Chico (en auto)','Circuito Chico (by car)','Circuito Chico (de carro)'),tg:['naturaleza','foto','pareja','auto','clasico'],p:['br_campanario','br_llao','br_colonia'],comer:'Colonia Suiza',h:6,auto:1},
+ {id:'br_otto',e:'🚡',n:T('Cerro Otto en teleférico','Cerro Otto cable car','Cerro Otto de teleférico'),tg:['chicos','diversion','naturaleza','foto'],p:['br_otto','br_civico'],comer:'la confitería del Cerro Otto',h:4},
+ {id:'br_lago',e:'⛵',n:T('Lago y bosques en barco','Lake & forests by boat','Lago e florestas de barco'),tg:['naturaleza','chicos','foto','auto'],p:['br_panuelo'],comer:'algo en Puerto Pañuelo o la isla',h:7,auto:1},
+ {id:'br_lago2',e:'🏞️',n:T('Tarde tranquila en el lago','Quiet afternoon by the lake','Tarde tranquila no lago'),tg:['playa','tranquilo','picnic','pareja'],p:['br_bonita','br_catedral'],comer:'una cervecería artesanal',h:3},
+];
+const L_COR={
+ co_plaza:{n:'Plaza San Martín y Catedral',ll:[-31.4164,-64.1840],tg:['historia','clasico','mayores','foto'],min:30,acc:1,
+  tx:'La Plaza San Martín es el centro de Córdoba. La Catedral, a un costado, es una de las iglesias más antiguas del país, con una mezcla de estilos que se fue sumando durante más de cien años de obra.'},
+ co_cabildo:{n:'Cabildo de Córdoba',ll:[-31.4167,-64.1845],tg:['historia','cultura','lluvia','mayores'],min:30,acc:1,
+  tx:'El Cabildo histórico, al lado de la Catedral, fue la sede del gobierno de la ciudad en la época colonial. Hoy es un centro cultural con muestras y un patio muy lindo.'},
+ co_manzana:{n:'Manzana Jesuítica',ll:[-31.4206,-64.1886],tg:['historia','cultura','mayores','lluvia'],min:60,acc:1,
+  tx:'La Manzana Jesuítica es Patrimonio de la Humanidad. Ahí está la Iglesia de la Compañía de Jesús, con un techo de madera con forma de barco invertido, y la vieja universidad, una de las más antiguas de América. Hay visitas guiadas.'},
+ co_buenpastor:{n:'Paseo del Buen Pastor',ll:[-31.4239,-64.1872],tg:['cultura','chicos','pareja','foto'],min:40,acc:1,
+  tx:'El Paseo del Buen Pastor era una antigua cárcel de mujeres, hoy convertida en centro cultural. Tiene fuentes con agua que bailan con música a la noche, bares y muestras de arte.'},
+ co_capuchinos:{n:'Iglesia de los Capuchinos',ll:[-31.4245,-64.1870],tg:['historia','foto','cultura'],min:20,acc:1,
+  tx:'La Iglesia de los Capuchinos es de estilo neogótico y tiene dos torres distintas: una terminada y otra más baja, a propósito. Es una de las iglesias más fotografiadas de la ciudad.'},
+ co_guemes:{n:'Barrio Güemes',ll:[-31.4290,-64.1925],tg:['comer','cultura','amigos','pareja'],min:60,acc:1,
+  tx:'Güemes es el barrio bohemio: casonas recicladas, diseño, antigüedades y bares. Los fines de semana a la tarde se arma la Feria de Artesanos del Paseo de las Artes.'},
+ co_sarmiento:{n:'Parque Sarmiento',ll:[-31.4290,-64.1770],tg:['naturaleza','chicos','picnic','tranquilo'],min:60,acc:1,
+  tx:'El Parque Sarmiento es el parque más grande de la ciudad: lago con botes, mucho verde y lugar para correr o tomar mate. Lo diseñó el paisajista Carlos Thays.'},
+ co_evita:{n:'Museo Evita (Palacio Ferreyra)',ll:[-31.4268,-64.1820],tg:['cultura','lluvia','mayores','historia'],min:60,acc:1,
+  tx:'El Museo Superior de Bellas Artes Evita funciona en el Palacio Ferreyra, una mansión de principios del siglo veinte rodeada de jardines. Vale la pena tanto por el arte como por el edificio.'},
+ co_canada:{n:'La Cañada',ll:[-31.4200,-64.1930],tg:['foto','tranquilo','historia'],min:20,acc:1,
+  tx:'La Cañada es un arroyo encauzado entre muros de piedra y arcos, con tipas a los costados. Es uno de los paseos más característicos de Córdoba.'},
+};
+const PASEOS_COR=[
+ {id:'co_historia',e:'⛪',n:T('Córdoba colonial','Colonial Córdoba','Córdoba colonial'),tg:['historia','clasico','cultura','mayores'],p:['co_plaza','co_cabildo','co_manzana'],comer:'un café del centro',h:3},
+ {id:'co_arte',e:'🎶',n:T('Arte y noche en Nueva Córdoba','Art & evening in Nueva Córdoba','Arte e noite em Nueva Córdoba'),tg:['cultura','foto','pareja','amigos','comer'],p:['co_canada','co_buenpastor','co_capuchinos','co_guemes'],comer:'un bar de Güemes',h:4},
+ {id:'co_verde',e:'🌳',n:T('Parque y museo','Park & museum','Parque e museu'),tg:['naturaleza','chicos','picnic','tranquilo','cultura'],p:['co_evita','co_sarmiento'],comer:'algún lugar de Nueva Córdoba',h:4},
+ {id:'co_lluvia',e:'☔',n:T('Plan para día de lluvia','Rainy-day plan','Plano para dia de chuva'),tg:['lluvia','cultura','mayores'],p:['co_cabildo','co_manzana','co_evita'],comer:'un café con alfajores cordobeses',h:4},
+];
+const L_MDZ={
+ md_independencia:{n:'Plaza Independencia',ll:[-32.8895,-68.8458],tg:['clasico','chicos','cultura','tranquilo'],min:30,acc:1,
+  tx:'La Plaza Independencia es la plaza central de Mendoza, con fuentes, árboles y ferias de artesanos los fines de semana. A su alrededor hay cuatro plazas más, una por cada esquina.'},
+ md_espana:{n:'Plaza España',ll:[-32.8927,-68.8402],tg:['foto','historia','pareja','tranquilo'],min:20,acc:1,
+  tx:'La Plaza España es la más linda de las plazas del centro: bancos y fuentes cubiertos de azulejos de colores, en homenaje a la inmigración española.'},
+ md_peatonal:{n:'Peatonal Sarmiento',ll:[-32.8890,-68.8430],tg:['comer','clasico','amigos'],min:30,acc:1,
+  tx:'La Peatonal Sarmiento está llena de cafés con mesas afuera, a la sombra de los árboles. Es el lugar para sentarse a mirar pasar la ciudad.'},
+ md_parque:{n:'Parque General San Martín',ll:[-32.8890,-68.8780],tg:['naturaleza','chicos','picnic','tranquilo','pareja'],min:90,acc:1,
+  tx:'El Parque General San Martín es enorme: un lago con botes, rosedal y senderos para caminar o andar en bici. Sus portones de entrada vinieron de Europa a principios del siglo veinte.'},
+ md_gloria:{n:'Cerro de la Gloria',ll:[-32.8920,-68.8890],tg:['historia','foto','mayores'],min:45,acc:0,
+  tx:'En la cima del Cerro de la Gloria está el monumento al Ejército de los Andes, que recuerda el cruce de San Martín a Chile. Desde arriba se ve toda la ciudad y la cordillera.'},
+ md_aristides:{n:'Calle Arístides Villanueva',ll:[-32.8915,-68.8590],tg:['comer','amigos','pareja'],min:60,acc:1,
+  tx:'La calle Arístides es la de los bares y restaurantes: se pone linda a la noche, con gente en la vereda. Ideal para cenar y probar vinos de la zona.'},
+ md_fundacional:{n:'Área Fundacional',ll:[-32.8810,-68.8370],tg:['historia','cultura','lluvia','chicos'],min:45,acc:1,
+  tx:'El Área Fundacional es donde nació Mendoza. Hay un museo y se ven las ruinas de la ciudad vieja, destruida por el terremoto de 1861. Después de eso, la ciudad se reconstruyó más al oeste.'},
+ md_bodegas:{n:'Bodegas de Maipú',ll:[-32.9800,-68.7800],tg:['comer','pareja','amigos','auto','cultura'],min:180,acc:1,auto:1,
+  tx:'Mendoza es la tierra del Malbec. En Maipú hay bodegas que podés recorrer y muchos las visitan en bici, alquilada en la zona. Reservá las visitas con anticipación y, si tomás vino, no manejes.'},
+};
+const PASEOS_MDZ=[
+ {id:'md_plazas',e:'⛲',n:T('Plazas del centro','Downtown squares','Praças do centro'),tg:['clasico','chicos','foto','mayores','tranquilo'],p:['md_independencia','md_espana','md_peatonal'],comer:'un café de la peatonal',h:3},
+ {id:'md_parque',e:'🌳',n:T('Parque y Cerro de la Gloria','Park & Cerro de la Gloria','Parque e Cerro de la Gloria'),tg:['naturaleza','historia','chicos','picnic','foto'],p:['md_parque','md_gloria'],comer:'la calle Arístides',h:4},
+ {id:'md_vino',e:'🍷',n:T('Bodegas (en auto o bici)','Wineries (by car or bike)','Vinícolas (de carro ou bici)'),tg:['comer','pareja','amigos','auto','cultura'],p:['md_bodegas'],comer:'el restaurante de alguna bodega',h:6,auto:1},
+ {id:'md_noche',e:'🌙',n:T('Tarde y noche mendocina','Mendoza afternoon & evening','Tarde e noite em Mendoza'),tg:['comer','amigos','pareja'],p:['md_espana','md_aristides'],comer:'la calle Arístides',h:3},
+ {id:'md_lluvia',e:'🏛️',n:T('Historia de Mendoza','Mendoza history','História de Mendoza'),tg:['historia','cultura','lluvia','mayores'],p:['md_fundacional','md_independencia'],comer:'un café del centro',h:3},
+];
+const L_IGR={
+ ig_cataratas:{n:'Cataratas del Iguazú (Parque Nacional)',ll:[-25.6866,-54.4447],tg:['naturaleza','clasico','foto','chicos','auto'],min:300,acc:1,auto:1,
+  tx:'Las Cataratas del Iguazú son Patrimonio de la Humanidad: cientos de saltos de agua en medio de la selva. En el parque hay pasarelas, el circuito superior, el inferior y un trencito. Llevá agua, protector y repelente, y vení temprano.'},
+ ig_garganta:{n:'Garganta del Diablo',ll:[-25.6953,-54.4367],tg:['naturaleza','foto','clasico'],min:90,acc:1,auto:1,
+  tx:'La Garganta del Diablo es el salto más impresionante: llegás por una pasarela sobre el río y terminás frente a una caída de agua enorme. Te vas a mojar, así que cuidá el celular.'},
+ ig_hito:{n:'Hito Tres Fronteras',ll:[-25.5925,-54.5910],tg:['foto','clasico','pareja','historia'],min:30,acc:1,
+  tx:'En el Hito Tres Fronteras se juntan los ríos Iguazú y Paraná, y se ven tres países a la vez: Argentina, Brasil y Paraguay. Al atardecer es precioso.'},
+ ig_feirinha:{n:'La Feirinha',ll:[-25.6000,-54.5770],tg:['comer','amigos','cultura'],min:60,acc:1,
+  tx:'La Feirinha es un mercado con puestos de quesos, fiambres, aceitunas y bebidas, y mesas para picar algo. Es un clásico para cenar en Puerto Iguazú.'},
+ ig_guira:{n:'Güirá Oga (rescate de animales)',ll:[-25.6200,-54.5530],tg:['chicos','naturaleza','cultura'],min:90,acc:0,
+  tx:'Güirá Oga es un centro que rescata y cuida animales de la selva misionera. La visita es guiada y se aprende mucho sobre la fauna de la zona. Ideal para ir con chicos.'},
+ ig_aripuca:{n:'La Aripuca',ll:[-25.6170,-54.5560],tg:['chicos','cultura','foto'],min:45,acc:1,
+  tx:'La Aripuca es una construcción enorme hecha con troncos de árboles de la selva, con la forma de una trampa tradicional guaraní. Cuenta la historia de la selva y de su cuidado.'},
+};
+const PASEOS_IGR=[
+ {id:'ig_cataratas',e:'💦',n:T('Día en las Cataratas','Day at the Falls','Dia nas Cataratas'),tg:['naturaleza','clasico','foto','chicos','auto'],p:['ig_cataratas','ig_garganta'],comer:'dentro del parque (llevá también agua y snacks)',h:8,auto:1},
+ {id:'ig_tarde',e:'🌅',n:T('Atardecer en las Tres Fronteras','Sunset at the Triple Frontier','Pôr do sol nas Três Fronteiras'),tg:['foto','pareja','comer','amigos'],p:['ig_hito','ig_feirinha'],comer:'La Feirinha',h:3},
+ {id:'ig_chicos',e:'🦜',n:T('Selva con chicos','Jungle with kids','Selva com crianças'),tg:['chicos','naturaleza','cultura'],p:['ig_guira','ig_aripuca'],comer:'el centro de Puerto Iguazú',h:4},
+];
+const L_SLA={
+ sa_plaza:{n:'Plaza 9 de Julio y Cabildo',ll:[-24.7889,-65.4103],tg:['historia','clasico','mayores','foto'],min:40,acc:1,
+  tx:'La Plaza 9 de Julio es el corazón de Salta, rodeada de galerías con cafés. Enfrente está el Cabildo, con su larga fila de arcos blancos: uno de los mejor conservados del país, hoy con un museo histórico.'},
+ sa_catedral:{n:'Catedral de Salta',ll:[-24.7884,-65.4108],tg:['historia','cultura','foto','mayores'],min:20,acc:1,
+  tx:'La Catedral, en tonos rosa y blanco, está frente a la plaza. Adentro se veneran el Señor y la Virgen del Milagro, muy queridos por los salteños, que cada septiembre les hacen una gran fiesta.'},
+ sa_sanfrancisco:{n:'Iglesia San Francisco',ll:[-24.7896,-65.4073],tg:['historia','foto','cultura'],min:20,acc:1,
+  tx:'La Iglesia San Francisco es la más fotografiada de Salta: roja, dorada y con un campanario altísimo. Es una de las postales de la ciudad.'},
+ sa_maam:{n:'MAAM (Museo de Arqueología de Alta Montaña)',ll:[-24.7885,-65.4114],tg:['cultura','historia','lluvia','mayores'],min:60,acc:1,
+  tx:'El MAAM guarda los hallazgos del volcán Llullaillaco, uno de los descubrimientos arqueológicos más importantes de los incas. Se cuida con mucho respeto; adentro no se sacan fotos.'},
+ sa_convento:{n:'Convento de San Bernardo',ll:[-24.7880,-65.4020],tg:['historia','foto','tranquilo'],min:15,acc:1,
+  tx:'El Convento de San Bernardo es uno de los edificios más antiguos de Salta. Es de monjas de clausura, así que se mira desde afuera: lo famoso es su puerta de madera tallada.'},
+ sa_cerro:{n:'Cerro San Bernardo (teleférico)',ll:[-24.7884,-65.3950],tg:['naturaleza','foto','chicos','pareja'],min:90,acc:1,
+  tx:'Al Cerro San Bernardo subís en teleférico desde el Parque San Martín. Arriba hay jardines, cascadas y una vista de toda la ciudad en el valle. Los más deportistas suben por la escalera.'},
+ sa_balcarce:{n:'Calle Balcarce y las peñas',ll:[-24.7800,-65.4120],tg:['comer','cultura','amigos','pareja'],min:120,acc:1,
+  tx:'La calle Balcarce es la de las peñas: restaurantes con música folclórica en vivo, zambas y chacareras. Comé empanadas salteñas, locro o humita y quedate a cantar.'},
+};
+const PASEOS_SLA=[
+ {id:'sa_centro',e:'⛪',n:T('Salta colonial','Colonial Salta','Salta colonial'),tg:['historia','clasico','cultura','mayores','foto'],p:['sa_plaza','sa_catedral','sa_sanfrancisco','sa_convento'],comer:'un café de la plaza',h:3},
+ {id:'sa_cerro',e:'🚡',n:T('Cerro San Bernardo','Cerro San Bernardo','Cerro San Bernardo'),tg:['naturaleza','chicos','foto','pareja'],p:['sa_cerro','sa_convento'],comer:'empanadas en el centro',h:3},
+ {id:'sa_pena',e:'🎸',n:T('Noche de peña','Folk music night','Noite de peña'),tg:['comer','cultura','amigos','pareja'],p:['sa_plaza','sa_balcarce'],comer:'una peña de la calle Balcarce',h:4},
+ {id:'sa_lluvia',e:'🏛️',n:T('Museos e historia','Museums & history','Museus e história'),tg:['lluvia','cultura','historia','mayores'],p:['sa_maam','sa_plaza'],comer:'un café de la plaza',h:3},
+];
+
+const CIUDADES={
+ mdp:{n:'Mar del Plata',e:'🌊',c:[-38.0,-57.56],r:40000,L:L_MDP,P:PASEOS_MDP},
+ caba:{n:'Buenos Aires',e:'🏙️',c:[-34.6037,-58.3816],r:30000,L:L_CABA,P:PASEOS_CABA,
+  food:[['☕','café y medialunas'],['🍕','pizzería'],['🥩','parrilla'],['🍝','bodegón'],['🍦','heladería'],['🌱','comida vegetariana sin TACC']],
+  tip:['Probá una pizza porteña, un café en un bar notable y helado artesanal.','Try a Buenos Aires pizza, coffee at a historic café and artisan ice cream.','Prove uma pizza portenha, um café num bar histórico e sorvete artesanal.'],
+  clima:['En verano hace calor húmedo y las tormentas llegan de golpe: llevá un paraguas chiquito.','Summers are hot and humid and storms come suddenly: carry a small umbrella.','No verão é quente e úmido e as tempestades chegam de repente: leve um guarda-chuva.'],
+  agua:['El agua de la canilla es potable. Igual, llevá siempre una botellita encima.','Tap water is drinkable. Still, always carry a bottle.','A água da torneira é potável. Leve sempre uma garrafinha.'],
+  ojo:['Cuidá el celular y la billetera en el subte, en el colectivo y en lugares con mucha gente.','Watch your phone and wallet on the subway, buses and crowded places.','Cuide do celular e da carteira no metrô, no ônibus e em lugares cheios.']},
+ bariloche:{n:'Bariloche',e:'🏔️',c:[-41.1335,-71.3103],r:35000,L:L_BRC,P:PASEOS_BRC,
+  food:[['🍫','chocolatería'],['🐟','trucha y ahumados'],['🧀','fondue'],['🍺','cervecería artesanal'],['☕','café'],['🌱','comida sin TACC']],
+  tip:['Probá chocolate en rama, trucha, ahumados y cerveza artesanal.','Try local chocolate, trout, smoked meats and craft beer.','Prove chocolate, truta, defumados e cerveja artesanal.'],
+  clima:['En la montaña el clima cambia rápido. Vestite en capas y llevá abrigo, aunque sea verano.','Mountain weather changes fast. Dress in layers and bring a jacket, even in summer.','O clima da montanha muda rápido. Vista-se em camadas e leve casaco.'],
+  agua:['El agua de la canilla es potable. El agua de los lagos es muy fría todo el año: cuidado al bañarte.','Tap water is drinkable. Lake water is very cold all year: be careful swimming.','A água da torneira é potável. A água dos lagos é muito fria o ano todo.'],
+  ojo:['Si hacés senderismo, avisá a dónde vas, salí temprano y no te salgas de los senderos marcados.','If you go hiking, tell someone where you are going, start early and stay on marked trails.','Se fizer trilha, avise aonde vai, saia cedo e fique nas trilhas marcadas.']},
+ cordoba:{n:'Córdoba',e:'⛪',c:[-31.4167,-64.1833],r:25000,L:L_COR,P:PASEOS_COR,
+  food:[['🥪','lomitería'],['🥟','empanadas'],['🥩','parrilla'],['🍺','cervecería'],['☕','café'],['🌱','comida vegetariana sin TACC']],
+  tip:['Probá un lomito cordobés, alfajores de la zona y, si te gusta, un fernet.','Try a Córdoba lomito sandwich, local alfajores and maybe a fernet.','Prove um lomito cordobês e alfajores da região.'],
+  clima:['En verano hace mucho calor y a la tarde pueden venir tormentas fuertes. Tomá mucha agua.','Summers are very hot with strong afternoon storms. Drink plenty of water.','No verão faz muito calor e pode ter tempestades à tarde. Beba muita água.'],
+  agua:['El agua de la canilla es potable. Igual, llevá siempre una botellita encima.','Tap water is drinkable. Still, always carry a bottle.','A água da torneira é potável. Leve sempre uma garrafinha.'],
+  ojo:['Cuidá tus cosas en el centro y en las paradas de colectivo.','Watch your belongings downtown and at bus stops.','Cuide das suas coisas no centro e nos pontos de ônibus.']},
+ mendoza:{n:'Mendoza',e:'🍷',c:[-32.8895,-68.8458],r:30000,L:L_MDZ,P:PASEOS_MDZ,
+  food:[['🥟','empanadas'],['🥩','parrilla'],['🍷','vinoteca'],['☕','café'],['🍦','heladería'],['🌱','comida vegetariana sin TACC']],
+  tip:['Probá empanadas mendocinas, un buen asado y un Malbec de la zona.','Try Mendoza empanadas, a good asado and a local Malbec.','Prove empanadas mendocinas, um bom churrasco e um Malbec da região.'],
+  clima:['El clima es seco y hay mucho sol: protector, gorra y agua siempre.','The climate is dry and very sunny: sunscreen, hat and water always.','O clima é seco e faz muito sol: protetor, boné e água sempre.'],
+  agua:['El agua de la canilla es potable. Con el clima seco, tomá agua seguido aunque no tengas sed.','Tap water is drinkable. With the dry climate, drink often even if you are not thirsty.','A água da torneira é potável. Com o clima seco, beba água sempre.'],
+  ojo:['Ojo con las acequias: son los canales de riego al costado de las veredas. De noche, mirá dónde pisás.','Watch out for the acequias, the irrigation ditches along the sidewalks, especially at night.','Cuidado com as acequias, os canais de irrigação ao lado das calçadas, principalmente à noite.']},
+ iguazu:{n:'Puerto Iguazú',e:'💦',c:[-25.6200,-54.5300],r:35000,L:L_IGR,P:PASEOS_IGR,
+  food:[['🐟','pescado de río'],['🥩','parrilla'],['🧀','picada'],['🍕','pizzería'],['☕','café'],['🌱','comida vegetariana sin TACC']],
+  tip:['Probá pescados de río como el surubí, chipá y una picada en la Feirinha.','Try river fish like surubí, chipá bread and a cheese platter at La Feirinha.','Prove peixes de rio como o surubim, chipá e uma tábua na Feirinha.'],
+  clima:['Hace calor y hay mucha humedad: repelente, protector, gorra y ropa liviana. Llevá algo para la lluvia.','It is hot and humid: insect repellent, sunscreen, hat and light clothes. Bring a rain jacket.','É quente e úmido: repelente, protetor, boné e roupa leve. Leve capa de chuva.'],
+  agua:['Si tenés dudas con el agua de la canilla, preguntá en tu alojamiento o tomá agua embotellada.','If unsure about tap water, ask at your lodging or drink bottled water.','Se tiver dúvida sobre a água da torneira, pergunte na hospedagem ou beba água mineral.'],
+  ojo:['En el parque, no les des de comer a los coatíes: pueden morder y arañar. Guardá la comida.','In the park, do not feed the coatis: they can bite and scratch. Keep food put away.','No parque, não dê comida aos quatis: eles podem morder e arranhar.']},
+ salta:{n:'Salta',e:'🎸',c:[-24.7883,-65.4106],r:25000,L:L_SLA,P:PASEOS_SLA,
+  food:[['🥟','empanadas salteñas'],['🍲','comida regional'],['🎸','peña con música'],['☕','café'],['🍦','heladería'],['🌱','comida vegetariana sin TACC']],
+  tip:['Probá empanadas salteñas, locro, humita y tamales.','Try Salta empanadas, locro stew, humita and tamales.','Prove empanadas salteñas, locro, humita e tamales.'],
+  clima:['El sol pega fuerte por la altura. Si vas a la Puna, subí despacio: la altura puede dar mareo y dolor de cabeza.','The sun is strong at this altitude. If you go to the Puna, go slowly: altitude can cause dizziness and headaches.','O sol é forte pela altitude. Se for à Puna, suba devagar: a altitude pode dar tontura.'],
+  agua:['El agua de la canilla es potable. Llevá siempre una botellita, sobre todo en las excursiones.','Tap water is drinkable. Always carry a bottle, especially on excursions.','A água da torneira é potável. Leve sempre uma garrafinha.'],
+  ojo:['Para las excursiones largas, salí temprano y contratá agencias habilitadas.','For long excursions, start early and book licensed agencies.','Para excursões longas, saia cedo e contrate agências habilitadas.']},
+};
+let CID=(()=>{try{const q=new URLSearchParams(location.search).get('ciudad');if(q&&CIUDADES[q])return q;const g=localStorage.getItem('guiaCiudad');if(g&&CIUDADES[g])return g;}catch(e){}return 'mdp';})();
+let L=CIUDADES[CID].L,PASEOS=CIUDADES[CID].P;CIUDAD=CIUDADES[CID].n;
+function ponerCiudad(id){if(!CIUDADES[id])return;CID=id;L=CIUDADES[id].L;PASEOS=CIUDADES[id].P;CIUDAD=CIUDADES[id].n;try{localStorage.setItem('guiaCiudad',id);}catch(e){}document.title='ShopGuía · Flashy, tu guía de '+CIUDAD;}
+document.title='ShopGuía · Flashy, tu guía de '+CIUDAD;
 // ---------- voz ----------
 let VOZ=true,despierto=false,pend='';
 try{VOZ=localStorage.getItem('guiaVoz')!=='0';}catch(e){}
@@ -118,13 +314,14 @@ function gps(cb){if(!navigator.geolocation){cb&&cb(null);return;}navigator.geolo
 function seguir(){if(watchId||!navigator.geolocation)return;watchId=navigator.geolocation.watchPosition(p=>{POS=[p.coords.latitude,p.coords.longitude];revisarCerca();},()=>{},{enableHighAccuracy:false,maximumAge:45000,timeout:20000});}
 const dist=(a,b)=>{const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
 const fmtD=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(m<10000?1:0)+' km';
-const enCiudad=()=>POS&&dist(POS,[-38.0,-57.56])<40000;
+const enCiudad=()=>POS&&dist(POS,CIUDADES[CID].c)<CIUDADES[CID].r;
+const ciudadDe=p=>Object.keys(CIUDADES).find(k=>dist(p,CIUDADES[k].c)<CIUDADES[k].r)||null;
 const mapa=(id,modo)=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(L[id].n+', '+CIUDAD+', Argentina')+'&travelmode='+(modo||((P.mov==='auto'||L[id].auto)?'driving':'walking'));
 // ---------- pantallas ----------
 const main=$('#main');
 function inicio(){
  main.innerHTML='';
- hablar(T(`¡Hola! Soy Flashy, tu guía de ${CIUDAD} 🌊 ¿Qué hacemos?`,`Hi! I'm Flashy, your ${CIUDAD} guide 🌊 What shall we do?`,`Oi! Eu sou a Flashy, sua guia de ${CIUDAD} 🌊 O que vamos fazer?`),[
+ hablar(T(`¡Hola! Soy Flashy, tu guía de ${CIUDAD} ${CIUDADES[CID].e} ¿Qué hacemos?`,`Hi! I'm Flashy, your ${CIUDAD} guide ${CIUDADES[CID].e} What shall we do?`,`Oi! Eu sou a Flashy, sua guia de ${CIUDAD} ${CIUDADES[CID].e} O que vamos fazer?`),[
   ['🗺️ '+T('Armame un paseo','Plan a tour for me','Monte um passeio'),armar,true],
   ['📍 '+T('¿Dónde estoy? ¿Qué hay cerca?','Where am I? What is nearby?','Onde estou? O que tem perto?'),cerca],
   ['🍽️ '+T('¿Dónde como?','Where can I eat?','Onde eu como?'),comer],
@@ -132,6 +329,7 @@ function inicio(){
   ['✈️ '+T('Flashy en el aeropuerto','Flashy at the airport','Flashy no aeroporto'),aeropuerto],
   ['🛡️ '+T('Flashy te cuida','Flashy keeps you safe','Flashy cuida de você'),cuida],
   ['🧳 '+T('Mis datos de viaje','My travel info','Meus dados de viagem'),perfil],
+  ['🏙️ '+T('Cambiar de ciudad','Change city','Mudar de cidade')+' ('+CIUDAD+')',elegirCiudad],
  ]);
  if(PASEO_ACT) main.innerHTML=`<div class="card"><h3>${esc(PASEO_ACT.e+' '+PASEO_ACT.n)}</h3><p class="muted">${T('Tenés un paseo en curso.','You have a tour in progress.','Você tem um passeio em andamento.')}</p><div class="row"><button class="btn pri" id="bSeguir">▶️ ${T('Seguir el paseo','Continue the tour','Continuar o passeio')}</button></div></div>`,$('#bSeguir').onclick=verPaseo;
  main.insertAdjacentHTML('beforeend',`<a class="pv" href="/provideo" target="_blank" rel="noopener"><img src="/pv-logo-180.jpg?v=2" alt="">ShopGuía · Pro Video JSRHG</a>`);
@@ -141,7 +339,7 @@ let A={};
 function armar(){if(!pase())return;A={};preg1();}
 function preg1(){hablar(T('¿Con quién venís?','Who are you traveling with?','Com quem você está?'),[['🙋 '+T('Solo/a','Alone','Sozinho'),()=>{A.con='solo';preg2();}],['💑 '+T('En pareja','As a couple','Em casal'),()=>{A.con='pareja';preg2();}],['👨‍👩‍👧 '+T('Con chicos','With kids','Com crianças'),()=>{A.con='chicos';preg2();}],['👵 '+T('Con personas mayores','With older people','Com idosos'),()=>{A.con='mayores';preg2();}],['🎉 '+T('Con amigos','With friends','Com amigos'),()=>{A.con='amigos';preg2();}]]);main.innerHTML='';}
 function preg2(quieto){A.gan=A.gan||[];const G=[['playa','🏖️ '+T('Playa','Beach','Praia')],['historia','🏛️ '+T('Historia y cultura','History & culture','História e cultura')],['naturaleza','🌲 '+T('Naturaleza','Nature','Natureza')],['comer','🍽️ '+T('Comer rico','Good food','Comer bem')],['diversion','🎡 '+T('Divertirnos','Have fun','Diversão')],['foto','📸 '+T('Lugares para fotos','Photo spots','Lugares para fotos')],['lluvia','☔ '+T('Está lloviendo','It is raining','Está chovendo')]];
- (quieto?(m,o)=>opciones(o):hablar)(T('¿Qué tienen ganas de hacer? Podés elegir varias y después tocá "Listo".','What do you feel like doing? Pick a few, then tap "Done".','O que vocês querem fazer? Escolha várias e toque "Pronto".'),G.map(([k,tx])=>[(A.gan.includes(k)?'✅ ':'')+tx,()=>{A.gan=A.gan.includes(k)?A.gan.filter(x=>x!==k):A.gan.concat(k);preg2(true);}]).concat([['✔️ '+T('Listo','Done','Pronto'),preg3,true]]));}
+ const hayPlaya=Object.values(L).some(x=>x.tg.includes('playa'));const G2=G.filter(g=>g[0]!=='playa'||hayPlaya);(quieto?(m,o)=>opciones(o):hablar)(T('¿Qué tienen ganas de hacer? Podés elegir varias y después tocá "Listo".','What do you feel like doing? Pick a few, then tap "Done".','O que vocês querem fazer? Escolha várias e toque "Pronto".'),G2.map(([k,tx])=>[(A.gan.includes(k)?'✅ ':'')+tx,()=>{A.gan=A.gan.includes(k)?A.gan.filter(x=>x!==k):A.gan.concat(k);preg2(true);}]).concat([['✔️ '+T('Listo','Done','Pronto'),preg3,true]]));}
 function preg3(){hablar(T('¿Cómo se mueven?','How are you getting around?','Como vocês vão se locomover?'),[['🚶 '+T('Caminando','Walking','A pé'),()=>{A.mov='caminando';preg4();}],['🚗 '+T('En auto','By car','De carro'),()=>{A.mov='auto';preg4();}],['🚌 '+T('En colectivo / taxi','Bus / taxi','Ônibus / táxi'),()=>{A.mov='colectivo';preg4();}]]);}
 function preg4(){hablar(T('¿Cuánto tiempo tienen?','How much time do you have?','Quanto tempo vocês têm?'),[['⏱️ '+T('2 o 3 horas','2–3 hours','2–3 horas'),()=>{A.h=3;proponer();}],['🌤️ '+T('Medio día','Half a day','Meio dia'),()=>{A.h=5;proponer();}],['☀️ '+T('Todo el día','All day','O dia todo'),()=>{A.h=9;proponer();}]]);}
 function proponer(){
@@ -153,7 +351,7 @@ function proponer(){
 }
 // --- paseo en curso ---
 let PASEO_ACT=null,PASO=0,avisado={};
-try{const g=JSON.parse(localStorage.getItem('guiaPaseo')||'null');if(g){PASEO_ACT=PASEOS.find(x=>x.id===g.id)||null;PASO=g.paso||0;}}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('guiaPaseo')||'null');if(g){const ck=Object.keys(CIUDADES).find(k=>CIUDADES[k].P.some(x=>x.id===g.id));if(ck&&ck!==CID)ponerCiudad(ck);PASEO_ACT=PASEOS.find(x=>x.id===g.id)||null;PASO=g.paso||0;}}catch(e){}
 const guardaPaseo=()=>{try{localStorage.setItem('guiaPaseo',JSON.stringify(PASEO_ACT?{id:PASEO_ACT.id,paso:PASO}:null));}catch(e){}};
 function empezar(id){if(!pase())return;PASEO_ACT=PASEOS.find(x=>x.id===id);PASO=0;avisado={};guardaPaseo();seguir();gps(()=>verPaseo());}
 async function verPaseo(){
@@ -178,7 +376,8 @@ function cerca(){if(!pase())return;
  gps(p=>{
   if(!p){hablar(T('No pude ver tu ubicación. Fijate que el GPS esté prendido y que le diste permiso a la página.','I could not get your location. Check that GPS is on and the page has permission.','Não consegui ver sua localização. Verifique o GPS e a permissão.'),[['🔁 '+T('Probar de nuevo','Try again','Tentar de novo'),cerca,true],['🏠 '+T('Inicio','Home','Início'),inicio]]);return;}
   const lista=Object.keys(L).map(id=>[dist(p,L[id].ll),id]).sort((a,b)=>a[0]-b[0]).slice(0,5);
-  if(!enCiudad()){hablar(T(`Parece que no estás en ${CIUDAD} todavía. Cuando llegues, te cuento todo lo que tenés cerca. Mientras, podés armar tu paseo.`,`Looks like you are not in ${CIUDAD} yet. When you arrive I will show you what is nearby.`,`Parece que você ainda não está em ${CIUDAD}.`),[['🗺️ '+T('Armar un paseo','Plan a tour','Montar um passeio'),armar,true],['🏠 '+T('Inicio','Home','Início'),inicio]]);main.innerHTML='';return;}
+  if(!enCiudad()){const otra=ciudadDe(p);if(otra){ponerCiudad(otra);PASEO_ACT=null;guardaPaseo();hablar(T(`¡Estás en ${CIUDAD}! Cambié la guía a esta ciudad.`,`You are in ${CIUDAD}! I switched the guide to this city.`,`Você está em ${CIUDAD}! Mudei o guia para esta cidade.`),[]);return setTimeout(cerca,1500);}
+   hablar(T(`Parece que no estás en ${CIUDAD} todavía. Cuando llegues, te cuento todo lo que tenés cerca. Mientras, podés armar tu paseo.`,`Looks like you are not in ${CIUDAD} yet. When you arrive I will show you what is nearby.`,`Parece que você ainda não está em ${CIUDAD}.`),[['🗺️ '+T('Armar un paseo','Plan a tour','Montar um passeio'),armar,true],['🏠 '+T('Inicio','Home','Início'),inicio]]);main.innerHTML='';return;}
   const [d0,id0]=lista[0];
   hablar(T(`Estás cerca de ${L[id0].n}, a ${fmtD(d0)}. Mirá lo que tenés alrededor 👇`,`You are near ${L[id0].n}, ${fmtD(d0)} away. Here is what is around 👇`,`Você está perto de ${L[id0].n}, a ${fmtD(d0)}. Veja o que tem por perto 👇`),[['🍽️ '+T('¿Dónde como?','Where can I eat?','Onde eu como?'),comer],['🏠 '+T('Inicio','Home','Início'),inicio]]);
   main.innerHTML=lista.map(([d,id])=>`<div class="card"><h3>${esc(L[id].n)}</h3><p class="muted">📍 ${fmtD(d)}</p><div class="row"><button class="btn" data-c="${id}">📖 ${T('Contame','Tell me','Me conte')}</button><a class="btn pri" href="${mapa(id)}" target="_blank" rel="noopener">🧭 ${T('Cómo llego','Directions','Como chegar')}</a></div></div>`).join('');
@@ -189,8 +388,8 @@ function cerca(){if(!pase())return;
 function comer(){if(!pase())return;
  const q=c=>'https://www.google.com/maps/search/'+encodeURIComponent(c)+(POS?'/@'+POS[0]+','+POS[1]+',16z':'');
  hablar(T('¿Qué tenés ganas de comer? Te abro Google Maps con los lugares abiertos más cerca.','What do you feel like eating? I will open Google Maps with the closest open places.','O que você quer comer? Vou abrir o Google Maps com os lugares mais perto.'),[['🏠 '+T('Inicio','Home','Início'),inicio]]);
- const C=[['☕','café y medialunas','Café'],['🐟','pescados y mariscos','Peixe'],['🍕','pizzería','Pizza'],['🥩','parrilla','Churrascaria'],['🍦','heladería','Sorvete'],['🌱','comida vegetariana sin TACC','Vegetariano']];
- main.innerHTML=`<div class="card"><h3>🍽️ ${T('Dónde comer cerca','Where to eat nearby','Onde comer perto')}</h3><div class="row">${C.map(([e,es])=>`<a class="btn" target="_blank" rel="noopener" href="${q(es+' cerca')}">${e} ${esc(es)}</a>`).join('')}</div><p class="muted">💡 ${T('Probá algo típico: rabas en el Puerto, alfajores marplatenses y churros en la costa.','Try something local: fried squid (rabas) at the harbor, local alfajores and churros.','Prove algo típico: lulas fritas (rabas) no porto, alfajores e churros.')}</p>${P.dieta?`<p class="muted">⚠️ ${T('Recordá avisar al mozo','Remember to tell the waiter','Lembre de avisar o garçom')}: ${esc(P.dieta)}</p>`:''}</div>`;
+ const CC=CIUDADES[CID],C=CC.food||[['☕','café y medialunas','Café'],['🐟','pescados y mariscos','Peixe'],['🍕','pizzería','Pizza'],['🥩','parrilla','Churrascaria'],['🍦','heladería','Sorvete'],['🌱','comida vegetariana sin TACC','Vegetariano']];
+ main.innerHTML=`<div class="card"><h3>🍽️ ${T('Dónde comer cerca','Where to eat nearby','Onde comer perto')}</h3><div class="row">${C.map(([e,es])=>`<a class="btn" target="_blank" rel="noopener" href="${q(es+(POS&&enCiudad()?' cerca':' en '+CIUDAD))}">${e} ${esc(es)}</a>`).join('')}</div><p class="muted">💡 ${CC.tip?T(...CC.tip):T('Probá algo típico: rabas en el Puerto, alfajores marplatenses y churros en la costa.','Try something local: fried squid (rabas) at the harbor, local alfajores and churros.','Prove algo típico: lulas fritas (rabas) no porto, alfajores e churros.')}</p>${P.dieta?`<p class="muted">⚠️ ${T('Recordá avisar al mozo','Remember to tell the waiter','Lembre de avisar o garçom')}: ${esc(P.dieta)}</p>`:''}</div>`;
 }
 // --- aeropuertos de Argentina: Flashy te acompaña desde que bajás del avión hasta el micro o el taxi ---
 const AEROS=[
@@ -267,6 +466,9 @@ function aVer(primera){const g=AGUIA,p=g.pasos[APASO];
   ['🏠 '+T('Inicio','Home','Início'),()=>{AGUIA=null;inicio();}]]);
 }
 // --- cuida ---
+function elegirCiudad(){main.innerHTML='';
+ hablar(T('¿En qué ciudad estás? Si me dejás ver tu ubicación, la elijo yo.','Which city are you in? If you let me see your location, I will pick it.','Em que cidade você está? Se deixar ver sua localização, eu escolho.'),[['📍 '+T('Detectar dónde estoy','Detect where I am','Detectar onde estou'),()=>gps(p=>{const c=p&&ciudadDe(p);if(c){ponerCiudad(c);PASEO_ACT=null;guardaPaseo();inicio();}else hablar(T('No estás en ninguna de las ciudades que tengo todavía. Elegí una de la lista 👇','You are not in any of my cities yet. Pick one from the list 👇','Você não está em nenhuma das minhas cidades. Escolha uma 👇'),[['🏠 '+T('Inicio','Home','Início'),inicio]]);}),true]].concat(Object.keys(CIUDADES).map(k=>[CIUDADES[k].e+' '+CIUDADES[k].n+(k===CID?' ✓':''),()=>{if(k!==CID){ponerCiudad(k);PASEO_ACT=null;guardaPaseo();}inicio();}])));
+ main.innerHTML=`<p class="muted">🔜 ${T('Pronto sumamos más ciudades de Argentina y del mundo.','More cities in Argentina and the world coming soon.','Em breve mais cidades da Argentina e do mundo.')}</p>`;}
 function cuida(){if(!pase())return;
  hablar(T('Te dejo lo importante para que la pases bien y seguro 🛡️','Here is what matters to stay safe 🛡️','Aqui está o importante para você ficar seguro 🛡️'),[['🏠 '+T('Inicio','Home','Início'),inicio]]);
  const it=[
@@ -277,6 +479,7 @@ function cuida(){if(!pase())return;
   ['🆘',T('Emergencias','Emergencies','Emergências'),T('Policía 911 · Ambulancia 107 · Bomberos 100.','Police 911 · Ambulance 107 · Fire 100.','Polícia 911 · Ambulância 107 · Bombeiros 100.')],
   ['🌬️',T('Clima','Weather','Clima'),T('En la costa refresca rápido a la tarde y hay viento. Llevá un abrigo liviano aunque haga calor.','It cools down fast in the evening and it gets windy. Bring a light jacket.','Esfria rápido à tarde e venta. Leve um casaco leve.')],
  ];
+ const CC=CIUDADES[CID];if(CC.clima){const sol=it.find(x=>x[0]==='☀️'),fl=it.findIndex(x=>x[0]==='🚩');if(fl>=0)it.splice(fl,1);const ag=it.find(x=>x[0]==='🚰');if(ag)ag[2]=T(...CC.agua);const cl=it.find(x=>x[0]==='🌬️');if(cl)cl[2]=T(...CC.clima);const ch=it.find(x=>x[0]==='👧');if(ch)ch[1]=T('Chicos','Kids','Crianças'),ch[2]=T('Acordá un punto de encuentro por si se separan. Con ShopVida le ponés un QR de emergencia a cada chico.','Agree on a meeting point in case you get separated. With ShopVida each kid can wear an emergency QR.','Combine um ponto de encontro. Com ShopVida cada criança leva um QR de emergência.');it.splice(1,0,['👀',T('Ojo','Heads up','Atenção'),T(...CC.ojo)]);if(sol)sol[2]=T('Usá protector, gorra y tomá mucha agua, sobre todo los chicos y las personas mayores.','Use sunscreen, a hat and drink plenty of water.','Use protetor, boné e beba muita água.');}
  main.innerHTML=it.map(([e,t,d,u])=>`<div class="card"><h3>${e} ${esc(t)}</h3><p>${esc(d)}</p>${u?`<a class="btn" href="${u}" target="_blank" rel="noopener">${T('Ver ShopVida','See ShopVida','Ver ShopVida')}</a>`:''}${e==='🆘'?`<div class="row"><a class="btn pri" href="tel:911">📞 911</a><a class="btn pri" href="tel:107">🚑 107</a></div>`:''}</div>`).join('')+`<p class="muted">${T('Son consejos generales. Ante cualquier problema de salud, consultá a un médico.','General advice only. For any health issue, see a doctor.','Conselhos gerais. Em caso de problema de saúde, procure um médico.')}</p>`;
 }
 // --- perfil ---
