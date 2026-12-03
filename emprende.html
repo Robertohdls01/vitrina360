@@ -66,7 +66,9 @@ textarea.borr{width:100%;min-height:110px;border:1.5px solid #ddd5ec;border-radi
 .piz li{margin:3px 0}.piz li a{color:#3f8a72}.piz .vac{color:#a7a2b5;font-style:italic}
 .mesa{position:relative;margin:14px 4px 0;padding-top:4px}
 .sillas{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 4px;position:relative;z-index:1}
-.silla{width:62px;text-align:center;transition:transform .25s}.silla .cara{width:46px;height:46px;margin:0 auto;border-radius:50% 50% 44% 44%;display:grid;place-items:center;font-size:23px;background:#fff;border:3px solid var(--c);box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.silla{width:64px;text-align:center;transition:transform .25s;position:relative}.silla .cara{width:52px;height:52px;margin:0 auto;border-radius:50%;background:#fff url(/flashy/flashy-cara.jpg) center 30%/cover;border:3px solid var(--c);box-shadow:0 3px 0 rgba(0,0,0,.06);position:relative}
+.silla .ins{position:absolute;right:-4px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--c);display:grid;place-items:center;font-size:12px}
+.silla .sil{width:56px;height:12px;margin:-4px auto 0;border-radius:6px 6px 3px 3px;background:var(--c);opacity:.55}
 .silla small{display:block;font:800 10.5px system-ui;color:#6b6386;margin-top:2px;line-height:1.1}
 .silla.on{transform:translateY(-6px)}.silla.on .cara{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent)}
 .tabla{height:22px;margin:-8px 6px 0;background:#c7ae8c;border-radius:12px 12px 6px 6px;box-shadow:0 6px 0 #b39773}
@@ -451,7 +453,7 @@ function salaKey(){ return 'emp-sala-' + (ID || 'x'); }
 function pintaSala(){
   try{ PIZ = JSON.parse(localStorage.getItem(salaKey()) || '[]'); }catch(e){ PIZ = []; }
   const ags = ['jefa', 'menu', 'tienda', 'radar', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia'];
-  $('sillas').innerHTML = ags.map(k => { const a = AG[k]; return `<div class="silla" data-ag="${k}" style="--c:${a.c}"><div class="cara">${a.e}</div><small>${esc(a.n.replace('Flashy ', '') || 'Jefa')}</small></div>`; }).join('');
+  $('sillas').innerHTML = ags.map(k => { const a = AG[k]; return `<div class="silla" data-ag="${k}" style="--c:${a.c}"><div class="cara"><span class="ins">${a.e}</span></div><div class="sil"></div><small>${esc(a.n.replace('Flashy ', '') || 'Jefa')}</small></div>`; }).join('');
   pintaPiz();
 }
 function pintaPiz(){
