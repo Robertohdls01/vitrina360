@@ -17,7 +17,7 @@ input{flex:1;border:1px solid var(--line);border-radius:14px;padding:13px;font:1
 .como{display:grid;gap:10px}.como div{display:flex;gap:12px;align-items:flex-start}.como i{font-style:normal;font-size:26px}
 .links{display:grid;grid-template-columns:1fr 1fr;gap:10px}.links a{height:52px}
 footer{text-align:center;color:var(--mu);font-size:13px;margin-top:22px}footer a{color:inherit}
-</style><script src="/flashy/flashy.js"></script></head><body><div class="w">
+</style><script src="/flashy/flashy.js?v=2"></script></head><body><div class="w">
 <div class="top"><div class="av" id="av"></div><h1>🪙 Flashy <span>Coins</span></h1><p class="sub">Los puntos de Pro Video: comprás, sumás y ahorrás en tu próxima compra.</p></div>
 <div class="card"><label for="w">Tu número de WhatsApp</label><form class="row" id="f"><input id="w" type="tel" inputmode="tel" placeholder="Ej: 223 581-4437" autocomplete="tel"><button class="btn">Ver</button></form><div id="err" style="color:#b0563f;margin-top:6px"></div></div>
 <div class="card saldo" id="s"><div>Tenés</div><div class="n" id="n">0</div><div>Flashy Coins</div><div class="p" id="p"></div><ul class="mov" id="mov"></ul></div>
@@ -30,7 +30,7 @@ footer{text-align:center;color:var(--mu);font-size:13px;margin-top:22px}footer a
 <footer>Las coins se guardan con tu número de WhatsApp y no se pueden cambiar por dinero.<br><a href="/provideo">Pro Video JSRHG</a></footer>
 </div><script>
 const $ = id => document.getElementById(id), pesos = n => '$' + Math.round(n).toLocaleString('es-AR');
-if (window.FLASHY_HTML) $('av').innerHTML = FLASHY_HTML({ redonda: true });
+if (window.FLASHY_HTML) $('av').innerHTML = FLASHY_HTML();
 async function ver(){ const w = $('w').value.replace(/\D/g, ''); $('err').textContent = ''; if (w.length < 8) { $('err').textContent = 'Escribí tu WhatsApp con código de área.'; return; }
   try { localStorage.setItem('pv-coins-wa', w); } catch (e) {}
   try { const j = await (await fetch('/api/compras?coins=' + w)).json(); $('s').style.display = 'block'; $('n').textContent = j.saldo; $('p').textContent = j.saldo ? '= ' + pesos(j.saldo * j.val) + ' para tu próxima compra' : 'Todavía no tenés coins: ¡con tu primera compra empezás a sumar!';
