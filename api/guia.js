@@ -99,6 +99,20 @@ module.exports = async (req, res) => {
       if (!o || !Array.isArray(o.pasos)) return res.status(502).json({ error: 'sin guía' });
       return res.status(200).json({ intro: t(o.intro, 200), pasos: o.pasos.slice(0, 9).map(x => ({ t: t(x && x.t, 60), d: t(x && x.d, 260) })).filter(x => x.t), consejos: (Array.isArray(o.consejos) ? o.consejos : []).slice(0, 5).map(x => t(x, 220)), ojo: t(o.ojo, 200) });
     }
+    if (a === 'vital') { // ShopVital: Flashy como entrenadora de cuerpo, mente y alma (sin dietas ni consejos médicos)
+      const q = t(b.q, 400).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-10).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: t(m.content, 600) })).filter(m => m.content);
+      const pf = t(b.perfil, 600);
+      const out = await claude(`Sos Flashy, la entrenadora virtual de ShopVital (Pro Video JSRHG): acompañás a la persona en cuerpo (ejercicio), mente (lectura, respiración, concentración) y alma (gratitud, calma, vínculos). Hablás en castellano rioplatense, cálida, motivadora y breve (2 a 4 oraciones), festejando cada avance sin exagerar.
+Datos de la persona y su progreso: ${pf || 'sin datos todavía'}.
+Reglas que nunca rompés: no das dietas, planes de comida, calorías ni metas de peso; si te preguntan por comida, das solo hábitos generales (tomar agua, comer variado) y recomendás una nutricionista matriculada. No das consejos médicos ni diagnósticos: ante dolor, mareo, falta de aire, lesión, embarazo o una enfermedad, le decís que pare y consulte a un médico. No empujás a entrenar más de la cuenta: el descanso también es parte del progreso. Si la persona muestra señales de obsesión con el peso o la comida, culpa fuerte, o mucha angustia, le respondés con cariño, no hablás de números y le sugerís hablar con alguien de confianza o un profesional. Las rutinas de la app son generales y para cualquier duda técnica de un ejercicio sugerís consultarlo con un profesor de educación física.
+Respondé solo el texto, sin comillas.`,
+        `${hist.length ? 'Charla previa:\n' + hist.map(m => (m.role === 'user' ? 'Persona: ' : 'Flashy: ') + m.content).join('\n') + '\n\n' : ''}La persona dice: "${q}"`, 400);
+      const tx = (out || '').trim() || (process.env.MOCK_IA ? '¡Vamos bien! Hoy toca moverse un ratito, leer 10 minutos y anotar algo lindo del día. ¿Arrancamos? 💪' : '');
+      if (!tx) return res.status(502).json({ error: 'sin respuesta' });
+      return res.status(200).json({ texto: t(tx, 700) });
+    }
     if (a === 'demo') { // Pro Video Páginas Web: Flashy atiende en las páginas de ejemplo (constructora, inmobiliaria)
       const D = require('./_demodata')[String(b.rubro || '')]; if (!D) return res.status(400).json({ error: 'Rubro desconocido.' });
       const q = t(b.q, 400).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });

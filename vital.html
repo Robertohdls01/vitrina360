@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ShopVital con Flashy · Cuerpo, mente y alma</title>
+<meta name="description" content="Tu entrenadora Flashy: rutinas guiadas, yoga, lectura, respiración y gratitud. Registrá tu evolución día a día.">
+<meta name="theme-color" content="#2f6f6a">
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--line:#e8e1d6;--tx:#2f3532;--mu:#7b827e;--cu:#2f6f6a;--me:#5b6fb0;--al:#c0698f;--ok:#3f8f5a}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
+.w{max-width:640px;margin:0 auto;padding:16px}h1,h2,h3{line-height:1.15}h2{font-size:22px;margin:18px 0 10px}
+.btn{border:0;border-radius:16px;background:var(--cu);color:#fff;font:800 16px system-ui;padding:14px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.sec{background:#fff;color:var(--cu);border:1px solid var(--line)}.btn.full{width:100%}.btn[disabled]{opacity:.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:8px}.av{width:58px;height:58px;border-radius:50%;overflow:hidden;background:#fff;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.top b{font-size:20px;display:block}.top small{color:var(--mu)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}
+.nav button{border:0;background:none;font:700 12px system-ui;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 8px}.nav button span{font-size:22px}.nav button.on{color:var(--cu)}
+.pg{display:none}.pg.on{display:block}
+.opts{display:grid;gap:8px}.opt{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:#fff;cursor:pointer;text-align:left;font:600 16px system-ui;color:var(--tx)}.opt.on{border-color:var(--cu);background:#eef6f4}.opt small{display:block;color:var(--mu);font-weight:500}
+.dia{display:grid;gap:10px}.tarea{display:flex;gap:12px;align-items:center;border-radius:18px;padding:14px;color:#fff;cursor:pointer;border:0;text-align:left;font:16px system-ui;width:100%}
+.tarea i{font-style:normal;font-size:30px}.tarea b{display:block;font-size:17px}.tarea.cu{background:var(--cu)}.tarea.me{background:var(--me)}.tarea.al{background:var(--al)}.tarea.hecho{opacity:.6}.tarea .ck{margin-left:auto;font-size:24px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nums div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}.nums b{display:block;font-size:26px;color:var(--cu)}.nums small{color:var(--mu)}
+.rut{display:flex;gap:12px;align-items:center;cursor:pointer}.rut i{font-style:normal;font-size:30px}.rut small{color:var(--mu);display:block}
+.lista{margin:8px 0 0;padding:0;list-style:none}.lista li{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+.player{position:fixed;inset:0;background:#f6f3ee;z-index:50;display:none;flex-direction:column}.player.on{display:flex}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff}.ph button{margin-left:auto}
+.pb{flex:1;overflow:auto;padding:20px 18px;text-align:center}.ex{font-size:64px}.pb h3{font-size:26px;margin:6px 0}.pb p{color:var(--mu);max-width:460px;margin:6px auto}
+.big{font:800 72px/1 system-ui;color:var(--cu);margin:14px 0}.bar{height:8px;background:#e6e1d8;border-radius:9px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--cu);width:0;transition:width .3s}
+.rep{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0}.rep button{width:54px;height:54px;border-radius:50%;border:0;background:#e6efed;font:800 26px system-ui;color:var(--cu);cursor:pointer}.rep b{font-size:42px;min-width:70px}
+.pf{padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);display:flex;gap:8px}.pf .btn{flex:1}
+.resp{width:180px;height:180px;border-radius:50%;margin:20px auto;background:radial-gradient(circle,#c9d3f3,#5b6fb0);transform:scale(.6);transition:transform 4s ease-in-out}
+textarea,input[type=text],input[type=number]{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;font:16px system-ui;background:#fff}
+.medal{display:inline-flex;flex-direction:column;align-items:center;width:31%;margin:1%;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 4px;font-size:12px;text-align:center;color:var(--mu);vertical-align:top}.medal i{font-style:normal;font-size:30px;filter:grayscale(1);opacity:.35}.medal.ok i{filter:none;opacity:1}.medal.ok{color:var(--tx);border-color:#e7c98a}
+.chart{display:flex;align-items:flex-end;gap:4px;height:110px;margin-top:10px}.chart div{flex:1;background:#cfe3df;border-radius:6px 6px 0 0;position:relative;min-height:4px}.chart div b{position:absolute;top:-18px;left:0;right:0;font-size:11px;text-align:center;color:var(--cu)}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;padding:4px}.m{max-width:85%;padding:9px 12px;border-radius:16px;white-space:pre-wrap}.m.b{background:#fff;border:1px solid var(--line)}.m.u{background:var(--cu);color:#fff;align-self:flex-end}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0}.chips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;font:600 13px system-ui;cursor:pointer;color:var(--tx)}
+.aviso{background:#fff8ea;border:1px solid #f0dfb5;border-radius:14px;padding:10px 12px;font-size:14px;color:#6e5a2f}
+.src{font-size:12.5px;color:var(--mu);text-align:center;margin-top:14px}
+</style><script src="/flashy/flashy.js"></script></head><body>
+
+<!-- BIENVENIDA / PERFIL -->
+<div class="w pg" id="sIni">
+  <div class="top"><span class="av" data-av></span><div><b>¡Hola! Soy Flashy 💚</b><small>Tu entrenadora de cuerpo, mente y alma</small></div></div>
+  <div class="card" id="paso"></div>
+  <p class="src">ShopVital · Pro Video JSRHG</p>
+</div>
+
+<!-- HOY -->
+<div class="w pg" id="sHoy">
+  <div class="top"><span class="av" data-av></span><div><b id="saludo">¡Hola!</b><small id="sub">Tu plan de hoy</small></div></div>
+  <div class="nums"><div><b id="nRacha">0</b><small>🔥 días seguidos</small></div><div><b id="nTot">0</b><small>💪 entrenamientos</small></div><div><b id="nMin">0</b><small>⏱️ minutos</small></div></div>
+  <h2>Tu plan de hoy</h2><div class="dia" id="dia"></div>
+  <div class="card" style="margin-top:12px" id="msgF"></div>
+  <div class="aviso" id="avSalud" style="display:none">🩺 Como nos contaste que tenés una condición de salud, te armamos rutinas suaves. Antes de subir la intensidad, consultá con tu médico.</div>
+</div>
+
+<!-- CUERPO -->
+<div class="w pg" id="sCue">
+  <h2>💪 Cuerpo</h2><p style="color:var(--mu);margin-top:-4px">Elegí una rutina. Flashy te guía con la voz, paso a paso.</p>
+  <div id="ruts"></div>
+  <h2>🧘 Yoga</h2><div id="yogas"></div>
+  <p class="src">Rutinas generales basadas en las recomendaciones de actividad física de la OMS (150 minutos de movimiento por semana y fuerza 2 días o más). Rutinas en revisión por profesores de educación física. Si sentís dolor, mareo o falta de aire, pará y consultá a un médico.</p>
+</div>
+
+<!-- MENTE Y ALMA -->
+<div class="w pg" id="sMen">
+  <h2>🧠 Mente</h2>
+  <div class="card rut" onclick="abrirResp()"><i>🌬️</i><div><b>Respiración en cuadrado · 3 min</b><small>Inhalá 4, sostené 4, exhalá 4, sostené 4. Calma la cabeza.</small></div></div>
+  <div class="card"><b>📖 Lectura de hoy · 10 minutos</b><p style="margin:6px 0;color:var(--mu)" id="lecTx"></p><input type="text" id="lecLib" placeholder="¿Qué leíste? (título del libro)"><button class="btn full" style="margin-top:8px" onclick="guardarLectura()">Anotar mi lectura</button></div>
+  <div class="card"><b>🎯 Una meta para mañana</b><textarea id="metaTx" rows="2" placeholder="Ej: salir a caminar 20 minutos"></textarea><button class="btn full sec" style="margin-top:8px" onclick="guardarMeta()">Guardar</button></div>
+  <h2>✨ Alma</h2>
+  <div class="card"><b>🙏 3 cosas por las que hoy estás agradecido</b><textarea id="gra" rows="3" placeholder="1. …&#10;2. …&#10;3. …"></textarea><button class="btn full" style="margin-top:8px;background:var(--al)" onclick="guardarGratitud()">Guardar en mi diario</button></div>
+  <div class="card"><b>💌 Gesto del día</b><p style="margin:6px 0;color:var(--mu)" id="gesTx"></p><button class="btn full sec" onclick="hecho('alma')">✅ Lo hice</button></div>
+</div>
+
+<!-- EVOLUCIÓN -->
+<div class="w pg" id="sEvo">
+  <h2>📈 Tu evolución</h2>
+  <div class="nums"><div><b id="eRacha">0</b><small>🔥 racha</small></div><div><b id="eSem">0</b><small>min esta semana</small></div><div><b id="eLec">0</b><small>📖 lecturas</small></div></div>
+  <div class="card"><b>Minutos por día (últimos 14 días)</b><div class="chart" id="chart"></div><small style="color:var(--mu)">Meta OMS: 150 minutos por semana. Vas <b id="pctOMS">0%</b> esta semana.</small></div>
+  <div class="card"><b>Tus mejores marcas</b><ul class="lista" id="marcas"></ul></div>
+  <div class="card"><b>🏅 Logros</b><div id="medallas" style="margin-top:6px"></div></div>
+  <div class="card"><b>📔 Tu diario</b><ul class="lista" id="diario"></ul></div>
+  <button class="btn sec full" onclick="if(confirm('¿Borrar todo tu progreso de este celular?')){localStorage.removeItem(K);location.reload()}">Empezar de cero</button>
+  <p class="src">Tu progreso se guarda solo en este celular.</p>
+</div>
+
+<!-- FLASHY -->
+<div class="w pg" id="sFla">
+  <div class="top"><span class="av" data-av></span><div><b>Flashy</b><small>Preguntame lo que quieras sobre tu entrenamiento</small></div></div>
+  <div class="card"><div class="chat" id="chat"></div><div class="chips" id="chips"></div><form id="cf" style="display:flex;gap:6px"><input type="text" id="ci" placeholder="Escribile a Flashy…" style="flex:1"><button class="btn" style="padding:0 16px">➤</button></form></div>
+  <p class="src">Flashy no da dietas ni consejos médicos. Ante cualquier dolor o duda de salud, consultá a un profesional.</p>
+</div>
+
+<nav class="nav" id="nav"><button data-s="sHoy" class="on"><span>🏠</span>Hoy</button><button data-s="sCue"><span>💪</span>Cuerpo</button><button data-s="sMen"><span>🧠</span>Mente y alma</button><button data-s="sEvo"><span>📈</span>Evolución</button><button data-s="sFla"><span>💬</span>Flashy</button></nav>
+
+<div class="player" id="pl"><div class="ph"><b id="plT"></b><button class="btn sec" style="padding:8px 12px" onclick="cerrarPl()">✕</button></div><div class="pb" id="plB"></div><div class="pf" id="plF"></div></div>
+
+<script>
+const K = 'pv-vital';
+const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let D; try { D = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { D = {}; }
+D.log = D.log || []; D.prog = D.prog || {}; D.diario = D.diario || []; D.hoy = D.hoy || {};
+const guardar = () => { try { localStorage.setItem(K, JSON.stringify(D)); } catch (e) {} };
+const hoyStr = (d = new Date()) => d.toISOString().slice(0, 10);
+document.querySelectorAll('[data-av]').forEach(e => { if (window.FLASHY_HTML) e.innerHTML = FLASHY_HTML({ redonda: true }); });
+
+// ===== Ejercicios (tipo: r = repeticiones, t = segundos) =====
+const EX = {
+  marcha: { n: 'Marcha en el lugar', i: '🚶', t: 't', v: 60, d: 'Levantá las rodillas a un ritmo cómodo y mové los brazos.' },
+  jacks: { n: 'Saltos de tijera suaves', i: '🤸', t: 't', v: 30, d: 'Abrí y cerrá piernas y brazos. Versión suave: sin saltar, un pie por vez.' },
+  sentadilla: { n: 'Sentadillas', i: '🦵', t: 'r', v: 10, d: 'Pies al ancho de hombros, bajá como si te sentaras en una silla y subí. Espalda derecha.' },
+  silla: { n: 'Sentadilla a la silla', i: '🪑', t: 'r', v: 8, d: 'Sentate y parate de una silla firme sin usar las manos, despacio.' },
+  flexRod: { n: 'Flexiones con rodillas apoyadas', i: '💪', t: 'r', v: 6, d: 'Manos al ancho de hombros, rodillas en el piso, bajá el pecho y subí.' },
+  flexPared: { n: 'Flexiones en la pared', i: '🧱', t: 'r', v: 10, d: 'Manos en la pared a la altura del pecho, acercá el pecho y alejate.' },
+  puente: { n: 'Puente de glúteos', i: '🌉', t: 'r', v: 12, d: 'Acostado boca arriba, rodillas flexionadas, subí la cadera y bajá despacio.' },
+  plancha: { n: 'Plancha', i: '🧘', t: 't', v: 20, d: 'Antebrazos y puntas de pie (o rodillas) en el piso, cuerpo en línea recta. Respirá.' },
+  zancada: { n: 'Zancadas alternadas', i: '🏃', t: 'r', v: 8, d: 'Un paso largo adelante, bajá la rodilla de atrás sin tocar el piso y volvé. Alterná piernas.' },
+  escalador: { n: 'Escaladores lentos', i: '⛰️', t: 't', v: 20, d: 'En posición de plancha con brazos estirados, llevá una rodilla al pecho y alterná, despacio.' },
+  talones: { n: 'Elevación de talones', i: '🦶', t: 'r', v: 12, d: 'De pie, apoyado en una pared, subí en puntas de pie y bajá despacio.' },
+  estira: { n: 'Estiramiento final', i: '🙆', t: 't', v: 60, d: 'Estirá piernas, brazos y espalda, sin rebotes y respirando profundo.' },
+  y_montana: { n: 'Postura de la montaña', i: '🏔️', t: 't', v: 30, d: 'De pie, pies juntos, brazos al costado. Crecé hacia arriba y respirá lento.' },
+  y_gato: { n: 'Gato y vaca', i: '🐈', t: 't', v: 45, d: 'En cuatro patas: al inhalar hundí la espalda y mirá arriba, al exhalar redondeala.' },
+  y_nino: { n: 'Postura del niño', i: '🧎', t: 't', v: 40, d: 'De rodillas, sentate sobre los talones y estirá los brazos adelante, frente al piso.' },
+  y_perro: { n: 'Perro boca abajo (suave)', i: '🐕', t: 't', v: 30, d: 'Manos y pies en el piso, cadera arriba formando una V. Podés flexionar las rodillas.' },
+  y_cobra: { n: 'Cobra suave', i: '🐍', t: 't', v: 25, d: 'Boca abajo, manos bajo los hombros, levantá apenas el pecho sin forzar la espalda.' },
+  y_guerrero: { n: 'Guerrero II', i: '⚔️', t: 't', v: 30, d: 'Piernas abiertas, rodilla de adelante flexionada, brazos estirados a los lados. Hacé los dos lados.' },
+  y_arbol: { n: 'Postura del árbol', i: '🌳', t: 't', v: 30, d: 'Apoyá un pie en la pantorrilla o el muslo de la otra pierna (nunca en la rodilla). Podés tocar una pared.' },
+  y_relaj: { n: 'Relajación final', i: '😌', t: 't', v: 90, d: 'Acostado boca arriba, ojos cerrados, soltá todo el cuerpo y respirá.' }
+};
+const RUT = {
+  suave: { n: 'Movimiento suave', i: '🌱', d: 'Para empezar de a poco o si tenés alguna condición de salud.', ej: ['marcha', 'silla', 'flexPared', 'talones', 'estira'], vueltas: 1 },
+  fuerza: { n: 'Fuerza en casa · principiante', i: '💪', d: 'Para ganar músculo con tu propio peso.', ej: ['marcha', 'sentadilla', 'flexRod', 'puente', 'plancha', 'zancada', 'estira'], vueltas: 2 },
+  cardio: { n: 'Moverse y quemar · principiante', i: '🔥', d: 'Para moverte más y sentirte liviano.', ej: ['marcha', 'jacks', 'sentadilla', 'escalador', 'marcha', 'puente', 'estira'], vueltas: 2 },
+  express: { n: 'Express de 10 minutos', i: '⚡', d: 'Para los días con poco tiempo.', ej: ['marcha', 'sentadilla', 'flexPared', 'plancha', 'estira'], vueltas: 1 }
+};
+const YOGA = {
+  y1: { n: 'Yoga para empezar el día', i: '🌅', d: '12 minutos · suave, para despertar el cuerpo.', ej: ['y_montana', 'y_gato', 'y_perro', 'y_guerrero', 'y_arbol', 'y_nino', 'y_relaj'], vueltas: 1 },
+  y2: { n: 'Yoga para relajarte', i: '🌙', d: '10 minutos · ideal antes de dormir.', ej: ['y_gato', 'y_nino', 'y_cobra', 'y_nino', 'y_relaj'], vueltas: 1 }
+};
+const META = {
+  musculo: { n: 'Ganar músculo', i: '💪', r: 'fuerza' }, peso: { n: 'Bajar de peso', i: '🔥', r: 'cardio' },
+  moverme: { n: 'Moverme más y tener energía', i: '⚡', r: 'cardio' }, calma: { n: 'Sentirme mejor y con más calma', i: '🧘', r: 'y1' }
+};
+const LEC = ['Leé 10 minutos de un libro que te guste. Una novela, una biografía o algo de lo que quieras aprender.', 'Hoy probá leer algo que te haga crecer: un libro sobre hábitos, historia o algo de tu trabajo.', 'Leé 10 minutos antes de dormir, sin celular. Tu mente lo agradece.', 'Un clásico de regalo: "Meditaciones", de Marco Aurelio, tiene páginas cortas para leer de a una.'];
+const GES = ['Mandale un mensaje lindo a alguien que quieras.', 'Pasá 5 minutos al aire libre sin el celular.', 'Agradecele algo a alguien en persona.', 'Ayudá a alguien con algo chiquito hoy.', 'Escuchá una canción que te haga bien, con atención.', 'Ordená un rincón de tu casa: ordena también la cabeza.'];
+
+// ===== Inicio / perfil =====
+let P = { paso: 0 };
+function pasoIni(){ const s = P.paso, B = $('paso');
+  if (s === 0) B.innerHTML = '<b style="font-size:19px">¡Bienvenido a ShopVital! 🌿</b><p>Te voy a acompañar todos los días en tres cosas: <b>cuerpo</b> (ejercicio y yoga), <b>mente</b> (lectura y respiración) y <b>alma</b> (gratitud y calma). Vas a ver tu evolución día a día.</p><label>¿Cómo te llamás?</label><input type="text" id="iN" placeholder="Tu nombre"><button class="btn full" style="margin-top:10px" onclick="P.nombre=$(\'iN\').value.trim()||\'campeón\';P.paso=1;pasoIni()">Empezar</button>';
+  if (s === 1) { B.innerHTML = '<b style="font-size:19px">¿Cuántos años tenés?</b><div class="opts" style="margin-top:10px">' + [['menor', 'Menos de 18'], ['18', '18 a 39'], ['40', '40 a 59'], ['60', '60 o más']].map(([v, t]) => '<button class="opt" data-v="' + v + '">' + t + '</button>').join('') + '</div>';
+    B.querySelectorAll('.opt').forEach(o => o.onclick = () => { P.edad = o.dataset.v; P.paso = 2; pasoIni(); }); }
+  if (s === 2) { const ms = Object.entries(META).filter(([k]) => !(P.edad === 'menor' && k === 'peso'));
+    B.innerHTML = '<b style="font-size:19px">¿Cuál es tu meta?</b>' + (P.edad === 'menor' ? '<p style="color:var(--mu);font-size:14px">Como sos menor, tu plan es para moverte, divertirte y ganar fuerza, sin metas de peso.</p>' : '') + '<div class="opts" style="margin-top:10px">' + ms.map(([k, m]) => '<button class="opt" data-v="' + k + '">' + m.i + ' ' + m.n + '</button>').join('') + '</div>';
+    B.querySelectorAll('.opt').forEach(o => o.onclick = () => { P.meta = o.dataset.v; P.paso = 3; pasoIni(); }); }
+  if (s === 3) { B.innerHTML = '<b style="font-size:19px">Antes de empezar, cuidémonos 🩺</b><p style="color:var(--mu)">¿Te pasa alguna de estas cosas? Marcá las que correspondan.</p><div class="opts">' + [['cor', 'Problemas del corazón o presión alta'], ['les', 'Una lesión o dolor de espalda o articulaciones'], ['emb', 'Estoy embarazada'], ['otra', 'Otra enfermedad o tomo medicación'], ['no', 'Ninguna, estoy bien']].map(([v, t]) => '<button class="opt" data-v="' + v + '">' + t + '</button>').join('') + '</div><button class="btn full" style="margin-top:10px" id="sOk">Continuar</button>';
+    const sel = new Set(); B.querySelectorAll('.opt').forEach(o => o.onclick = () => { const v = o.dataset.v; if (v === 'no') { sel.clear(); B.querySelectorAll('.opt').forEach(x => x.classList.remove('on')); } else B.querySelector('[data-v=no]').classList.remove('on'); sel.has(v) ? sel.delete(v) : sel.add(v); o.classList.toggle('on', sel.has(v)); });
+    $('sOk').onclick = () => { P.salud = [...sel].filter(v => v !== 'no'); P.paso = P.salud.length ? 4 : 5; pasoIni(); }; }
+  if (s === 4) B.innerHTML = '<b style="font-size:19px">Gracias por contarme 💚</b><p>Te recomiendo <b>consultar con tu médico</b> antes de empezar a entrenar. Mientras tanto, te armo un plan <b>suave</b>: movimiento tranquilo, yoga de relajación, respiración y lectura. Si algo te molesta, parás y listo.</p><button class="btn full" onclick="P.paso=5;pasoIni()">Entendido</button>';
+  if (s === 5) { B.innerHTML = '<b style="font-size:19px">¿Cuántos días por semana podés entrenar?</b><div class="opts" style="margin-top:10px">' + [2, 3, 4, 5].map(n => '<button class="opt" data-v="' + n + '">' + n + ' días' + (n === 3 ? ' <small>Recomendado para empezar</small>' : '') + '</button>').join('') + '</div>';
+    B.querySelectorAll('.opt').forEach(o => o.onclick = () => { P.dias = +o.dataset.v; D.perfil = { nombre: P.nombre, edad: P.edad, meta: P.meta, salud: P.salud || [], dias: P.dias, desde: hoyStr() }; guardar(); iniciar(); }); }
+}
+
+// ===== App =====
+function rutDeHoy(){ const pf = D.perfil; if (pf.salud.length) return new Date().getDay() % 2 ? 'suave' : 'y2'; return META[pf.meta].r; }
+function hoy(){ if (D.hoy.f !== hoyStr()) D.hoy = { f: hoyStr() }; return D.hoy; }
+function hecho(k){ hoy()[k] = true; guardar(); pintar(); if (k === 'alma') alert('✨ ¡Qué lindo! Quedó anotado en tu día.'); }
+function racha(){ const dias = new Set(D.log.map(l => l.f)); let r = 0, d = new Date(); if (!dias.has(hoyStr(d))) d.setDate(d.getDate() - 1); while (dias.has(hoyStr(d))) { r++; d.setDate(d.getDate() - 1); } return r; }
+function minSemana(){ const lim = new Date(); lim.setDate(lim.getDate() - 6); const l = hoyStr(lim); return D.log.filter(x => x.f >= l).reduce((a, x) => a + x.min, 0); }
+function pintar(){ const pf = D.perfil, h = hoy(), r = rutDeHoy(), R = RUT[r] || YOGA[r], idx = Math.floor(Date.now() / 864e5);
+  const hr = new Date().getHours(); $('saludo').textContent = (hr < 12 ? '¡Buen día, ' : hr < 20 ? '¡Buenas tardes, ' : '¡Buenas noches, ') + pf.nombre + '!'; $('sub').textContent = 'Meta: ' + META[pf.meta].i + ' ' + META[pf.meta].n;
+  $('nRacha').textContent = racha(); $('nTot').textContent = D.log.length; $('nMin').textContent = D.log.reduce((a, x) => a + x.min, 0);
+  $('avSalud').style.display = pf.salud.length ? 'block' : 'none';
+  $('dia').innerHTML = '<button class="tarea cu' + (h.cuerpo ? ' hecho' : '') + '" onclick="empezar(\'' + r + '\')"><i>' + R.i + '</i><span><b>Cuerpo · ' + R.n + '</b>' + R.d + '</span><span class="ck">' + (h.cuerpo ? '✅' : '▶️') + '</span></button>'
+    + '<button class="tarea me' + (h.mente ? ' hecho' : '') + '" onclick="ir(\'sMen\')"><i>🧠</i><span><b>Mente · 10 minutos</b>Leé o hacé la respiración en cuadrado.</span><span class="ck">' + (h.mente ? '✅' : '▶️') + '</span></button>'
+    + '<button class="tarea al' + (h.alma ? ' hecho' : '') + '" onclick="ir(\'sMen\')"><i>✨</i><span><b>Alma</b>' + GES[idx % GES.length] + '</span><span class="ck">' + (h.alma ? '✅' : '▶️') + '</span></button>';
+  const n = ['cuerpo', 'mente', 'alma'].filter(k => h[k]).length;
+  $('msgF').innerHTML = '<b>💬 Flashy dice:</b> ' + (n === 3 ? '¡Completaste cuerpo, mente y alma hoy! Así se construye una mejor versión tuya. 🌟' : n ? '¡Bien ahí! Ya hiciste ' + n + ' de 3. Vamos por lo que falta 💪' : racha() ? '¡Llevás ' + racha() + ' días seguidos! No cortes la racha hoy 🔥' : 'Hoy es un gran día para empezar. Un paso chiquito cuenta 💚');
+  $('ruts').innerHTML = Object.entries(RUT).map(([k, x]) => '<div class="card rut" onclick="empezar(\'' + k + '\')"><i>' + x.i + '</i><div><b>' + x.n + '</b><small>' + x.d + ' · ' + x.ej.length * x.vueltas + ' ejercicios</small></div></div>').join('');
+  $('yogas').innerHTML = Object.entries(YOGA).map(([k, x]) => '<div class="card rut" onclick="empezar(\'' + k + '\')"><i>' + x.i + '</i><div><b>' + x.n + '</b><small>' + x.d + '</small></div></div>').join('');
+  $('lecTx').textContent = LEC[idx % LEC.length]; $('gesTx').textContent = GES[idx % GES.length];
+  evolucion(); }
+function ir(s){ document.querySelectorAll('.pg').forEach(x => x.classList.toggle('on', x.id === s)); document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.s === s)); scrollTo(0, 0); }
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) ir(b.dataset.s); };
+
+// ===== Voz =====
+let voz = true; function hablar(t){ if (!voz || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '')); u.lang = 'es-AR'; u.rate = 1.02; speechSynthesis.speak(u); } catch (e) {} }
+
+// ===== Reproductor de rutinas =====
+let PL = null, TM = 0;
+function meta(id){ return Math.max(EX[id].v, D.prog[id] ? D.prog[id].meta : 0); }
+function empezar(k){ const R = RUT[k] || YOGA[k]; const lista = []; for (let v = 0; v < R.vueltas; v++) R.ej.forEach(e => lista.push(e)); PL = { k, R, lista, i: 0, ini: Date.now(), hechos: [] }; $('plT').textContent = R.i + ' ' + R.n; $('pl').classList.add('on'); hablar('¡Vamos! Arrancamos con ' + R.n + '.'); paso(); }
+function cerrarPl(){ clearInterval(TM); $('pl').classList.remove('on'); try { speechSynthesis.cancel(); } catch (e) {} }
+function paso(){ clearInterval(TM); const id = PL.lista[PL.i], E = EX[id], m = meta(id), pct = PL.i / PL.lista.length * 100;
+  let h = '<div class="bar"><i style="width:' + pct + '%"></i></div><small style="color:var(--mu)">Ejercicio ' + (PL.i + 1) + ' de ' + PL.lista.length + '</small><div class="ex">' + E.i + '</div><h3>' + E.n + '</h3><p>' + E.d + '</p>';
+  if (E.t === 't') { h += '<div class="big" id="cnt">' + m + '</div><small style="color:var(--mu)">segundos</small>'; $('plB').innerHTML = h; $('plF').innerHTML = '<button class="btn sec" onclick="sigue(0)">Saltar</button><button class="btn" id="go">▶️ Empezar</button>';
+    hablar(E.n + '. ' + m + ' segundos.'); let s = m; $('go').onclick = () => { $('go').disabled = true; TM = setInterval(() => { s--; $('cnt').textContent = s; if (s === 10) hablar('¡Diez segundos más, vamos!'); if (s <= 0) { clearInterval(TM); hablar('¡Muy bien!'); sigue(m); } }, 1000); }; }
+  else { h += '<p><b>Meta: ' + m + ' repeticiones</b></p><div class="rep"><button onclick="rq(-1)">−</button><b id="rq">' + m + '</b><button onclick="rq(1)">+</button></div><small style="color:var(--mu)">Al terminar, anotá cuántas hiciste</small>'; $('plB').innerHTML = h; $('plF').innerHTML = '<button class="btn sec" onclick="sigue(0)">Saltar</button><button class="btn" onclick="sigue(+$(\'rq\').textContent)">✅ Listo</button>';
+    hablar(E.n + '. Hacé ' + m + ' repeticiones, a tu ritmo.'); } }
+function rq(d){ const e = $('rq'); e.textContent = Math.max(0, +e.textContent + d); }
+function sigue(v){ const id = PL.lista[PL.i]; if (v) { PL.hechos.push({ id, v }); const pr = D.prog[id] || (D.prog[id] = { mejor: 0, meta: EX[id].v, hist: [] }); pr.mejor = Math.max(pr.mejor, v); }
+  PL.i++; if (PL.i >= PL.lista.length) return fin();
+  const prox = EX[PL.lista[PL.i]]; $('plB').innerHTML = '<div class="ex">😮‍💨</div><h3>Descanso</h3><div class="big" id="cnt">20</div><p>Lo próximo: <b>' + prox.i + ' ' + prox.n + '</b></p>'; $('plF').innerHTML = '<button class="btn full" onclick="paso()">Saltar descanso</button>'; hablar('Descansá veinte segundos. Lo próximo: ' + prox.n);
+  let s = 20; TM = setInterval(() => { s--; $('cnt').textContent = s; if (s <= 0) paso(); }, 1000); }
+function fin(){ clearInterval(TM); const min = Math.max(1, Math.round((Date.now() - PL.ini) / 60000)); const mejoras = [];
+  const porEj = {}; PL.hechos.forEach(x => porEj[x.id] = Math.max(porEj[x.id] || 0, x.v));
+  Object.entries(porEj).forEach(([id, v]) => { const pr = D.prog[id]; pr.hist.push({ f: hoyStr(), v }); pr.hist = pr.hist.slice(-30); if (EX[id].t === 'r' && v >= pr.meta) { pr.meta = pr.meta + 1; mejoras.push(EX[id].n + ': la próxima vez ' + pr.meta); } if (EX[id].t === 't' && v >= pr.meta && !id.startsWith('y_') && id !== 'estira' && id !== 'marcha') { pr.meta = pr.meta + 5; mejoras.push(EX[id].n + ': la próxima vez ' + pr.meta + ' s'); } });
+  D.log.push({ f: hoyStr(), r: PL.k, min }); hoy().cuerpo = true; guardar();
+  $('plB').innerHTML = '<div class="ex">🎉</div><h3>¡Rutina completa!</h3><p>' + min + ' minutos de movimiento. Racha: <b>' + racha() + (racha() === 1 ? ' día' : ' días') + '</b> 🔥</p>' + (mejoras.length ? '<div class="card" style="text-align:left"><b>📈 Subís de nivel:</b><ul style="margin:6px 0 0;padding-left:20px">' + mejoras.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul></div>' : '') + '<p>Ahora hidratate y estirá un poquito más si querés 💧</p>';
+  $('plF').innerHTML = '<button class="btn full" onclick="cerrarPl();pintar();ir(\'sEvo\')">Ver mi evolución</button>'; hablar('¡Excelente! Rutina completa. Cada día sos un poco más fuerte.'); }
+
+// ===== Mente y alma =====
+function abrirResp(){ $('plT').textContent = '🌬️ Respiración en cuadrado'; $('pl').classList.add('on'); $('plB').innerHTML = '<div class="resp" id="rb"></div><h3 id="rt">Preparate</h3><div class="big" id="cnt" style="font-size:48px">3:00</div>'; $('plF').innerHTML = '<button class="btn full" onclick="cerrarPl()">Terminar</button>';
+  const fases = [['Inhalá', 1], ['Sostené', 1], ['Exhalá', .6], ['Sostené', .6]]; let f = 0, s = 180, c = 0; hablar('Respiración en cuadrado. Seguí el círculo.');
+  const tick = () => { if (c % 4 === 0) { const [t, sc] = fases[f % 4]; $('rt').textContent = t; $('rb').style.transform = 'scale(' + sc + ')'; hablar(t); f++; } c++; s--; $('cnt').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (s <= 0) { clearInterval(TM); $('rt').textContent = '¡Muy bien! 🌿'; hecho('mente'); D.diario.unshift({ f: hoyStr(), t: '🌬️ Respiración consciente 3 minutos' }); guardar(); hablar('Muy bien. Tu mente lo agradece.'); } };
+  clearInterval(TM); TM = setInterval(tick, 1000); tick(); }
+function guardarLectura(){ const t = $('lecLib').value.trim(); D.diario.unshift({ f: hoyStr(), t: '📖 Leí' + (t ? ': ' + t : ' 10 minutos'), lec: 1 }); $('lecLib').value = ''; hecho('mente'); alert('📖 ¡Lectura anotada! Tu mente sigue creciendo.'); }
+function guardarMeta(){ const t = $('metaTx').value.trim(); if (!t) return; D.diario.unshift({ f: hoyStr(), t: '🎯 Meta para mañana: ' + t }); $('metaTx').value = ''; guardar(); evolucion(); alert('🎯 Meta guardada. Mañana te la recuerdo.'); }
+function guardarGratitud(){ const t = $('gra').value.trim(); if (!t) return; D.diario.unshift({ f: hoyStr(), t: '🙏 ' + t, gra: 1 }); $('gra').value = ''; hecho('alma'); }
+
+// ===== Evolución =====
+const LOGROS = [['🎉', 'Primera rutina', () => D.log.length >= 1], ['🔥', '3 días seguidos', () => racha() >= 3], ['🏆', '7 días seguidos', () => racha() >= 7], ['💪', '10 rutinas', () => D.log.length >= 10], ['⏱️', '150 min en una semana (meta OMS)', () => minSemana() >= 150], ['🧘', 'Primera clase de yoga', () => D.log.some(l => l.r.startsWith('y'))], ['📖', 'Primera lectura', () => D.diario.some(x => x.lec)], ['📚', '10 lecturas', () => D.diario.filter(x => x.lec).length >= 10], ['🙏', '7 días de gratitud', () => D.diario.filter(x => x.gra).length >= 7]];
+function evolucion(){ $('eRacha').textContent = racha(); const sem = minSemana(); $('eSem').textContent = sem; $('eLec').textContent = D.diario.filter(x => x.lec).length; $('pctOMS').textContent = Math.min(100, Math.round(sem / 150 * 100)) + '%';
+  const dias = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const f = hoyStr(d); dias.push({ f, m: D.log.filter(x => x.f === f).reduce((a, x) => a + x.min, 0) }); }
+  const mx = Math.max(10, ...dias.map(d => d.m)); $('chart').innerHTML = dias.map(d => '<div style="height:' + (d.m / mx * 100) + '%;' + (d.m ? 'background:var(--cu)' : '') + '">' + (d.m ? '<b>' + d.m + '</b>' : '') + '</div>').join('');
+  const ms = Object.entries(D.prog).filter(([id, p]) => p.mejor && !id.startsWith('y_')); $('marcas').innerHTML = ms.length ? ms.map(([id, p]) => { const pri = p.hist.length ? p.hist[0].v : p.mejor; return '<li><span>' + EX[id].i + ' ' + EX[id].n + '</span><b>' + p.mejor + (EX[id].t === 't' ? ' s' : '') + (p.mejor > pri ? ' <small style="color:var(--ok)">(empezaste con ' + pri + ')</small>' : '') + '</b></li>'; }).join('') : '<li>Hacé tu primera rutina y acá vas a ver cómo mejorás 💪</li>';
+  $('medallas').innerHTML = LOGROS.map(([i, t, f]) => '<span class="medal' + (f() ? ' ok' : '') + '"><i>' + i + '</i>' + t + '</span>').join('');
+  $('diario').innerHTML = D.diario.length ? D.diario.slice(0, 20).map(x => '<li style="display:block"><small style="color:var(--mu)">' + new Date(x.f + 'T12:00').toLocaleDateString('es-AR') + '</small><br>' + esc(x.t).replace(/\n/g, '<br>') + '</li>').join('') : '<li>Acá se guardan tus lecturas, metas y gratitudes ✨</li>'; }
+
+// ===== Flashy =====
+let HC = [];
+function perfilTx(){ const pf = D.perfil; return 'Nombre: ' + pf.nombre + '. Edad: ' + pf.edad + '. Meta: ' + META[pf.meta].n + '. Condiciones de salud: ' + (pf.salud.length ? pf.salud.join(', ') : 'ninguna') + '. Días por semana: ' + pf.dias + '. Racha: ' + racha() + ' días. Rutinas hechas: ' + D.log.length + '. Minutos esta semana: ' + minSemana() + '. Lecturas: ' + D.diario.filter(x => x.lec).length + '.'; }
+function msg(t, q){ const d = document.createElement('div'); d.className = 'm ' + q; d.textContent = t; $('chat').appendChild(d); $('chat').scrollTop = 1e6; return d; }
+async function preguntar(q){ q = String(q || '').trim(); if (!q) return; $('ci').value = ''; msg(q, 'u'); const e = msg('…', 'b');
+  try { const r = await fetch('/api/guia?accion=vital', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, hist: HC.slice(-10), perfil: perfilTx() }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error === 'cupo' ? 'Ahora hay muchas consultas, probá en un ratito 🙏' : 'No pude responder, probá de nuevo.');
+    e.textContent = j.texto; hablar(j.texto); HC.push({ role: 'user', content: q }, { role: 'assistant', content: j.texto }); } catch (er) { e.textContent = er.message; } }
+$('cf').onsubmit = ev => { ev.preventDefault(); preguntar($('ci').value); };
+['¿Cómo vengo?', 'Hoy no tengo ganas', '¿Qué rutina hago hoy?', 'Me cuesta la plancha', 'Recomendame un libro'].forEach(c => { const b = document.createElement('button'); b.textContent = c; b.onclick = () => preguntar(c); $('chips').appendChild(b); });
+
+function iniciar(){ document.querySelectorAll('.pg').forEach(x => x.classList.remove('on')); $('nav').style.display = 'flex'; msg('¡Hola ' + D.perfil.nombre + '! Estoy acá para acompañarte. Preguntame lo que quieras sobre tus rutinas, cómo seguir motivado o qué leer 💚', 'b'); pintar(); ir('sHoy'); }
+if (D.perfil) iniciar(); else { $('nav').style.display = 'none'; $('sIni').classList.add('on'); pasoIni(); }
+</script></body></html>
