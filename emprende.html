@@ -52,6 +52,14 @@ input{width:100%;border:1.5px solid #ddd5ec;border-radius:12px;padding:11px 12px
 .pronto div{background:#fff;border:1.5px dashed #d8cdee;border-radius:16px;padding:12px;font-size:14px;color:#5d5670}.pronto b{display:block;color:#4b3d7a;font-size:15px}
 .nota{font-size:13px;color:#7a7290;margin:8px 4px 0}
 .pv{display:block;text-align:center;margin:28px 0 0;font:800 13px system-ui;color:#8b80a8;text-decoration:none}
+.rad{display:flex;flex-direction:column;gap:8px}
+.rad .it{background:#fff;border:1.5px solid #ebe5f5;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.rad .it .row{display:flex;gap:6px;flex-wrap:wrap}.rad .it .row .btn{padding:7px 10px;font-size:13.5px}
+.ix{display:inline-block;font:900 13px system-ui;border-radius:999px;padding:3px 10px}
+.ix.a{background:#e4f4ec;color:#2f7a5c}.ix.m{background:#fbf3dc;color:#8a6a1c}.ix.b{background:#f8e7e4;color:#a0574a}
+.rad small{color:#7a7290}.frm{display:grid;gap:8px}.frm select{width:100%;border:1.5px solid #ddd5ec;border-radius:12px;padding:10px;font:inherit;background:#fcfbfe}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px}.chk input{width:auto}
+textarea.borr{width:100%;min-height:110px;border:1.5px solid #ddd5ec;border-radius:12px;padding:10px;font:inherit;background:#fcfbfe}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="wrap">
@@ -88,7 +96,7 @@ input{width:100%;border:1.5px solid #ddd5ec;border-radius:12px;padding:11px 12px
 
   <!-- 3) panel -->
   <section id="vPanel" hidden>
-    <div class="tabs" role="tablist"><button role="tab" data-t="tMods" aria-selected="true">🧩 Mis herramientas</button><button role="tab" data-t="tRev" aria-selected="false">💰 Revender</button><button role="tab" data-t="tPronto" aria-selected="false">🚀 Lo que viene</button><button role="tab" data-t="tCuenta" aria-selected="false">🔑 Mi cuenta</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-t="tMods" aria-selected="true">🧩 Mis herramientas</button><button role="tab" data-t="tRev" aria-selected="false">💰 Revender</button><button role="tab" data-t="tRad" aria-selected="false">📡 Radar</button><button role="tab" data-t="tPronto" aria-selected="false">🚀 Lo que viene</button><button role="tab" data-t="tCuenta" aria-selected="false">🔑 Mi cuenta</button></div>
     <div id="tMods"><h3 class="sec" id="hHola">Tus herramientas</h3><div class="mods" id="mods"></div>
       <h3 class="sec">Sumá más herramientas</h3><div class="mods" id="mods2"></div></div>
     <div id="tRev" hidden>
@@ -96,6 +104,35 @@ input{width:100%;border:1.5px solid #ddd5ec;border-radius:12px;padding:11px 12px
       <div class="box" style="margin-bottom:10px"><b>¿Cómo funciona?</b><p style="margin:6px 0 0;font-size:14.5px">Cada herramienta tiene <b>tu link y tu QR</b>, con tu código. Compartilos con tus clientes: lo que consigas es tuyo, vos ponés tu precio y te quedás con la ganancia. Pro Video se queda con un porcentaje chico (se arregla al activar cada cliente) y te da la tecnología y el soporte. Lo técnico lo resolvemos nosotros.</p></div>
       <div class="rev" id="rev"></div>
       <p class="nota">🔜 Pronto: ver en tu panel cuánta gente entró con tu link y cuánto vendiste.</p>
+    </div>
+    <div id="tRad" hidden>
+      <h3 class="sec">📡 Radar de Oportunidades</h3>
+      <div class="box"><b>¿Cómo funciona?</b><p style="margin:6px 0 0;font-size:14.5px">Cargá lo que querés vender y los lugares donde podés ofrecerlo: grupos de Facebook o WhatsApp, Marketplace, Instagram… o <b>negocios</b> a los que les querés ofrecer algo (por ejemplo, cafés para ShopMenu). Flashy Radar le pone a cada lugar un <b>índice de oportunidad de 0 a 100</b>, te dice dónde publicar hoy (rotando para no cansar) y anota todo: publicaciones, consultas y ventas, con el tiempo que tardaste en vender.</p><p class="nota" style="margin-top:6px">El índice es una <b>estimación orientativa</b> según lo que cargás y tus resultados anteriores, no una garantía de venta.</p></div>
+      <h3 class="sec">1️⃣ ¿Qué estás vendiendo?</h3>
+      <div class="frm box"><input id="rPN" placeholder="Producto o servicio (ej: Termo acero 1 L, o ShopMenu)"><input id="rPP" placeholder="Precio (ej: $18.000)"><select id="rPT"><option value="g">Para vender a personas (grupos y redes)</option><option value="n">Para ofrecer a negocios (ej: ShopMenu, páginas web)</option></select><button class="btn verde" id="rPA" type="button">➕ Sumar a la prueba</button></div>
+      <div class="rad" id="rProds" style="margin-top:8px"></div>
+      <h3 class="sec">2️⃣ ¿Dónde lo podés ofrecer?</h3>
+      <div class="frm box">
+        <input id="rLN" placeholder="Nombre (ej: Materos Marplatenses, o Café La Esquina)">
+        <select id="rLC"><option value="fb">Grupo de Facebook</option><option value="mkt">Marketplace</option><option value="wa">Grupo de WhatsApp</option><option value="ig">Instagram</option><option value="tt">TikTok</option><option value="negocio">Negocio para visitar u ofrecer</option></select>
+        <div id="rGrupo" class="frm">
+          <select id="rLR"><option value="2">Es del rubro justo de lo que vendo</option><option value="1" selected>Es general (compra y venta, barrio)</option><option value="0">Es de otro tema</option></select>
+          <select id="rLT"><option value="0">Chico (menos de 1.000 personas)</option><option value="1" selected>Mediano (1.000 a 10.000)</option><option value="2">Grande (10.000 a 50.000)</option><option value="3">Muy grande (más de 50.000)</option></select>
+          <label class="chk" for="rLQ">🙋 Personas que vi preguntando por esto esta semana: <input id="rLQ" type="number" min="0" max="50" value="0" style="width:70px"></label>
+        </div>
+        <div id="rNeg" class="frm" hidden>
+          <label class="chk"><input type="checkbox" id="rLF"> Es una franquicia o cadena (decide otra persona)</label>
+          <label class="chk"><input type="checkbox" id="rLD" checked> Atiende o decide el dueño</label>
+          <label class="chk"><input type="checkbox" id="rLS"> Se nota que lo necesita (filas, sin menú digital, sin página…)</label>
+        </div>
+        <input id="rLX" placeholder="Nota (opcional: barrio, contacto, día que conviene)">
+        <button class="btn" id="rLA" type="button">➕ Sumar lugar</button>
+      </div>
+      <h3 class="sec">3️⃣ Dónde conviene más</h3>
+      <div class="frm box" style="margin-bottom:8px"><select id="rSel"></select><button class="btn verde" id="rSug" type="button">📡 ¿Dónde publico hoy?</button><textarea class="borr" id="rBor" hidden></textarea><button class="btn sec" id="rCopB" type="button" hidden>📋 Copiar texto</button></div>
+      <div class="rad" id="rLugs"></div>
+      <h3 class="sec">📒 Registro</h3>
+      <div class="rad" id="rOps"></div>
     </div>
     <div id="tPronto" hidden>
       <h3 class="sec">🚀 Lo que viene (vas a tenerlo incluido)</h3>
@@ -134,7 +171,8 @@ const AG = {
   mundial: {n:'Flashy Mundial', e:'🌎', c:'#6aa3c9'},
   vital:   {n:'Flashy Vital', e:'💪', c:'#74b59c'},
   familia: {n:'Flashy Familia', e:'👨‍👩‍👧', c:'#a2bf8c'},
-  compras: {n:'Flashy Compras', e:'🛍️', c:'#e0a58f'}
+  compras: {n:'Flashy Compras', e:'🛍️', c:'#e0a58f'},
+  radar:   {n:'Flashy Radar', e:'📡', c:'#7fb0a8'}
 };
 // herramientas: id, agente, nombre, para qué, link, si se puede revender
 const MODS = [
@@ -235,11 +273,12 @@ function abrirPanel(nuevo){
   ver('vPanel'); const n = CTA.nombre.split(' ')[0];
   $('hHola').textContent = `Tus herramientas, ${n}`;
   pintaMods(); pintaRev(); $('miLink').textContent = miLink();
+  if(CTA.radar) RAD = Object.assign({prods: [], lugares: [], ops: []}, CTA.radar);
   $('bWaLink').href = 'https://wa.me/?text=' + encodeURIComponent('Mi panel de ShopEmprende (no lo compartas): ' + miLink());
   if(nuevo){
     hablar('jefa', `¡Listo ${n}! Ya tenés tu panel ⚡ Arriba están tus herramientas, en "Revender" tus links y QR, y en "Mi cuenta" tu link personal: guardalo bien. ¿Por dónde arrancamos?`,
       [['🧩 Ver mis herramientas', () => tab('tMods')], ['💰 Quiero revender', () => tab('tRev')], ['📲 Avisar a Pro Video', () => window.open('https://wa.me/5492235814437?text=' + encodeURIComponent(`¡Hola Pro Video! Me anoté en ShopEmprende. Soy ${CTA.nombre}${CTA.negocio ? ' (' + CTA.negocio + ')' : ''}${CTA.ciudad ? ', de ' + CTA.ciudad : ''}. Me interesa: ${(CTA.rubros || []).join(', ') || 'ver todo'}.`), '_blank', 'noopener')]]);
-  } else hablar('jefa', `¡Hola de nuevo, ${n}! El Super Team Flashy está listo. ¿Qué hacemos hoy?`, [['🧩 Mis herramientas', () => tab('tMods')], ['💰 Revender', () => tab('tRev')], ['🚀 Lo que viene', () => tab('tPronto')]]);
+  } else hablar('jefa', `¡Hola de nuevo, ${n}! El Super Team Flashy está listo. ¿Qué hacemos hoy?`, [['🧩 Mis herramientas', () => tab('tMods')], ['📡 Radar', () => tab('tRad')], ['💰 Revender', () => tab('tRev')]]);
 }
 function tarjeta(m, activa){
   const a = AG[m[1]] || AG.jefa;
@@ -269,8 +308,9 @@ document.addEventListener('click', e => {
 });
 function tab(id){
   document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === id)));
-  ['tMods', 'tRev', 'tPronto', 'tCuenta'].forEach(x => $(x).hidden = x !== id);
+  ['tMods', 'tRev', 'tRad', 'tPronto', 'tCuenta'].forEach(x => $(x).hidden = x !== id);
   if(id === 'tRev') hablar('jefa', 'Acá tenés tu link y tu QR de cada herramienta. Compartilos con tus clientes: lo que consigas es tuyo 💰', [['📋 ¿Cómo lo ofrezco?', () => hablar('jefa', 'Elegí una herramienta, mostrale la demo al cliente desde tu celular y pasale tu link o tu QR. Si te trabás con algo técnico, nos escribís y lo resolvemos nosotros.')]]);
+  if(id === 'tRad'){ pintaRadar(); hablar('radar', RAD.prods.length ? 'Soy Flashy Radar 📡 Elegí el producto y te digo dónde conviene publicar hoy.' : 'Soy Flashy Radar 📡 Primero contame qué querés vender y dónde lo podés ofrecer. Yo te digo dónde hay más oportunidad.'); }
   if(id === 'tPronto') hablar('jefa', 'Esto es lo que viene. Todo se suma solo a tu panel cuando esté listo 🚀');
 }
 // ---------- revender: link y QR con su código ----------
@@ -283,6 +323,89 @@ document.addEventListener('click', async e => {
   const c = e.target.closest('[data-cop]'); if(c){ try{ await navigator.clipboard.writeText(c.dataset.cop); c.textContent = '✅ Copiado'; }catch(_){ prompt('Copiá el link:', c.dataset.cop); } return; }
   const s = e.target.closest('[data-share]'); if(s){ const txt = `Mirá ${s.dataset.nom}, de Pro Video: ${s.dataset.share}`; if(navigator.share){ try{ await navigator.share({title: s.dataset.nom, text: txt, url: s.dataset.share}); }catch(_){} } else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); return; }
   const d = e.target.closest('[data-bajar]'); if(d){ const cv = d.closest('.mod').querySelector('canvas'); const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'QR-' + d.dataset.bajar + '.png'; a.click(); }
+});
+// ---------- Radar de Oportunidades ----------
+let RAD = {prods: [], lugares: [], ops: []}, radT = 0;
+const CAN = {fb: '👥 Grupo de Facebook', mkt: '🏷️ Marketplace', wa: '💬 Grupo de WhatsApp', ig: '📸 Instagram', tt: '🎵 TikTok', negocio: '🏪 Negocio'};
+const uid = () => Math.random().toString(36).slice(2, 10), DIA = 864e5;
+function guardarRadar(){
+  clearTimeout(radT); radT = setTimeout(async () => {
+    try{ const r = await fetch('/api/compras?accion=emprendeRadar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: ID, k: K, radar: RAD})}); if(!r.ok) throw 0; }
+    catch(e){ hablar('radar', 'Uy, no pude guardar el radar. Revisá la conexión y tocá cualquier botón de nuevo.'); }
+  }, 700);
+}
+function opsDe(l, x, p){ return RAD.ops.filter(o => o.l === l && (!x || o.x === x) && (!p || o.p === p)); }
+function indice(l){
+  const why = []; let v;
+  if(l.tipo === 'negocio'){
+    if(opsDe(l.id, 'venta').length) return {v: 100, why: ['✅ Ya es cliente']};
+    v = 25;
+    if(l.franq){ why.push('⚠️ Franquicia: decide otra persona'); } else { v += 30; why.push('✔️ Negocio independiente'); }
+    if(l.duenio){ v += 20; why.push('✔️ Atiende o decide el dueño'); }
+    if(l.necesita){ v += 20; why.push('✔️ Se nota que lo necesita'); }
+    if(opsDe(l.id, 'no').length){ v -= 35; why.push('✖️ Ya dijo que no (probá más adelante)'); }
+    else if(opsDe(l.id, 'consulta').length){ v += 10; why.push('✔️ Mostró interés'); }
+  } else {
+    v = [0, 15, 35][l.rubro] || 0; why.push(['✖️ Es de otro tema', '➖ Grupo general', '✔️ Del rubro justo'][l.rubro]);
+    v += [5, 12, 20, 25][l.tam] || 0; why.push(['➖ Grupo chico', '✔️ Grupo mediano', '✔️ Grupo grande', '✔️ Grupo muy grande'][l.tam]);
+    if(l.pedidos){ v += Math.min(l.pedidos, 4) * 6; why.push(`✔️ Viste ${l.pedidos} persona${l.pedidos > 1 ? 's' : ''} preguntando`); }
+    const c = opsDe(l.id, 'consulta').length, s = opsDe(l.id, 'venta').length, p = opsDe(l.id, 'pub').length;
+    if(c){ v += Math.min(c, 3) * 4; why.push(`✔️ Te consultaron ${c} vez${c > 1 ? 'es' : ''}`); }
+    if(s){ v += Math.min(s, 2) * 8; why.push(`✔️ Vendiste ${s} vez${s > 1 ? 'es' : ''} acá`); }
+    if(p >= 3 && !c && !s){ v -= 15; why.push('➖ Varias publicaciones sin respuesta'); }
+    const ult = Math.max(0, ...opsDe(l.id, 'pub').map(o => o.t));
+    if(Date.now() - ult < 2 * DIA){ v -= 15; why.push('⏳ Publicaste hace poco: dejalo descansar'); }
+  }
+  return {v: Math.max(0, Math.min(100, v)), why};
+}
+const nivel = v => v >= 70 ? ['a', '🟢 ALTA'] : v >= 40 ? ['m', '🟡 MEDIA'] : ['b', '🔴 BAJA'];
+function lleva(ms){ const d = Math.floor(ms / DIA), h = Math.floor(ms % DIA / 36e5); return d ? `${d} d ${h} h` : h ? `${h} h` : `${Math.max(1, Math.floor(ms / 6e4))} min`; }
+function pintaRadar(){
+  const sel = $('rSel').value;
+  $('rSel').innerHTML = RAD.prods.filter(p => !p.vendido).map(p => `<option value="${p.id}">${esc(p.nombre)}${p.precio ? ' · ' + esc(p.precio) : ''}</option>`).join('') || '<option value="">Primero sumá un producto 👆</option>';
+  if(sel && RAD.prods.some(p => p.id === sel && !p.vendido)) $('rSel').value = sel;
+  $('rProds').innerHTML = RAD.prods.slice().reverse().map(p => { const pb = RAD.ops.filter(o => o.p === p.id && o.x === 'pub').length, cs = RAD.ops.filter(o => o.p === p.id && o.x === 'consulta').length;
+    return `<div class="it"><b>${p.vendido ? '✅' : '⏱️'} ${esc(p.nombre)} ${p.precio ? '<small>· ' + esc(p.precio) + '</small>' : ''}</b><small>${p.vendido ? `¡Vendido en <b>${lleva(p.vendido - p.creado)}</b>!` : `En prueba hace ${lleva(Date.now() - p.creado)}`} · ${pb} publicaciones · ${cs} consultas</small>
+    <div class="row">${p.vendido ? '' : `<button class="btn verde" type="button" data-rv="${p.id}">💰 ¡Lo vendí!</button>`}<button class="btn sec" type="button" data-rbp="${p.id}">🗑️ Borrar</button></div></div>`; }).join('') || '<p class="nota">Todavía no cargaste productos.</p>';
+  const ls = RAD.lugares.map(l => Object.assign({}, l, {ix: indice(l)})).sort((a, b) => b.ix.v - a.ix.v);
+  $('rLugs').innerHTML = ls.map(l => { const [c, t] = nivel(l.ix.v), neg = l.tipo === 'negocio';
+    return `<div class="it"><div><span class="ix ${c}">${t} · ${l.ix.v}/100</span></div><b>${esc(l.nombre)}</b><small>${CAN[l.canal] || ''}${l.nota ? ' · ' + esc(l.nota) : ''}</small><small>${l.ix.why.map(esc).join('<br>')}</small>
+    <div class="row">${neg ? `<button class="btn sec" type="button" data-ro="visita" data-l="${l.id}">🚶 Lo visité</button><button class="btn sec" type="button" data-ro="consulta" data-l="${l.id}">💬 Le interesó</button><button class="btn sec" type="button" data-ro="no" data-l="${l.id}">✖️ Dijo que no</button><button class="btn verde" type="button" data-ro="venta" data-l="${l.id}">✅ Contrató</button>`
+      : `<button class="btn sec" type="button" data-ro="pub" data-l="${l.id}">📢 Publiqué</button><button class="btn sec" type="button" data-ro="consulta" data-l="${l.id}">💬 Me consultaron</button><button class="btn verde" type="button" data-ro="venta" data-l="${l.id}">💰 Vendí acá</button><button class="btn sec" type="button" data-rq="${l.id}">🙋 +1 preguntando</button>`}<button class="btn sec" type="button" data-rbl="${l.id}">🗑️</button></div></div>`; }).join('') || '<p class="nota">Todavía no cargaste lugares.</p>';
+  const NOM = {pub: '📢 Publicación', consulta: '💬 Consulta / interés', venta: '💰 Venta', visita: '🚶 Visita', no: '✖️ No le interesó'};
+  $('rOps').innerHTML = RAD.ops.slice(-20).reverse().map(o => { const l = RAD.lugares.find(x => x.id === o.l), p = RAD.prods.find(x => x.id === o.p);
+    return `<div class="it"><small>${new Date(o.t).toLocaleString('es-AR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})} · <b>${NOM[o.x]}</b>${p ? ' · ' + esc(p.nombre) : ''}${l ? ' · ' + esc(l.nombre) : ''}</small></div>`; }).join('') || '<p class="nota">Acá se va anotando todo lo que hacés.</p>';
+}
+$('rLF').onchange = () => { if($('rLF').checked) $('rLD').checked = false; };
+$('rLC').onchange = () => { const n = $('rLC').value === 'negocio'; $('rGrupo').hidden = n; $('rNeg').hidden = !n; };
+$('rPA').onclick = () => { const n = $('rPN').value.trim(); if(!n) return hablar('radar', 'Escribime qué producto querés vender 🙂');
+  const p = {id: uid(), nombre: n.slice(0, 80), precio: $('rPP').value.trim().slice(0, 30), creado: Date.now(), vendido: 0, neg: $('rPT').value === 'n'}; RAD.prods.push(p); $('rPN').value = $('rPP').value = ''; pintaRadar(); $('rSel').value = p.id; guardarRadar();
+  hablar('radar', `¡Anotado! Desde ahora cuento el tiempo hasta que vendas ${n}. Sumá los lugares donde lo podés ofrecer y te digo por dónde arrancar.`); };
+$('rLA').onclick = () => { const n = $('rLN').value.trim(); if(!n) return hablar('radar', 'Ponele un nombre al lugar, así lo reconocés después.');
+  const c = $('rLC').value, neg = c === 'negocio';
+  const l = {id: uid(), nombre: n.slice(0, 80), canal: c, tipo: neg ? 'negocio' : 'grupo', rubro: +$('rLR').value, tam: +$('rLT').value, pedidos: Math.max(0, Math.min(50, +$('rLQ').value || 0)), franq: neg && $('rLF').checked, duenio: neg && $('rLD').checked, necesita: neg && $('rLS').checked, nota: $('rLX').value.trim().slice(0, 200)};
+  RAD.lugares.push(l); $('rLN').value = $('rLX').value = ''; $('rLQ').value = 0; $('rLF').checked = $('rLS').checked = false; pintaRadar(); guardarRadar();
+  const ix = indice(l).v; hablar('radar', `Listo: ${n} tiene un índice de ${ix} sobre 100, ${nivel(ix)[1].slice(3).toLowerCase()}.${neg && l.franq ? ' Ojo: en una franquicia decide otra persona, conviene priorizar negocios independientes.' : ''}`); };
+function borrador(p, l){
+  const ciu = (CTA && CTA.ciudad) || 'Mar del Plata';
+  if(l.tipo === 'negocio') return `¡Hola! Soy ${CTA ? CTA.nombre.split(' ')[0] : ''}, de ${ciu}. Te quería mostrar ${p.nombre}${p.precio ? ' (' + p.precio + ')' : ''}: lo pensamos para negocios como el tuyo. ¿Tenés 5 minutos para que te muestre una demo desde el celular? Sin compromiso 🙂`;
+  return `✨ ${p.nombre}${p.precio ? ' · ' + p.precio : ''}\n📍 Entrega en ${ciu}\n💬 Escribime por privado y te paso fotos y detalles.\n¡Gracias por leer!`;
+}
+$('rSug').onclick = () => { const p = RAD.prods.find(x => x.id === $('rSel').value); if(!p) return hablar('radar', 'Primero sumá un producto a la prueba 👆');
+  const ls = RAD.lugares.map(l => ({l, v: indice(l).v})).filter(x => (x.l.tipo === 'negocio') === !!p.neg && !opsDe(x.l.id, 'pub', p.id).some(o => Date.now() - o.t < 3 * DIA) && !opsDe(x.l.id, 'no').length && x.v > 0).sort((a, b) => b.v - a.v);
+  if(!ls.length) return hablar('radar', p.neg && !RAD.lugares.some(l => l.tipo === 'negocio') ? 'Para esto sumá negocios abajo (elegí "Negocio para visitar u ofrecer") y te digo cuál conviene más.' : !p.neg && !RAD.lugares.some(l => l.tipo !== 'negocio') ? 'Sumá grupos o redes abajo y te digo dónde conviene publicar.' : RAD.lugares.length ? 'Ya publicaste en todos tus lugares estos días. Sumá lugares nuevos o esperá un par de días para repetir.' : 'Sumá algunos lugares abajo y te digo cuál conviene más.');
+  const b = ls[0]; $('rBor').value = borrador(p, b.l); $('rBor').hidden = $('rCopB').hidden = false;
+  hablar('radar', `Hoy te conviene ${b.l.tipo === 'negocio' ? 'ofrecérselo a' : 'publicar en'} ${b.l.nombre}: índice ${b.v} sobre 100. Te dejé un texto listo para copiar; cambialo a tu gusto y después tocá "${b.l.tipo === 'negocio' ? 'Lo visité' : 'Publiqué'}" para anotarlo.`); };
+$('rCopB').onclick = async () => { try{ await navigator.clipboard.writeText($('rBor').value); $('rCopB').textContent = '✅ Copiado'; }catch(e){ prompt('Copiá el texto:', $('rBor').value); } };
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-ro]'); if(o){ const p = $('rSel').value, x = o.dataset.ro; RAD.ops.push({t: Date.now(), p, l: o.dataset.l, x});
+    if(x === 'venta'){ const pr = RAD.prods.find(z => z.id === p); if(pr && !pr.vendido){ pr.vendido = Date.now(); hablar('radar', `¡Vendido! 🎉 Tardaste ${lleva(pr.vendido - pr.creado)}. Queda anotado para saber qué lugares funcionan mejor.`); } }
+    else hablar('radar', {pub: '¡Anotado! En 2 días vemos si alguien consultó.', consulta: '¡Buenísimo! Ese lugar sube en el radar 📈', visita: 'Visita anotada. ¡Bien ahí!', no: 'Anotado. No pasa nada: lo bajo en el radar y seguimos con otros.'}[x]);
+    pintaRadar(); guardarRadar(); return; }
+  const q = e.target.closest('[data-rq]'); if(q){ const l = RAD.lugares.find(z => z.id === q.dataset.rq); if(l){ l.pedidos = Math.min(50, (l.pedidos || 0) + 1); pintaRadar(); guardarRadar(); } return; }
+  const v = e.target.closest('[data-rv]'); if(v){ const pr = RAD.prods.find(z => z.id === v.dataset.rv); if(pr){ pr.vendido = Date.now(); RAD.ops.push({t: Date.now(), p: pr.id, l: '', x: 'venta'}); hablar('radar', `¡Vendido! 🎉 Tardaste ${lleva(pr.vendido - pr.creado)}.`); pintaRadar(); guardarRadar(); } return; }
+  const bp = e.target.closest('[data-rbp]'); if(bp){ if(!confirm('¿Borrar este producto de la prueba?')) return; RAD.prods = RAD.prods.filter(z => z.id !== bp.dataset.rbp); pintaRadar(); guardarRadar(); return; }
+  const bl = e.target.closest('[data-rbl]'); if(bl){ if(!confirm('¿Borrar este lugar?')) return; RAD.lugares = RAD.lugares.filter(z => z.id !== bl.dataset.rbl); pintaRadar(); guardarRadar(); }
 });
 // ---------- botones de arriba ----------
 $('bVoz').onclick = () => { VOZ = !VOZ; try{ localStorage.setItem('emp-voz', VOZ ? '1' : '0'); }catch(e){} pintaVoz(); if(VOZ) hablar(ultAg, ultimo || '¡Hola!'); else try{ speechSynthesis.cancel(); }catch(e){} };
