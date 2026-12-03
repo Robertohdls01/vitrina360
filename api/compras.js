@@ -49,6 +49,11 @@ const BUCKET = 'pedidos', ARCH = 'compras/salidas.json';
 const base = () => String(process.env.SUPABASE_URL || '').replace(/\/+$/, '') + '/storage/v1';
 const head = extra => { const k = process.env.SUPABASE_SERVICE_KEY, h = Object.assign({ apikey: k }, extra || {}); if (String(k).startsWith('eyJ')) h.Authorization = 'Bearer ' + k; return h; };
 async function leer() { const r = await fetch(base() + '/object/' + BUCKET + '/' + ARCH, { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; const o = j && Array.isArray(j.salidas) ? j : { salidas: [] }; if (!Array.isArray(o.importa)) o.importa = []; if (!Array.isArray(o.grupos)) o.grupos = []; if (!Array.isArray(o.envios)) o.envios = []; if (!Array.isArray(o.semana)) o.semana = []; if (!Array.isArray(o.encargos)) o.encargos = []; if (!Array.isArray(o.espera)) o.espera = []; return o; }
+// ShopEmprende · la súper página: cuentas de los emprendedores (archivo aparte)
+async function leerE() { const r = await fetch(base() + '/object/' + BUCKET + '/emprende.json', { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; return j && typeof j === 'object' && j.u ? j : { u: {} }; }
+async function guardarE(o) { const r = await fetch(base() + '/object/' + BUCKET + '/emprende.json', { method: 'POST', headers: head({ 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'no-store' }), body: JSON.stringify(o) }); if (!r.ok) throw new Error('No se pudo guardar.'); }
+const MODS_E = ['tienda', 'menu', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia', 'compras', 'cut', 'vida', 'diario', 'paginas'];
+const emprPublico = (id, u) => ({ id, nombre: u.nombre, negocio: u.negocio, ciudad: u.ciudad, rubros: u.rubros || [], mods: u.mods || [], creado: u.creado });
 // ShopVital · equipo de apoyo y promesas (archivo aparte)
 async function leerV() { const r = await fetch(base() + '/object/' + BUCKET + '/vital.json', { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; return j && typeof j === 'object' && j.u ? j : { u: {} }; }
 async function guardarV(o) { const r = await fetch(base() + '/object/' + BUCKET + '/vital.json', { method: 'POST', headers: head({ 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'no-store' }), body: JSON.stringify(o) }); if (!r.ok) throw new Error('storage ' + r.status); }
@@ -79,6 +84,8 @@ module.exports = async (req, res) => {
       if (q.importaReserva) { const d = await leer(), o = d.importa.find(x => x.id === String(q.importaReserva)); if (!o) return res.status(404).json({ error: 'No encontré esa reserva.' }); const g = d.grupos.find(x => x.id === o.grupo);
         let cambio = await impChequear(d, o); if (o.estado === 'apagar' && !o.pagar) { await impLinkPago(req, o); cambio = true; } if (cambio) await guardar(d);
         return res.status(200).json({ id: o.id, tipo: o.tipo || 'propio', estado: o.estado, total: o.total, productos: o.productos || o.total, envio: o.envio || 0, descCoins: o.descCoins || 0, items: o.items, pagar: o.estado === 'apagar' ? (o.pagar || '') : '', grupo: g ? grupoPublico(d, g) : null }); }
+      if (q.emprende) { const E = await leerE(), u = E.u[String(q.emprende)]; if (!u || u.k !== String(q.k || '')) return res.status(404).json({ error: 'No encontré tu cuenta. Revisá el link.' }); return res.status(200).json(emprPublico(String(q.emprende), u)); }
+      if (q.emprendeAdmin) { if (!esAdmin(q.emprendeAdmin)) return res.status(403).json({ error: 'Clave incorrecta.' }); const E = await leerE(); return res.status(200).json({ cuentas: Object.entries(E.u).map(([id, u]) => Object.assign(emprPublico(id, u), { wa: u.wa })).sort((a, b) => String(b.creado).localeCompare(String(a.creado))) }); }
       if (q.vital) { const V = await leerV(), u = V.u[String(q.vital)]; if (!u) return res.status(404).json({ error: 'No encontré ese equipo.' }); return res.status(200).json(vitalPublico(u)); }
       if (q.coins) { const d = await leer(), c = (d.puntos || {})[tel(q.coins)]; return res.status(200).json({ saldo: c ? c.s : 0, val: COIN.val, por: COIN.por, salida: COIN.salida, tope: COIN.tope, mov: c ? c.mov.slice(0, 15).map(({ c: f, p, m }) => ({ c: f, p, m })) : [] }); }
       if (q.importa) { let grupo = { total: 0, meta: MIN_VENTA(), personas: 0 }; try { grupo = grupoPublico(await leer()); } catch (e) {} return res.status(200).json({ items: catalogo(), minimo: MIN_VENTA(), grupo, plazo: PLAZO_GRUPO }); }
@@ -100,6 +107,21 @@ module.exports = async (req, res) => {
       const url = await impLinkPago(req, ped);
       d.importa.push(ped); d.importa = d.importa.slice(-400); await guardar(d);
       return res.status(200).json({ ok: true, id: ped.id, total: ped.total, descCoins: ped.descCoins || 0, pagar: url });
+    }
+    if (q.accion === 'emprendeAlta') { // ShopEmprende: se anota un emprendedor (queda con su link y su clave)
+      const nombre = t(b.nombre, 60).trim(), wa = tel(b.wa);
+      if (!nombre || String(wa).length < 8) return res.status(400).json({ error: 'Poné tu nombre y tu WhatsApp.' });
+      const E = await leerE(), id = crypto.randomBytes(5).toString('hex'), k = crypto.randomBytes(8).toString('hex');
+      const rubros = (Array.isArray(b.rubros) ? b.rubros : []).map(x => t(x, 20)).filter(x => MODS_E.includes(x) || x === 'revender').slice(0, 12);
+      E.u[id] = { k, nombre, negocio: t(b.negocio, 80), wa, ciudad: t(b.ciudad, 60), rubros, mods: rubros.filter(x => MODS_E.includes(x)), creado: new Date().toISOString() };
+      const ids = Object.keys(E.u); if (ids.length > 5000) delete E.u[ids[0]];
+      await guardarE(E); return res.status(200).json({ ok: true, id, k, cuenta: emprPublico(id, E.u[id]) });
+    }
+    if (q.accion === 'emprendeMods') { // ShopEmprende: el emprendedor suma o saca módulos de su panel
+      const E = await leerE(), id = t(b.id, 20), u = E.u[id];
+      if (!u || u.k !== String(b.k || '')) return res.status(403).json({ error: 'Clave incorrecta.' });
+      u.mods = (Array.isArray(b.mods) ? b.mods : []).map(x => t(x, 20)).filter(x => MODS_E.includes(x));
+      await guardarE(E); return res.status(200).json({ ok: true, cuenta: emprPublico(id, u) });
     }
     if (q.accion === 'vitalSync') { // la persona sube su progreso (solo con su clave)
       const V = await leerV(); let id = t(b.id, 20), u = id && V.u[id];
