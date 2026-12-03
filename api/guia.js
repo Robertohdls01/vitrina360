@@ -5,6 +5,7 @@
 //   POST ?accion=aeropuerto {aero, sent:'llega'|'sale', intl, dest, modo, lang, perfil}       → {intro, pasos:[{t,d}], consejos, ojo}
 //   POST ?accion=compras {q, salidas, hist}   → Flashy de Shop Vamos de Compras: {texto, salida, accion, busca}
 //   POST ?accion=importa {q, hist, carro:[{id,q}]}  → Flashy vendedora de ShopImporta: {texto, mostrar:[ids], agregar:[{id,q}]}
+//   POST ?accion=mundialChat {q, hist, lang, pais} → Flashy de ShopRevista Mundial conversa: {texto, buscar}
 //   POST ?accion=traducir  {lang, textos:[...]}                                                  → {textos}
 // Tope global por día (GUIA_IA_DIA, 2500 por defecto) para que el costo no se dispare.
 const { cuerpo } = require('./_comun');
@@ -55,6 +56,23 @@ module.exports = async (req, res) => {
       if (!o) o = { es: q, en: q };
       Object.keys(o).forEach(k => { o[k] = t(o[k], 160); });
       return res.status(200).json(o);
+    }
+    if (a === 'mundialChat') { // ShopRevista Mundial: Flashy conversa (preguntas, dudas), recordando la charla
+      const q = t(b.q, 400).trim(); if (!q) return res.status(400).json({ error: 'Escribí tu pregunta.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const pais = t(b.pais, 40) || 'su país';
+      const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-8).filter(m => m && (m.role === 'user' || m.role === 'assistant')).map(m => ({ role: m.role, content: t(m.content, 600) }));
+      while (hist.length && hist[0].role !== 'user') hist.shift();
+      const sys = `Sos Flashy, la asistente de ShopRevista Mundial (Pro Video JSRHG): un directorio de tiendas, fábricas y exportadores de todo el mundo, con un buscador que busca cada producto en las tiendas de muchos países, cada una en su idioma. La persona vive en ${pais}.
+Respondé en ${IDI[lang] || IDI.neutro}, cálida y breve (2 a 4 oraciones), como una amiga que sabe de compras internacionales. Usá palabras neutras que se entiendan en cualquier país.
+Muy importante: ShopRevista Mundial es solo el puente. Ayuda a encontrar el producto, la tienda, el proveedor o la fábrica; no vende, no importa ni hace trámites: la compra y la importación las hace cada persona con la tienda o fábrica. No inventes precios, aranceles, impuestos ni plazos exactos: si preguntan eso, explicá en general y recomendá consultar la aduana o la tienda. Nada de productos ilegales, réplicas de marcas, armas ni medicamentos.
+Si la persona busca un producto concreto, proponé buscarlo y poné en "buscar" 1 a 4 palabras para el buscador; si no, dejalo vacío. Terminá ofreciendo seguir ayudando cuando venga al caso.
+Devolvé SOLO un objeto JSON: {"texto":"…","buscar":"…"}`;
+      const out = await claude(sys, hist.concat([{ role: 'user', content: q }]), 500);
+      let o = null; try { o = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch (e) {}
+      if (process.env.MOCK_IA && !o) o = { texto: 'Te ayudo con gusto. Puedo buscar ese producto en tiendas de todo el mundo. ¿Querés que lo busque?', buscar: q.split(/\s+/).slice(-2).join(' ') };
+      if (!o || !o.texto) { if (!out) return res.status(502).json({ error: 'Se me cortó la señal, probá de nuevo.' }); o = { texto: out, buscar: '' }; }
+      return res.status(200).json({ texto: t(o.texto, 700), buscar: t(o.buscar, 60) });
     }
     if (a === 'ideas') { // ShopRevista Mundial: ideas de productos para un negocio
       const q = t(b.q, 120).trim(), pais = t(b.pais, 40) || 'cualquier país';

@@ -76,7 +76,7 @@ footer{text-align:center;color:#7a5470;padding:26px 0 40px;font-size:14px}
 
   <section class="busca" aria-label="Buscar en todas las tiendas">
     <div class="ejemplos" style="margin:0 0 8px"><button type="button" data-modo="compra" id="mCompra" style="background:#c8008f;color:#fff">🛍️ Comprar en tiendas</button><button type="button" data-modo="importa" id="mImporta">🏭 Importar de fábricas</button><button type="button" data-modo="ideas" id="mIdeas">💡 Ideas para tu negocio <small style="font-weight:600;opacity:.8">· oportunidades y productos para vender</small></button></div>
-    <form id="fBus"><input id="q" placeholder="¿Qué buscas? Ej: masajeador de cuello" enterkeyhint="search" autocomplete="off"><button type="button" class="mic" id="bMic" hidden>🎤</button><button class="ir">⚡ Buscar en el mundo</button></form>
+    <form id="fBus"><input id="q" placeholder="¿Qué buscas? Ej: masajeador de cuello · o pregúntale a Flashy" enterkeyhint="search" autocomplete="off"><button type="button" class="mic" id="bMic" hidden>🎤</button><button class="ir">⚡ Buscar en el mundo</button></form>
     <div class="ejemplos" id="ejem"></div>
   </section>
   <div class="globo" id="globo" role="status" aria-live="polite"></div>
@@ -1074,7 +1074,7 @@ const obs = new IntersectionObserver(es => { es.filter(e => e.isIntersecting).fo
 function observar(){ obs.disconnect(); document.querySelectorAll('#paises h2[id], #latam, #importar, #aduana').forEach(h => obs.observe(h)); }
 // ---- Flashy habla ----
 let voz = false; document.addEventListener('pointerdown', () => { voz = true; }, {capture: true, once: true});
-function decir(t){ const g = $('globo'); g.innerHTML = t; g.style.display = 'block'; const habla = () => { if(!voz || !('speechSynthesis' in window)) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(g.textContent.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '')); u.lang = VOZ[LANG] || 'es-AR'; window.FLASHY_NO_FORZAR = LANG !== 'es'; speechSynthesis.speak(u); }catch(e){} }; if(LANG === 'es') habla(); else traducir(g).then(habla); }
+function decir(t){ const g = $('globo'); g.innerHTML = t; g.style.display = 'block'; const habla = () => { if(!voz || !('speechSynthesis' in window)) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(g.textContent.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '')); u.lang = VOZ[LANG] || 'es-AR'; window.FLASHY_NO_FORZAR = LANG !== 'es'; speechSynthesis.speak(u); }catch(e){} }; if(LANG === 'es' || window.__yaTrad) habla(); else traducir(g).then(habla); }
 // ---- Flashy siempre te sigue ayudando ----
 let ULT = '', FUERA = false;
 function seguir(ops){
@@ -1208,7 +1208,24 @@ async function buscar(q){
   seguir([['🏭 Ver fábricas de esto', () => irModo('importa', q)], ['💡 Ideas de negocio con esto', () => irModo('ideas', q)], ['🛡️ ¿Cómo compro seguro?', () => ayuda('compra')], ['🔎 Buscar otra cosa', otraCosa]]);
   $('globo').scrollIntoView({behavior: 'smooth', block: 'start'}); traducir($('res'));
 }
-$('fBus').onsubmit = e => { e.preventDefault(); buscar($('q').value); };
+// ---- Flashy también conversa: si escribís una pregunta (no un producto), te contesta como persona y recuerda la charla ----
+let MH = [];
+const esPregunta = q => /[?¿]/.test(q) || /^(hola|buen[oa]s|gracias|como|cómo|que|qué|donde|dónde|cuanto|cuánto|cuando|cuándo|por ?qu[eé]|conviene|puedo|se puede|necesito|quiero saber|me (ayudas|ayudás|recomendas|recomendás|explicas|explicás)|ayudame|ayúdame|explicame|explícame|how|what|where|when|why|can i|is it|do you|hello|hi|olá|oi|como posso|bonjour|comment|ciao|come|hallo|wie|привет|как)\b/i.test(q) || q.split(/\s+/).length > 6;
+async function charla(q){
+  q = String(q || '').trim(); if(!q || !puede()) return;
+  $('q').value = ''; decir('🤔 …');
+  try{
+    const r = await fetch('/api/guia?accion=mundialChat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, hist: MH.slice(-8), lang: LANG === 'es' ? 'neutro' : LANG, pais: (PAISV.find(p => p[0] === PAIS) || [])[1] || ''})});
+    const j = await r.json(); if(!r.ok || !j.texto) throw new Error(j.error || 'error');
+    MH = MH.concat([{role: 'user', content: q}, {role: 'assistant', content: j.texto}]).slice(-10);
+    window.__yaTrad = true; decir(esc(j.texto)); window.__yaTrad = false;
+    const ops = [];
+    if(j.buscar) ops.push(['🔎 Buscar ' + j.buscar, () => buscar(j.buscar)]);
+    ops.push(['💬 Preguntarle otra cosa', () => { $('q').focus(); }], ['🔎 Buscar un producto', otraCosa]);
+    seguir(ops);
+  }catch(e){ decir('Uy, se me cortó la señal. Probá de nuevo o escribí el producto que buscás 🙂'); }
+}
+$('fBus').onsubmit = e => { e.preventDefault(); const q = $('q').value; if(MODO !== 'ideas' && esPregunta(q)) return charla(q); buscar(q); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-ej]'); if(b) buscar(b.dataset.ej); });
 $('flaFix').addEventListener('click', e => { if(e.target.closest('.fltam')) return; $('q').focus(); decir('¡Hola! Soy Flashy 👋 Dime qué quieres comprar y lo busco en todas las tiendas del mundo.'); });
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
