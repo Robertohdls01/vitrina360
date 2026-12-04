@@ -8,6 +8,7 @@
 //   POST ?accion=sala {idea, nombre, negocio, ciudad} → ideas de cada Flashy en la Sala Ejecutiva
 //   POST ?accion=seccion {pedido, negocio, ciudad} → (piloto) sección de página armada por la IA, solo datos
 //   POST ?accion=redes {que, negocio, ciudad, objetivo, red, seg} → Flashy Redes: pedido para Meta AI, título, descripción, hashtags
+//   POST ?accion=ias {tipo, que, negocio, ciudad} → Flashy IAs: pedido (prompt) para la IA que conviene: {prompt, consejo}
 //   POST ?accion=mundialChat {q, hist, lang, pais} → Flashy de ShopRevista Mundial conversa: {texto, buscar}
 //   POST ?accion=traducir  {lang, textos:[...]}                                                  → {textos}
 // Tope global por día (GUIA_IA_DIA, 2500 por defecto) para que el costo no se dispare.
@@ -63,7 +64,7 @@ module.exports = async (req, res) => {
     if (a === 'sala') { // ShopEmprende: reunión en la Sala Ejecutiva, cada Flashy tira una idea concreta sobre lo que pidió el cliente
       const idea = t(b.idea, 400).trim(); if (!idea) return res.status(400).json({ error: 'Contanos tu idea.' });
       if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
-      const AGS = { menu: 'menú QR con moza virtual que toma pedidos desde la mesa', tienda: 'tienda online con carrito y Mercado Pago', radar: 'Radar de Oportunidades: dónde publicar y a qué negocios visitar, armando rutas y listas de prospectos', redes: 'reels y anuncios para redes con Meta AI', oficios: 'páginas para oficios con presupuestos por foto y turnos', guia: 'guía turística con GPS en 7 ciudades', fiesta: 'invitaciones virtuales y app de fiestas', importa: 'productos importados a precio mayorista para revender', mundial: 'buscador de fábricas y tiendas del mundo', vital: 'entrenamiento cuerpo, mente y alma', familia: 'organización familiar con tareas y estrellas', pc: 'atajos y uso de la compu', jefa: 'páginas web a medida en 72 horas y coordinar al equipo' };
+      const AGS = { menu: 'menú QR con moza virtual que toma pedidos desde la mesa', tienda: 'tienda online con carrito y Mercado Pago', radar: 'Radar de Oportunidades: dónde publicar y a qué negocios visitar, armando rutas y listas de prospectos', redes: 'reels y anuncios para redes con Meta AI', ias: 'te dice qué inteligencia artificial usar (ChatGPT para fotos y logos, Meta AI para videos, Claude para textos e ideas) y te arma el pedido listo para copiar', oficios: 'páginas para oficios con presupuestos por foto y turnos', guia: 'guía turística con GPS en 7 ciudades', fiesta: 'invitaciones virtuales y app de fiestas', importa: 'productos importados a precio mayorista para revender', mundial: 'buscador de fábricas y tiendas del mundo', vital: 'entrenamiento cuerpo, mente y alma', familia: 'organización familiar con tareas y estrellas', pc: 'atajos y uso de la compu', jefa: 'páginas web a medida en 72 horas y coordinar al equipo' };
       const nom = t(b.nombre, 40) || '';
       const sys = `Sos el equipo de agentes "Super Team Flashy" de Pro Video JSRHG, en una reunión con un cliente${nom ? ' llamado ' + nom : ''}. Cada Flashy es especialista en una herramienta:\n${Object.entries(AGS).map(([k, v]) => '- ' + k + ': ' + v).join('\n')}
 El cliente cuenta su idea y entre 3 y 5 Flashy (las que más sirvan para ESA idea) proponen, cada una, UNA idea concreta y práctica de cómo lo ayuda, en primera persona, hablándole directo, en castellano rioplatense, cálida y entusiasta, máx. 150 caracteres. Que se note que escucharon lo que dijo (usá sus palabras). Pueden responderse entre ellas ("¡y yo le sumo…!"). Nada de precios ni promesas de resultados.
@@ -97,6 +98,21 @@ Cada bloque es uno de:
       if (process.env.MOCK_IA && !o) o = { titulo: 'Nuestras promos', subtitulo: 'Lo que pediste: ' + pedido.slice(0, 60), color: 'menta', bloques: [{ t: 'texto', x: 'Te contamos lo mejor de nuestro negocio.' }, { t: 'tarjetas', items: [{ e: '☕', titulo: 'Desayunos', texto: 'Café con medialunas [tu precio].' }, { e: '🥪', titulo: 'Almuerzos', texto: 'Menú del día [tu horario].' }] }, { t: 'faq', items: [{ p: '¿Hacen envíos?', r: '[Completá si hacés envíos].' }] }, { t: 'boton', texto: 'Pedí por WhatsApp' }] };
       if (!o || !o.titulo || !Array.isArray(o.bloques)) return res.status(502).json({ error: 'Se me cortó la señal, probá de nuevo.' });
       return res.status(200).json(limpiaSec(o));
+    }
+    if (a === 'ias') { // ShopEmprende: Flashy IAs arma el pedido (prompt) para la IA que conviene
+      const que = t(b.que, 300).trim(); if (!que) return res.status(400).json({ error: 'Contame qué querés crear.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const TIP = { foto: ['ChatGPT', 'una foto o imagen realista para redes (formato 4:5), describiendo escena, luz, colores, encuadre y estilo; sin texto ni logos'], video: ['Meta AI', 'un video vertical 9:16 de 10 segundos, describiendo escena, cámara, luz, movimiento y estilo; sin texto en pantalla'], logo: ['ChatGPT', 'un logo simple: estilo, colores, forma, tipografía y fondo; que pida 3 opciones'], texto: ['Claude', 'un texto o publicación: qué escribir, para quién, tono rioplatense cálido, largo y llamada a la acción'], ideas: ['Claude', 'una consulta para pedir ideas concretas y baratas para el negocio, explicadas simple'] };
+      const tp = TIP[b.tipo] || TIP.foto;
+      const sys = `Sos Flashy IAs, de Pro Video JSRHG. Ayudás a emprendedores que no saben de tecnología a pedirle cosas a una inteligencia artificial. Escribís el pedido (prompt) que la persona va a copiar y pegar en ${tp[0]}: ${tp[1]}.
+El pedido va en castellano, claro y detallado (máx. 700 caracteres), hablándole a la IA en segunda persona ("Creá…", "Escribime…").
+Reglas: nada de marcas ajenas, personajes conocidos, famosos ni personas reales; no inventes precios, descuentos, premios ni testimonios que la persona no dijo.
+Devolvé SOLO JSON: {"prompt":"…","consejo":"un consejo corto para que le salga mejor"}`;
+      const out = await claude(sys, `Negocio: ${t(b.negocio, 80) || 'emprendimiento'}. Ciudad: ${t(b.ciudad, 60) || 'Argentina'}. Qué quiere crear: ${que}`, 600);
+      let o = null; try { o = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch (e) {}
+      if (process.env.MOCK_IA && !o) o = { prompt: 'Creá una foto realista de ' + que + ', luz natural de mañana, formato 4:5, sin texto.', consejo: 'Si no te convence, pedile "más luz" o "otro ángulo".' };
+      if (!o || !o.prompt) return res.status(502).json({ error: 'Se me cortó la señal, probá de nuevo.' });
+      return res.status(200).json({ prompt: t(o.prompt, 1200), consejo: t(o.consejo, 250) });
     }
     if (a === 'redes') { // ShopEmprende: Flashy Redes arma el pedido para Meta AI + título, descripción y hashtags
       const que = t(b.que, 300).trim(); if (!que) return res.status(400).json({ error: 'Contame qué querés mostrar en el video.' });

@@ -78,6 +78,10 @@ textarea.borr{width:100%;min-height:110px;border:1.5px solid #ddd5ec;border-radi
 kbd{display:inline-block;font:800 12.5px ui-monospace,Consolas,monospace;background:#f4f6fa;border:1.5px solid #cfd8e6;border-bottom-width:3px;border-radius:7px;padding:2px 7px;margin:1px 2px;color:#34405a}
 .pcCats{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pcCats button{border:0;background:#eef2f8;border-radius:999px;padding:7px 12px;font-weight:800;color:#4a5b7a}.pcCats button[aria-pressed="true"]{background:#8aa6c8;color:#fff}
 .prac{background:#f4f8fc;border:2px dashed #b9cbe2;border-radius:18px;padding:14px;text-align:center}.prac b{font-size:17px;color:#3b5276}.prac .ok{font-size:26px}
+.iaTs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px}
+.iaT{background:#fff;border:2px solid #e3e8f3;border-radius:14px;padding:10px;font-weight:700;color:#3d3456;text-align:left}.iaT[aria-pressed="true"]{border-color:#9fb4d8;background:#eef2fa}
+.iaL{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.iaL .it{background:#fff;border:1.5px solid #e3e8f3;border-left:5px solid #9fb4d8;border-radius:14px;padding:10px 12px}
+.iaL .it b{display:block;color:#4a5f86}.iaL .it p{margin:4px 0 8px;font-size:14px}
 .rcard{background:#fff;border:1.5px solid #f0e3ea;border-left:5px solid #d9a3bd;border-radius:14px;padding:10px 12px;margin-top:8px}
 .rcard b{display:block;color:#8a4f6c;font-size:14px;margin-bottom:4px}.rcard p{margin:0 0 8px;white-space:pre-wrap;font-size:14.5px}
 .pasos{margin:0;padding-left:20px;font-size:14.5px}.pasos li{margin:4px 0}
@@ -114,6 +118,7 @@ label{color:var(--neg)}
 .mod .ag{background:var(--neg);color:#fff;border-radius:999px;padding:2px 8px;align-self:flex-start}
 .tag{background:var(--meS);color:var(--neg)}.mod.off .tag{background:#eee;color:#555}
 .rad .it,.rcard,details.guia,.pcs .at{border:2px solid var(--neg);box-shadow:3px 3px 0 var(--me)}
+.iaL .it,.iaT{border:2px solid var(--neg);box-shadow:3px 3px 0 var(--me)}.iaL .it b{color:var(--fu)}.iaT[aria-pressed="true"]{background:var(--fuS);box-shadow:3px 3px 0 var(--fu)}
 .rcard{border-left:2px solid var(--neg)}.rcard b{color:var(--fu)}
 .pcs .at{border-left:2px solid var(--neg)}kbd{border-color:var(--neg);color:var(--neg);background:#fff}
 .pcCats button{background:#fff;border:2px solid var(--neg);color:var(--neg)}.pcCats button[aria-pressed="true"]{background:var(--neg);color:#fff}
@@ -180,7 +185,7 @@ label{color:var(--neg)}
 
   <!-- 3) panel -->
   <section id="vPanel" hidden>
-    <div class="tabs" role="tablist"><button role="tab" data-t="tMods" aria-selected="true">🧩 Mis herramientas</button><button role="tab" data-t="tRev" aria-selected="false">💰 Revender</button><button role="tab" data-t="tRad" aria-selected="false">📡 Radar</button><button role="tab" data-t="tSala" aria-selected="false">🏢 Sala Ejecutiva</button><button role="tab" data-t="tPC" aria-selected="false">💻 Flashy PC</button><button role="tab" data-t="tRedes" aria-selected="false">📱 Flashy Redes</button><button role="tab" data-t="tIA" aria-selected="false">✨ Sección con IA</button><button role="tab" data-t="tPronto" aria-selected="false">🚀 Lo que viene</button><button role="tab" data-t="tCuenta" aria-selected="false">🔑 Mi cuenta</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-t="tMods" aria-selected="true">🧩 Mis herramientas</button><button role="tab" data-t="tRev" aria-selected="false">💰 Revender</button><button role="tab" data-t="tRad" aria-selected="false">📡 Radar</button><button role="tab" data-t="tSala" aria-selected="false">🏢 Sala Ejecutiva</button><button role="tab" data-t="tPC" aria-selected="false">💻 Flashy PC</button><button role="tab" data-t="tRedes" aria-selected="false">📱 Flashy Redes</button><button role="tab" data-t="tIAs" aria-selected="false">🤖 Flashy IAs</button><button role="tab" data-t="tIA" aria-selected="false">✨ Sección con IA</button><button role="tab" data-t="tPronto" aria-selected="false">🚀 Lo que viene</button><button role="tab" data-t="tCuenta" aria-selected="false">🔑 Mi cuenta</button></div>
     <div id="tMods"><h3 class="sec" id="hHola">Tus herramientas</h3><div class="mods" id="mods"></div>
       <h3 class="sec">Sumá más herramientas</h3><div class="mods" id="mods2"></div></div>
     <div id="tRev" hidden>
@@ -265,6 +270,21 @@ label{color:var(--neg)}
       <details class="guia"><summary>🎵 TikTok</summary><ol class="pasos"><li>Abrí TikTok y tocá el <b>➕</b> de abajo.</li><li>Tocá <b>Subir</b> y elegí tu video.</li><li>Tocá <b>Siguiente</b> y pegá la descripción con los hashtags.</li><li>Tocá <b>Publicar</b>.</li></ol></details>
       <details class="guia"><summary>💬 Estado de WhatsApp</summary><ol class="pasos"><li>Abrí WhatsApp → pestaña <b>Novedades</b> (o Estados).</li><li>Tocá el ✏️ o 📷 → elegí tu video.</li><li>Pegá un texto corto y tocá enviar. Lo ven tus contactos por 24 horas.</li></ol></details>
     </div>
+    <div id="tIAs" hidden>
+      <h3 class="sec">🤖 Flashy IAs · Las inteligencias para crear</h3>
+      <div class="box"><p style="margin:0;font-size:14.5px">¿Necesitás una foto, un video, un logo o un texto rápido? Contale a Flashy IAs qué querés crear: te dice <b>qué inteligencia artificial conviene</b>, te arma el <b>pedido listo para copiar</b> y te deja el botón para abrirla. Las IA se abren en otra pestaña; cuando tengas tu foto o tu video, <b>Flashy Redes</b> te ayuda a publicarlo.</p></div>
+      <h3 class="sec">1️⃣ ¿Qué querés crear?</h3>
+      <div class="frm box">
+        <div class="iaTs" id="iaTs"></div>
+        <input id="iasQ" placeholder="Ej: una foto de mis tortas en una mesa linda, con luz de mañana">
+        <input id="iasN" placeholder="Tu negocio (opcional)">
+        <button class="btn" id="iasB" type="button">✨ Armar mi pedido</button>
+      </div>
+      <div id="iasOut"></div>
+      <h3 class="sec">2️⃣ Las inteligencias y para qué sirve cada una</h3>
+      <div class="iaL" id="iaL"></div>
+      <p class="nota">Son servicios de otras empresas, no de Pro Video: se abren en su propia página y cada una tiene sus condiciones (algunas piden crear una cuenta, y muchas tienen una parte gratis y otra paga).</p>
+    </div>
     <div id="tIA" hidden>
       <h3 class="sec">✨ Sección con IA <small style="font:700 12px system-ui;background:#fbf3dc;color:#8a6a1c;border-radius:999px;padding:2px 8px;vertical-align:middle">PRUEBA PILOTO</small></h3>
       <div class="box"><p style="margin:0;font-size:14.5px">Pedile a Flashy la sección que quieras para tu página: promociones, quiénes somos, preguntas frecuentes, tus servicios… Flashy se la pasa a la inteligencia artificial y en unos segundos la ves armada. Si te gusta, la guardás y la compartís con tu link.</p></div>
@@ -314,7 +334,8 @@ const AG = {
   compras: {n:'Flashy Compras', e:'🛍️', c:'#e0a58f'},
   radar:   {n:'Flashy Radar', e:'📡', c:'#7fb0a8'},
   pc:      {n:'Flashy PC', e:'💻', c:'#8aa6c8'},
-  redes:   {n:'Flashy Redes', e:'📱', c:'#d9a3bd'}
+  redes:   {n:'Flashy Redes', e:'📱', c:'#d9a3bd'},
+  ias:     {n:'Flashy IAs', e:'🤖', c:'#9fb4d8'}
 };
 // herramientas: id, agente, nombre, para qué, link, si se puede revender
 const MODS = [
@@ -451,12 +472,13 @@ document.addEventListener('click', e => {
 });
 function tab(id){
   document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === id)));
-  ['tMods', 'tRev', 'tRad', 'tSala', 'tPC', 'tRedes', 'tIA', 'tPronto', 'tCuenta'].forEach(x => $(x).hidden = x !== id);
+  ['tMods', 'tRev', 'tRad', 'tSala', 'tPC', 'tRedes', 'tIAs', 'tIA', 'tPronto', 'tCuenta'].forEach(x => $(x).hidden = x !== id);
   if(id === 'tRev') hablar('jefa', 'Acá tenés tu link y tu QR de cada herramienta. Compartilos con tus clientes: lo que consigas es tuyo 💰', [['📋 ¿Cómo lo ofrezco?', () => hablar('jefa', 'Elegí una herramienta, mostrale la demo al cliente desde tu celular y pasale tu link o tu QR. Si te trabás con algo técnico, nos escribís y lo resolvemos nosotros.')]]);
   if(id === 'tRad'){ pintaRadar(); hablar('radar', RAD.prods.length ? 'Soy Flashy Radar 📡 Elegí el producto y te digo dónde conviene publicar hoy.' : 'Soy Flashy Radar 📡 Primero contame qué querés vender y dónde lo podés ofrecer. Yo te digo dónde hay más oportunidad.'); }
   if(id === 'tSala'){ pintaSala(); if(!salaVista){ salaVista = true; presentarSala(); } else globo('jefa', `¡Volviste, ${nomCli()}! Contanos qué querés lograr 📝`, true); }
   if(id === 'tIA'){ pintaIA(); hablar('jefa', 'Esta es la sección mágica ✨ Contame qué sección querés para tu página y se la paso a la inteligencia artificial para que la arme.'); }
   if(id === 'tRedes'){ if(CTA && CTA.negocio && !$('rdN').value) $('rdN').value = CTA.negocio; cargaVid(); hablar('redes', 'Hola, soy Flashy Redes 📱 Contame qué querés mostrar y te armo todo para tu reel: el pedido para Meta, el título, la descripción y los hashtags.'); }
+  if(id === 'tIAs'){ pintaIAs(); if(CTA && CTA.negocio && !$('iasN').value) $('iasN').value = CTA.negocio; hablar('ias', 'Hola, soy Flashy IAs 🤖 Decime qué querés crear: una foto, un video, un logo o un texto. Te digo qué inteligencia conviene y te armo el pedido.'); }
   if(id === 'tPC'){ pintaPC(); hablar('pc', 'Hola, soy Flashy PC 💻 Te enseño los atajos de la compu para que trabajes el doble de rápido. Tocá uno o practicá conmigo.'); }
   if(id === 'tPronto') hablar('jefa', 'Esto es lo que viene. Todo se suma solo a tu panel cuando esté listo 🚀');
 }
@@ -568,6 +590,7 @@ const SALA = [
   ['vital', /gimnas|entren|yoga|bajar de peso|m[uú]sculo|bienestar|fitness/i, 'Te armo el plan de cuerpo, mente y alma con seguimiento.', 'vital'],
   ['familia', /familia|hijos|chicos|tareas de la casa|agenda/i, 'Organizamos la casa con avisos, tareas y estrellas para los chicos.', 'familia'],
   ['redes', /reel|video|anuncio|publicidad|instagram|facebook|tiktok|historias|estados/i, 'Te armo el reel: el pedido para Meta AI, el título, la descripción y los hashtags.', 'redes'],
+  ['ias', /foto|imagen|logo|dise[ñn]o|prompt|chatgpt|gemini|inteligencia artificial|\bia\b/i, 'Te digo qué inteligencia artificial conviene y te armo el pedido listo para copiar.', 'ias'],
   ['pc', /compu|computadora|\bpc\b|notebook|atajo|teclado|captura|copiar|pegar|windows/i, 'Te enseño los atajos de la compu para que trabajes más rápido.', 'pc'],
   ['jefa', /p[aá]gina|web|sitio|marca|logo/i, 'Pro Video te arma tu página web a medida, con Flashy adentro, en 72 horas.', 'paginas']
 ];
@@ -575,13 +598,13 @@ let PIZ = [];
 function salaKey(){ return 'emp-sala-' + (ID || 'x'); }
 function pintaSala(){
   try{ PIZ = JSON.parse(localStorage.getItem(salaKey()) || '[]'); }catch(e){ PIZ = []; }
-  const ags = ['jefa', 'menu', 'tienda', 'radar', 'redes', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia', 'pc'];
+  const ags = ['jefa', 'menu', 'tienda', 'radar', 'redes', 'ias', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia', 'pc'];
   $('sillas').innerHTML = ags.map(k => { const a = AG[k]; return `<div class="silla" data-ag="${k}" style="--c:${a.c};animation-delay:-${(Math.random() * 3).toFixed(2)}s"><div class="glob"></div><span class="tarea"></span><div class="cara"><span class="ins">${a.e}</span></div><div class="sil"></div><small>${esc(a.n.replace('Flashy ', '') || 'Jefa')}</small></div>`; }).join('');
   pintaPiz();
 }
 function pintaPiz(){
-  $('pizL').innerHTML = PIZ.length ? PIZ.map(n => { const a = AG[n.ag] || AG.jefa, m = ['radar', 'pc', 'redes'].includes(n.mod) ? null : MODS.find(x => x[0] === n.mod);
-    return `<li>${a.e} <b>${esc(a.n)}:</b> ${esc(n.txt)} ${n.mod === 'redes' ? '<a href="#" data-t="tRedes">→ Abrir Flashy Redes</a>' : n.mod === 'pc' ? '<a href="#" data-t="tPC">→ Abrir Flashy PC</a>' : n.mod === 'radar' ? '<a href="#" data-t="tRad">→ Abrir Radar</a>' : m ? `<a href="${m[4]}" target="_blank" rel="noopener">→ Empezar</a>` : ''}</li>`; }).join('') : '<li class="vac">Todavía no hay nada anotado. Contanos tu idea 👇</li>';
+  $('pizL').innerHTML = PIZ.length ? PIZ.map(n => { const a = AG[n.ag] || AG.jefa, m = ['radar', 'pc', 'redes', 'ias'].includes(n.mod) ? null : MODS.find(x => x[0] === n.mod);
+    return `<li>${a.e} <b>${esc(a.n)}:</b> ${esc(n.txt)} ${n.mod === 'redes' ? '<a href="#" data-t="tRedes">→ Abrir Flashy Redes</a>' : n.mod === 'ias' ? '<a href="#" data-t="tIAs">→ Abrir Flashy IAs</a>' : n.mod === 'pc' ? '<a href="#" data-t="tPC">→ Abrir Flashy PC</a>' : n.mod === 'radar' ? '<a href="#" data-t="tRad">→ Abrir Radar</a>' : m ? `<a href="${m[4]}" target="_blank" rel="noopener">→ Empezar</a>` : ''}</li>`; }).join('') : '<li class="vac">Todavía no hay nada anotado. Contanos tu idea 👇</li>';
 }
 function guardaPiz(){ try{ localStorage.setItem(salaKey(), JSON.stringify(PIZ.slice(-30))); }catch(e){} }
 const pausa = ms => new Promise(r => setTimeout(r, ms));
@@ -591,7 +614,7 @@ $('salaB').onclick = async () => {
   if(salaOcupada) return; salaOcupada = true; $('salaB').disabled = true;
   clearTimeout(salaPresT); PIZ.push({ag: 'jefa', txt: '“' + q.slice(0, 120) + '”', mod: ''}); guardaPiz(); pintaPiz();
   globo('jefa', 'Buenísimo… ¡a ver, chicas, ideas! 💡', true);
-  const MODAG = {menu: 'menu', tienda: 'tienda', radar: 'radar', redes: 'redes', oficios: 'oficios', guia: 'guia', fiesta: 'fiesta', importa: 'importa', mundial: 'mundial', vital: 'vital', familia: 'familia', pc: 'pc', jefa: ''};
+  const MODAG = {menu: 'menu', tienda: 'tienda', radar: 'radar', redes: 'redes', ias: 'ias', oficios: 'oficios', guia: 'guia', fiesta: 'fiesta', importa: 'importa', mundial: 'mundial', vital: 'vital', familia: 'familia', pc: 'pc', jefa: ''};
   let ideas = null;
   const pens = [...document.querySelectorAll('.silla')].filter(x => x.dataset.ag !== 'jefa').sort(() => Math.random() - .5).slice(0, 5);
   setTimeout(() => pens.forEach(x => { x.classList.add('piensa'); x.querySelector('.glob').textContent = '💭 …'; }), 900);
@@ -686,6 +709,54 @@ document.addEventListener('keydown', e => {
   if(bien){ ESTR++; hablar('pc', ['¡Perfecto! ⭐', '¡Eso! Lo sacaste ⭐', '¡Crack! ⭐', '¡Muy bien! ⭐'][ESTR % 4]); setTimeout(nuevaPrac, 900); $('prac').querySelector('b').innerHTML = '✅ ' + esc(PRAC[1]); }
   else hablar('pc', 'Casi… fijate la pista y probá de nuevo 😉');
 });
+// ---------- Flashy IAs ----------
+const IAS = {
+  chatgpt: {n: 'ChatGPT', u: 'https://chatgpt.com', p: 'Fotos, imágenes y logos a partir de lo que le escribís. También textos.'},
+  meta:    {n: 'Meta AI', u: 'https://www.meta.ai', p: 'Videos cortos y reels, y también imágenes. Va de la mano con Facebook e Instagram.'},
+  claude:  {n: 'Claude', u: 'https://claude.ai', p: 'Textos, ideas, publicaciones, mails y planes para tu negocio.'},
+  gemini:  {n: 'Gemini', u: 'https://gemini.google.com', p: 'Otra opción para imágenes, textos e ideas, de Google.'}
+};
+const IATIPOS = [
+  ['foto', '📸 Foto o imagen', 'chatgpt', ['gemini', 'meta']],
+  ['video', '🎬 Video o reel', 'meta', []],
+  ['logo', '🎨 Logo o diseño', 'chatgpt', ['gemini']],
+  ['texto', '✍️ Texto o publicación', 'claude', ['chatgpt', 'gemini']],
+  ['ideas', '💡 Ideas para mi negocio', 'claude', ['chatgpt', 'gemini']]
+];
+let IAT = 'foto';
+function pintaIAs(){
+  $('iaTs').innerHTML = IATIPOS.map(([k, t]) => `<button type="button" class="iaT" data-iat="${k}" aria-pressed="${k === IAT}">${t}</button>`).join('');
+  $('iaL').innerHTML = Object.values(IAS).map(x => `<div class="it"><b>${x.n}</b><p>${esc(x.p)}</p><a class="btn sec" href="${x.u}" target="_blank" rel="noopener">↗ Abrir ${x.n}</a></div>`).join('');
+}
+$('iaTs').addEventListener('click', e => { const b = e.target.closest('[data-iat]'); if(!b) return; IAT = b.dataset.iat; pintaIAs();
+  const ti = IATIPOS.find(x => x[0] === IAT); hablar('ias', `Para ${ti[1].replace(/^\S+\s/, '').toLowerCase()} te conviene ${IAS[ti[2]].n}. Contame qué querés y te armo el pedido ✍️`); });
+function pedidoIA(tipo, que, neg){ // por si la IA no responde: pedido básico armado acá
+  const n = neg ? ` para ${neg}` : '';
+  return ({
+    foto: `Creá una foto realista${n}: ${que}. Luz natural y cálida, colores lindos, buena composición, bien nítida, formato vertical 4:5 para redes. Sin texto ni logos.`,
+    video: `Video vertical 9:16 de 10 segundos${n}: ${que}. Cámara que se acerca despacio, luz cálida, estilo realista, movimiento suave, sin texto en pantalla.`,
+    logo: `Diseñá un logo simple y moderno${n}: ${que}. Fondo blanco, pocos colores, fácil de leer en chiquito, que se vea bien en redes y en un cartel. Dame 3 opciones distintas.`,
+    texto: `Escribime una publicación para redes${n} sobre esto: ${que}. En castellano rioplatense, cálida y corta, con una llamada a la acción para escribir por WhatsApp y 5 hashtags. Sin inventar precios ni promociones.`,
+    ideas: `Tengo un emprendimiento${n}. ${que}. Dame 10 ideas concretas y baratas para conseguir más clientes en las próximas semanas, explicadas en palabras simples.`
+  })[tipo];
+}
+$('iasB').onclick = async () => {
+  const que = $('iasQ').value.trim(); if(!que) return hablar('ias', 'Contame qué querés crear, aunque sea en pocas palabras 🙂');
+  const ti = IATIPOS.find(x => x[0] === IAT), ia = IAS[ti[2]], neg = $('iasN').value.trim();
+  $('iasB').disabled = true; $('iasB').textContent = '⏳ Flashy IAs está escribiendo…'; hablar('ias', 'Dame unos segundos que te armo el pedido ✍️');
+  let j = null; const ctl = new AbortController(), corte = setTimeout(() => ctl.abort(), 12000);
+  try{ const r = await fetch('/api/guia?accion=ias', {method: 'POST', signal: ctl.signal, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({tipo: IAT, que, negocio: neg, ciudad: (CTA && CTA.ciudad) || ''})}); const k = await r.json(); if(r.ok && k.prompt) j = k; }catch(e){}
+  clearTimeout(corte);
+  if(!j) j = {prompt: pedidoIA(IAT, que, neg), consejo: ''};
+  const bot = x => `<a class="btn${x === ia ? '' : ' sec'}" href="${x.u}" target="_blank" rel="noopener">↗ Abrir ${x.n}</a>`;
+  const otras = ti[3].map(k => bot(IAS[k])).join('');
+  const sigue = (IAT === 'foto' || IAT === 'video' || IAT === 'logo') ? '<button class="btn verde" type="button" data-t="tRedes">📱 Ya lo tengo: ir a Flashy Redes</button>' : '';
+  $('iasOut').innerHTML = tarjetaR(`${ti[1].split(' ')[0]} Pedido para ${ia.n} (copialo y pegalo ahí)`, j.prompt, bot(ia))
+    + `<div class="rcard" style="border-left-color:#9fb4d8"><b>👣 Cómo seguir</b><p>1. Tocá "📋 Copiar".\n2. Tocá "↗ Abrir ${ia.n}" y pegá el pedido.\n3. Si no te gusta el resultado, pedile cambios con tus palabras: "más luz", "otro color", "más corto".\n4. Descargá lo que te dio y volvé acá.</p><div style="display:flex;gap:6px;flex-wrap:wrap">${otras ? '<span class="nota" style="margin:6px 4px 0 0">También podés probar en:</span>' + otras : ''}${sigue}</div></div>`
+    + (j.consejo ? `<p class="nota">💡 ${esc(j.consejo)}</p>` : '');
+  hablar('ias', `¡Listo! 🎉 Copiá el pedido y pegalo en ${ia.n}.`, [['↗ Abrir ' + ia.n, () => window.open(ia.u, '_blank', 'noopener')]]);
+  $('iasB').disabled = false; $('iasB').textContent = '✨ Armar mi pedido';
+};
 // ---------- Flashy Redes ----------
 function tarjetaR(tit, txt, extra){ return `<div class="rcard"><b>${tit}</b><p>${esc(txt)}</p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sec" type="button" data-cop="${esc(txt)}">📋 Copiar</button>${extra || ''}</div></div>`; }
 $('rdB').onclick = async () => {
@@ -776,6 +847,7 @@ const PRES = {
   tienda: n => `Soy Flashy Tienda: tu tienda online con Mercado Pago 🛍️`,
   radar: n => `Flashy Radar: te digo dónde publicar para vender más 📡`,
   redes: n => `¡Hola ${n}! Flashy Redes: te armo los reels y anuncios 📱`,
+  ias: n => `Flashy IAs: te llevo a la inteligencia justa para crear 🤖`,
   oficios: n => `Flashy Oficios: presupuestos con foto y turnos 🛠️`,
   guia: n => `Flashy Guía: tus turistas, guiados por GPS 🗺️`,
   fiesta: n => `Flashy Fiesta: invitaciones y la app de la fiesta 🎉`,
@@ -788,6 +860,7 @@ const PRES = {
 const CHARLA = [
   ['radar', n => `${n}, ¿querés que veamos dónde publicar hoy?`, 'tRad'],
   ['redes', n => `¿Armamos un reel nuevo para tus redes, ${n}?`, 'tRedes'],
+  ['ias', n => `¿Necesitás una foto o un logo rápido, ${n}? Te armo el pedido 🤖`, 'tIAs'],
   ['menu', n => `Psst ${n}… ¿conocés algún café que necesite menú QR?`, 'tRev'],
   ['pc', n => `¿Sabías que con Win + V ves todo lo que copiaste? 💻`, 'tPC'],
   ['jefa', n => `Contanos una idea y la anotamos en el pizarrón 📝`, ''],
@@ -805,7 +878,7 @@ function globo(ag, txt, voz){
 }
 function presentarSala(){
   clearTimeout(salaPresT); const n = nomCli();
-  const orden = ['jefa', 'menu', 'tienda', 'radar', 'redes', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia', 'pc'];
+  const orden = ['jefa', 'menu', 'tienda', 'radar', 'redes', 'ias', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia', 'pc'];
   let i = 0;
   const sig = () => {
     if($('tSala').hidden || salaOcupada) return;
