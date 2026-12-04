@@ -83,6 +83,13 @@ kbd{display:inline-block;font:800 12.5px ui-monospace,Consolas,monospace;backgro
 .pasos{margin:0;padding-left:20px;font-size:14.5px}.pasos li{margin:4px 0}
 details.guia{background:#fff;border:1.5px solid #ebe5f5;border-radius:14px;padding:10px 12px;margin-top:8px}details.guia summary{font-weight:800;color:#5b4b8a;cursor:pointer}
 #rVid video{width:100%;max-height:420px;border-radius:14px;background:#000;margin-top:8px}
+.sec-ia{--a:#9b87d6;--f:#f3effb;background:var(--f);border-radius:22px;padding:18px 16px;border:2px solid color-mix(in srgb,var(--a) 35%,transparent)}
+.sec-ia.menta{--a:#5fae94;--f:#eaf6f1}.sec-ia.durazno{--a:#d79a72;--f:#fbf0e8}.sec-ia.celeste{--a:#6aa3c9;--f:#ebf3fa}.sec-ia.rosa{--a:#d38fb0;--f:#fbeef4}.sec-ia.arena{--a:#b49a6a;--f:#f7f2e8}
+.sec-ia h2{margin:0;font:900 24px/1.15 system-ui;color:color-mix(in srgb,var(--a) 70%,#2f2a3a)}.sec-ia .sub{margin:6px 0 10px;color:#5d5670}
+.sec-ia p{margin:8px 0}.sec-ia ul{margin:8px 0;padding-left:20px}
+.sec-ia .tjs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.sec-ia .tj{background:#fff;border-radius:16px;padding:12px;border-top:4px solid var(--a)}.sec-ia .tj span{font-size:24px}.sec-ia .tj b{display:block;margin:4px 0}
+.sec-ia details{background:#fff;border-radius:12px;padding:8px 10px;margin:6px 0}.sec-ia summary{font-weight:800;cursor:pointer}
+.sec-ia .bwa{display:inline-block;margin-top:10px;background:var(--a);color:#fff;border-radius:14px;padding:12px 18px;font-weight:800;text-decoration:none}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="wrap">
@@ -119,7 +126,7 @@ details.guia{background:#fff;border:1.5px solid #ebe5f5;border-radius:14px;paddi
 
   <!-- 3) panel -->
   <section id="vPanel" hidden>
-    <div class="tabs" role="tablist"><button role="tab" data-t="tMods" aria-selected="true">🧩 Mis herramientas</button><button role="tab" data-t="tRev" aria-selected="false">💰 Revender</button><button role="tab" data-t="tRad" aria-selected="false">📡 Radar</button><button role="tab" data-t="tSala" aria-selected="false">🏢 Sala Ejecutiva</button><button role="tab" data-t="tPC" aria-selected="false">💻 Flashy PC</button><button role="tab" data-t="tRedes" aria-selected="false">📱 Flashy Redes</button><button role="tab" data-t="tPronto" aria-selected="false">🚀 Lo que viene</button><button role="tab" data-t="tCuenta" aria-selected="false">🔑 Mi cuenta</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-t="tMods" aria-selected="true">🧩 Mis herramientas</button><button role="tab" data-t="tRev" aria-selected="false">💰 Revender</button><button role="tab" data-t="tRad" aria-selected="false">📡 Radar</button><button role="tab" data-t="tSala" aria-selected="false">🏢 Sala Ejecutiva</button><button role="tab" data-t="tPC" aria-selected="false">💻 Flashy PC</button><button role="tab" data-t="tRedes" aria-selected="false">📱 Flashy Redes</button><button role="tab" data-t="tIA" aria-selected="false">✨ Sección con IA</button><button role="tab" data-t="tPronto" aria-selected="false">🚀 Lo que viene</button><button role="tab" data-t="tCuenta" aria-selected="false">🔑 Mi cuenta</button></div>
     <div id="tMods"><h3 class="sec" id="hHola">Tus herramientas</h3><div class="mods" id="mods"></div>
       <h3 class="sec">Sumá más herramientas</h3><div class="mods" id="mods2"></div></div>
     <div id="tRev" hidden>
@@ -204,10 +211,22 @@ details.guia{background:#fff;border:1.5px solid #ebe5f5;border-radius:14px;paddi
       <details class="guia"><summary>🎵 TikTok</summary><ol class="pasos"><li>Abrí TikTok y tocá el <b>➕</b> de abajo.</li><li>Tocá <b>Subir</b> y elegí tu video.</li><li>Tocá <b>Siguiente</b> y pegá la descripción con los hashtags.</li><li>Tocá <b>Publicar</b>.</li></ol></details>
       <details class="guia"><summary>💬 Estado de WhatsApp</summary><ol class="pasos"><li>Abrí WhatsApp → pestaña <b>Novedades</b> (o Estados).</li><li>Tocá el ✏️ o 📷 → elegí tu video.</li><li>Pegá un texto corto y tocá enviar. Lo ven tus contactos por 24 horas.</li></ol></details>
     </div>
+    <div id="tIA" hidden>
+      <h3 class="sec">✨ Sección con IA <small style="font:700 12px system-ui;background:#fbf3dc;color:#8a6a1c;border-radius:999px;padding:2px 8px;vertical-align:middle">PRUEBA PILOTO</small></h3>
+      <div class="box"><p style="margin:0;font-size:14.5px">Pedile a Flashy la sección que quieras para tu página: promociones, quiénes somos, preguntas frecuentes, tus servicios… Flashy se la pasa a la inteligencia artificial y en unos segundos la ves armada. Si te gusta, la guardás y la compartís con tu link.</p></div>
+      <div class="frm box" style="margin-top:10px">
+        <textarea class="borr" id="iaQ" placeholder="Ej: una sección de desayunos con 3 opciones, y que la gente pueda pedir por WhatsApp" style="min-height:80px"></textarea>
+        <div style="display:flex;gap:6px;flex-wrap:wrap" id="iaIdeas"></div>
+        <button class="btn" id="iaB" type="button">✨ Pedirle a Flashy</button>
+      </div>
+      <div id="iaPrev" style="margin-top:10px"></div>
+      <h3 class="sec">📚 Mis secciones guardadas</h3>
+      <div class="rad" id="iaL"></div>
+      <p class="nota">Revisá siempre el texto antes de compartirlo: si ves algo entre [corchetes], es un dato que tenés que completar vos (precio, horario…). El botón de WhatsApp de tus secciones usa tu número.</p>
+    </div>
     <div id="tPronto" hidden>
       <h3 class="sec">🚀 Lo que viene (vas a tenerlo incluido)</h3>
       <div class="pronto">
-        <div><b>✨ Sección con IA</b>Pedile a Flashy una sección nueva para tu página y la arma con Claude.</div>
         <div><b>🚁 ShopDron · en desarrollo</b>Rutas para drones en Mar del Plata y después en todo el país.</div>
       </div>
     </div>
@@ -377,10 +396,11 @@ document.addEventListener('click', e => {
 });
 function tab(id){
   document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === id)));
-  ['tMods', 'tRev', 'tRad', 'tSala', 'tPC', 'tRedes', 'tPronto', 'tCuenta'].forEach(x => $(x).hidden = x !== id);
+  ['tMods', 'tRev', 'tRad', 'tSala', 'tPC', 'tRedes', 'tIA', 'tPronto', 'tCuenta'].forEach(x => $(x).hidden = x !== id);
   if(id === 'tRev') hablar('jefa', 'Acá tenés tu link y tu QR de cada herramienta. Compartilos con tus clientes: lo que consigas es tuyo 💰', [['📋 ¿Cómo lo ofrezco?', () => hablar('jefa', 'Elegí una herramienta, mostrale la demo al cliente desde tu celular y pasale tu link o tu QR. Si te trabás con algo técnico, nos escribís y lo resolvemos nosotros.')]]);
   if(id === 'tRad'){ pintaRadar(); hablar('radar', RAD.prods.length ? 'Soy Flashy Radar 📡 Elegí el producto y te digo dónde conviene publicar hoy.' : 'Soy Flashy Radar 📡 Primero contame qué querés vender y dónde lo podés ofrecer. Yo te digo dónde hay más oportunidad.'); }
   if(id === 'tSala'){ pintaSala(); hablar('jefa', `Bienvenido a la Sala Ejecutiva${CTA ? ', ' + CTA.nombre.split(' ')[0] : ''} 🏢 Contanos qué querés lograr y cada una de nosotras lo anota en el pizarrón.`); }
+  if(id === 'tIA'){ pintaIA(); hablar('jefa', 'Esta es la sección mágica ✨ Contame qué sección querés para tu página y se la paso a la inteligencia artificial para que la arme.'); }
   if(id === 'tRedes'){ if(CTA && CTA.negocio && !$('rdN').value) $('rdN').value = CTA.negocio; cargaVid(); hablar('redes', 'Hola, soy Flashy Redes 📱 Contame qué querés mostrar y te armo todo para tu reel: el pedido para Meta, el título, la descripción y los hashtags.'); }
   if(id === 'tPC'){ pintaPC(); hablar('pc', 'Hola, soy Flashy PC 💻 Te enseño los atajos de la compu para que trabajes el doble de rápido. Tocá uno o practicá conmigo.'); }
   if(id === 'tPronto') hablar('jefa', 'Esto es lo que viene. Todo se suma solo a tu panel cuando esté listo 🚀');
@@ -640,6 +660,56 @@ document.addEventListener('click', async e => {
     else hablar('redes', 'Desde acá tu navegador no deja compartir videos. Tocá "Descargar" y subilo siguiendo los pasos de abajo 👇'); }
   if(e.target.id === 'rvDel'){ VID = null; try{ const d = await vdb(); d.transaction('v', 'readwrite').objectStore('v').delete('ultimo'); }catch(_){} pintaVid(); }
 });
+// ---------- Sección con IA (piloto) ----------
+let IAPREV = null;
+const IDEAS = ['Promociones de la semana', 'Quiénes somos', 'Preguntas frecuentes', 'Nuestros servicios', 'Cómo hacer un pedido'];
+function htmlSec(sec, wa){
+  const w = String(wa || '').replace(/\D/g, ''), num = w.length === 10 ? '549' + w : w;
+  return `<div class="sec-ia ${esc(sec.color)}"><h2>${esc(sec.titulo)}</h2>${sec.subtitulo ? `<p class="sub">${esc(sec.subtitulo)}</p>` : ''}` + (sec.bloques || []).map(k => {
+    if(k.t === 'texto') return `<p>${esc(k.x)}</p>`;
+    if(k.t === 'lista') return `<ul>${k.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
+    if(k.t === 'tarjetas') return `<div class="tjs">${k.items.map(i => `<div class="tj"><span>${esc(i.e)}</span><b>${esc(i.titulo)}</b>${esc(i.texto)}</div>`).join('')}</div>`;
+    if(k.t === 'faq') return k.items.map(i => `<details><summary>${esc(i.p)}</summary><p>${esc(i.r)}</p></details>`).join('');
+    if(k.t === 'boton') return num ? `<a class="bwa" href="https://wa.me/${num}" target="_blank" rel="noopener">📲 ${esc(k.texto)}</a>` : `<span class="bwa">📲 ${esc(k.texto)}</span>`;
+    return '';
+  }).join('') + '</div>';
+}
+function pintaIA(){
+  $('iaIdeas').innerHTML = IDEAS.map(i => `<button type="button" class="btn sec" style="padding:6px 10px;font-size:13px" data-idea="${esc(i)}">${esc(i)}</button>`).join('');
+  const L = (CTA && CTA.secs) || [];
+  $('iaL').innerHTML = L.length ? L.slice().reverse().map(x => `<div class="it"><b>${esc(x.titulo)}</b><small>${esc(String(x.creado || '').slice(0, 10))}</small><div class="row"><a class="btn sec" href="/emprende?ver=${ID}.${x.id}" target="_blank" rel="noopener">👀 Ver</a><button class="btn" type="button" data-cop="${esc(location.origin + '/emprende?ver=' + ID + '.' + x.id)}">📋 Copiar link</button><button class="btn sec" type="button" data-iadel="${x.id}">🗑️</button></div></div>`).join('') : '<p class="nota">Todavía no guardaste secciones.</p>';
+}
+$('iaB').onclick = async () => {
+  const pedido = $('iaQ').value.trim(); if(!pedido) return hablar('jefa', 'Contame qué sección querés, aunque sea en pocas palabras 🙂');
+  $('iaB').disabled = true; $('iaB').textContent = '⏳ La IA está armando tu sección…'; hablar('jefa', 'Se lo paso a la inteligencia artificial… dame unos segundos ✨');
+  try{
+    const r = await fetch('/api/guia?accion=seccion', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({pedido, negocio: (CTA && CTA.negocio) || '', ciudad: (CTA && CTA.ciudad) || ''})});
+    const j = await r.json(); if(!r.ok) throw new Error(j.error === 'cupo' ? 'Hoy ya se usó mucho la IA. Probá mañana 🙏' : j.error);
+    IAPREV = j;
+    $('iaPrev').innerHTML = htmlSec(j, '') + `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn verde" id="iaG" type="button">💾 Guardar esta sección</button><button class="btn sec" id="iaOtra" type="button">🔄 Pedir otra versión</button></div>`;
+    hablar('jefa', '¡Mirá cómo quedó! 🎉 Si te gusta, guardala. Si no, pedime otra versión o cambiá lo que me pediste.');
+  }catch(e){ hablar('jefa', e.message || 'Se cortó la señal, probá de nuevo.'); }
+  $('iaB').disabled = false; $('iaB').textContent = '✨ Pedirle a Flashy';
+};
+async function iaOp(body){
+  const r = await fetch('/api/compras?accion=emprendeSeccion', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.assign({id: ID, k: K}, body))});
+  const j = await r.json(); if(!r.ok) throw new Error(j.error); CTA.secs = j.secs; pintaIA();
+}
+document.addEventListener('click', async e => {
+  const i = e.target.closest('[data-idea]'); if(i){ $('iaQ').value = i.dataset.idea + ' para mi negocio'; $('iaQ').focus(); return; }
+  if(e.target.id === 'iaOtra') return $('iaB').click();
+  if(e.target.id === 'iaG' && IAPREV){ try{ await iaOp({op: 'guardar', sec: IAPREV}); $('iaPrev').innerHTML = ''; IAPREV = null; hablar('jefa', '¡Guardada! 💾 Abajo tenés el link para verla y compartirla.'); }catch(err){ hablar('jefa', err.message || 'No se pudo guardar, probá de nuevo.'); } return; }
+  const d = e.target.closest('[data-iadel]'); if(d){ if(!confirm('¿Borrar esta sección?')) return; try{ await iaOp({op: 'borrar', sid: d.dataset.iadel}); }catch(err){ hablar('jefa', 'No se pudo borrar, probá de nuevo.'); } }
+});
+// vista pública de una sección: /emprende?ver=ID.SID
+async function verSeccion(v){
+  document.querySelectorAll('.wrap > section, .tabs, .top button').forEach(x => x.hidden = true); $('stage').hidden = true;
+  const box = document.createElement('section'); box.id = 'vVer'; $('vPanel').before(box);
+  try{ const r = await fetch('/api/compras?seccionVer=' + encodeURIComponent(v)); const j = await r.json(); if(!r.ok) throw new Error(j.error);
+    document.title = j.sec.titulo + ' · ' + (j.negocio || 'ShopEmprende');
+    box.innerHTML = (j.negocio ? `<p class="nota" style="text-align:center;font-weight:800;margin-bottom:8px">${esc(j.negocio)}</p>` : '') + htmlSec(j.sec, j.wa) + '<p class="nota" style="text-align:center;margin-top:14px">Hecho con ⚡ ShopEmprende</p>';
+  }catch(e){ box.innerHTML = '<div class="box" style="text-align:center">No encontré esa sección 😕</div>'; }
+}
 // ---------- botones de arriba ----------
 $('bVoz').onclick = () => { VOZ = !VOZ; try{ localStorage.setItem('emp-voz', VOZ ? '1' : '0'); }catch(e){} pintaVoz(); if(VOZ) hablar(ultAg, ultimo || '¡Hola!'); else try{ speechSynthesis.cancel(); }catch(e){} };
 let CHICO_MANUAL = false;
@@ -649,6 +719,6 @@ $('bCopLink').onclick = async () => { try{ await navigator.clipboard.writeText(m
 $('bSalir').onclick = () => { if(!confirm('¿Salir de tu panel en este celular? Vas a poder volver a entrar con tu link personal.')) return; try{ localStorage.removeItem('pv-emprende'); }catch(e){} ID = K = ''; CTA = null; SEL.clear(); inicio(); };
 // Flashy
 try{ $('fav').innerHTML = window.FLASHY_HTML ? FLASHY_HTML() : ''; }catch(e){}
-pintaVoz(); cargar();
+pintaVoz(); { const v = new URLSearchParams(location.search).get('ver'); if(v) verSeccion(v); else cargar(); }
 </script>
 </body></html>

@@ -84,7 +84,13 @@ module.exports = async (req, res) => {
       if (q.importaReserva) { const d = await leer(), o = d.importa.find(x => x.id === String(q.importaReserva)); if (!o) return res.status(404).json({ error: 'No encontré esa reserva.' }); const g = d.grupos.find(x => x.id === o.grupo);
         let cambio = await impChequear(d, o); if (o.estado === 'apagar' && !o.pagar) { await impLinkPago(req, o); cambio = true; } if (cambio) await guardar(d);
         return res.status(200).json({ id: o.id, tipo: o.tipo || 'propio', estado: o.estado, total: o.total, productos: o.productos || o.total, envio: o.envio || 0, descCoins: o.descCoins || 0, items: o.items, pagar: o.estado === 'apagar' ? (o.pagar || '') : '', grupo: g ? grupoPublico(d, g) : null }); }
-      if (q.emprende) { const E = await leerE(), u = E.u[String(q.emprende)]; if (!u || u.k !== String(q.k || '')) return res.status(404).json({ error: 'No encontré tu cuenta. Revisá el link.' }); return res.status(200).json(Object.assign(emprPublico(String(q.emprende), u), { radar: u.radar || null, vis: u.vis || {} })); }
+      if (q.emprende) { const E = await leerE(), u = E.u[String(q.emprende)]; if (!u || u.k !== String(q.k || '')) return res.status(404).json({ error: 'No encontré tu cuenta. Revisá el link.' }); return res.status(200).json(Object.assign(emprPublico(String(q.emprende), u), { radar: u.radar || null, vis: u.vis || {}, secs: u.secs || [] })); }
+      if (q.seccionVer) { // ShopEmprende: sección publicada (pública, para compartir)
+        const [id, sid] = String(q.seccionVer).split('.'), E = await leerE(), u = E.u[id];
+        const sec = u && (u.secs || []).find(x => x.id === sid);
+        if (!sec) return res.status(404).json({ error: 'No encontré esa sección.' });
+        return res.status(200).json({ sec, negocio: u.negocio || u.nombre, wa: u.wa || '' });
+      }
       if (q.emprendeAdmin) { if (!esAdmin(q.emprendeAdmin)) return res.status(403).json({ error: 'Clave incorrecta.' }); const E = await leerE(); return res.status(200).json({ cuentas: Object.entries(E.u).map(([id, u]) => Object.assign(emprPublico(id, u), { wa: u.wa, vis: Object.values(u.vis || {}).reduce((a, n) => a + n, 0), radar: u.radar ? { prods: (u.radar.prods || []).length, vendidos: (u.radar.prods || []).filter(p => p.vendido).length, lugares: (u.radar.lugares || []).length } : null })).sort((a, b) => String(b.creado).localeCompare(String(a.creado))) }); }
       if (q.vital) { const V = await leerV(), u = V.u[String(q.vital)]; if (!u) return res.status(404).json({ error: 'No encontré ese equipo.' }); return res.status(200).json(vitalPublico(u)); }
       if (q.coins) { const d = await leer(), c = (d.puntos || {})[tel(q.coins)]; return res.status(200).json({ saldo: c ? c.s : 0, val: COIN.val, por: COIN.por, salida: COIN.salida, tope: COIN.tope, mov: c ? c.mov.slice(0, 15).map(({ c: f, p, m }) => ({ c: f, p, m })) : [] }); }
@@ -130,6 +136,17 @@ module.exports = async (req, res) => {
       u.vis = u.vis && typeof u.vis === 'object' ? u.vis : {}; const m = mod || '/';
       if (Object.keys(u.vis).length < 40 || u.vis[m]) { u.vis[m] = (u.vis[m] || 0) + 1; await guardarE(E); }
       return res.status(200).json({ ok: true });
+    }
+    if (q.accion === 'emprendeSeccion') { // ShopEmprende (piloto): guardar o borrar una sección armada con IA
+      const E = await leerE(), id = t(b.id, 20), u = E.u[id];
+      if (!u || u.k !== String(b.k || '')) return res.status(403).json({ error: 'Clave incorrecta.' });
+      u.secs = Array.isArray(u.secs) ? u.secs : [];
+      if (b.op === 'borrar') u.secs = u.secs.filter(x => x.id !== t(b.sid, 12));
+      else { if (u.secs.length >= 12) return res.status(400).json({ error: 'Ya tenés 12 secciones guardadas. Borrá alguna para sumar otra.' });
+        const sec = Object.assign(require('./guia').limpiaSec(b.sec || {}), { id: crypto.randomBytes(4).toString('hex'), creado: new Date().toISOString() });
+        if (!sec.titulo || !sec.bloques.length) return res.status(400).json({ error: 'La sección está vacía.' });
+        u.secs.push(sec); }
+      await guardarE(E); return res.status(200).json({ secs: u.secs });
     }
     if (q.accion === 'emprendeRadar') { // ShopEmprende: Radar de Oportunidades (productos, lugares y registro)
       const E = await leerE(), id = t(b.id, 20), u = E.u[id];

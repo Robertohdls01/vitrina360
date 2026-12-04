@@ -5,6 +5,7 @@
 //   POST ?accion=aeropuerto {aero, sent:'llega'|'sale', intl, dest, modo, lang, perfil}       → {intro, pasos:[{t,d}], consejos, ojo}
 //   POST ?accion=compras {q, salidas, hist}   → Flashy de Shop Vamos de Compras: {texto, salida, accion, busca}
 //   POST ?accion=importa {q, hist, carro:[{id,q}]}  → Flashy vendedora de ShopImporta: {texto, mostrar:[ids], agregar:[{id,q}]}
+//   POST ?accion=seccion {pedido, negocio, ciudad} → (piloto) sección de página armada por la IA, solo datos
 //   POST ?accion=redes {que, negocio, ciudad, objetivo, red, seg} → Flashy Redes: pedido para Meta AI, título, descripción, hashtags
 //   POST ?accion=mundialChat {q, hist, lang, pais} → Flashy de ShopRevista Mundial conversa: {texto, buscar}
 //   POST ?accion=traducir  {lang, textos:[...]}                                                  → {textos}
@@ -57,6 +58,26 @@ module.exports = async (req, res) => {
       if (!o) o = { es: q, en: q };
       Object.keys(o).forEach(k => { o[k] = t(o[k], 160); });
       return res.status(200).json(o);
+    }
+    if (a === 'seccion') { // ShopEmprende (piloto): Flashy le pasa el pedido a Claude y arma una sección para la página
+      const pedido = t(b.pedido, 500).trim(); if (!pedido) return res.status(400).json({ error: 'Contame qué sección querés.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const neg = t(b.negocio, 80), ciu = t(b.ciudad, 60);
+      const sys = `Sos el diseñador de Pro Video JSRHG. Armás UNA sección para la página web de un emprendimiento, a partir de lo que pide el dueño. Escribí en castellano rioplatense, claro, cálido y vendedor pero honesto.
+Reglas: no inventes precios, descuentos, direcciones, horarios, premios ni testimonios que el dueño no dijo (si hacen falta, poné un texto entre corchetes para que lo complete, ej: [tu horario]). Nada de marcas ajenas ni famosos.
+Devolvé SOLO un objeto JSON con esta forma:
+{"titulo":"…","subtitulo":"…","color":"una de: lila, menta, durazno, celeste, rosa, arena","bloques":[ … de 2 a 5 bloques … ]}
+Cada bloque es uno de:
+{"t":"texto","x":"un párrafo"}
+{"t":"lista","items":["…","…"]}
+{"t":"tarjetas","items":[{"e":"un emoji","titulo":"…","texto":"…"}]}  (2 a 4 tarjetas)
+{"t":"faq","items":[{"p":"pregunta","r":"respuesta"}]}  (2 a 4)
+{"t":"boton","texto":"texto del botón de WhatsApp"}  (como mucho uno, al final)`;
+      const out = await claude(sys, `Negocio: ${neg || 'emprendimiento'}${ciu ? ', en ' + ciu : ''}. Lo que pide: ${pedido}`, 1400);
+      let o = null; try { o = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch (e) {}
+      if (process.env.MOCK_IA && !o) o = { titulo: 'Nuestras promos', subtitulo: 'Lo que pediste: ' + pedido.slice(0, 60), color: 'menta', bloques: [{ t: 'texto', x: 'Te contamos lo mejor de nuestro negocio.' }, { t: 'tarjetas', items: [{ e: '☕', titulo: 'Desayunos', texto: 'Café con medialunas [tu precio].' }, { e: '🥪', titulo: 'Almuerzos', texto: 'Menú del día [tu horario].' }] }, { t: 'faq', items: [{ p: '¿Hacen envíos?', r: '[Completá si hacés envíos].' }] }, { t: 'boton', texto: 'Pedí por WhatsApp' }] };
+      if (!o || !o.titulo || !Array.isArray(o.bloques)) return res.status(502).json({ error: 'Se me cortó la señal, probá de nuevo.' });
+      return res.status(200).json(limpiaSec(o));
     }
     if (a === 'redes') { // ShopEmprende: Flashy Redes arma el pedido para Meta AI + título, descripción y hashtags
       const que = t(b.que, 300).trim(); if (!que) return res.status(400).json({ error: 'Contame qué querés mostrar en el video.' });
@@ -276,3 +297,20 @@ ${perfilTx(b.perfil)} Si el viajero tiene alergias o dieta, decile claramente si
     return res.status(500).json({ error: 'Algo falló. Probá de nuevo.' });
   }
 };
+
+// sección armada por la IA: solo datos (nunca HTML), con largos limitados
+const COLS = ['lila', 'menta', 'durazno', 'celeste', 'rosa', 'arena'];
+function limpiaSec(o) {
+  const arr = (x, n) => Array.isArray(x) ? x.slice(0, n) : [];
+  const bl = arr(o.bloques, 6).map(k => {
+    if (!k || typeof k !== 'object') return null;
+    if (k.t === 'texto') return { t: 'texto', x: t(k.x, 700) };
+    if (k.t === 'lista') return { t: 'lista', items: arr(k.items, 8).map(i => t(i, 160)).filter(Boolean) };
+    if (k.t === 'tarjetas') return { t: 'tarjetas', items: arr(k.items, 4).map(i => ({ e: t(i && i.e, 4), titulo: t(i && i.titulo, 60), texto: t(i && i.texto, 220) })).filter(i => i.titulo) };
+    if (k.t === 'faq') return { t: 'faq', items: arr(k.items, 5).map(i => ({ p: t(i && i.p, 140), r: t(i && i.r, 400) })).filter(i => i.p) };
+    if (k.t === 'boton') return { t: 'boton', texto: t(k.texto, 40) || 'Escribinos por WhatsApp' };
+    return null;
+  }).filter(k => k && (k.x || (k.items && k.items.length) || k.texto));
+  return { titulo: t(o.titulo, 80), subtitulo: t(o.subtitulo, 160), color: COLS.includes(o.color) ? o.color : 'lila', bloques: bl };
+}
+module.exports.limpiaSec = limpiaSec;
