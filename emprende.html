@@ -126,6 +126,22 @@ label{color:var(--neg)}
 .who{color:#fff}
 .sala{background:linear-gradient(180deg,#fff 0,#fff 58%,#eaf6f1 58%,#eaf6f1 100%)}
 .piz{border-color:var(--neg)}.piz h4{color:var(--neg)}.tabla{background:var(--neg);box-shadow:0 6px 0 var(--fu);margin-top:6px}
+/* Sala viva: las Flashy se mueven, trabajan y hablan */
+@keyframes respira{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes mira{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}60%{transform:rotate(5deg)}}
+@keyframes papel{0%{opacity:0;transform:translate(0,6px) scale(.6) rotate(-10deg)}20%{opacity:1;transform:translate(0,-6px) scale(1) rotate(6deg)}80%{opacity:1;transform:translate(10px,-12px) rotate(-8deg)}100%{opacity:0;transform:translate(14px,-16px) rotate(10deg)}}
+@keyframes pop{from{opacity:0;transform:translate(-50%,6px) scale(.8)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.silla{animation:respira 3.4s ease-in-out infinite;cursor:pointer}
+.silla .cara{transition:transform .3s}.silla.mira .cara{animation:mira 1.2s ease-in-out}
+.silla .tarea{position:absolute;right:-8px;top:-6px;font-size:16px;pointer-events:none;opacity:0}
+.silla.trabaja .tarea{animation:papel 1.8s ease-out}
+.silla .glob{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:150px;background:#fff;border:2px solid var(--neg);border-radius:12px;padding:6px 8px;font:700 11.5px/1.25 system-ui;color:var(--neg);box-shadow:2px 2px 0 var(--fu);z-index:3;display:none;text-align:left}
+.silla .glob:after{content:"";position:absolute;left:50%;top:100%;border:6px solid transparent;border-top-color:var(--neg);transform:translateX(-50%)}
+.silla.on .glob{display:block;animation:pop .25s ease-out}
+.silla.on{animation:none;transform:translateY(-8px);z-index:4}
+.sillas{padding-top:70px}
+.mesaObj{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:space-around;font-size:15px;pointer-events:none;z-index:2}
+.mesaObj span{display:inline-block;animation:respira 4s ease-in-out infinite}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="wrap">
@@ -204,7 +220,7 @@ label{color:var(--neg)}
       <h3 class="sec">🏢 Sala Ejecutiva</h3>
       <div class="sala">
         <div class="piz"><h4>📋 PIZARRÓN · TUS PLANES</h4><ul id="pizL"></ul></div>
-        <div class="mesa"><div class="sillas" id="sillas"></div><div class="tabla"></div></div>
+        <div class="mesa"><div class="sillas" id="sillas"></div><div class="tabla" style="position:relative"><div class="mesaObj"><span>📁</span><span style="animation-delay:.7s">☕</span><span style="animation-delay:1.3s">💻</span><span style="animation-delay:.4s">📄</span><span style="animation-delay:1.9s">📊</span></div></div></div><div style="text-align:center;margin-top:10px"><button class="btn sec" id="salaPres" type="button">👋 Que se presenten</button></div>
       </div>
       <div class="frm box" style="margin-top:10px">
         <label for="salaQ" style="margin:0">Contale a las Flashy Ejecutivas qué querés hacer</label>
@@ -344,6 +360,7 @@ function hablar(ag, txt, ops){
 function despierto(){ clearTimeout(quieto); quieto = setTimeout(proponer, 16000); }
 function proponer(){
   if(document.hidden) return despierto();
+  if($('tSala') && !$('tSala').hidden){ if(!salaOcupada) charlaSala(); return despierto(); }
   const n = CTA ? CTA.nombre.split(' ')[0] : 'Hola';
   let pool = Object.keys(DICE);
   if(CTA){ const no = pool.filter(k => !(CTA.mods || []).includes(k === 'tienda' ? 'tienda' : k)); if(no.length) pool = no; }
@@ -435,7 +452,7 @@ function tab(id){
   ['tMods', 'tRev', 'tRad', 'tSala', 'tPC', 'tRedes', 'tIA', 'tPronto', 'tCuenta'].forEach(x => $(x).hidden = x !== id);
   if(id === 'tRev') hablar('jefa', 'Acá tenés tu link y tu QR de cada herramienta. Compartilos con tus clientes: lo que consigas es tuyo 💰', [['📋 ¿Cómo lo ofrezco?', () => hablar('jefa', 'Elegí una herramienta, mostrale la demo al cliente desde tu celular y pasale tu link o tu QR. Si te trabás con algo técnico, nos escribís y lo resolvemos nosotros.')]]);
   if(id === 'tRad'){ pintaRadar(); hablar('radar', RAD.prods.length ? 'Soy Flashy Radar 📡 Elegí el producto y te digo dónde conviene publicar hoy.' : 'Soy Flashy Radar 📡 Primero contame qué querés vender y dónde lo podés ofrecer. Yo te digo dónde hay más oportunidad.'); }
-  if(id === 'tSala'){ pintaSala(); hablar('jefa', `Bienvenido a la Sala Ejecutiva${CTA ? ', ' + CTA.nombre.split(' ')[0] : ''} 🏢 Contanos qué querés lograr y cada una de nosotras lo anota en el pizarrón.`); }
+  if(id === 'tSala'){ pintaSala(); if(!salaVista){ salaVista = true; presentarSala(); } else globo('jefa', `¡Volviste, ${nomCli()}! Contanos qué querés lograr 📝`, true); }
   if(id === 'tIA'){ pintaIA(); hablar('jefa', 'Esta es la sección mágica ✨ Contame qué sección querés para tu página y se la paso a la inteligencia artificial para que la arme.'); }
   if(id === 'tRedes'){ if(CTA && CTA.negocio && !$('rdN').value) $('rdN').value = CTA.negocio; cargaVid(); hablar('redes', 'Hola, soy Flashy Redes 📱 Contame qué querés mostrar y te armo todo para tu reel: el pedido para Meta, el título, la descripción y los hashtags.'); }
   if(id === 'tPC'){ pintaPC(); hablar('pc', 'Hola, soy Flashy PC 💻 Te enseño los atajos de la compu para que trabajes el doble de rápido. Tocá uno o practicá conmigo.'); }
@@ -557,7 +574,7 @@ function salaKey(){ return 'emp-sala-' + (ID || 'x'); }
 function pintaSala(){
   try{ PIZ = JSON.parse(localStorage.getItem(salaKey()) || '[]'); }catch(e){ PIZ = []; }
   const ags = ['jefa', 'menu', 'tienda', 'radar', 'redes', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia', 'pc'];
-  $('sillas').innerHTML = ags.map(k => { const a = AG[k]; return `<div class="silla" data-ag="${k}" style="--c:${a.c}"><div class="cara"><span class="ins">${a.e}</span></div><div class="sil"></div><small>${esc(a.n.replace('Flashy ', '') || 'Jefa')}</small></div>`; }).join('');
+  $('sillas').innerHTML = ags.map(k => { const a = AG[k]; return `<div class="silla" data-ag="${k}" style="--c:${a.c};animation-delay:-${(Math.random() * 3).toFixed(2)}s"><div class="glob"></div><span class="tarea"></span><div class="cara"><span class="ins">${a.e}</span></div><div class="sil"></div><small>${esc(a.n.replace('Flashy ', '') || 'Jefa')}</small></div>`; }).join('');
   pintaPiz();
 }
 function pintaPiz(){
@@ -578,10 +595,10 @@ $('salaB').onclick = async () => {
   PIZ.push({ag: 'jefa', txt: '“' + q.slice(0, 120) + '”', mod: ''});
   for(const [ag, , txt, mod] of hits){
     document.querySelectorAll('.silla').forEach(s => s.classList.toggle('on', s.dataset.ag === ag));
-    hablar(ag, txt); PIZ.push({ag, txt, mod}); guardaPiz(); pintaPiz();
+    clearTimeout(salaPresT); globo(ag, txt, true); PIZ.push({ag, txt, mod}); guardaPiz(); pintaPiz();
     await pausa(2600);
   }
-  document.querySelectorAll('.silla').forEach(s => s.classList.remove('on'));
+  globo('jefa', '¡Listo! Quedó todo en el pizarrón ✅', false);
   hablar('jefa', 'Listo, quedó todo en el pizarrón ✅ Tocá "Empezar" en lo que quieras, o mandale el pizarrón a Pro Video y te ayudamos.', [['📲 Mandar a Pro Video', () => $('salaWa').click()]]);
   $('salaQ').value = ''; salaOcupada = false; $('salaB').disabled = false;
 };
@@ -746,6 +763,77 @@ async function verSeccion(v){
     box.innerHTML = (j.negocio ? `<p class="nota" style="text-align:center;font-weight:800;margin-bottom:8px">${esc(j.negocio)}</p>` : '') + htmlSec(j.sec, j.wa) + '<p class="nota" style="text-align:center;margin-top:14px">Hecho con ⚡ ShopEmprende</p>';
   }catch(e){ box.innerHTML = '<div class="box" style="text-align:center">No encontré esa sección 😕</div>'; }
 }
+// ---------- Sala viva: presentaciones, charla y trabajo ----------
+const PRES = {
+  jefa: n => `¡Hola ${n}! Soy Flashy, la jefa. Bienvenido a tu Sala Ejecutiva 🏢`,
+  menu: n => `Yo soy Flashy Menú: te armo el menú QR con moza virtual 🍽️`,
+  tienda: n => `Soy Flashy Tienda: tu tienda online con Mercado Pago 🛍️`,
+  radar: n => `Flashy Radar: te digo dónde publicar para vender más 📡`,
+  redes: n => `¡Hola ${n}! Flashy Redes: te armo los reels y anuncios 📱`,
+  oficios: n => `Flashy Oficios: presupuestos con foto y turnos 🛠️`,
+  guia: n => `Flashy Guía: tus turistas, guiados por GPS 🗺️`,
+  fiesta: n => `Flashy Fiesta: invitaciones y la app de la fiesta 🎉`,
+  importa: n => `Flashy Importa: productos importados a precio mayorista 📦`,
+  mundial: n => `Flashy Mundial: te busco fábricas de todo el mundo 🌎`,
+  vital: n => `Flashy Vital: cuerpo, mente y alma 💪`,
+  familia: n => `Flashy Familia: la casa organizada con estrellas ⭐`,
+  pc: n => `Y yo, Flashy PC: te enseño los atajos de la compu 💻`
+};
+const CHARLA = [
+  ['radar', n => `${n}, ¿querés que veamos dónde publicar hoy?`, 'tRad'],
+  ['redes', n => `¿Armamos un reel nuevo para tus redes, ${n}?`, 'tRedes'],
+  ['menu', n => `Psst ${n}… ¿conocés algún café que necesite menú QR?`, 'tRev'],
+  ['pc', n => `¿Sabías que con Win + V ves todo lo que copiaste? 💻`, 'tPC'],
+  ['jefa', n => `Contanos una idea y la anotamos en el pizarrón 📝`, ''],
+  ['tienda', n => `Tengo la tienda lista para cuando la quieras, ${n} 🛍️`, 'tMods'],
+  ['fiesta', n => `¿Alguna fiesta cerca? Hago invitaciones virtuales 🎉`, 'tMods']
+];
+const TAREAS = ['📄', '📝', '☕', '📎', '📊', '💡'];
+let salaVista = false, salaPresT = null, salaTrabT = null, charlaI = 0;
+const nomCli = () => CTA ? CTA.nombre.split(' ')[0] : 'Hola';
+function globo(ag, txt, voz){
+  document.querySelectorAll('.silla').forEach(x => { x.classList.remove('on'); const g = x.querySelector('.glob'); if(g) g.textContent = ''; });
+  const s = document.querySelector(`.silla[data-ag="${ag}"]`); if(!s) return;
+  s.querySelector('.glob').textContent = txt; s.classList.add('on');
+  if(voz) hablar(ag, txt); else { const a = AG[ag] || AG.jefa; $('who').style.background = a.c; $('who').textContent = a.e + ' ' + a.n; $('say').textContent = txt; despierto(); }
+}
+function presentarSala(){
+  clearTimeout(salaPresT); const n = nomCli();
+  const orden = ['jefa', 'menu', 'tienda', 'radar', 'redes', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia', 'pc'];
+  let i = 0;
+  const sig = () => {
+    if($('tSala').hidden || salaOcupada) return;
+    if(i >= orden.length){ globo('jefa', `¡Ese es el equipo, ${n}! Tocá a cualquiera de nosotras o contanos tu idea 👇`, true); return; }
+    const ag = orden[i]; globo(ag, PRES[ag](n), i === 0 || i === orden.length - 1);
+    i++; salaPresT = setTimeout(sig, i === 1 ? 3200 : 1900);
+  };
+  sig();
+}
+function trabajar(){
+  clearTimeout(salaTrabT);
+  if(!$('tSala').hidden){
+    const ss = [...document.querySelectorAll('.silla:not(.on)')];
+    for(let k = 0; k < 2 && ss.length; k++){
+      const s = ss.splice(Math.floor(Math.random() * ss.length), 1)[0];
+      const cls = Math.random() < .6 ? 'trabaja' : 'mira';
+      if(cls === 'trabaja') s.querySelector('.tarea').textContent = TAREAS[Math.floor(Math.random() * TAREAS.length)];
+      s.classList.remove(cls); void s.offsetWidth; s.classList.add(cls); setTimeout(() => s.classList.remove(cls), 1900);
+    }
+  }
+  salaTrabT = setTimeout(trabajar, 1400 + Math.random() * 1200);
+}
+trabajar();
+function charlaSala(){
+  const [ag, f, t] = CHARLA[charlaI++ % CHARLA.length];
+  globo(ag, f(nomCli()), true);
+  if(t){ const o = $('ops'); const b = document.createElement('button'); b.type = 'button'; b.textContent = '👉 Dale'; b.onclick = () => tab(t); o.innerHTML = ''; o.appendChild(b); }
+}
+document.addEventListener('click', e => {
+  if(e.target.id === 'salaPres'){ presentarSala(); return; }
+  const s = e.target.closest('.silla'); if(s && !salaOcupada){ clearTimeout(salaPresT); const ag = s.dataset.ag; globo(ag, (PRES[ag] || PRES.jefa)(nomCli()), true);
+    const ir = {menu: 'tMods', tienda: 'tMods', radar: 'tRad', redes: 'tRedes', pc: 'tPC', oficios: 'tMods', guia: 'tMods', fiesta: 'tMods', importa: 'tMods', mundial: 'tMods', vital: 'tMods', familia: 'tMods'}[ag];
+    if(ir){ const o = $('ops'); const b = document.createElement('button'); b.type = 'button'; b.textContent = '👉 Quiero esto'; b.onclick = () => tab(ir); o.innerHTML = ''; o.appendChild(b); } }
+});
 // ---------- botones de arriba ----------
 $('bVoz').onclick = () => { VOZ = !VOZ; try{ localStorage.setItem('emp-voz', VOZ ? '1' : '0'); }catch(e){} pintaVoz(); if(VOZ) hablar(ultAg, ultimo || '¡Hola!'); else try{ speechSynthesis.cancel(); }catch(e){} };
 let CHICO_MANUAL = false;
