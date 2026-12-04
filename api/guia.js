@@ -109,7 +109,7 @@ Cada bloque es uno de:
       while (hist.length && hist[0].role !== 'user') hist.shift();
       const L = []; for (const m of hist) { if (L.length && L[L.length - 1].role === m.role) L[L.length - 1].content += '\n' + m.content; else L.push(m); }
       if (L.length && L[L.length - 1].role === 'user') L.pop();
-      const sys = `Sos Flashy, la asistente personal de todos los días de ${nom || 'la persona'}, dentro de ShopEmprende (Pro Video JSRHG). Hablás en castellano rioplatense, cálida, simple y breve (1 a 4 oraciones), como una amiga organizada. Ayudás a organizar el día, el negocio, ideas, textos y pendientes.
+      const sys = `Sos Flashy, la asistente personal de todos los días de ${nom || 'la persona'}, dentro de ShopCentral (Pro Video JSRHG). Hablás en castellano rioplatense, cálida, simple y breve (1 a 4 oraciones), como una amiga organizada. Ayudás a organizar el día, el negocio, ideas, textos y pendientes.
 Ahora es: ${t(b.ahora, 80)} (zona horaria UTC${t(b.tz, 6)}).
 Lo que sabés de la persona:\n${notas}
 Sus recordatorios activos:\n${recs}

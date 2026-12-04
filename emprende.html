@@ -1,7 +1,7 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ShopEmprende · Tu emprendimiento tecnológico · Pro Video JSRHG</title>
+<title>ShopCentral · Tu emprendimiento tecnológico · Pro Video JSRHG</title>
 <meta name="description" content="No te damos solo una página: te damos un emprendimiento tecnológico. Con el Super Team Flashy, tus agentes IA que trabajan para tu negocio las 24 horas.">
-<meta property="og:title" content="ShopEmprende ⚡ Tu emprendimiento tecnológico"><meta property="og:description" content="Todas las herramientas de Pro Video en un solo lugar, listas para usar y para revender."><meta property="og:image" content="https://www.vitrina360app.com.ar/pv-logo-180.jpg?v=2">
+<meta property="og:title" content="ShopCentral ⚡ Tu emprendimiento tecnológico"><meta property="og:description" content="Todas las herramientas de Pro Video en un solo lugar, listas para usar y para revender."><meta property="og:image" content="https://www.vitrina360app.com.ar/pv-logo-180.jpg?v=2">
 <meta name="theme-color" content="#f7f3ec"><link rel="manifest" href="/emprende.webmanifest"><link rel="apple-touch-icon" href="/icons/emprende-180.png">
 <script src="/flashy/flashy.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -158,7 +158,7 @@ label{color:var(--neg)}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="wrap">
-  <div class="top"><h1>⚡ ShopEmprende<small>by Pro Video JSRHG</small></h1><button class="ib" id="bVoz" type="button" title="Voz">🔇</button><button class="ib" id="bChico" type="button" title="Achicar a Flashy">↕️</button></div>
+  <div class="top"><h1>⚡ ShopCentral<small>by Pro Video JSRHG</small></h1><button class="ib" id="bVoz" type="button" title="Voz">🔇</button><button class="ib" id="bChico" type="button" title="Achicar a Flashy">↕️</button></div>
 
   <div class="stage" id="stage"><div class="fav" id="fav"></div><div class="bub" id="bub"><span class="who" id="who">⚡ Flashy</span><div id="say">¡Hola! Soy Flashy 👋</div><div class="ops" id="ops"></div></div></div>
 
@@ -463,10 +463,10 @@ function abrirPanel(nuevo){
   pintaMods(); pintaRev(); $('miLink').textContent = miLink();
   psCargar();
   if(CTA.radar) RAD = Object.assign({prods: [], lugares: [], ops: []}, CTA.radar);
-  $('bWaLink').href = 'https://wa.me/?text=' + encodeURIComponent('Mi panel de ShopEmprende (no lo compartas): ' + miLink());
+  $('bWaLink').href = 'https://wa.me/?text=' + encodeURIComponent('Mi panel de ShopCentral (no lo compartas): ' + miLink());
   if(nuevo){
     hablar('jefa', `¡Listo ${n}! Ya tenés tu panel ⚡ Arriba están tus herramientas, en "Revender" tus links y QR, y en "Mi cuenta" tu link personal: guardalo bien. ¿Por dónde arrancamos?`,
-      [['🧩 Ver mis herramientas', () => tab('tMods')], ['💰 Quiero revender', () => tab('tRev')], ['📲 Avisar a Pro Video', () => window.open('https://wa.me/5492235814437?text=' + encodeURIComponent(`¡Hola Pro Video! Me anoté en ShopEmprende. Soy ${CTA.nombre}${CTA.negocio ? ' (' + CTA.negocio + ')' : ''}${CTA.ciudad ? ', de ' + CTA.ciudad : ''}. Me interesa: ${(CTA.rubros || []).join(', ') || 'ver todo'}.`), '_blank', 'noopener')]]);
+      [['🧩 Ver mis herramientas', () => tab('tMods')], ['💰 Quiero revender', () => tab('tRev')], ['📲 Avisar a Pro Video', () => window.open('https://wa.me/5492235814437?text=' + encodeURIComponent(`¡Hola Pro Video! Me anoté en ShopCentral. Soy ${CTA.nombre}${CTA.negocio ? ' (' + CTA.negocio + ')' : ''}${CTA.ciudad ? ', de ' + CTA.ciudad : ''}. Me interesa: ${(CTA.rubros || []).join(', ') || 'ver todo'}.`), '_blank', 'noopener')]]);
   } else hablar('jefa', `¡Hola de nuevo, ${n}! El Super Team Flashy está listo. ¿Qué hacemos hoy?`, [['🧩 Mis herramientas', () => tab('tMods')], ['📡 Radar', () => tab('tRad')], ['💰 Revender', () => tab('tRev')]]);
 }
 function tarjeta(m, activa){
@@ -953,8 +953,8 @@ async function verSeccion(v){
   document.querySelectorAll('.wrap > section, .tabs, .top button').forEach(x => x.hidden = true); $('stage').hidden = true;
   const box = document.createElement('section'); box.id = 'vVer'; $('vPanel').before(box);
   try{ const r = await fetch('/api/compras?seccionVer=' + encodeURIComponent(v)); const j = await r.json(); if(!r.ok) throw new Error(j.error);
-    document.title = j.sec.titulo + ' · ' + (j.negocio || 'ShopEmprende');
-    box.innerHTML = (j.negocio ? `<p class="nota" style="text-align:center;font-weight:800;margin-bottom:8px">${esc(j.negocio)}</p>` : '') + htmlSec(j.sec, j.wa) + '<p class="nota" style="text-align:center;margin-top:14px">Hecho con ⚡ ShopEmprende</p>';
+    document.title = j.sec.titulo + ' · ' + (j.negocio || 'ShopCentral');
+    box.innerHTML = (j.negocio ? `<p class="nota" style="text-align:center;font-weight:800;margin-bottom:8px">${esc(j.negocio)}</p>` : '') + htmlSec(j.sec, j.wa) + '<p class="nota" style="text-align:center;margin-top:14px">Hecho con ⚡ ShopCentral</p>';
   }catch(e){ box.innerHTML = '<div class="box" style="text-align:center">No encontré esa sección 😕</div>'; }
 }
 // ---------- Sala viva: presentaciones, charla y trabajo ----------
