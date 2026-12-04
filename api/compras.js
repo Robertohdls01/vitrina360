@@ -52,7 +52,7 @@ async function leer() { const r = await fetch(base() + '/object/' + BUCKET + '/'
 // ShopEmprende · la súper página: cuentas de los emprendedores (archivo aparte)
 async function leerE() { const r = await fetch(base() + '/object/' + BUCKET + '/emprende.json', { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; return j && typeof j === 'object' && j.u ? j : { u: {} }; }
 async function guardarE(o) { const r = await fetch(base() + '/object/' + BUCKET + '/emprende.json', { method: 'POST', headers: head({ 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'no-store' }), body: JSON.stringify(o) }); if (!r.ok) throw new Error('No se pudo guardar.'); }
-const MODS_E = ['tienda', 'menu', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia', 'compras', 'cut', 'vida', 'diario', 'paginas'];
+const MODS_E = ['tienda', 'revista', 'menu', 'oficios', 'guia', 'fiesta', 'importa', 'mundial', 'vital', 'familia', 'compras', 'cut', 'vida', 'diario', 'paginas'];
 const emprPublico = (id, u) => ({ id, nombre: u.nombre, negocio: u.negocio, ciudad: u.ciudad, rubros: u.rubros || [], mods: u.mods || [], creado: u.creado });
 // ShopVital · equipo de apoyo y promesas (archivo aparte)
 async function leerV() { const r = await fetch(base() + '/object/' + BUCKET + '/vital.json', { headers: head({ 'cache-control': 'no-cache' }) }); const j = r.ok ? await r.json().catch(() => null) : null; return j && typeof j === 'object' && j.u ? j : { u: {} }; }
