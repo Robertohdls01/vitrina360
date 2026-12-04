@@ -69,10 +69,12 @@ module.exports = async (req, res) => {
 El cliente cuenta su idea y entre 3 y 5 Flashy (las que más sirvan para ESA idea) proponen, cada una, UNA idea concreta y práctica de cómo lo ayuda, en primera persona, hablándole directo, en castellano rioplatense, cálida y entusiasta, máx. 150 caracteres. Que se note que escucharon lo que dijo (usá sus palabras). Pueden responderse entre ellas ("¡y yo le sumo…!"). Nada de precios ni promesas de resultados.
 La última es "jefa", que cierra en una frase con el próximo paso.
 Devolvé SOLO JSON: {"ideas":[{"ag":"radar","txt":"…"},…]}`;
-      const out = await claude(sys, `Negocio: ${t(b.negocio, 80) || '—'}. Ciudad: ${t(b.ciudad, 60) || '—'}. Idea del cliente: ${idea}`, 700);
+      const out = await claude(sys, `Negocio: ${t(b.negocio, 80) || '—'}. Ciudad: ${t(b.ciudad, 60) || '—'}. Idea del cliente: ${idea}`, 500);
+      if (!out) console.error('sala: la IA no respondió');
       let o = null; try { o = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch (e) {}
       if (process.env.MOCK_IA && !o) o = { ideas: [{ ag: 'radar', txt: 'Te armo una ruta de restaurantes para visitar esta semana 📡' }, { ag: 'menu', txt: '¡Y yo les creo el menú QR a cada uno para que lo prueben!' }, { ag: 'redes', txt: 'Yo te hago un reel mostrando cómo funciona 📱' }, { ag: 'jefa', txt: 'Arranquemos por el Radar: cargá 5 restaurantes y vamos.' }] };
       const ideas = (o && Array.isArray(o.ideas) ? o.ideas : []).filter(x => x && AGS[x.ag] && x.txt).slice(0, 6).map(x => ({ ag: x.ag, txt: t(x.txt, 200) }));
+      if (!ideas.length) { console.error('sala: respuesta sin ideas válidas', String(out).slice(0, 300)); }
       if (!ideas.length) return res.status(502).json({ error: 'Se me cortó la señal, probá de nuevo.' });
       return res.status(200).json({ ideas });
     }
