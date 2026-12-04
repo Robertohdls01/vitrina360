@@ -51,6 +51,7 @@
   window.FLASHY_VOZ = vozMujer;
   function aMujer(u){
     if(!hayFlashy() || window.FLASHY_NO_FORZAR) return;
+    if(u.__suave){ var vv = vozMujer(u.lang || 'es'); if(vv){ u.voice = vv; u.lang = vv.lang; } return; }   // la página ya eligió tono y volumen (más suave para parlantes chicos)
     var actual = u.voice, nom = actual ? actual.name + ' ' + actual.voiceURI : '';
     if(actual && FEM.test(nom) && !MAS.test(nom)) return;              // ya es de mujer
     var v = vozMujer(u.lang || (actual && actual.lang) || document.documentElement.lang || 'es');
@@ -104,7 +105,7 @@
         return out.map(function(s){ return s.trim(); }).filter(Boolean);
       };
       speechSynthesis.speak = function(u){
-        try{ aMujer(u); if(hayFlashy()) u.volume = 1; }catch(e){}
+        try{ aMujer(u); if(hayFlashy() && !u.__suave) u.volume = 1; }catch(e){}
         try{
           var partes = (!u.__parte && hayFlashy() && u.text && u.text.length > 140) ? partir(u.text) : null;
           if(partes && partes.length > 1){

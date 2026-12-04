@@ -3,7 +3,7 @@
 <meta name="description" content="No te damos solo una página: te damos un emprendimiento tecnológico. Con el Super Team Flashy, tus agentes IA que trabajan para tu negocio las 24 horas.">
 <meta property="og:title" content="ShopEmprende ⚡ Tu emprendimiento tecnológico"><meta property="og:description" content="Todas las herramientas de Pro Video en un solo lugar, listas para usar y para revender."><meta property="og:image" content="https://www.vitrina360app.com.ar/pv-logo-180.jpg?v=2">
 <meta name="theme-color" content="#f7f3ec">
-<script src="/flashy/flashy.js?v=3"></script>
+<script src="/flashy/flashy.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}html,body{margin:0}
@@ -337,7 +337,7 @@ function hablar(ag, txt, ops){
   $('say').textContent = txt; ultimo = txt; ultAg = ag;
   const o = $('ops'); o.innerHTML = '';
   (ops || []).forEach(([t, f]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => { despierto(); f(); }; o.appendChild(b); });
-  if(VOZ && 'speechSynthesis' in window){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '')); u.lang = 'es-AR'; speechSynthesis.speak(u); }catch(e){} }
+  if(VOZ && 'speechSynthesis' in window){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '')); u.lang = 'es-AR'; u.__suave = 1; u.rate = 1.02; u.pitch = 1.1; u.volume = 0.8; speechSynthesis.speak(u); }catch(e){} }
   despierto();
 }
 // la página nunca queda muda: si el cliente se queda quieto, aparece otra Flashy y le propone algo
