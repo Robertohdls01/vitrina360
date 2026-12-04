@@ -8,6 +8,7 @@
 //   POST ?accion=sala {idea, nombre, negocio, ciudad} → ideas de cada Flashy en la Sala Ejecutiva
 //   POST ?accion=seccion {pedido, negocio, ciudad} → (piloto) sección de página armada por la IA, solo datos
 //   POST ?accion=redes {que, negocio, ciudad, objetivo, red, seg} → Flashy Redes: pedido para Meta AI, título, descripción, hashtags
+//   POST ?accion=personal {msg, hist, notas, recs, ahora, tz, nombre} → Flashy Personal: {texto, recordatorio:{cuando(ms), texto}|null, recordar, olvidar}
 //   POST ?accion=ias {tipo, que, negocio, ciudad} → Flashy IAs: pedido (prompt) para la IA que conviene: {prompt, consejo}
 //   POST ?accion=mundialChat {q, hist, lang, pais} → Flashy de ShopRevista Mundial conversa: {texto, buscar}
 //   POST ?accion=traducir  {lang, textos:[...]}                                                  → {textos}
@@ -64,7 +65,7 @@ module.exports = async (req, res) => {
     if (a === 'sala') { // ShopEmprende: reunión en la Sala Ejecutiva, cada Flashy tira una idea concreta sobre lo que pidió el cliente
       const idea = t(b.idea, 400).trim(); if (!idea) return res.status(400).json({ error: 'Contanos tu idea.' });
       if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
-      const AGS = { menu: 'menú QR con moza virtual que toma pedidos desde la mesa', tienda: 'tienda online con carrito y Mercado Pago', radar: 'Radar de Oportunidades: dónde publicar y a qué negocios visitar, armando rutas y listas de prospectos', redes: 'reels y anuncios para redes con Meta AI', ias: 'te dice qué inteligencia artificial usar (ChatGPT para fotos y logos, Meta AI para videos, Claude para textos e ideas) y te arma el pedido listo para copiar', oficios: 'páginas para oficios con presupuestos por foto y turnos', guia: 'guía turística con GPS en 7 ciudades', fiesta: 'invitaciones virtuales y app de fiestas', importa: 'productos importados a precio mayorista para revender', mundial: 'buscador de fábricas y tiendas del mundo', vital: 'entrenamiento cuerpo, mente y alma', familia: 'organización familiar con tareas y estrellas', pc: 'atajos y uso de la compu', jefa: 'páginas web a medida en 72 horas y coordinar al equipo' };
+      const AGS = { menu: 'menú QR con moza virtual que toma pedidos desde la mesa', tienda: 'tienda online con carrito y Mercado Pago', radar: 'Radar de Oportunidades: dónde publicar y a qué negocios visitar, armando rutas y listas de prospectos', redes: 'reels y anuncios para redes con Meta AI', personal: 'asistente personal de todos los días: recordatorios que suenan en el celular, agenda y memoria', ias: 'te dice qué inteligencia artificial usar (ChatGPT para fotos y logos, Meta AI para videos, Claude para textos e ideas) y te arma el pedido listo para copiar', oficios: 'páginas para oficios con presupuestos por foto y turnos', guia: 'guía turística con GPS en 7 ciudades', fiesta: 'invitaciones virtuales y app de fiestas', importa: 'productos importados a precio mayorista para revender', mundial: 'buscador de fábricas y tiendas del mundo', vital: 'entrenamiento cuerpo, mente y alma', familia: 'organización familiar con tareas y estrellas', pc: 'atajos y uso de la compu', jefa: 'páginas web a medida en 72 horas y coordinar al equipo' };
       const nom = t(b.nombre, 40) || '';
       const sys = `Sos el equipo de agentes "Super Team Flashy" de Pro Video JSRHG, en una reunión con un cliente${nom ? ' llamado ' + nom : ''}. Cada Flashy es especialista en una herramienta:\n${Object.entries(AGS).map(([k, v]) => '- ' + k + ': ' + v).join('\n')}
 El cliente cuenta su idea y entre 3 y 5 Flashy (las que más sirvan para ESA idea) proponen, cada una, UNA idea concreta y práctica de cómo lo ayuda, en primera persona, hablándole directo, en castellano rioplatense, cálida y entusiasta, máx. 150 caracteres. Que se note que escucharon lo que dijo (usá sus palabras). Pueden responderse entre ellas ("¡y yo le sumo…!"). Nada de precios ni promesas de resultados.
@@ -98,6 +99,34 @@ Cada bloque es uno de:
       if (process.env.MOCK_IA && !o) o = { titulo: 'Nuestras promos', subtitulo: 'Lo que pediste: ' + pedido.slice(0, 60), color: 'menta', bloques: [{ t: 'texto', x: 'Te contamos lo mejor de nuestro negocio.' }, { t: 'tarjetas', items: [{ e: '☕', titulo: 'Desayunos', texto: 'Café con medialunas [tu precio].' }, { e: '🥪', titulo: 'Almuerzos', texto: 'Menú del día [tu horario].' }] }, { t: 'faq', items: [{ p: '¿Hacen envíos?', r: '[Completá si hacés envíos].' }] }, { t: 'boton', texto: 'Pedí por WhatsApp' }] };
       if (!o || !o.titulo || !Array.isArray(o.bloques)) return res.status(502).json({ error: 'Se me cortó la señal, probá de nuevo.' });
       return res.status(200).json(limpiaSec(o));
+    }
+    if (a === 'personal') { // Flashy Personal: charla de todos los días, con memoria y recordatorios
+      const msg = t(b.msg, 600).trim(); if (!msg) return res.status(400).json({ error: 'Escribime algo 🙂' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const nom = t(b.nombre, 40), notas = (Array.isArray(b.notas) ? b.notas : []).slice(-40).map(x => '- ' + t(x, 200)).join('\n') || '(todavía nada)';
+      const recs = (Array.isArray(b.recs) ? b.recs : []).slice(-15).map(x => '- ' + t(x, 200)).join('\n') || '(ninguno)';
+      const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-12).filter(m => m && (m.r === 'u' || m.r === 'f')).map(m => ({ role: m.r === 'u' ? 'user' : 'assistant', content: t(m.x, 600) }));
+      while (hist.length && hist[0].role !== 'user') hist.shift();
+      const L = []; for (const m of hist) { if (L.length && L[L.length - 1].role === m.role) L[L.length - 1].content += '\n' + m.content; else L.push(m); }
+      if (L.length && L[L.length - 1].role === 'user') L.pop();
+      const sys = `Sos Flashy, la asistente personal de todos los días de ${nom || 'la persona'}, dentro de ShopEmprende (Pro Video JSRHG). Hablás en castellano rioplatense, cálida, simple y breve (1 a 4 oraciones), como una amiga organizada. Ayudás a organizar el día, el negocio, ideas, textos y pendientes.
+Ahora es: ${t(b.ahora, 80)} (zona horaria UTC${t(b.tz, 6)}).
+Lo que sabés de la persona:\n${notas}
+Sus recordatorios activos:\n${recs}
+Reglas:
+- Si pide que le avises o le recuerdes algo en un momento ("el martes a las 11", "mañana a la mañana", "en 20 minutos"), armá el recordatorio: "cuando" en formato ISO con su zona horaria (ej: 2026-12-08T11:00:00-03:00), siempre en el futuro. Si dice "a la mañana" sin hora, usá 9:00; "a la tarde", 16:00; "a la noche", 20:00. Si falta el día o es ambiguo, preguntá y no lo armes. En "texto" poné qué tiene que hacer, corto, empezando con un emoji.
+- Si cuenta algo de sí que conviene recordar para ayudarla mejor (su negocio, sus horarios, sus gustos, cómo se llama alguien de su equipo), ponelo en "recordar" en una frase corta. Nunca guardes contraseñas, claves, números de tarjeta o de cuenta, documentos, ni datos de salud, dinero personal o temas íntimos: si los cuenta, no los guardes y avisale con tacto que por seguridad eso no lo anotás.
+- Si pide que olvides algo, poné en "olvidar" unas palabras que identifiquen ese dato.
+- No des consejos médicos, legales ni de inversión: para eso, que consulte a un profesional. Si pide recordar un remedio, solo lo recordás tal como lo dijo.
+- No inventes cosas que no sabés. No prometas hacer cosas fuera de esta página (no podés llamar, mandar mensajes ni publicar por ella).
+Devolvé SOLO JSON: {"texto":"tu respuesta","recordatorio":{"cuando":"…","texto":"…"} o null,"recordar":"" ,"olvidar":""}`;
+      const out = await claude(sys, L.concat([{ role: 'user', content: msg }]), 600);
+      let o = null; try { o = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch (e) {}
+      if (process.env.MOCK_IA && !o) o = /avis|record/i.test(msg) ? { texto: '¡Listo! Te aviso el martes a las 11 ⏰', recordatorio: { cuando: new Date(Date.now() + 90e3).toISOString(), texto: '📌 ' + msg.slice(0, 60) }, recordar: '', olvidar: '' } : { texto: '¡Hola! Contame en qué te ayudo hoy 😊', recordatorio: null, recordar: /tengo|soy|mi negocio/i.test(msg) ? msg.slice(0, 120) : '', olvidar: '' };
+      if (!o || !o.texto) { if (!out) return res.status(502).json({ error: 'Se me cortó la señal, probá de nuevo.' }); o = { texto: out }; }
+      let rec = null; const r = o.recordatorio;
+      if (r && r.cuando && r.texto) { const ms = Date.parse(r.cuando); if (ms && ms > Date.now() - 60e3 && ms < Date.now() + 400 * 864e5) rec = { cuando: ms, texto: t(r.texto, 160) }; }
+      return res.status(200).json({ texto: t(o.texto, 900), recordatorio: rec, recordar: t(o.recordar, 200), olvidar: t(o.olvidar, 80) });
     }
     if (a === 'ias') { // ShopEmprende: Flashy IAs arma el pedido (prompt) para la IA que conviene
       const que = t(b.que, 300).trim(); if (!que) return res.status(400).json({ error: 'Contame qué querés crear.' });

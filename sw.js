@@ -11,6 +11,22 @@ self.addEventListener('fetch', e => {
 
 // Avisos de los boliches (ShopEventos): llega un "toque" vacío; buscamos el aviso nuevo y lo mostramos con el nombre del boliche.
 self.addEventListener('push', e => e.waitUntil((async () => {
+  // Flashy Personal (ShopEmprende): recordatorios que llegaron a su hora
+  let pers = false;
+  try {
+    const c = await caches.open('v360-push'), p = await c.match('/_pers');
+    if (p) {
+      pers = true;
+      const info = await p.json(), j = await (await fetch('/api/personal?accion=sonados&id=' + encodeURIComponent(info.id) + '&k=' + encodeURIComponent(info.k), { cache: 'no-store' })).json();
+      const visto = await c.match('/_pers_visto').then(r => r ? r.json() : []).catch(() => []);
+      const nuevos = (j.items || []).filter(x => !visto.includes(x.id));
+      if (nuevos.length) {
+        await c.put('/_pers_visto', new Response(JSON.stringify(visto.concat(nuevos.map(x => x.id)).slice(-200))));
+        for (const r of nuevos) await self.registration.showNotification('⏰ Flashy te avisa', { body: r.texto, icon: '/icons/emprende-192.png', badge: '/icons/emprende-192.png', tag: 'ps-' + r.id, renotify: true, requireInteraction: true, vibrate: [400, 150, 400, 150, 800], data: { url: '/emprende' } });
+        return;
+      }
+    }
+  } catch (err) {}
   let mejor = null;
   try {
     const c = await caches.open('v360-push'), ks = await c.keys();
@@ -23,6 +39,7 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     }
     if (mejor) await c.put('/_push_visto', new Response(JSON.stringify(visto.concat([mejor.id]).slice(-200))));
   } catch (err) {}
+  if (!mejor && pers) return self.registration.showNotification('⏰ Flashy te avisa', { body: 'Tocá para ver tu recordatorio.', icon: '/icons/emprende-192.png', vibrate: [400, 150, 400, 150, 800], data: { url: '/emprende' } });
   if (!mejor) return self.registration.showNotification('Novedades', { body: 'Tocá para ver lo que viene.', icon: '/icons/fiesta-192.png' });
   return self.registration.showNotification((mejor.autor === 'barra' ? '🍹 ' : '') + (mejor.nombre ? mejor.nombre + ': ' : '') + mejor.titulo, { body: mejor.texto || '', icon: '/icons/fiesta-192.png', badge: '/icons/fiesta-192.png', tag: 'nov-' + mejor.id, data: { url: '/fiesta/' + mejor.code + '?app=1' } });
 })()));
