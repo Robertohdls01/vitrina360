@@ -587,16 +587,17 @@ let salaOcupada = false;
 $('salaB').onclick = async () => {
   const q = $('salaQ').value.trim(); if(!q) return hablar('jefa', 'Escribinos qué querés hacer, aunque sea en dos palabras 🙂');
   if(salaOcupada) return; salaOcupada = true; $('salaB').disabled = true;
-  let hits = SALA.filter(x => x[1].test(q));
-  if(!hits.length) hits = [['jefa', null, 'Lo anoto y se lo paso a Pro Video para armarte algo a tu medida.', '']];
-  hits = hits.slice(0, 4);
-  hablar('jefa', `Buenísimo. Escuchemos a ${hits.length === 1 ? 'la que sabe de esto' : 'las que saben de esto'}… 📝`);
-  await pausa(1200);
-  PIZ.push({ag: 'jefa', txt: '“' + q.slice(0, 120) + '”', mod: ''});
-  for(const [ag, , txt, mod] of hits){
-    document.querySelectorAll('.silla').forEach(s => s.classList.toggle('on', s.dataset.ag === ag));
-    clearTimeout(salaPresT); globo(ag, txt, true); PIZ.push({ag, txt, mod}); guardaPiz(); pintaPiz();
-    await pausa(2600);
+  clearTimeout(salaPresT); PIZ.push({ag: 'jefa', txt: '“' + q.slice(0, 120) + '”', mod: ''}); guardaPiz(); pintaPiz();
+  globo('jefa', 'Buenísimo… ¡a ver, chicas, ideas! 💡', true);
+  const MODAG = {menu: 'menu', tienda: 'tienda', radar: 'radar', redes: 'redes', oficios: 'oficios', guia: 'guia', fiesta: 'fiesta', importa: 'importa', mundial: 'mundial', vital: 'vital', familia: 'familia', pc: 'pc', jefa: ''};
+  let ideas = null;
+  try{ const r = await fetch('/api/guia?accion=sala', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({idea: q, nombre: nomCli(), negocio: (CTA && CTA.negocio) || '', ciudad: (CTA && CTA.ciudad) || ''})}); const j = await r.json(); if(r.ok && j.ideas && j.ideas.length) ideas = j.ideas; }catch(e){}
+  if(!ideas){ let hits = SALA.filter(x => x[1].test(q)); if(!hits.length) hits = [['jefa', null, 'Lo anoto y se lo paso a Pro Video para armarte algo a tu medida.', '']]; ideas = hits.slice(0, 4).map(h => ({ag: h[0], txt: h[2], mod: h[3]})); }
+  else await pausa(1500);
+  for(const {ag, txt, mod} of ideas){
+    if($('tSala').hidden) break;
+    globo(ag, txt, true); PIZ.push({ag, txt, mod: mod !== undefined ? mod : MODAG[ag]}); guardaPiz(); pintaPiz();
+    await pausa(Math.min(7000, 2200 + txt.length * 45));
   }
   globo('jefa', '¡Listo! Quedó todo en el pizarrón ✅', false);
   hablar('jefa', 'Listo, quedó todo en el pizarrón ✅ Tocá "Empezar" en lo que quieras, o mandale el pizarrón a Pro Video y te ayudamos.', [['📲 Mandar a Pro Video', () => $('salaWa').click()]]);
