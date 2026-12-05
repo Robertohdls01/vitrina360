@@ -1,0 +1,124 @@
+// ShopNavidad · ShopAñoNuevo — la reunión familiar organizada (Pro Video JSRHG).
+// Cada reunión se guarda en el almacenamiento privado (bucket "pedidos"): navidad/<CODIGO>.json
+// Acciones:
+//   POST ?accion=crear      {tipo, anfitrion, organiza, wa, casa, fecha, hora, mensaje}  → {code, k}
+//   GET  ?accion=panel&e&k                                    (organizador) → todo
+//   POST ?accion=guardar    {e,k, datos, invitados, lista, canasta}   (organizador)
+//   GET  ?accion=ver&e[&i]                                    (invitados)   → invitación + lista + quién trae qué
+//   POST ?accion=responder  {e,i,va,cuantos,nota,canasta}     (invitados)   → confirma
+//   POST ?accion=activar   {e, admin}                         (Pro Video)   → activa la reunión (sin límite de invitados)
+//   POST ?accion=anotar     {e,i,item | nuevo, quitar}        (invitados)   → "yo llevo esto"
+const crypto = require('crypto');
+const { cuerpo } = require('./_comun');
+
+const BUCKET = 'pedidos';
+const base = () => String(process.env.SUPABASE_URL || '').replace(/\/+$/, '') + '/storage/v1';
+const head = extra => { const k = process.env.SUPABASE_SERVICE_KEY, h = Object.assign({ apikey: k }, extra || {}); if (String(k).startsWith('eyJ')) h.Authorization = 'Bearer ' + k; return h; };
+const t = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, n);
+const azar = (n, abc) => { const b = crypto.randomBytes(n); let s = ''; for (let i = 0; i < n; i++) s += abc[b[i] % abc.length]; return s; };
+const hash = s => crypto.createHash('sha256').update('navidad:' + String(s)).digest('hex');
+const okCode = c => /^[A-Z0-9]{5,10}$/.test(String(c || ''));
+const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return a.length >= 12 && String(k || '') === a; };
+const MAX_PRUEBA = 6;
+const CATS = ['comida', 'bebida', 'postre', 'fuegos', 'otro'];
+const ruta = c => base() + '/object/' + BUCKET + '/navidad/' + c + '.json';
+
+async function leer(c) { if (!okCode(c)) return null; const r = await fetch(ruta(c), { headers: head({ 'cache-control': 'no-cache' }) }); return r.ok ? await r.json().catch(() => null) : null; }
+async function guardar(e) { const r = await fetch(ruta(e.code), { method: 'POST', headers: head({ 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'no-store' }), body: JSON.stringify(e) }); if (!r.ok) throw new Error('No se pudo guardar.'); }
+
+function datosDe(b) {
+  return {
+    tipo: b.tipo === 'anionuevo' ? 'anionuevo' : 'navidad',
+    anfitrion: t(b.anfitrion, 60), organiza: t(b.organiza, 60), wa: t(b.wa, 30).replace(/[^\d+ ]/g, ''),
+    casa: t(b.casa, 140), fecha: t(b.fecha, 10), hora: t(b.hora, 5), mensaje: t(b.mensaje, 400)
+  };
+}
+// lo que ven los invitados (sin la clave ni los teléfonos)
+function publico(e, inv) {
+  const resp = e.resp || {};
+  const nombre = id => ((e.invitados || []).find(x => x.id === id) || {}).nombre || '';
+  const vienen = (e.invitados || []).filter(x => resp[x.id] && resp[x.id].va === 'si').map(x => ({ nombre: x.nombre, cuantos: resp[x.id].cuantos || 1 }));
+  return {
+    code: e.code, activa: !!e.activa, datos: e.datos, canasta: e.canasta || null,
+    lista: (e.lista || []).map(x => ({ id: x.id, cat: x.cat, item: x.item, quien: x.quien ? nombre(x.quien) : '', mio: inv ? x.quien === inv.id : false })),
+    vienen, total: vienen.reduce((a, v) => a + v.cuantos, 0),
+    canastaSi: (e.invitados || []).filter(x => resp[x.id] && resp[x.id].canasta).length,
+    yo: inv ? { id: inv.id, nombre: inv.nombre, resp: resp[inv.id] || null } : null
+  };
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const q = req.query || {}, acc = String(q.accion || ''), b = req.method === 'POST' ? await cuerpo(req) : {};
+
+    if (req.method === 'POST' && acc === 'crear') {
+      const d = datosDe(b);
+      if (!d.anfitrion && !d.organiza) return res.status(400).json({ error: 'Poné el nombre de la familia o de quien organiza.' });
+      let code = ''; for (let i = 0; i < 5; i++) { const c = (d.tipo === 'anionuevo' ? 'AN' : 'NV') + azar(5, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'); if (!(await leer(c))) { code = c; break; } }
+      if (!code) return res.status(500).json({ error: 'Probá de nuevo.' });
+      const k = azar(12, 'abcdefghijkmnpqrstuvwxyz23456789');
+      const lista = d.tipo === 'anionuevo'
+        ? [['comida', 'Picada / entrada'], ['comida', 'Plato principal'], ['bebida', 'Gaseosas'], ['bebida', 'Sidra / champagne para el brindis'], ['bebida', 'Hielo'], ['postre', 'Helado'], ['fuegos', 'Fuegos artificiales']]
+        : [['comida', 'Vitel toné'], ['comida', 'Plato principal'], ['bebida', 'Gaseosas'], ['bebida', 'Sidra / champagne para el brindis'], ['bebida', 'Hielo'], ['postre', 'Pan dulce'], ['postre', 'Turrones y garrapiñadas'], ['fuegos', 'Fuegos artificiales']];
+      const e = { code, kh: hash(k), creado: new Date().toISOString(), datos: d, invitados: [], resp: {},
+        lista: lista.map(([cat, item]) => ({ id: azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), cat, item, quien: '' })), canasta: { activa: false, monto: '', alias: '', nota: '' } };
+      await guardar(e);
+      return res.status(200).json({ code, k });
+    }
+
+    const e = await leer(String(q.e || b.e || '').toUpperCase());
+    if (!e) return res.status(404).json({ error: 'No encontré esa reunión. Revisá el link.' });
+    const esOrg = () => String(q.k || b.k || '') && hash(String(q.k || b.k)) === e.kh;
+
+    if (req.method === 'POST' && acc === 'activar') { // Pro Video activa la reunión cuando el cliente paga
+      if (!esAdmin(b.admin)) return res.status(403).json({ error: 'Clave incorrecta.' });
+      e.activa = true; e.activada = new Date().toISOString(); await guardar(e); return res.status(200).json({ ok: true, code: e.code });
+    }
+    if (req.method === 'GET' && acc === 'panel') {
+      if (!esOrg()) return res.status(403).json({ error: 'Clave incorrecta.' });
+      return res.status(200).json(Object.assign(publico(e, null), { invitados: e.invitados || [], resp: e.resp || {} }));
+    }
+    if (req.method === 'POST' && acc === 'guardar') {
+      if (!esOrg()) return res.status(403).json({ error: 'Clave incorrecta.' });
+      if (b.datos) e.datos = Object.assign(datosDe(b.datos), { tipo: e.datos.tipo });
+      if (Array.isArray(b.invitados)) {
+        const prev = new Map((e.invitados || []).map(x => [x.id, x]));
+        if (!e.activa && b.invitados.filter(x => x && String(x.nombre || '').trim()).length > MAX_PRUEBA) return res.status(402).json({ error: 'En la versión de prueba podés invitar hasta ' + MAX_PRUEBA + ' personas. Activala para invitar a toda la familia.' });
+        e.invitados = b.invitados.slice(0, 120).map(x => { const id = t(x.id, 10) || azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'); const p = prev.get(id);
+          return { id, tok: p ? p.tok : azar(10, 'abcdefghjkmnpqrstuvwxyz23456789'), nombre: t(x.nombre, 50), wa: t(x.wa, 30).replace(/[^\d+ ]/g, '') }; }).filter(x => x.nombre);
+        const ids = new Set(e.invitados.map(x => x.id)); Object.keys(e.resp || {}).forEach(id => { if (!ids.has(id)) delete e.resp[id]; });
+        (e.lista || []).forEach(x => { if (x.quien && !ids.has(x.quien)) x.quien = ''; });
+      }
+      if (Array.isArray(b.lista)) {
+        const prev = new Map((e.lista || []).map(x => [x.id, x]));
+        e.lista = b.lista.slice(0, 80).map(x => { const id = t(x.id, 10) || azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), p = prev.get(id);
+          return { id, cat: CATS.includes(x.cat) ? x.cat : 'otro', item: t(x.item, 60), quien: p ? p.quien : '' }; }).filter(x => x.item);
+      }
+      if (b.canasta) e.canasta = { activa: !!b.canasta.activa, monto: t(b.canasta.monto, 20), alias: t(b.canasta.alias, 60), nota: t(b.canasta.nota, 160) };
+      await guardar(e);
+      return res.status(200).json(Object.assign(publico(e, null), { invitados: e.invitados, resp: e.resp || {} }));
+    }
+
+    const inv = (e.invitados || []).find(x => x.tok === String(q.i || b.i || '')) || null;
+    if (req.method === 'GET' && acc === 'ver') return res.status(200).json(publico(e, inv));
+    if (!inv) return res.status(403).json({ error: 'Usá el link personal que te mandaron por WhatsApp.' });
+
+    if (req.method === 'POST' && acc === 'responder') {
+      e.resp = e.resp || {};
+      e.resp[inv.id] = { va: b.va === 'no' ? 'no' : 'si', cuantos: Math.max(1, Math.min(20, parseInt(b.cuantos, 10) || 1)), nota: t(b.nota, 160), canasta: !!b.canasta, t: new Date().toISOString() };
+      if (b.va === 'no') (e.lista || []).forEach(x => { if (x.quien === inv.id) x.quien = ''; });
+      await guardar(e); return res.status(200).json(publico(e, inv));
+    }
+    if (req.method === 'POST' && acc === 'anotar') {
+      e.lista = e.lista || [];
+      if (b.nuevo) { const item = t(b.nuevo, 60); if (!item) return res.status(400).json({ error: 'Escribí qué vas a llevar.' }); if (e.lista.length >= 80) return res.status(400).json({ error: 'La lista está llena.' });
+        e.lista.push({ id: azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), cat: CATS.includes(b.cat) ? b.cat : 'otro', item, quien: inv.id }); }
+      else { const x = e.lista.find(z => z.id === String(b.item || '')); if (!x) return res.status(404).json({ error: 'Eso ya no está en la lista.' });
+        if (b.quitar) { if (x.quien === inv.id) x.quien = ''; }
+        else { if (x.quien && x.quien !== inv.id) return res.status(409).json({ error: 'Uy, eso ya lo anotó otra persona.' }); x.quien = inv.id; } }
+      await guardar(e); return res.status(200).json(publico(e, inv));
+    }
+    return res.status(400).json({ error: 'Acción desconocida.' });
+  } catch (err) { return res.status(500).json({ error: err.message || 'Error' }); }
+};
