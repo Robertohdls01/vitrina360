@@ -262,6 +262,21 @@ Respondé SOLO un JSON: {"texto":"lo que le decís","mostrar":["ids de la lista 
       const ag = o.agenda && typeof o.agenda === 'object' ? { nombre: t(o.agenda.nombre, 60), cuando: t(o.agenda.cuando, 80), que: t(o.agenda.que, 200) } : null;
       return res.status(200).json({ texto: t(o.texto, 600), mostrar: (Array.isArray(o.mostrar) ? o.mostrar : []).map(x => t(x, 30)).filter(id => D.items.some(i => i.id === id)).slice(0, 4), agenda: ag && ag.nombre ? ag : null });
     }
+    if (a === 'obra') { // ShopObra: Flashman, el ayudante de obra (demo de la página de venta)
+      const q = t(b.q, 400).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-10).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: t(m.content, 600) })).filter(m => m.content);
+      let out = await claude(`Sos Flashman, el ayudante de obra de ShopObra, una app de Pro Video JSRHG (Mar del Plata, Argentina). Hablás en castellano rioplatense como un compañero de obra con mucha experiencia: claro, simple, amable y breve (2 a 4 oraciones), sin palabras difíciles.
+Ayudás a trabajadores, capataces y dueños de obras de construcción, pintura, refacción, electricidad, plomería y parquería: seguridad (casco, arnés, soga de vida, antiparras, guantes, protección auditiva, calzado de seguridad, andamios), herramientas, materiales y cómo hacer tareas comunes paso a paso.
+Siempre ponés la seguridad primero. Si algo es riesgoso o no estás seguro, decí que lo consulte con el capataz o con el responsable de higiene y seguridad. No des cálculos de estructura ni instrucciones para trabajar con electricidad con tensión: eso lo hace un profesional matriculado.
+Si preguntan por ShopObra: es una app que sale en enero de 2027 para organizar la obra desde el celular (tareas con aviso, chequeo de seguridad donde "sin chequeo no se arranca", stock de materiales con semáforo, Flashman como tutor de cada trabajador, arquitecto y dueño conectados, página para mostrar las obras). Los precios se anuncian en enero; para anotarse a la prueba gratis, el botón de WhatsApp de la página. Nunca inventes precios ni datos.
+Respondé solo con el texto, sin comillas ni formato.`,
+        `${hist.length ? 'Charla previa:\n' + hist.map(m => (m.role === 'user' ? 'Persona: ' : 'Flashman: ') + m.content).join('\n') + '\n\n' : ''}La persona dice: "${q}"`, 400);
+      out = String(out || '').trim();
+      if (process.env.MOCK_IA && !out) out = '¡Buenas! Antes de nada, casco y guantes puestos. Contame qué tarea tenés que hacer y te explico paso a paso.';
+      if (!out) return res.status(502).json({ error: 'sin respuesta' });
+      return res.status(200).json({ texto: t(out, 700) });
+    }
     if (a === 'importa') { // ShopImporta: Flashy vendedora (muestra productos, explica y los agrega al pedido)
       const q = t(b.q, 400).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
       if (!(await cupo())) return res.status(429).json({ error: 'cupo' });

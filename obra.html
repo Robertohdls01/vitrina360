@@ -77,7 +77,29 @@ h2{font-size:clamp(24px,4vw,34px);margin:0 0 6px;font-weight:900}
 .plan.dest{background:var(--amS);box-shadow:4px 4px 0 var(--neg)}
 .plan h3{margin:0 0 4px;font-size:20px}.plan ul{margin:8px 0 0;padding-left:18px;color:#444;font-size:14.5px}
 .nota{background:#f5f5f5;border-radius:12px;padding:12px 14px;font-size:14px;color:#555}
-footer{text-align:center;padding:30px 0 50px;font-weight:900;color:var(--fu)}
+footer{text-align:center;padding:30px 0 110px;font-weight:900;color:var(--fu)}
+/* chat de Flashman */
+#fmB{position:fixed;right:14px;bottom:14px;z-index:60;border:0;background:none;cursor:pointer;display:flex;align-items:flex-end;gap:8px;font:700 14px system-ui;padding:0}
+#fmB .gl{background:#fff;color:#111;border:2px solid #111;border-radius:16px 16px 4px 16px;padding:9px 12px;box-shadow:3px 3px 0 var(--am);max-width:220px;text-align:left}
+#fmB img{width:72px;height:72px;border-radius:50%;border:4px solid var(--am);box-shadow:0 8px 22px rgba(0,0,0,.3);object-fit:cover;background:#fff}
+#fmP{position:fixed;right:12px;bottom:12px;z-index:61;width:min(400px,calc(100vw - 24px));height:min(640px,calc(100vh - 24px));background:#fff;border:3px solid #111;border-radius:22px;box-shadow:6px 6px 0 var(--am);display:none;flex-direction:column;overflow:hidden;font:15px/1.45 system-ui;color:#222}
+#fmP.on{display:flex}
+#fmH{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#111;color:#fff}
+#fmH img{width:46px;height:46px;border-radius:50%;border:3px solid var(--am);object-fit:cover}
+#fmH b{display:block;font-size:16px}#fmH small{opacity:.8}
+#fmH button{background:#ffffff26;border:0;color:#fff;border-radius:50%;width:34px;height:34px;font-size:17px;cursor:pointer;flex:none}
+#fmH .sp{margin-left:auto}
+#fmL{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fffdf3}
+.fmm{max-width:88%;padding:9px 12px;border-radius:16px;white-space:pre-wrap}
+.fmm.b{background:#fff;border:2px solid #111;border-top-left-radius:4px}
+.fmm.u{background:var(--am);color:#111;font-weight:600;align-self:flex-end;border-top-right-radius:4px}
+#fmCh{display:flex;gap:6px;overflow-x:auto;padding:8px 10px 0}
+#fmCh button{flex:none;border:2px solid #111;background:#fff;border-radius:99px;padding:6px 11px;font:700 13px system-ui;cursor:pointer}
+#fmF{display:flex;gap:6px;padding:10px}
+#fmF input{flex:1;min-width:0;border:2px solid #111;border-radius:14px;padding:11px 12px;font:15px system-ui}
+#fmF button{border:2px solid #111;border-radius:14px;background:var(--am);font:800 16px system-ui;padding:0 14px;cursor:pointer}
+#fmT{font-size:11px;color:#888;text-align:center;padding:0 10px 8px}
+
 </style>
 </head>
 <body>
@@ -90,7 +112,7 @@ footer{text-align:center;padding:30px 0 50px;font-weight:900;color:var(--fu)}
     <div class="lema">🦺 Sin chequeo, no se arranca.</div>
     <h1>Tu obra organizada <span class="hl">desde el celular</span>, con Flashman.</h1>
     <p>Tareas con aviso al instante, chequeo de seguridad antes de cada trabajo, stock de materiales con semáforo y un tutor para cada trabajador. Todo registrado: quién, cuándo y cómo.</p>
-    <div class="ctas"><a class="btn" href="#demo">👷 Probar la demo</a><a class="btn v" href="https://wa.me/5492235814437?text=%C2%A1Hola%20Pro%20Video!%20Quiero%20ShopObra%20para%20mi%20empresa" target="_blank" rel="noopener">💬 Quiero ShopObra</a></div>
+    <div class="ctas"><a class="btn" href="#demo">👷 Probar la demo</a><button class="btn n" type="button" onclick="flashman()">💬 Hablar con Flashman</button><a class="btn v" href="https://wa.me/5492235814437?text=%C2%A1Hola%20Pro%20Video!%20Quiero%20ShopObra%20para%20mi%20empresa" target="_blank" rel="noopener">💬 Quiero ShopObra</a></div>
   </div>
   <img src="/flashy/flashman.jpg" alt="Flashman, el ayudante de ShopObra">
 </div>
@@ -171,6 +193,14 @@ footer{text-align:center;padding:30px 0 50px;font-weight:900;color:var(--fu)}
 </section>
 </div>
 <footer>⚡ Pro Video JSRHG</footer>
+<button id="fmB" type="button" aria-label="Hablar con Flashman"><span class="gl">¡Hola! Soy Flashman 👷 Preguntame lo que quieras de la obra</span><img src="/flashy/flashman-cara.jpg" alt=""></button>
+<div id="fmP" role="dialog" aria-label="Chat con Flashman">
+  <div id="fmH"><img src="/flashy/flashman-cara.jpg" alt=""><div><b>Flashman</b><small>Tu ayudante de obra · responde al instante</small></div><button type="button" class="sp" id="fmVoz" aria-label="Voz">🔊</button><button type="button" id="fmX" aria-label="Cerrar">✕</button></div>
+  <div id="fmL"></div><div id="fmCh"></div>
+  <form id="fmF"><input id="fmI" placeholder="Escribí o tocá el micrófono…" autocomplete="off"><button type="button" id="fmMic" aria-label="Hablar">🎤</button><button aria-label="Enviar">➤</button></form>
+  <div id="fmT">Demo de ShopObra · Ante la duda, consultá siempre con tu capataz</div>
+</div>
+
 
 <script>
 const $ = id => document.getElementById(id);
@@ -246,6 +276,38 @@ $('lsStk').onclick = e => { const b = e.target.closest('button'); if(!b) return;
   if(s.c === 'r' || s.c === 'n') aviso('avCap', (s.c === 'r' ? '🔴 ' : '🟠 ') + s.n + ': ' + SEM[s.c][1] + ' · ' + hora());
   pintar(); };
 pintar();
+
+// ---- voz de Flashman (voz de hombre si el celular tiene una) ----
+let VOZ = true, VOZM = null;
+function elegirVoz(){ try{ const vs = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang)); VOZM = vs.find(v => /jorge|diego|pablo|carlos|enrique|juan|ra[uú]l|tom[aá]s|[aá]lvaro|gonzalo|mateo|male|hombre|masculin/i.test(v.name)) || vs.find(v => /es-(AR|US|MX|419)/i.test(v.lang)) || vs[0] || null; }catch(e){} }
+if(window.speechSynthesis){ elegirVoz(); speechSynthesis.onvoiceschanged = elegirVoz; }
+function hablar(t){ if(!VOZ || !window.speechSynthesis) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '').replace(/m³/g, ' metros cúbicos').replace(/°/g, ''));
+  u.lang = 'es-AR'; if(VOZM) u.voice = VOZM; const hombre = VOZM && /jorge|diego|pablo|carlos|enrique|juan|ra[uú]l|tom[aá]s|[aá]lvaro|gonzalo|mateo|male|hombre|masculin/i.test(VOZM.name); u.pitch = hombre ? 1 : 0.7; u.rate = 1.02; speechSynthesis.speak(u); }catch(e){} }
+// lo que dice Flashman en la demo también se escucha
+const fmTxt0 = fm; fm = txt => { fmTxt0(txt); hablar(txt); };
+
+// ---- chat con Flashman (IA) ----
+(function(){
+  const L = $('fmL'); let H = [], busy = false;
+  const CH = ['¿Qué equipo uso para trabajar en altura?', '¿Cómo armo un andamio seguro?', '¿Qué cemento uso para una losa?', '¿Cómo preparo una pared para pintar?', '¿Qué es ShopObra?'];
+  function msg(t, q){ const d = document.createElement('div'); d.className = 'fmm ' + q; d.textContent = t; L.appendChild(d); L.scrollTop = 1e6; return d; }
+  function abrir(){ $('fmP').classList.add('on'); $('fmB').style.display = 'none'; if(!L.children.length){ const h = '¡Buenas! Soy Flashman, tu ayudante de obra. Preguntame lo que necesites: seguridad, herramientas, materiales o cómo hacer una tarea. 👷'; msg(h, 'b'); hablar(h); } setTimeout(() => $('fmI').focus(), 60); }
+  $('fmB').onclick = abrir;
+  $('fmX').onclick = () => { $('fmP').classList.remove('on'); $('fmB').style.display = 'flex'; try{ speechSynthesis.cancel(); }catch(e){} };
+  $('fmVoz').onclick = () => { VOZ = !VOZ; $('fmVoz').textContent = VOZ ? '🔊' : '🔇'; if(!VOZ) try{ speechSynthesis.cancel(); }catch(e){} };
+  CH.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.onclick = () => preguntar(c); $('fmCh').appendChild(b); });
+  async function preguntar(q){ q = String(q || '').trim(); if(!q || busy) return; busy = true; $('fmI').value = ''; msg(q, 'u'); const e = msg('👷 Pensando…', 'b');
+    try{ const r = await fetch('/api/guia?accion=obra', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, hist: H.slice(-10)})}); const j = await r.json().catch(() => ({}));
+      if(!r.ok) throw new Error(j.error === 'cupo' ? 'Ahora hay muchas consultas. Probá en un ratito 🙏' : 'No pude responder. Probá de nuevo.');
+      e.textContent = j.texto; hablar(j.texto); H.push({role: 'user', content: q}, {role: 'assistant', content: j.texto});
+    }catch(er){ e.textContent = er.message; }
+    busy = false; L.scrollTop = 1e6; }
+  $('fmF').onsubmit = ev => { ev.preventDefault(); preguntar($('fmI').value); };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(SR){ $('fmMic').onclick = () => { try{ speechSynthesis.cancel(); }catch(e){} const r = new SR(); r.lang = 'es-AR'; r.onresult = ev => preguntar(ev.results[0][0].transcript); $('fmMic').textContent = '⏺'; r.onend = () => $('fmMic').textContent = '🎤'; r.start(); }; } else $('fmMic').style.display = 'none';
+  window.flashman = q => { abrir(); if(q) preguntar(q); };
+  setTimeout(() => { const g = document.querySelector('#fmB .gl'); if(g) g.style.display = 'none'; }, 15000);
+})();
 </script>
 <script src="/pv-ref.js" defer></script>
 </body>
