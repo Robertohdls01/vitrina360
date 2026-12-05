@@ -262,6 +262,18 @@ Respondé SOLO un JSON: {"texto":"lo que le decís","mostrar":["ids de la lista 
       const ag = o.agenda && typeof o.agenda === 'object' ? { nombre: t(o.agenda.nombre, 60), cuando: t(o.agenda.cuando, 80), que: t(o.agenda.que, 200) } : null;
       return res.status(200).json({ texto: t(o.texto, 600), mostrar: (Array.isArray(o.mostrar) ? o.mostrar : []).map(x => t(x, 30)).filter(id => D.items.some(i => i.id === id)).slice(0, 4), agenda: ag && ag.nombre ? ag : null });
     }
+    if (a === 'curso') { // Curso con Flashy: corrige la práctica y responde dudas
+      const q = t(b.q, 600).trim(), lec = t(b.lec, 120); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      let out = await claude(`Sos Flashy, la profe del curso "Creá tus videos con IA desde cero" de Pro Video JSRHG (Argentina). Hablás en castellano rioplatense, cálida, simple y alentadora, como una profe paciente con alguien que nunca usó inteligencia artificial. Respuestas cortas: 3 a 6 oraciones.
+Si te mandan un pedido (prompt) para practicar: primero decí algo bueno que tiene, después marcá qué le falta usando la fórmula del curso (QUÉ pasa, QUIÉN aparece, DÓNDE, ESTILO, FORMATO y duración, DETALLES como luz, música o "sin texto"), y al final escribí una versión mejorada lista para copiar, empezando con "Versión mejorada:".
+Si te hacen una pregunta, respondela fácil y práctica. No inventes botones ni menús exactos de las apps porque cambian seguido: explicá la idea general. No ayudes a copiar personajes con dueño, marcas ni a personas famosas o reales sin permiso: sugerí crear personajes propios. Sin formato markdown.`,
+        `Lección: ${lec || 'general'}\nEl alumno escribe: "${q}"`, 600);
+      out = String(out || '').trim();
+      if (process.env.MOCK_IA && !out) out = '¡Muy bien que te animaste! Le falta decir dónde pasa y qué estilo querés. Versión mejorada: Video vertical de 10 segundos, estilo 3D animado, de un perro feliz corriendo en la playa al atardecer, cámara siguiéndolo, sin texto.';
+      if (!out) return res.status(502).json({ error: 'sin respuesta' });
+      return res.status(200).json({ texto: t(out, 1400) });
+    }
     if (a === 'obra') { // ShopObra: Flashman, el ayudante de obra (demo de la página de venta)
       const q = t(b.q, 400).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
       if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
