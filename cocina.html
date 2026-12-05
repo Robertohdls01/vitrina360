@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cociná fácil con Flashy</title>
+<meta name="description" content="Flashy es tu maestra de cocina: te enseña cualquier receta paso a paso, con las cantidades justas y mucha paciencia. Cocina, gastronomía y pastelería.">
+<meta property="og:title" content="Cociná fácil con Flashy">
+<meta property="og:description" content="Tu maestra de cocina paso a paso: cocina, gastronomía y pastelería.">
+<meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<script src="/flashy/flashy.js"></script>
+<style>
+:root{--neg:#2b2b2b;--na:#f08a4b;--naS:#fff1e6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#222;background:#fff}
+.w{max-width:620px;margin:0 auto;padding:0 16px 60px;position:relative}
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.13;font-size:34px}
+.deco span{position:absolute}
+.w>*{position:relative;z-index:1}
+.top{text-align:center;padding:22px 0 6px}
+.fav{width:130px;height:130px;margin:0 auto}
+h1{margin:10px 0 4px;font-size:clamp(28px,7vw,38px);font-weight:900}
+h1 em{font-style:normal;color:var(--na)}
+.top p{margin:0;color:#555}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0 12px}
+.tabs button{border:2px solid var(--neg);background:#fff;border-radius:14px;padding:9px 4px;font:800 13px system-ui;cursor:pointer}
+.tabs button b{display:block;font-size:22px}
+.tabs button.on{background:var(--na);color:#fff}
+.sec{display:none}.sec.on{display:block}
+.chat{border:2px solid var(--neg);border-radius:18px;overflow:hidden}
+.msgs{height:52vh;min-height:300px;overflow-y:auto;padding:12px;background:#fffdfa}
+.m{max-width:88%;margin:6px 0;padding:9px 12px;border-radius:14px;white-space:pre-wrap;line-height:1.45;font-size:15.5px}
+.m.f{background:var(--naS);border:1px solid #f5c7a6}.m.u{background:#eef3f7;margin-left:auto}
+.rap{display:flex;gap:6px;flex-wrap:wrap;padding:8px;border-top:1px solid #eee}
+.rap button,.ch{border:1.5px solid #bbb;background:#fff;border-radius:999px;padding:6px 11px;font:600 13.5px system-ui;cursor:pointer}
+.rap .tm{border-color:var(--na);color:#b4561c}
+.in{display:flex;gap:6px;padding:8px;border-top:1px solid #eee}
+.in input{flex:1;border:2px solid var(--neg);border-radius:12px;padding:10px;font:16px system-ui;min-width:0}
+.in button{border:2px solid var(--neg);border-radius:12px;background:var(--na);color:#fff;font:800 15px system-ui;padding:0 14px;cursor:pointer}
+.in .mic{background:#fff;color:#222}
+.opc{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:8px}
+.opc select{font:15px system-ui;border:1.5px solid #bbb;border-radius:8px;padding:4px}
+.lista{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lista button{border:2px solid var(--neg);background:#fff;border-radius:14px;padding:14px 8px;font:700 15px system-ui;cursor:pointer;text-align:center}
+.lista button b{display:block;font-size:28px}
+.nota{font-size:14px;color:#666;margin:10px 0}
+.caja{border:2px solid var(--neg);border-radius:18px;padding:16px}
+.pr{font-size:32px;font-weight:900}.pr small{font-size:14px;color:#555;font-weight:600}
+.caja input{width:100%;border:2px solid var(--neg);border-radius:12px;padding:10px;font:16px system-ui;margin:6px 0}
+.btn{display:block;width:100%;border:2px solid var(--neg);border-radius:14px;padding:12px;font:800 15px system-ui;background:var(--na);color:#fff;cursor:pointer;text-align:center;text-decoration:none;margin-top:6px}
+.btn.v{background:#25d366}.btn.b{background:#fff;color:#222}
+.cod{font:900 24px ui-monospace,monospace;letter-spacing:.12em;background:var(--naS);border:2px dashed var(--na);border-radius:12px;padding:8px;text-align:center}
+.timer{position:fixed;right:14px;bottom:14px;z-index:5;background:var(--na);color:#fff;border:2px solid var(--neg);border-radius:16px;padding:10px 14px;font:900 20px ui-monospace,monospace;display:none;cursor:pointer}
+footer{text-align:center;font-weight:900;color:var(--na);margin-top:24px}
+</style>
+</head>
+<body>
+<div class="deco" aria-hidden="true"><span style="left:4%;top:8%">🥄</span><span style="right:6%;top:14%">🍳</span><span style="left:7%;top:46%">🧁</span><span style="right:4%;top:52%">🥣</span><span style="left:5%;top:82%">🔪</span><span style="right:8%;top:86%">🍝</span></div>
+<div class="w">
+<div class="top">
+  <div class="fav" id="fav"></div>
+  <h1>Cociná fácil con <em>Flashy</em></h1>
+  <p>Tu maestra de cocina: te enseña cualquier receta paso a paso, con las cantidades justas y mucha paciencia.</p>
+</div>
+
+<div class="tabs" id="tabs">
+  <button type="button" class="on" data-s="sChat"><b>👩‍🍳</b>Cocinemos</button>
+  <button type="button" data-s="sRec"><b>🍝</b>Recetas</button>
+  <button type="button" data-s="sPas"><b>🧁</b>Pastelería</button>
+  <button type="button" data-s="sAcc"><b>🔓</b>Acceso</button>
+</div>
+
+<div class="sec on" id="sChat">
+  <div class="opc"><label>Porciones: <select id="porc"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option><option>12</option></select></label><label><input type="checkbox" id="voz" checked> 🔊 Voz de Flashy</label></div>
+  <div class="chat">
+    <div class="msgs" id="msgs"></div>
+    <div class="rap" id="rap"><button type="button" data-t="Listo, ya lo hice. ¿Qué sigue?">✅ Listo, sigo</button><button type="button" data-t="¿Me lo repetís más despacio?">🔁 Repetí</button><button type="button" data-t="No tengo uno de los ingredientes, ¿con qué lo reemplazo?">🥚 No tengo algo</button><button type="button" data-t="Creo que algo me salió mal, ¿cómo lo arreglo?">😅 Me salió mal</button></div>
+    <div class="in"><input id="txt" placeholder="Ej: quiero hacer milanesas al horno" maxlength="500" enterkeyhint="send"><button type="button" class="mic" id="mic" title="Hablar">🎤</button><button type="button" id="env">Enviar</button></div>
+  </div>
+  <p class="nota" id="cupoTxt"></p>
+</div>
+
+<div class="sec" id="sRec">
+  <p class="nota">Elegí una y Flashy te la enseña paso a paso. O pedile la que quieras en "Cocinemos".</p>
+  <div class="lista" data-tipo="rec">
+    <button type="button"><b>🍝</b>Fideos con salsa fileto</button><button type="button"><b>🥩</b>Milanesas al horno</button>
+    <button type="button"><b>🍚</b>Arroz bien sueltito</button><button type="button"><b>🥧</b>Tarta de verduras</button>
+    <button type="button"><b>🍕</b>Pizza casera</button><button type="button"><b>🥟</b>Empanadas de carne</button>
+  </div>
+</div>
+
+<div class="sec" id="sPas">
+  <p class="nota">Pastelería sin miedo: Flashy te dice las medidas exactas, el horno y cuándo está listo.</p>
+  <div class="lista" data-tipo="pas">
+    <button type="button"><b>🍰</b>Bizcochuelo de vainilla</button><button type="button"><b>🍋</b>Budín de limón</button>
+    <button type="button"><b>🍪</b>Galletitas de manteca</button><button type="button"><b>🍫</b>Torta de chocolate</button>
+    <button type="button"><b>🥞</b>Panqueques con dulce de leche</button><button type="button"><b>🍮</b>Flan casero</button>
+  </div>
+</div>
+
+<div class="sec" id="sAcc">
+  <div class="caja" id="caja">
+    <b>🔓 Flashy sin límite</b>
+    <div class="pr">$9.900 <small>pago único · 2 meses</small></div>
+    <p style="margin:4px 0 8px;color:#555">Gratis tenés unas preguntas por día. Con el acceso, Flashy te acompaña sin límite durante 2 meses, en todas las recetas. Pagás una sola vez.</p>
+    <div id="p1"><input id="nom" placeholder="Tu nombre" maxlength="60" autocomplete="name"><button class="btn" type="button" id="mpGo">💳 Pagar con Mercado Pago</button><button class="btn b" type="button" id="go">Prefiero transferencia</button></div>
+    <div id="p2" hidden><p style="margin:6px 0">Tu código (guardalo):</p><div class="cod" id="cod"></div><p style="margin:6px 0;font-size:14px">Escribinos por WhatsApp con tu código, te pasamos los datos para pagar y te lo activamos.</p><a class="btn v" id="wa" target="_blank" rel="noopener">💬 Pedir los datos por WhatsApp</a></div>
+    <p style="margin:14px 0 0"><b>¿Ya tenés código?</b></p>
+    <input id="ya" placeholder="Ej: ABCD1234" maxlength="12" style="text-transform:uppercase"><button class="btn b" type="button" id="yaGo">Entrar</button>
+    <p class="nota" id="aMsg"></p>
+  </div>
+</div>
+
+<footer>⚡ Pro Video JSRHG</footer>
+</div>
+<div class="timer" id="timer" title="Tocá para cancelar"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const LS = (k, v) => { try{ if(v === undefined) return JSON.parse(localStorage.getItem('cocina-' + k) || 'null'); localStorage.setItem('cocina-' + k, JSON.stringify(v)); }catch(e){ return null; } };
+const WA = '5492235814437', GRATIS = 15, hoy = new Date().toISOString().slice(0, 10);
+let ACT = LS('act') === true, COD = LS('cod'), HIST = [], ocupado = false;
+let uso = LS('uso'); if(!uso || uso.d !== hoy) uso = {d: hoy, n: 0};
+if(window.FLASHY_HTML) $('fav').innerHTML = FLASHY_HTML({redonda: 1});
+function cupoTxt(){ $('cupoTxt').textContent = ACT ? '✅ Acceso completo activado.' : '🆓 Te quedan ' + Math.max(0, GRATIS - uso.n) + ' preguntas gratis hoy.'; }
+function hablar(t){ if(!$('voz').checked) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/^- /gm, '')); u.lang = 'es-AR'; u.rate = 1; const fin = () => document.body.classList.remove('talking'); u.onstart = () => document.body.classList.add('talking'); u.onend = fin; u.onerror = fin; speechSynthesis.speak(u); }catch(e){} }
+function burbuja(t, quien){ const d = document.createElement('div'); d.className = 'm ' + quien; d.textContent = t; $('msgs').appendChild(d); $('msgs').scrollTop = 1e9; return d; }
+function verTimer(t){ document.querySelectorAll('#rap .tm').forEach(x => x.remove()); const m = t.match(/(\d{1,3})\s*(?:a\s*\d{1,3}\s*)?min/i); if(!m) return; const min = +m[1]; if(min < 1 || min > 240) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'tm'; b.textContent = '⏱️ Timer ' + min + ' min'; b.onclick = () => timer(min); $('rap').appendChild(b); }
+let tId = null;
+function timer(min){ clearInterval(tId); let fin = Date.now() + min * 60e3; const T = $('timer'); T.style.display = 'block';
+  const tic = () => { const r = Math.max(0, fin - Date.now()), s = Math.ceil(r / 1000); T.textContent = '⏱️ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if(r <= 0){ clearInterval(tId); T.textContent = '⏰ ¡Listo!'; try{ const a = new AudioContext(), o = a.createOscillator(); o.frequency.value = 880; o.connect(a.destination); o.start(); o.stop(a.currentTime + 1); }catch(e){} hablar('¡Pasaron los ' + min + ' minutos! Fijate cómo está.'); setTimeout(() => T.style.display = 'none', 15000); } };
+  tic(); tId = setInterval(tic, 1000); }
+$('timer').onclick = () => { clearInterval(tId); $('timer').style.display = 'none'; };
+async function enviar(q){ q = String(q || '').trim(); if(!q || ocupado) return;
+  if(ACT && uso.n >= 60){ burbuja('Por hoy ya cocinamos un montón 😄 Mañana seguimos.', 'f'); return; }
+  if(!ACT && uso.n >= GRATIS){ burbuja('Por hoy se terminaron las preguntas gratis 🙈 Mañana seguimos, o activá el acceso completo y te acompaño todo lo que quieras.', 'f'); mostrar('sAcc'); return; }
+  ocupado = true; burbuja(q, 'u'); $('txt').value = ''; const B = burbuja('👩‍🍳 Flashy está pensando…', 'f');
+  try{ const r = await fetch('/api/guia?accion=cocina', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, hist: HIST, porciones: +$('porc').value})}); const j = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(j.error === 'cupo' ? 'Ahora hay muchas consultas. Probá en un ratito 🙏' : 'No te escuché bien, ¿me lo mandás de nuevo?');
+    B.textContent = j.texto; HIST.push({role: 'user', content: q}, {role: 'assistant', content: j.texto}); HIST = HIST.slice(-14);
+    uso.n++; LS('uso', uso); cupoTxt(); hablar(j.texto); verTimer(j.texto);
+  }catch(er){ B.textContent = er.message; }
+  $('msgs').scrollTop = 1e9; ocupado = false; }
+$('env').onclick = () => enviar($('txt').value);
+$('txt').onkeydown = e => { if(e.key === 'Enter') enviar($('txt').value); };
+$('rap').onclick = e => { const b = e.target.closest('button[data-t]'); if(b) enviar(b.dataset.t); };
+function mostrar(id){ document.querySelectorAll('.sec').forEach(s => s.classList.toggle('on', s.id === id)); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.s === id)); }
+$('tabs').onclick = e => { const b = e.target.closest('button'); if(b) mostrar(b.dataset.s); };
+document.querySelectorAll('.lista').forEach(l => l.onclick = e => { const b = e.target.closest('button'); if(!b) return; mostrar('sChat'); enviar('Quiero aprender a hacer ' + b.textContent.trim().toLowerCase() + '.'); });
+// micrófono
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(SR){ $('mic').onclick = () => { try{ speechSynthesis.cancel(); const r = new SR(); r.lang = 'es-AR'; $('mic').textContent = '👂'; r.onresult = ev => enviar(ev.results[0][0].transcript); r.onend = () => $('mic').textContent = '🎤'; r.start(); }catch(e){} }; } else $('mic').style.display = 'none';
+// acceso con código
+$('mpGo').onclick = async () => { const n = $('nom').value.trim(); if(n.length < 2){ $('nom').focus(); $('aMsg').textContent = 'Escribí tu nombre.'; return; } $('mpGo').disabled = true; $('aMsg').textContent = 'Abriendo Mercado Pago…';
+  try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({producto: 'cocina', metodo: 'mp', nombre: n})}); const j = await r.json().catch(() => ({}));
+    if(!r.ok || !j.url) throw new Error(j.error || 'No pudimos abrir Mercado Pago. Probá con transferencia.'); LS('cod', j.codigo); location.href = j.url;
+  }catch(er){ $('aMsg').textContent = er.message; $('mpGo').disabled = false; } };
+function verCod(){ if(!COD) return; $('p1').hidden = true; $('p2').hidden = false; $('cod').textContent = COD; $('ya').value = COD;
+  $('wa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('¡Hola Pro Video! Quiero Cociná fácil con Flashy ($9.900). Mi código es: ' + COD + '. ¿Me pasás los datos para pagar?'); }
+$('go').onclick = async () => { const n = $('nom').value.trim(); if(n.length < 2){ $('nom').focus(); return; } $('go').disabled = true;
+  try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({producto: 'cocina', metodo: 'transf', nombre: n})}); const j = await r.json().catch(() => ({}));
+    if(!r.ok || !j.codigo) throw new Error(j.error || 'No pudimos generar tu código.'); COD = j.codigo; LS('cod', COD); verCod();
+  }catch(er){ $('aMsg').textContent = er.message; } $('go').disabled = false; };
+async function verificar(c, silencio){ c = String(c || '').trim().toUpperCase(); if(c.length < 6){ if(!silencio) $('aMsg').textContent = 'Escribí el código completo.'; return; }
+  try{ const r = await fetch('/api/mundial?codigo=' + encodeURIComponent(c)); const j = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(j.error || 'No encontramos ese código.'); if(j.producto && j.producto !== 'cocina') throw new Error('Ese código no es de Cociná con Flashy.');
+    if(!j.activo){ if(!silencio) $('aMsg').textContent = '⏳ Todavía no está activado. Cuando recibamos el pago te lo activamos.'; return; }
+    ACT = true; LS('act', true); COD = c; LS('cod', c); $('aMsg').textContent = '✅ ¡Activado! Flashy te acompaña sin límite.'; cupoTxt(); $('caja').querySelector('#p1').hidden = true;
+  }catch(er){ if(!silencio) $('aMsg').textContent = er.message; } }
+$('yaGo').onclick = () => verificar($('ya').value);
+verCod(); cupoTxt(); if(COD && !ACT) verificar(COD, true);
+const QS = new URLSearchParams(location.search), qc = QS.get('codigo');
+if(qc && QS.get('pagado')){ mostrar('sAcc'); $('aMsg').textContent = '⏳ Confirmando tu pago…'; let n = 0; const rev = async () => { await verificar(qc, true); if(ACT){ mostrar('sChat'); burbuja('¡Ya tenés el acceso completo! 🎉 ¿Qué cocinamos?', 'f'); } else if(++n < 10) setTimeout(rev, 4000); else $('aMsg').textContent = 'Tu pago todavía no se acreditó. Volvé en un rato con tu código: ' + qc; }; rev(); }
+else if(qc) verificar(qc);
+burbuja('¡Hola! Soy Flashy, tu maestra de cocina 👩‍🍳 Decime qué querés cocinar y para cuántos, y lo hacemos juntos, paso a paso. Yo te espero en cada paso.', 'f');
+</script>
+<script src="/pv-ref.js" defer></script>
+</body>
+</html>

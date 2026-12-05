@@ -70,23 +70,23 @@ footer{text-align:center;font-weight:900;color:var(--fu);margin-top:26px}
 <div class="hero">
   <div>
     <h1>Creá tus videos con <em>IA</em> desde cero</h1>
-    <p>Un curso básico para aprender a usar la inteligencia artificial y hacer tu primer video. Flashy te explica todo, con su voz, y te corrige las prácticas.</p>
+    <p>Un curso cortito y fácil: Flashy te explica todo con su voz, paso a paso. Con Claude y Meta AI hacés tu primer video, aunque nunca hayas usado la inteligencia artificial.</p>
   </div>
   <div class="fav" id="favHero"></div>
 </div>
-<div class="datos"><span>📱 Desde el celular</span><span>⏱️ A tu ritmo</span><span>🧑‍🏫 Flashy te corrige</span><span>🎓 Certificado</span><span>🆓 2 lecciones gratis</span></div>
+<div class="datos"><span>📱 Desde el celular</span><span>🧑‍🏫 6 revisiones de Flashy</span><span>🎓 Certificado</span><span>⏳ 2 a 3 horas</span><span>🆓 1ª parte gratis</span></div>
 
-<div class="prog"><b id="pTxt">Tu avance: 0 de 7 lecciones</b><div class="bar"><i id="pBar"></i></div></div>
+<div class="prog"><b id="pTxt">Tu avance: 0 de 4 partes</b><div class="bar"><i id="pBar"></i></div></div>
 
 <div id="lecs"></div>
 
 <div class="comprar" id="comprar">
   <h2>🔓 Desbloqueá el curso completo</h2>
-  <div class="pr">$9.900 <small>pago único · acceso para siempre</small></div>
-  <p style="margin:6px 0 10px;color:#444">Las 7 lecciones, las prácticas corregidas por Flashy y tu certificado de Pro Video.</p>
+  <div class="pr">$9.900 <small>pago único · 2 meses para hacerlo</small></div>
+  <p style="margin:6px 0 10px;color:#444">Las 4 partes, 6 revisiones de Flashy para tus primeros videos y tu certificado de Pro Video. Claude y Meta AI los usás gratis desde tu celular.</p>
   <div id="cPaso1">
     <input id="cNom" placeholder="Tu nombre (va en el certificado)" maxlength="60" autocomplete="name">
-    <button class="btn full" type="button" id="cGo">Quiero el curso</button>
+    <button class="btn full" type="button" id="cMp">💳 Pagar con Mercado Pago y empezar</button><button class="btn n full" type="button" id="cGo" style="margin-top:8px">Prefiero pagar por transferencia</button>
   </div>
   <div id="cPaso2" hidden>
     <p style="margin:6px 0">Este es tu código. Guardalo:</p>
@@ -119,44 +119,28 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&am
 const LS = (k, v) => { try{ if(v === undefined) return JSON.parse(localStorage.getItem('curso-' + k) || 'null'); localStorage.setItem('curso-' + k, JSON.stringify(v)); }catch(e){ return null; } };
 const WA = '5492235814437';
 const L = [
-  {t: '¿Qué es la IA y qué podés hacer con ella?', s: 'Lo básico, sin palabras difíciles', libre: 1,
-   f: '¡Hola! Soy Flashy y voy a ser tu profe. La inteligencia artificial es como un ayudante al que le pedís cosas escribiendo, y te las hace: textos, imágenes y hasta videos. No hace falta saber de computación: si sabés mandar un mensaje, sabés usar la IA.',
-   p: ['<b>Texto:</b> te escribe publicaciones, ideas, descripciones de productos.', '<b>Imágenes:</b> le describís una escena y te la dibuja.', '<b>Videos:</b> le pedís una escena corta y la anima.', '<b>Dónde está:</b> Meta AI viene adentro de WhatsApp, Facebook e Instagram (el círculo de colores). También hay otras, como ChatGPT o Gemini.', '<b>Lo importante:</b> la IA hace lo que le pedís. Si le pedís bien, sale bien. Eso es lo que vas a aprender.'],
-   pr: 'Contame qué te gustaría hacer con la IA: por ejemplo, videos para vender algo, para tu negocio o para divertirte.'},
-  {t: 'La fórmula del pedido perfecto', s: 'Cómo pedirle a la IA para que salga bien', libre: 1,
-   f: 'A lo que le escribís a la IA se le llama "prompt", que quiere decir pedido. El secreto es no pedir poquito. Usá la fórmula de las 6 cosas: qué pasa, quién aparece, dónde, qué estilo, qué formato y algunos detalles.',
-   p: ['<b>QUÉ pasa:</b> la acción. "Un perro corre…"', '<b>QUIÉN:</b> cómo es el personaje. "…un perro salchicha marrón, con collar rojo…"', '<b>DÓNDE:</b> el lugar. "…en la playa de Mar del Plata al atardecer…"', '<b>ESTILO:</b> "estilo 3D animado tipo Pixar" o "realista".', '<b>FORMATO:</b> "video vertical de 10 segundos".', '<b>DETALLES:</b> luz, música, cámara, "sin texto".'],
-   mal: 'Un perro en la playa.', bien: 'Video vertical de 10 segundos, estilo 3D animado tipo Pixar. Un perro salchicha marrón con collar rojo corre feliz por la playa de Mar del Plata al atardecer, la cámara lo sigue de costado. Luz cálida, música alegre, sin texto.',
-   pr: 'Escribí tu primer pedido usando la fórmula. Puede ser de cualquier cosa que te guste.'},
-  {t: 'Tu primera imagen con IA', s: 'Paso a paso en Meta AI',
-   f: 'Vamos a hacer tu primera imagen. Abrí Meta AI desde WhatsApp, Facebook o Instagram y pedile una imagen con la fórmula. Si no te gusta, no pasa nada: le pedís cambios, como si hablaras con una persona.',
-   p: ['Abrí el chat de <b>Meta AI</b> (el círculo de colores).', 'Escribí: <b>"Imaginá…"</b> o <b>"Creá una imagen de…"</b> y seguí con tu pedido.', 'Si algo no te gusta, pedí el cambio: <b>"Igual, pero de noche"</b> o <b>"Que el perro sea negro"</b>.', 'Cuando te guste, mantené apretada la imagen y guardala en el celular.', 'Tip: pedí <b>"sin texto"</b>, porque las letras que hace la IA suelen salir raras.'],
-   mal: 'Una casa linda.', bien: 'Creá una imagen estilo 3D animado de una casita de madera con techo rojo en un bosque de pinos, con humo saliendo de la chimenea, de día, luz suave, sin texto.',
-   pr: 'Escribí el pedido para tu primera imagen. Después probalo en Meta AI y contame qué salió.'},
-  {t: 'Tu primer video', s: 'De una idea a un video de 10 segundos',
-   f: 'Ahora lo más lindo: tu primer video. Podés pedirlo directamente o, mejor todavía, animar una imagen que ya te gustó. Pedilo vertical, para el celular, y cortito: de 10 segundos.',
-   p: ['Pedí siempre <b>"video vertical"</b>, que es el formato de los reels y de TikTok.', 'Contá <b>qué se mueve</b>: "el personaje saluda", "la cámara se acerca".', 'Para animar una imagen tuya: subila al chat y pedí <b>"Animá esta imagen…"</b>.', 'Si tu cuenta todavía no tiene la opción de video, practicá con imágenes y animalas cuando te aparezca.', 'Mirá el video entero antes de usarlo: a veces aparecen manos o caras raras, y conviene pedirlo de nuevo.'],
-   mal: 'Video de una pizza.', bien: 'Video vertical de 10 segundos, estilo realista. Una pizza recién salida del horno de barro, el queso se estira cuando sacan una porción, humo saliendo, luz cálida de pizzería. Cámara que se acerca despacio. Sin texto.',
-   pr: 'Escribí el pedido para tu primer video, con lo que se mueve y la cámara.'},
-  {t: 'El mismo personaje en todos tus videos', s: 'Como Flashy: una cara que la gente reconoce',
-   f: '¿Querés tener tu propio personaje, como yo? El truco es describirlo siempre igual, con las mismas palabras, y mejor todavía: usar su imagen de referencia cada vez que le pidas algo nuevo.',
-   p: ['Escribí una <b>descripción fija</b> de tu personaje y guardala en las notas del celular.', 'Pegala igual en cada pedido y cambiá solo la acción: "…ahora está en la cocina".', 'Si la IA te deja subir imágenes, subí la <b>imagen de referencia</b> y pedí "el mismo personaje".', 'Elegí <b>un solo estilo</b> (por ejemplo 3D animado) y no lo cambies.', 'No uses personajes con dueño (dibujitos conocidos, marcas) ni la cara de personas reales sin su permiso: creá el tuyo.'],
-   mal: 'Una chica vendiendo ropa.', bien: 'Personaje: Luli, chica de 25 años, pelo castaño con flequillo, anteojos redondos, remera amarilla, estilo 3D animado tipo Pixar. Video vertical de 10 segundos: Luli muestra una campera de jean frente a un espejo y sonríe a la cámara. Sin texto.',
-   pr: 'Inventá tu personaje: escribí su descripción fija y un primer pedido con él.'},
-  {t: 'Publicar: título, texto y hashtags', s: 'Para que tu video llegue a más gente',
-   f: 'Ya tenés tu video. Ahora hay que publicarlo bien. La IA también te ayuda acá: pedile un título, una descripción y hashtags. Y publicá como reel, que es lo que más se muestra.',
-   p: ['Pedile a la IA: <b>"Escribí un título corto, una descripción con emojis y 8 hashtags para este video de…"</b>.', 'Publicá como <b>reel</b> en Facebook e Instagram, y en TikTok.', 'Los mejores horarios suelen ser a la tarde y a la noche.', 'Respondé los comentarios rápido: eso hace que lo muestren más.', 'No prometas cosas que no son verdad: la confianza vale más que un "me gusta".'],
-   mal: 'video nuevo', bien: '🍕 ¡La pizza más rica de La Feliz! 🍕\nRecién salida del horno de barro, con muzzarella que se estira 🤤\nPedila por WhatsApp 👉 link en el perfil\n#Pizza #MarDelPlata #Comida #Delivery #PizzaCasera',
-   pr: 'Escribí el título y la descripción para publicar tu video. Flashy te ayuda a mejorarlos.'},
-  {t: 'Ganar plata con tus videos', s: 'Usalos para vender o para ofrecer el servicio',
-   f: '¡Última lección! Con lo que aprendiste ya podés usar tus videos para vender. Podés hacer videos para tus productos, o hacerles videos a los negocios de tu barrio y cobrarles. Muchos no saben hacerlo y lo necesitan.',
-   p: ['<b>Para tu negocio:</b> un video por semana mostrando un producto o un servicio.', '<b>Como servicio:</b> ofrecé a comercios un paquete de videos por mes (panaderías, peluquerías, almacenes).', 'Mostrá ejemplos tuyos: lo que ya hiciste en este curso sirve como muestra.', 'Pedí la mitad antes y la mitad al entregar.', 'Seguí practicando: cada video te sale mejor que el anterior.'],
-   pr: 'Contame a qué negocio de tu barrio le ofrecerías videos y cómo se lo dirías. Flashy te ayuda a armar el mensaje.'}
+  {t: 'Conocé a Flashy y el plan', s: 'Qué vas a hacer, en 3 pasos', libre: 1,
+   f: '¡Hola! Soy Flashy y te voy a acompañar en todo. No hace falta saber nada. El plan es muy simple: primero le pedís a Claude que te escriba el pedido del video, después lo pegás en Meta AI, y Meta te hace el video. Y al final lo publicás. ¡Vamos!',
+   p: ['<b>Paso 1:</b> Claude, una inteligencia artificial, te escribe el pedido del video (se llama "prompt").', '<b>Paso 2:</b> Meta AI, que ya está en tu WhatsApp, hace el video con ese pedido.', '<b>Paso 3:</b> lo publicás en Facebook, Instagram o TikTok.', 'Si te trabás en algo, escribile a Flashy acá abajo: te espera todo lo que necesites.'],
+   pr: 'Contame de qué te gustaría hacer tu primer video (tu negocio, un producto, tu mascota, lo que quieras).'},
+  {t: 'Descargá Claude y pedile tu prompt', s: 'Claude te escribe el pedido del video',
+   f: 'Primero descargá la aplicación Claude. Buscala en la tienda de tu celular, Play Store si tenés Android o App Store si tenés iPhone, con el nombre Claude. Entrá con tu cuenta de Google o con tu mail. Después escribile, o tocá el micrófono y hablale, y pedile que te haga el prompt de tu video.',
+   p: ['Abrí <b>Play Store</b> (Android) o <b>App Store</b> (iPhone) y buscá <b>"Claude"</b>.', 'Tocá <b>Instalar</b> y abrila. Entrá con tu cuenta de <b>Google</b> o con tu mail.', 'Escribile o hablale con el <b>micrófono</b>: contale qué video querés.', 'Cuando te conteste, mantené apretado el texto del prompt y <b>copialo</b>.'],
+   mal: 'Haceme un video.', bien: 'Haceme un prompt para Meta AI de un video vertical de 10 segundos, estilo 3D animado, de mi perrita salchicha corriendo feliz en la playa al atardecer, sin texto.',
+   pr: 'Escribí acá lo que le vas a pedir a Claude, y Flashy te ayuda a que quede bien.'},
+  {t: 'Andá a Meta AI y hacé tu video', s: 'Pegá el prompt y listo',
+   f: 'Ahora andá a Meta AI. Está en WhatsApp: es el círculo de colores. Abrilo, pegá el prompt que te dio Claude, y empezalo con "Creá un video". Si no te gusta, pedile cambios como si le hablaras a una persona.',
+   p: ['Abrí <b>WhatsApp</b> y tocá el <b>círculo de colores</b> (Meta AI). También está en Facebook e Instagram.', 'Escribí <b>"Creá un video:"</b> y pegá el prompt de Claude.', 'Si tu cuenta todavía no hace videos, pedí primero una imagen y después <b>"Animá esta imagen"</b>.', 'Si algo sale raro, pedí: <b>"Hacelo de nuevo"</b> o <b>"Igual, pero de noche"</b>.', 'Cuando te guste, <b>guardalo</b> en tu celular.'],
+   pr: 'Contale a Flashy cómo te salió el video o qué te gustaría cambiarle.'},
+  {t: 'Publicalo', s: 'Título, texto y hashtags',
+   f: '¡Ya tenés tu video! Volvé a Claude y pedile un título, una descripción y hashtags. Después publicalo como reel en Facebook, Instagram o TikTok. ¡Felicitaciones!',
+   p: ['Pedile a Claude: <b>"Escribí un título, una descripción y 8 hashtags para este video de…"</b>.', 'Publicá como <b>reel</b>: es lo que más se muestra.', 'Respondé los comentarios: así lo ven más personas.', 'Repetí los pasos: cada video te sale mejor.'],
+   pr: 'Escribí acá el texto para publicar tu video y Flashy te lo mejora.'}
 ];
 
 let COD = LS('cod'), ACT = LS('act') === true, HECHAS = LS('hechas') || [];
 function libreN(i){ return L[i].libre || ACT; }
-function pintarProg(){ const n = HECHAS.length; $('pTxt').textContent = 'Tu avance: ' + n + ' de ' + L.length + ' lecciones' + (n === L.length ? ' 🎉' : ''); $('pBar').style.width = (n / L.length * 100) + '%';
+function pintarProg(){ const n = HECHAS.length; $('pTxt').textContent = 'Tu avance: ' + n + ' de ' + L.length + ' partes' + (n === L.length ? ' 🎉' : ''); $('pBar').style.width = (n / L.length * 100) + '%';
   $('comprar').style.display = ACT ? 'none' : 'block';
   if(n === L.length){ $('cert').style.display = 'block'; $('certNom').textContent = LS('nom') || 'Alumno/a de Pro Video'; $('certF').textContent = new Date().toLocaleDateString('es-AR', {day: 'numeric', month: 'long', year: 'numeric'}); } }
 function pintar(){
@@ -168,7 +152,7 @@ function pintar(){
         (l.mal ? '<div class="ej"><div class="mal"><b>❌ Así no</b>' + esc(l.mal) + '</div><div class="bien"><b>✅ Así sí</b><span style="white-space:pre-wrap">' + esc(l.bien) + '</span><br><button class="cp" type="button" data-cp="' + i + '">📋 Copiar</button></div></div>' : '') +
         '<div class="prac"><b>✍️ Tu práctica</b><p style="margin:4px 0 8px;font-size:14px">' + esc(l.pr) + '</p><textarea id="t' + i + '" placeholder="Escribí acá…"></textarea><button class="btn" type="button" data-rev="' + i + '" style="margin-top:8px">💗 Que Flashy lo revise</button><div class="resp" id="r' + i + '"></div></div>' +
         '<button class="btn n full" type="button" data-ok="' + i + '" style="margin-top:12px">' + (ok ? '✅ Lección terminada' : '✅ Terminé esta lección') + '</button>'
-      : '<div class="lock">🔒 Esta lección es del curso completo.<br><a class="btn" href="#comprar" style="margin-top:10px">Desbloquear por $9.900</a></div>') +
+      : '<div class="lock">🔒 Esta parte es del curso completo.<br><a class="btn" href="#comprar" style="margin-top:10px">Desbloquear por $9.900</a></div>') +
       '</div></div>';
   }).join('');
   pintarProg();
@@ -183,14 +167,21 @@ $('lecs').onclick = async e => {
     hablar(HECHAS.length === L.length ? '¡Felicitaciones! Terminaste el curso. Abajo tenés tu certificado.' : '¡Muy bien! Seguimos con la próxima lección.'); pintar(); if(sig >= 0) setTimeout(() => { const d = $('l' + sig); if(d){ d.classList.add('ab'); d.scrollIntoView({behavior: 'smooth', block: 'start'}); } }, 300);
     else setTimeout(() => $('cert').scrollIntoView({behavior: 'smooth'}), 300); return; }
   if(b.dataset.rev !== undefined){ const i = +b.dataset.rev, q = $('t' + i).value.trim(), R = $('r' + i); if(!q){ $('t' + i).focus(); return; }
+    const usadas = LS('revs') || 0, tope = ACT ? 6 : 1;
+    if(usadas >= tope){ R.style.display = 'block'; R.textContent = ACT ? 'Ya usaste tus 6 revisiones con Flashy 💗 ¡Ya estás lista/o para seguir sola/o! Claude y Meta AI son gratis: seguí haciendo videos con lo que aprendiste.' : 'La revisión gratis ya la usaste. Con el curso completo tenés 6 revisiones de Flashy para tus primeros videos.'; return; }
     b.disabled = true; R.style.display = 'block'; R.textContent = '💗 Flashy está leyendo…';
     try{ const r = await fetch('/api/guia?accion=curso', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, lec: L[i].t})}); const j = await r.json().catch(() => ({}));
       if(!r.ok) throw new Error(j.error === 'cupo' ? 'Ahora hay muchas consultas. Probá en un ratito 🙏' : 'No pude revisarlo. Probá de nuevo.');
-      R.textContent = j.texto; hablar(j.texto.split('Versión mejorada:')[0]);
+      LS('revs', usadas + 1); R.textContent = j.texto + '\n\n(Revisiones usadas: ' + (usadas + 1) + ' de ' + tope + ')'; hablar(j.texto.split('Versión mejorada:')[0]);
     }catch(er){ R.textContent = er.message; }
     b.disabled = false; }
 };
 // ---- compra con código ----
+$('cMp').onclick = async () => { const n = $('cNom').value.trim(), M = $('cMsg'); if(n.length < 2){ $('cNom').focus(); M.className = 'msg err'; M.textContent = 'Escribí tu nombre (va en el certificado).'; return; } $('cMp').disabled = true; M.textContent = 'Abriendo Mercado Pago…';
+  try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({producto: 'curso', metodo: 'mp', nombre: n})}); const j = await r.json().catch(() => ({}));
+    if(!r.ok || !j.url) throw new Error(j.error || 'No pudimos abrir Mercado Pago. Probá con transferencia.');
+    LS('cod', j.codigo); LS('nom', n); location.href = j.url;
+  }catch(er){ M.className = 'msg err'; M.textContent = er.message; $('cMp').disabled = false; } };
 $('cGo').onclick = async () => { const n = $('cNom').value.trim(), M = $('cMsg'); if(n.length < 2){ $('cNom').focus(); return; } $('cGo').disabled = true;
   try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({producto: 'curso', metodo: 'transf', nombre: n})}); const j = await r.json().catch(() => ({}));
     if(!r.ok || !j.codigo) throw new Error(j.error || 'No pudimos generar tu código.');
@@ -211,7 +202,9 @@ $('cYaGo').onclick = () => verificar($('cYa').value);
 if(window.FLASHY_HTML) $('favHero').innerHTML = FLASHY_HTML({redonda: 1});
 pintar(); mostrarCod();
 if(COD && !ACT) verificar(COD, true);
-const q = new URLSearchParams(location.search).get('codigo'); if(q) verificar(q);
+const QS = new URLSearchParams(location.search), q = QS.get('codigo');
+if(q && QS.get('pagado')){ $('cMsg').textContent = '⏳ Confirmando tu pago…'; let n = 0; const rev = async () => { await verificar(q, true); if(!ACT && ++n < 10) setTimeout(rev, 4000); else if(!ACT){ $('cMsg').textContent = 'Tu pago todavía no se acreditó. Volvé a entrar en un rato con tu código: ' + q; } }; rev(); }
+else if(q) verificar(q);
 </script>
 <script src="/pv-ref.js" defer></script>
 </body>

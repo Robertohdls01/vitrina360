@@ -25,6 +25,7 @@ const METODOS = ['mp', 'paypal', 'astropay', 'binance', 'transf'];
 // Dónde pagar a mano (se muestra después de pedir el código). AstroPay (Astrotag) y Binance se agregan cuando estén.
 const DATOS_PAGO = { paypal: 'robertohdls01@gmail.com', binance: 'https://app.binance.com/uni-qr/SmWw4LdS' };
 // ShopGuía: pases por días para turistas (pago único). Precios en pesos (Mercado Pago) y en dólares (resto del mundo).
+const CURSOS = { curso: { titulo: 'Curso con Flashy · Creá tus videos con IA', ars: 9900, dias: 60, pag: '/curso' }, cocina: { titulo: 'Cociná fácil con Flashy', ars: 9900, dias: 60, pag: '/cocina' } };
 const PASES = () => { try { const j = JSON.parse(process.env.GUIA_PASES || ''); if (j && j['3']) return j; } catch (e) {} return { 3: { ars: 3000, usd: 3 }, 7: { ars: 5000, usd: 5 }, 30: { ars: 9000, usd: 9 } }; };
 
 async function estado(cod) {
@@ -38,12 +39,13 @@ async function estado(cod) {
       await guardar(DIR + cod + '.json', f);
     } catch (e) { console.error('mundial mp', e.status || '', e.message); }
   }
-  if (f.producto === 'guia' && f.metodo === 'mp' && !f.hasta && process.env.MP_ACCESS_TOKEN && (!f.mpCheck || ahora - Date.parse(f.mpCheck) > 60e3)) {
+  const unico = f.producto === 'guia' || !!CURSOS[f.producto];
+  if (unico && f.metodo === 'mp' && !f.hasta && process.env.MP_ACCESS_TOKEN && (!f.mpCheck || ahora - Date.parse(f.mpCheck) > 60e3)) {
     try {
-      const L = await mp('GET', '/v1/payments/search?external_reference=' + encodeURIComponent('guia:' + cod) + '&sort=date_created&criteria=desc');
+      const L = await mp('GET', '/v1/payments/search?external_reference=' + encodeURIComponent(f.producto + ':' + cod) + '&sort=date_created&criteria=desc');
       const ok = ((L && L.results) || []).find(p => p.status === 'approved');
       f.mpCheck = new Date().toISOString();
-      if (ok) { f.hasta = new Date((Date.parse(ok.date_approved || '') || ahora) + (Number(f.dias) || 3) * 864e5).toISOString(); f.mpPago = ok.id; }
+      if (ok) { f.hasta = new Date((Date.parse(ok.date_approved || '') || ahora) + (Number(f.dias) || (CURSOS[f.producto] ? CURSOS[f.producto].dias : 3)) * 864e5).toISOString(); f.mpPago = ok.id; }
       await guardar(DIR + cod + '.json', f);
     } catch (e) { console.error('guia mp', e.status || '', e.message); }
   }
@@ -87,7 +89,16 @@ module.exports = async (req, res) => {
       const codigo = nuevoCod(), f = { codigo, metodo, email, nombre, creado: new Date().toISOString() };
       if (guia) { f.producto = 'guia'; f.dias = dias; }
       const diario = b.producto === 'diario'; if (diario) f.producto = 'diario';
-      if (b.producto === 'curso') { if (metodo === 'mp') return res.status(400).json({ error: 'Para el curso, pagá por transferencia y avisanos por WhatsApp.' }); f.producto = 'curso'; }
+      const cur = CURSOS[b.producto]; if (cur) { f.producto = b.producto; f.dias = cur.dias; }
+      if (cur && metodo === 'mp') {
+        if (!process.env.MP_ACCESS_TOKEN) return res.status(503).json({ error: 'Mercado Pago todavía no está configurado. Pagá por transferencia y avisanos por WhatsApp.' });
+        const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host), vuelta = origin + cur.pag + '?pagado=1&codigo=' + codigo;
+        try {
+          const pref = await mp('POST', '/checkout/preferences', { items: [{ title: cur.titulo + ` (${cur.dias} días)`, quantity: 1, unit_price: cur.ars, currency_id: 'ARS' }], external_reference: b.producto + ':' + codigo, back_urls: { success: vuelta, pending: vuelta, failure: origin + cur.pag }, auto_return: 'approved' });
+          await guardar(DIR + codigo + '.json', f);
+          return res.status(200).json({ codigo, url: pref.init_point });
+        } catch (e) { console.error('curso mp', e.status || '', e.message); return res.status(502).json({ error: 'No se pudo conectar con Mercado Pago. Probá en un rato.' }); }
+      }
       if (guia && metodo === 'mp') {
         if (!process.env.MP_ACCESS_TOKEN) return res.status(503).json({ error: 'Mercado Pago todavía no está configurado.' });
         const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host), vuelta = origin + '/guia?pagado=1&codigo=' + codigo;
@@ -119,7 +130,7 @@ module.exports = async (req, res) => {
       const cod = String(b.codigo || '').toUpperCase(); if (!okCod(cod)) return res.status(400).json({ error: 'Código inválido.' });
       const f = await leer(DIR + cod + '.json'); if (!f) return res.status(404).json({ error: 'No encontramos ese código.' });
       const meses = Math.max(1, Math.min(24, Number(b.meses) || 1)), dias = Math.max(0, Math.min(400, Number(b.dias) || 0)), desde = Math.max(Date.now(), Date.parse(f.hasta || 0) || 0);
-      f.hasta = new Date(f.producto === 'curso' ? Date.now() + 100 * 365 * 864e5 : desde + (dias ? dias * 864e5 : meses * 30.5 * 864e5)).toISOString(); f.activadoPor = 'admin'; f.activado = new Date().toISOString();
+      f.hasta = new Date(CURSOS[f.producto] ? desde + CURSOS[f.producto].dias * 864e5 : desde + (dias ? dias * 864e5 : meses * 30.5 * 864e5)).toISOString(); f.activadoPor = 'admin'; f.activado = new Date().toISOString();
       await guardar(DIR + cod + '.json', f);
       return res.status(200).json({ ok: true, hasta: f.hasta });
     }

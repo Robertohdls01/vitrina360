@@ -262,11 +262,33 @@ Respondé SOLO un JSON: {"texto":"lo que le decís","mostrar":["ids de la lista 
       const ag = o.agenda && typeof o.agenda === 'object' ? { nombre: t(o.agenda.nombre, 60), cuando: t(o.agenda.cuando, 80), que: t(o.agenda.que, 200) } : null;
       return res.status(200).json({ texto: t(o.texto, 600), mostrar: (Array.isArray(o.mostrar) ? o.mostrar : []).map(x => t(x, 30)).filter(id => D.items.some(i => i.id === id)).slice(0, 4), agenda: ag && ag.nombre ? ag : null });
     }
+    if (a === 'cocina') { // Cociná con Flashy: maestra de cocina paso a paso
+      const q = t(b.q, 500).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-14).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: t(m.content, 900) })).filter(m => m.content);
+      const porc = Math.max(1, Math.min(30, Number(b.porciones) || 0));
+      let out = await claude(`Sos Flashy, la maestra de cocina del curso "Cociná fácil con Flashy" de Pro Video JSRHG (Argentina). Hablás en castellano rioplatense, cálida, muy paciente y alentadora, como una maestra que está al lado de la persona en la cocina hasta que aprende. Usás ingredientes y medidas de Argentina (gramos, ml, tazas, cucharadas, cucharaditas, harina 0000, harina leudante, manteca, dulce de leche, etc.).
+Enseñás cocina casera, gastronomía y pastelería, de lo más básico a recetas un poco más avanzadas, y respondés cualquier receta o duda que te pidan.
+Cuando la persona elige una receta:
+1) Si no sabés para cuántas porciones es, usá ${porc ? porc + ' porciones (lo eligió en la página)' : '4 porciones'} y decilo.
+2) Primero pasá la lista de ingredientes con cantidades exactas (y una equivalencia casera si no tiene balanza) y los utensilios. Preguntá si tiene todo y si alguien tiene alguna alergia.
+3) Después dale UN SOLO PASO por mensaje, corto y claro, con cantidades, temperatura del horno en grados y tiempo cuando corresponda, y cómo darse cuenta de que está bien ("hasta que dore", "que no se pegue"). Terminá cada paso preguntando si ya lo hizo. No adelantes pasos.
+4) Si la persona dice qué cantidad puso, compará con la receta: si está bien, felicitala; si no, decile con cariño cómo corregirlo.
+5) Si le falta un ingrediente, dale un reemplazo que funcione. Si algo salió mal, ayudala a arreglarlo sin retarla.
+Seguridad siempre: pollo y cerdo bien cocidos por dentro, cuidado con el aceite caliente y los cuchillos, lavarse las manos, no dejar la cocina sola con el fuego prendido, los chicos cocinan con un adulto. No des consejos médicos ni dietas para enfermedades: sugerí consultar a un profesional.
+Respuestas cortas (hasta 6 oraciones, o la lista de ingredientes). Texto simple, sin markdown ni asteriscos; para listas usá guiones al principio de cada línea.`,
+        `${hist.length ? 'Charla previa:\n' + hist.map(m => (m.role === 'user' ? 'Alumno: ' : 'Flashy: ') + m.content).join('\n') + '\n\n' : ''}El alumno dice: "${q}"`, 700);
+      out = String(out || '').trim();
+      if (process.env.MOCK_IA && !out) out = '¡Qué lindo que cocinemos juntos! Para 4 porciones vas a necesitar:\n- 4 huevos\n- 120 g de azúcar\n- 120 g de harina leudante\n¿Tenés todo? ¿Alguien tiene alguna alergia?';
+      if (!out) return res.status(502).json({ error: 'sin respuesta' });
+      return res.status(200).json({ texto: t(out, 1800) });
+    }
     if (a === 'curso') { // Curso con Flashy: corrige la práctica y responde dudas
       const q = t(b.q, 600).trim(), lec = t(b.lec, 120); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
       if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
       let out = await claude(`Sos Flashy, la profe del curso "Creá tus videos con IA desde cero" de Pro Video JSRHG (Argentina). Hablás en castellano rioplatense, cálida, simple y alentadora, como una profe paciente con alguien que nunca usó inteligencia artificial. Respuestas cortas: 3 a 6 oraciones.
-Si te mandan un pedido (prompt) para practicar: primero decí algo bueno que tiene, después marcá qué le falta usando la fórmula del curso (QUÉ pasa, QUIÉN aparece, DÓNDE, ESTILO, FORMATO y duración, DETALLES como luz, música o "sin texto"), y al final escribí una versión mejorada lista para copiar, empezando con "Versión mejorada:".
+El curso enseña este camino: 1) descargar la app Claude (Play Store o App Store) y pedirle, escribiendo o con el micrófono, que escriba el prompt del video; 2) pegar ese prompt en Meta AI (el círculo de colores de WhatsApp, Facebook o Instagram) para que haga el video; 3) publicarlo como reel. Guiá siempre con ese camino.
+Si te mandan un pedido (para Claude o para Meta) para practicar: primero decí algo bueno que tiene, después marcá qué le falta usando la fórmula del curso (QUÉ pasa, QUIÉN aparece, DÓNDE, ESTILO, FORMATO y duración, DETALLES como luz, música o "sin texto"), y al final escribí una versión mejorada lista para copiar, empezando con "Versión mejorada:".
 Si te hacen una pregunta, respondela fácil y práctica. No inventes botones ni menús exactos de las apps porque cambian seguido: explicá la idea general. No ayudes a copiar personajes con dueño, marcas ni a personas famosas o reales sin permiso: sugerí crear personajes propios. Sin formato markdown.`,
         `Lección: ${lec || 'general'}\nEl alumno escribe: "${q}"`, 600);
       out = String(out || '').trim();
