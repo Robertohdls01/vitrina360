@@ -156,6 +156,14 @@ label{color:var(--neg)}
 .mesaObj{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:space-around;font-size:15px;pointer-events:none;z-index:2}
 .mesaObj span{display:inline-block;animation:respira 4s ease-in-out infinite}
 [hidden]{display:none!important}
+
+@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.chips .chip{animation:flota 3.2s ease-in-out infinite}
+.chips .chip:nth-child(2n){animation-delay:.5s}.chips .chip:nth-child(3n){animation-delay:1s}.chips .chip:nth-child(4n){animation-delay:1.5s}.chips .chip:nth-child(5n){animation-delay:2s}
+.chips .chip:hover{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.chips .chip{animation:none}}
+.tempo{display:block;margin:0 auto 14px;max-width:760px;text-align:center;background:#c62f3f;color:#fff;font-weight:800;padding:10px 14px;border-radius:14px;border:2px solid #111;box-shadow:3px 3px 0 #1f7a4d;text-decoration:none}
+.waf{position:fixed;right:16px;bottom:16px;z-index:50;background:#25d366;color:#fff;font-weight:800;text-decoration:none;padding:12px 16px;border-radius:999px;border:2px solid #111;box-shadow:3px 3px 0 #111}
 </style></head><body>
 <div class="wrap">
   <div class="top"><h1>⚡ ShopCentral<small>by Pro Video JSRHG</small></h1><button class="ib" id="bVoz" type="button" title="Voz">🔇</button><button class="ib" id="bChico" type="button" title="Achicar a Flashy">↕️</button></div>
@@ -164,6 +172,7 @@ label{color:var(--neg)}
 
   <!-- 1) entrada -->
   <section id="vInicio">
+    <a class="tempo" href="/navidad">🎄 ¡Organizá tu Navidad y Año Nuevo en el celular! Probalo gratis →</a>
     <div class="hero">
       <h2>No te damos solo una <em>página</em>.<br><span class="hl">Te damos un emprendimiento tecnológico.</span></h2>
       <p>Todas las herramientas de Pro Video en un solo lugar: para usarlas en tu negocio y para ofrecerlas a tus propios clientes, con tu precio y tu ganancia.</p>
@@ -1043,4 +1052,5 @@ $('bSalir').onclick = () => { if(!confirm('¿Salir de tu panel en este celular? 
 try{ $('fav').innerHTML = window.FLASHY_HTML ? FLASHY_HTML() : ''; }catch(e){}
 pintaVoz(); { const v = new URLSearchParams(location.search).get('ver'); if(v) verSeccion(v); else cargar(); }
 </script>
+<a class="waf" href="https://wa.me/5492235814437?text=%C2%A1Hola%20Pro%20Video!%20Tengo%20una%20consulta%20sobre%20ShopCentral" target="_blank" rel="noopener">💬 ¿Dudas? Escribinos</a>
 </body></html>
