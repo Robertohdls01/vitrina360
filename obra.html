@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopObra · Tu obra organizada desde el celular, con Flashman</title>
+<meta name="description" content="ShopObra: tareas con aviso al celular, chequeo de seguridad (sin chequeo no se arranca), stock con semáforo y Flashman, el tutor de cada trabajador. Para construcción, pintura y refacciones.">
+<meta property="og:title" content="ShopObra · Sin chequeo, no se arranca">
+<meta property="og:description" content="Tareas, seguridad y stock de tu obra en el celular, con Flashman.">
+<meta property="og:image" content="/flashy/flashman.jpg">
+<style>
+:root{--am:#f6c200;--amS:#fff4c2;--neg:#111;--fu:#e0559b;--ve:#1f9d55;--na:#f08a24;--ro:#d93a3a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d1d1f;background:#fff}
+a{color:inherit}
+.w{max-width:980px;margin:0 auto;padding:0 16px}
+.pron{background:var(--neg);color:#fff;text-align:center;font-weight:800;font-size:14px;padding:8px 12px}
+.pron b{color:var(--am)}
+header{display:flex;align-items:center;gap:10px;padding:12px 0}
+.logo{font-weight:900;font-size:22px}.logo i{font-style:normal;color:var(--fu)}
+.by{font-size:12px;color:#777;display:block;margin-top:-2px}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:center;padding:10px 0 26px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero img{max-height:360px}}
+.hero h1{font-size:clamp(30px,5.4vw,52px);line-height:1.05;margin:0 0 12px;font-weight:900}
+.hl{background:var(--am);padding:0 8px;border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero p{font-size:17px;color:#444;margin:0 0 16px}
+.hero img{width:100%;max-height:520px;object-fit:contain}
+.lema{display:inline-block;background:var(--neg);color:#fff;font-weight:900;padding:10px 16px;border-radius:14px;box-shadow:4px 4px 0 var(--am);font-size:18px;margin-bottom:14px}
+.btn{display:inline-block;border:2px solid var(--neg);border-radius:999px;padding:12px 20px;font-weight:800;text-decoration:none;background:var(--am);color:var(--neg);box-shadow:3px 3px 0 var(--neg);cursor:pointer;font-size:15px}
+.btn.n{background:#fff}.btn.v{background:#25d366;color:#fff}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+section{padding:30px 0;border-top:2px dashed #eee}
+h2{font-size:clamp(24px,4vw,34px);margin:0 0 6px;font-weight:900}
+.sub{color:#555;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{border:2px solid var(--neg);border-radius:16px;padding:14px;box-shadow:3px 3px 0 var(--am);background:#fff}
+.card b{display:block;font-size:17px;margin:4px 0}
+.card p{margin:0;color:#555;font-size:14.5px}
+.card .ic{font-size:28px}
+.rub{display:flex;flex-wrap:wrap;gap:8px}
+.rub span{border:2px solid var(--neg);border-radius:999px;padding:8px 14px;font-weight:800;background:var(--amS)}
+/* demo */
+.demo{border:3px solid var(--neg);border-radius:20px;overflow:hidden;box-shadow:5px 5px 0 var(--fu)}
+.tabs{display:flex;background:var(--neg)}
+.tabs button{flex:1;border:0;background:none;color:#fff;font-weight:800;font-size:15px;padding:12px 6px;cursor:pointer}
+.tabs button.on{background:var(--am);color:var(--neg)}
+.pane{padding:16px;display:none;background:#fffdf3}.pane.on{display:block}
+.fm{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.fm img{width:54px;height:54px;border-radius:50%;border:3px solid var(--am);flex:none;object-fit:cover}
+.globo{background:#fff;border:2px solid var(--neg);border-radius:14px;padding:10px 12px;font-size:15px;position:relative}
+.task{border:2px solid var(--neg);border-radius:14px;padding:12px;background:#fff;margin-bottom:10px}
+.task .t{font-weight:900;font-size:16px}.task .m{font-size:13px;color:#666}
+.chk{display:grid;gap:8px;margin:10px 0}
+.chk label{display:flex;gap:10px;align-items:center;border:2px solid #ddd;border-radius:12px;padding:10px;font-weight:700;background:#fff;cursor:pointer}
+.chk label.ok{border-color:var(--ve);background:#ecfbf2}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--ve)}
+.big{width:100%;border:2px solid var(--neg);border-radius:14px;padding:14px;font-weight:900;font-size:17px;cursor:pointer}
+.big:disabled{background:#ddd;color:#888;cursor:not-allowed;border-color:#bbb}
+.big.go{background:var(--ve);color:#fff}
+.qr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.qr[hidden]{display:none}
+.qr button{border:2px solid var(--neg);border-radius:999px;padding:9px 13px;font-weight:800;background:#fff;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:10px 2px;flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.est{font-weight:800;font-size:14px;border-radius:999px;padding:4px 10px}
+.est.ok{background:#ecfbf2;color:#137a40}.est.no{background:#fde8e8;color:#b02a2a}.est.tr{background:#fff3e0;color:#b25a00}
+.box{border:2px solid var(--neg);border-radius:14px;background:#fff;padding:6px 12px;margin-bottom:12px}
+.box h3{margin:8px 0 4px;font-size:16px}
+.sem{width:16px;height:16px;border-radius:50%;display:inline-block;vertical-align:-3px;margin-right:6px;border:2px solid #0002}
+.sv{background:var(--ve)}.sa{background:var(--am)}.sn{background:var(--na)}.sr{background:var(--ro)}
+.stk{display:flex;gap:6px;flex-wrap:wrap}
+.stk button{border:2px solid var(--neg);border-radius:10px;padding:6px 9px;font-weight:800;background:#fff;cursor:pointer;font-size:13px}
+.aviso{background:var(--neg);color:#fff;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;margin-bottom:10px;display:none}
+.aviso.on{display:block;animation:pop .35s}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.planes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.plan{border:2px solid var(--neg);border-radius:18px;padding:16px;background:#fff}
+.plan.dest{background:var(--amS);box-shadow:4px 4px 0 var(--neg)}
+.plan h3{margin:0 0 4px;font-size:20px}.plan ul{margin:8px 0 0;padding-left:18px;color:#444;font-size:14.5px}
+.nota{background:#f5f5f5;border-radius:12px;padding:12px 14px;font-size:14px;color:#555}
+footer{text-align:center;padding:30px 0 50px;font-weight:900;color:var(--fu)}
+</style>
+</head>
+<body>
+<div class="pron">🚧 <b>Lanzamiento enero 2027</b> · Anotate y probalo gratis en tu obra</div>
+<div class="w">
+<header><div><span class="logo">⚡ Shop<i>Obra</i></span><span class="by">by Pro Video JSRHG</span></div></header>
+
+<div class="hero">
+  <div>
+    <div class="lema">🦺 Sin chequeo, no se arranca.</div>
+    <h1>Tu obra organizada <span class="hl">desde el celular</span>, con Flashman.</h1>
+    <p>Tareas con aviso al instante, chequeo de seguridad antes de cada trabajo, stock de materiales con semáforo y un tutor para cada trabajador. Todo registrado: quién, cuándo y cómo.</p>
+    <div class="ctas"><a class="btn" href="#demo">👷 Probar la demo</a><a class="btn v" href="https://wa.me/5492235814437?text=%C2%A1Hola%20Pro%20Video!%20Quiero%20ShopObra%20para%20mi%20empresa" target="_blank" rel="noopener">💬 Quiero ShopObra</a></div>
+  </div>
+  <img src="/flashy/flashman.jpg" alt="Flashman, el ayudante de ShopObra">
+</div>
+
+<section>
+  <h2>Para cualquier obra</h2>
+  <p class="sub">La empresa elige su rubro y ShopObra se adapta: tareas sugeridas, herramientas y materiales de cada trabajo.</p>
+  <div class="rub"><span>🏗️ Construcción</span><span>🎨 Pintura</span><span>🔨 Refacciones</span><span>🏢 Departamentos</span><span>⚡ Electricidad</span><span>🔧 Plomería</span><span>🌿 Parquería</span><span>🏬 Mantenimiento de edificios</span></div>
+</section>
+
+<section>
+  <h2>Todo lo que necesita tu obra</h2>
+  <p class="sub">Cada uno con su rol: dueño, arquitecto, capataz y trabajadores, coordinados por el celular.</p>
+  <div class="grid">
+    <div class="card"><span class="ic">📲</span><b>Tareas con aviso</b><p>El capataz manda la tarea y al trabajador le suena el celular. Responde con un toque: "Listo", "Me faltan 5 minutos" o "Necesito ayuda".</p></div>
+    <div class="card"><span class="ic">🦺</span><b>Chequeo de seguridad</b><p>Antes de trabajar en altura o con máquinas, el trabajador confirma casco, arnés, antiparras… Sin chequeo, la tarea no arranca.</p></div>
+    <div class="card"><span class="ic">🧑‍🔧</span><b>Panel del capataz</b><p>Ve en una pantalla quién confirmó su equipo, a qué hora y quién no puede arrancar. Sin andar preguntando uno por uno.</p></div>
+    <div class="card"><span class="ic">🚦</span><b>Stock con semáforo</b><p>Los trabajadores avisan cuánto queda: verde, amarillo, naranja o rojo. "Quedan 5 bolsas de cemento" le llega al capataz antes de que falte.</p></div>
+    <div class="card"><span class="ic">👷</span><b>Flashman, el tutor</b><p>Cada trabajador tiene un ayudante que le explica, le recuerda la seguridad y, si no sabe algo, le pasa la consulta al capataz. El conocimiento queda en tu empresa.</p></div>
+    <div class="card"><span class="ic">📐</span><b>Arquitecto conectado</b><p>Sube un cambio de plano y el capataz confirma "recibido". Observaciones con foto que se vuelven tareas, y aprobaciones desde el celular.</p></div>
+    <div class="card"><span class="ic">📊</span><b>Resumen diario</b><p>Qué se avanzó, qué está atrasado y qué materiales faltan, listo para el dueño o el cliente.</p></div>
+    <div class="card"><span class="ic">🌐</span><b>Página de tus obras</b><p>Una página pública para mostrar tus trabajos. Vos elegís qué se publica: lo interno queda privado.</p></div>
+  </div>
+</section>
+
+<section id="demo">
+  <h2>Probalo ahora</h2>
+  <p class="sub">Así se ve en el celular de un trabajador y en el del capataz. Es una demo: tocá todo lo que quieras.</p>
+  <div class="demo">
+    <div class="tabs"><button class="on" data-p="tra">👷 Trabajador</button><button data-p="cap">🧑‍🔧 Capataz</button><button data-p="stk">🚦 Stock</button></div>
+
+    <div class="pane on" id="p-tra">
+      <div class="fm"><img src="/flashy/flashman-cara.jpg" alt=""><div class="globo" id="fmTxt">¡Buen día, Matías! Hoy te toca trabajar en altura. Antes de subir, hacemos el chequeo de seguridad. 🦺</div></div>
+      <div class="task"><div class="t">🏗️ Colocar barandas en el andamio · 2° piso</div><div class="m">Obra Calle 12 · Mandada por el capataz a las 8:15</div>
+        <div class="chk" id="chk">
+          <label><input type="checkbox"> ⛑️ Me puse el casco</label>
+          <label><input type="checkbox"> 🦺 Arnés puesto y bien ajustado</label>
+          <label><input type="checkbox"> 🪢 Soga de vida enganchada</label>
+          <label><input type="checkbox"> 🥽 Antiparras puestas</label>
+          <label><input type="checkbox"> 🔩 Revisé los caños y tablones del andamio</label>
+        </div>
+        <button class="big" id="arr" disabled>🔒 Completá el chequeo para arrancar</button>
+        <div class="qr" id="qr" hidden><button data-r="listo">✅ Listo</button><button data-r="5">⏳ Me faltan 5 minutos</button><button data-r="ayuda">🆘 Necesito ayuda</button><button data-r="falta">📦 Me falta material</button></div>
+      </div>
+    </div>
+
+    <div class="pane" id="p-cap">
+      <div class="aviso" id="avCap"></div>
+      <div class="box"><h3>🦺 Chequeo de seguridad · Obra Calle 12</h3><div id="lsCap"></div></div>
+      <div class="box"><h3>📋 Tareas de hoy</h3><div id="lsTar"></div>
+        <div style="display:flex;gap:6px;margin:8px 0 10px;flex-wrap:wrap"><input id="nt" placeholder="Nueva tarea, ej: cargar escombros en la carretilla" style="flex:1;min-width:180px;border:2px solid var(--neg);border-radius:10px;padding:10px;font:inherit"><button class="btn" type="button" id="ntGo" style="padding:9px 14px">Mandar a Lucas</button></div></div>
+      <p class="nota" style="margin:0">Todo queda registrado y nadie puede borrarlo: ni el trabajador, ni el capataz, ni el dueño.</p>
+    </div>
+
+    <div class="pane" id="p-stk">
+      <div class="fm"><img src="/flashy/flashman-cara.jpg" alt=""><div class="globo">Tocá un color para avisar cuánto queda. Si algo pasa a rojo, al capataz le llega el aviso al instante.</div></div>
+      <div class="aviso" id="avStk"></div>
+      <div class="box" id="lsStk"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Seguridad comprobable en cada obra</h2>
+  <p class="sub">Cuando un trabajador confirma su equipo, al capataz le llega con su nombre y la hora. Si no confirma, la tarea no arranca. Para las tareas de más riesgo se puede pedir además una foto con el equipo puesto.</p>
+  <p class="nota">ShopObra es un apoyo para cumplir las normas de seguridad y llevar el registro. No reemplaza al responsable de higiene y seguridad de la obra ni a la ART: los ayuda.</p>
+</section>
+
+<section>
+  <h2>Planes</h2>
+  <p class="sub">Se paga por obra activa y por mes. Precios de lanzamiento en enero.</p>
+  <div class="planes">
+    <div class="plan"><h3>🎨 Básico</h3><p style="margin:0;color:#555">Pintores, refacciones, equipos chicos</p><ul><li>Hasta 5 trabajadores</li><li>Tareas con aviso</li><li>Chequeo de seguridad</li></ul></div>
+    <div class="plan dest"><h3>🏗️ Profesional</h3><p style="margin:0;color:#555">Constructoras y contratistas</p><ul><li>Hasta 20 trabajadores</li><li>Todo lo del Básico</li><li>Stock con semáforo</li><li>Flashman tutor</li><li>Registro descargable</li></ul></div>
+    <div class="plan"><h3>🏢 Empresa</h3><p style="margin:0;color:#555">Varias obras a la vez</p><ul><li>Obras ilimitadas</li><li>Arquitecto y dueño conectados</li><li>Página pública de obras</li><li>Soporte directo</li></ul></div>
+  </div>
+  <div class="ctas" style="margin-top:16px"><a class="btn v" href="https://wa.me/5492235814437?text=%C2%A1Hola%20Pro%20Video!%20Quiero%20anotarme%20para%20probar%20ShopObra" target="_blank" rel="noopener">💬 Anotarme para la prueba gratis</a></div>
+</section>
+</div>
+<footer>⚡ Pro Video JSRHG</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const hora = () => new Date().toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false});
+// ---- estado de la demo (solo en esta pantalla) ----
+const S = {
+  equipo: [
+    {n: 'Matías', eq: 'casco, arnés, soga, antiparras', ok: false, h: ''},
+    {n: 'Lucas', eq: 'casco, antiparras, guantes', ok: true, h: '8:33'},
+    {n: 'Diego', eq: 'casco, guantes', ok: false, h: ''}
+  ],
+  tareas: [
+    {t: 'Colocar barandas en el andamio', q: 'Matías', e: 'espera'},
+    {t: 'Cortar hierro para columnas', q: 'Lucas', e: 'en curso'},
+    {t: 'Preparar mezcla para la losa', q: 'Diego', e: 'bloqueada'}
+  ],
+  stock: [
+    {n: 'Bolsas de cemento', c: 'v', d: 'Quedan 20'}, {n: 'Arena (m³)', c: 'a', d: 'Queda medio camión'},
+    {n: 'Ladrillos', c: 'v', d: 'Quedan 2 pallets'}, {n: 'Hierro del 8', c: 'n', d: 'Quedan 6 barras'},
+    {n: 'Pintura látex 20 L', c: 'r', d: 'Queda 1 tarro'}, {n: 'Discos de amoladora', c: 'a', d: 'Quedan 4'}
+  ]
+};
+const SEM = {v: ['sv', 'Hay de sobra'], a: ['sa', 'Alcanza para unos días'], n: ['sn', 'Queda poco'], r: ['sr', '¡Se termina! Pedir ya']};
+function aviso(id, txt){ const a = $(id); a.textContent = txt; a.classList.remove('on'); void a.offsetWidth; a.classList.add('on'); }
+function fm(txt){ $('fmTxt').textContent = txt; }
+
+// ---- pestañas ----
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.p));
+  pintar();
+});
+
+// ---- trabajador: chequeo ----
+const cks = [...document.querySelectorAll('#chk input')];
+cks.forEach(c => c.onchange = () => {
+  c.parentNode.classList.toggle('ok', c.checked);
+  const n = cks.filter(x => x.checked).length;
+  if(S.equipo[0].ok) return;
+  $('arr').disabled = n < cks.length;
+  $('arr').textContent = n < cks.length ? '🔒 Te faltan ' + (cks.length - n) + ' para arrancar' : '✅ Confirmar chequeo y arrancar';
+  if(n === cks.length) $('arr').classList.add('go'); else $('arr').classList.remove('go');
+  if(n && n < cks.length) fm(['Bien, seguimos. 👍', '¡Eso! Ya casi.', 'Muy bien, Matías.', 'Falta poquito.'][n - 1] || 'Seguimos.');
+});
+$('arr').onclick = () => {
+  const m = S.equipo[0]; m.ok = true; m.h = hora(); S.tareas[0].e = 'en curso';
+  cks.forEach(c => c.disabled = true);
+  $('arr').disabled = true; $('arr').classList.add('go'); $('arr').textContent = '✅ Chequeo confirmado · ' + m.h;
+  $('qr').hidden = false;
+  fm('¡Listo, Matías! Le avisé al capataz que tenés todo el equipo puesto. Trabajá tranquilo y cuando termines tocá "Listo". 💪');
+  aviso('avCap', '🔔 Matías confirmó su equipo de seguridad · ' + m.h);
+};
+const RESP = {
+  listo: ['terminada', '✅ Matías terminó: colocar barandas en el andamio', '¡Bien ahí! Le avisé al capataz que terminaste. 🙌'],
+  5: ['en curso', '⏳ Matías: "me faltan 5 minutos"', 'Perfecto, le avisé al capataz que en 5 minutos terminás.'],
+  ayuda: ['ayuda', '🆘 Matías pide ayuda en el andamio del 2° piso', 'Ya le avisé al capataz. Mientras tanto, quedate asegurado con la soga y no te muevas del lugar.'],
+  falta: ['espera', '📦 Matías avisa que le falta material', 'Le avisé al capataz. Contame qué falta en la pestaña de stock.']
+};
+$('qr').onclick = e => { const b = e.target.closest('button'); if(!b) return; const r = RESP[b.dataset.r]; S.tareas[0].e = r[0]; aviso('avCap', '🔔 ' + r[1] + ' · ' + hora()); fm(r[2]); };
+
+// ---- capataz ----
+$('ntGo').onclick = () => { const t = $('nt').value.trim(); if(!t) return; S.tareas.push({t, q: 'Lucas', e: 'espera'}); $('nt').value = ''; aviso('avCap', '📲 Tarea mandada a Lucas: le sonó el celular · ' + hora()); pintar(); };
+function pintar(){
+  $('lsCap').innerHTML = S.equipo.map(w => '<div class="row"><span><b>' + w.n + '</b><br><small style="color:#666">' + w.eq + '</small></span>' +
+    (w.ok ? '<span class="est ok">✅ Confirmó · ' + w.h + '</span>' : '<span class="est no">⏳ Sin chequeo → NO PUEDE ARRANCAR</span>') + '</div>').join('');
+  const E = {espera: ['tr', '🕐 Esperando'], 'en curso': ['ok', '🔨 En curso'], terminada: ['ok', '✅ Terminada'], bloqueada: ['no', '🔒 Bloqueada (sin chequeo)'], ayuda: ['no', '🆘 Pide ayuda']};
+  $('lsTar').innerHTML = S.tareas.map(t => '<div class="row"><span><b>' + t.t.replace(/</g, '&lt;') + '</b><br><small style="color:#666">👷 ' + t.q + '</small></span><span class="est ' + E[t.e][0] + '">' + E[t.e][1] + '</span></div>').join('');
+  $('lsStk').innerHTML = S.stock.map((s, i) => '<div class="row"><span><span class="sem ' + SEM[s.c][0] + '"></span><b>' + s.n + '</b><br><small style="color:#666">' + s.d + ' · ' + SEM[s.c][1] + '</small></span><span class="stk">' +
+    ['v', 'a', 'n', 'r'].map(c => '<button type="button" data-i="' + i + '" data-c="' + c + '" aria-label="' + SEM[c][1] + '"><span class="sem ' + SEM[c][0] + '" style="margin:0"></span></button>').join('') + '</span></div>').join('');
+}
+$('lsStk').onclick = e => { const b = e.target.closest('button'); if(!b) return; const s = S.stock[b.dataset.i]; s.c = b.dataset.c; s.d = 'Actualizado por Matías · ' + hora();
+  aviso('avStk', s.c === 'r' ? '🔴 Aviso al capataz: ' + s.n + ' ¡se termina!' : s.c === 'n' ? '🟠 Aviso al capataz: queda poco de ' + s.n.toLowerCase() : '✅ Actualizado: ' + s.n);
+  if(s.c === 'r' || s.c === 'n') aviso('avCap', (s.c === 'r' ? '🔴 ' : '🟠 ') + s.n + ': ' + SEM[s.c][1] + ' · ' + hora());
+  pintar(); };
+pintar();
+</script>
+<script src="/pv-ref.js" defer></script>
+</body>
+</html>
