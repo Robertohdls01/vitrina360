@@ -235,6 +235,10 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
 
     <h3 style="margin:18px 0 6px;color:#c0553a">📦 Pedidos ShopImporta</h3>
     <div id="aImp" style="font-size:14.5px"><small>Todavía no hay pedidos.</small></div>
+    <h3 style="margin:18px 0 6px;color:#0f7a3c">🎄 ShopNavidad / Año Nuevo · Activar fiesta</h3>
+    <div style="font-size:14.5px;margin-bottom:4px">Cuando el cliente te paga, escribí su código (empieza con NV o AN) y tocá Activar: su fiesta queda sin límite de invitados.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="nvCod" placeholder="Ej: NVAB12C" maxlength="12" style="flex:1;min-width:140px;padding:10px;border:2px solid #0f7a3c;border-radius:10px;font:700 16px ui-monospace,monospace;text-transform:uppercase"><button id="nvAct" type="button" style="padding:10px 16px;border:0;border-radius:10px;background:#0f7a3c;color:#fff;font-weight:800">✅ Activar</button></div>
+    <div id="nvMsg" style="font-size:14px;margin-top:6px"></div>
     <h3 style="margin:18px 0 6px;color:#6b5ba8">⚡ ShopEmprende · Quiénes se anotaron</h3>
     <div id="aEmp" style="font-size:14.5px"><small>Cargando…</small></div>
     <h3 style="margin:18px 0 6px;color:#b9862f">🪙 Flashy Coins de tus clientes</h3>
@@ -428,6 +432,20 @@ async function pintaEmp(){
     }).join('') : '<small>Todavía no se anotó nadie en ShopEmprende.</small>';
   }catch(e){ E.innerHTML = '<small>No pude cargar la lista. Probá recargando.</small>'; }
 }
+// ---------------- activar ShopNavidad ----------------
+document.addEventListener('click', async ev => {
+  if(!ev.target || ev.target.id !== 'nvAct') return;
+  const c = ($('nvCod').value || '').trim().toUpperCase(), M = $('nvMsg');
+  if(c.length < 5){ M.textContent = 'Escribí el código completo.'; return; }
+  ev.target.disabled = true; M.textContent = 'Activando…';
+  try{
+    const r = await fetch('/api/navidad?accion=activar', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({e: c, admin: KEY})});
+    const j = await r.json().catch(() => ({}));
+    M.innerHTML = r.ok ? '✅ <b>' + esc(j.code || c) + '</b> activada. Avisale al cliente que ya puede invitar a todos.' : '❌ ' + esc(j.error || 'No encontré ese código.');
+    if(r.ok) $('nvCod').value = '';
+  }catch(e){ M.textContent = '❌ No pude conectar. Probá de nuevo.'; }
+  ev.target.disabled = false;
+});
 // ---------------- panel de Roberto (/compras?admin) ----------------
 let KEY = '', GEO = null;
 const pp = a => a.pagado === true ? 100 : (+a.pagado || 0);
