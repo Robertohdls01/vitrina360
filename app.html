@@ -142,7 +142,7 @@
   window.VITRINA_READY = ready;
 
   function showLogin(msg){
-    const o = overlay(`<h2>${T('Entrar a mi tienda', 'Sign in to my store', 'Entrar na minha loja')}</h2>
+    const o = overlay(`<h2>${window.MODO_REV ? '📖 Entrar a mi revista' : T('Entrar a mi tienda', 'Sign in to my store', 'Entrar na minha loja')}</h2>
       <p>${T('Poné tu mail y te mandamos un link para entrar. No hace falta contraseña.', "Enter your email and we'll send you a sign-in link. No password needed.", 'Coloque seu e-mail e enviaremos um link para entrar. Sem senha.')}</p>
       <input type="email" id="v3mail" placeholder="tu@mail.com" autocomplete="email" aria-label="Mail">
       <button class="pri" type="button" id="v3send">${T('Mandarme el link', 'Send me the link', 'Enviar o link')}</button>
@@ -192,7 +192,7 @@
   const toSlug = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
   async function showSetup(tok){
     const old = null, oldName = '';
-    const o = overlay(`<h2>${T('Tu tienda online', 'Your online store', 'Sua loja online')}</h2>
+    const o = overlay(`<h2>${window.MODO_REV ? '📖 Tu revista de ofertas' : T('Tu tienda online', 'Your online store', 'Sua loja online')}</h2>
       <p>${T('Elegí el nombre. Va a formar el link que les pasás a tus clientes.', 'Pick a name. It becomes the link you share with customers.', 'Escolha o nome. Ele vira o link para seus clientes.')}</p>
       <input id="v3name" maxlength="40" placeholder="${T('Ej: Kiosco Pepe', 'E.g. Corner Shop', 'Ex: Loja da Ana')}" value="${esc(oldName)}" aria-label="Nombre de la tienda">
       <div class="link" id="v3prev"></div>
@@ -4790,7 +4790,17 @@ ${JSON.stringify(datos)}`);
     if(PUBLIC || clientMode) return false;
     if(window.MODO_REV){
       document.body.classList.add('modo-rev');
-      if(brand.layout !== 'revista' || brand.app !== 'revista'){ brand.layout = 'revista'; brand.app = 'revista'; setTimeout(save, 0); }
+      if(brand.app !== 'revista'){
+        const reales = products.filter(p => !p.sample).length;
+        if(reales > 0 && brand.layout !== 'revista'){ // ya es una tienda ShopFlash con productos: no la cambiamos sin preguntar
+          if(!window.__rvPreg){ window.__rvPreg = true; setTimeout(() => {
+            if(confirm('Esta cuenta ya tiene una tienda de ShopFlash (' + (brand.name || 'tu tienda') + ').\n\n¿Querés convertirla en revista? Tocá Cancelar para volver a tu ShopFlash sin cambiar nada.')){ brand.layout = 'revista'; brand.app = 'revista'; save(); location.reload(); }
+            else location.replace('/panel');
+          }, 300); }
+          return false;
+        }
+        brand.layout = 'revista'; brand.app = 'revista'; setTimeout(save, 0);
+      }
       return true;
     }
     if(brand.app === 'revista' && location.pathname.replace(/\/+$/, '') === '/panel'){ location.replace('/shoprevista'); return false; }
@@ -5171,7 +5181,7 @@ Poné solo lo que se ve en la foto o es muy evidente. No inventes precios, garan
         + `<button type="button" data-fl="menu">↩ Ver todos los pasos</button>`;
     };
     const askName = () => {
-      talk('¡Hola! Soy Flashi ⚡, tu ayudante de ShopFlash. Te voy a acompañar a dejar tu tienda lista, paso a paso. ¿Cómo te llamás?');
+      talk('¡Hola! Soy Flashi ⚡, tu ayudante de ' + (window.MODO_REV ? 'ShopRevista' : 'ShopFlash') + '. Te voy a acompañar a dejar tu tienda lista, paso a paso. ¿Cómo te llamás?');
       inp.innerHTML = `<input type="text" id="flName" maxlength="30" placeholder="Tu nombre" autocomplete="given-name">${micBtn()}<button type="button" class="pri" data-fl="name">Listo</button>`;
       chips.innerHTML = `<button type="button" data-fl="skipname">Prefiero no decirlo</button>`;
       setTimeout(() => { const i = $('flName'); if(i) i.focus(); }, 200);
@@ -8690,7 +8700,7 @@ function cartTotal(items){ let t = 0, unpriced = 0; items.forEach(it => { const 
   }
   const cssUrl = src => `url("${src.replace(/"/g, '%22')}")`;
   function applyBrand(){
-    $('brandName').textContent = brand.name || 'ShopFlash';
+    $('brandName').textContent = brand.name || (window.MODO_REV ? 'ShopRevista' : 'ShopFlash');
     $('brandLogo').hidden = !brand.logo; if(brand.logo) $('brandLogo').src = brand.logo;
     const hv = $('homeView'), bg = brand.banner || brand.logo;
     hv.classList.toggle('branded', !!bg);
