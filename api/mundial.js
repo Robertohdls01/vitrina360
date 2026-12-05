@@ -28,7 +28,8 @@ const DATOS_PAGO = { paypal: 'robertohdls01@gmail.com', binance: 'https://app.bi
 const CURSOS = { curso: { titulo: 'Curso con Flashy · Creá tus videos con IA', ars: 9900, dias: 60, pag: '/curso' }, cocina: { titulo: 'Cociná fácil con Flashy', ars: 9900, dias: 60, pag: '/cocina' },
   'curso-canva': { titulo: 'Curso con Flashy · Diseñá con Canva', ars: 9900, dias: 60, pag: '/aprende/canva' },
   'curso-capcut': { titulo: 'Curso con Flashy · Editá con CapCut', ars: 9900, dias: 60, pag: '/aprende/capcut' },
-  'curso-vender': { titulo: 'Curso con Flashy · Vendé al mundo', ars: 9900, dias: 60, pag: '/aprende/vender' } };
+  'curso-vender': { titulo: 'Curso con Flashy · Vendé al mundo', ars: 9900, dias: 60, pag: '/aprende/vender' },
+  'curso-youtube': { titulo: 'Curso con Flashy · Tu canal de YouTube', ars: 9900, dias: 60, pag: '/aprende/youtube' } };
 const PASES = () => { try { const j = JSON.parse(process.env.GUIA_PASES || ''); if (j && j['3']) return j; } catch (e) {} return { 3: { ars: 3000, usd: 3 }, 7: { ars: 5000, usd: 5 }, 30: { ars: 9000, usd: 9 } }; };
 
 async function estado(cod) {
