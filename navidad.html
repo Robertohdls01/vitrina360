@@ -4,6 +4,8 @@
 <meta property="og:title" content="🎄 ShopNavidad · 🎆 ShopAñoNuevo"><meta property="og:description" content="Organizá la reunión de las fiestas sin peleas: invitación, quién trae qué y la canasta entre todos.">
 <meta property="og:image" content="https://www.vitrina360app.com.ar/pv-logo-180.jpg?v=2"><meta name="theme-color" content="#1f6b4f">
 <link rel="icon" href="/pv-logo-180.jpg?v=2">
+<script src="/flashy/flashy.js?v=4"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}html,body{margin:0}
 body{--r:#c0392b;--v:#1f6b4f;--o:#c9971a;--f:#fbf7f1;--t:#2b2622;--card:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--f);color:var(--t);line-height:1.45}
@@ -48,6 +50,19 @@ input,textarea,select{width:100%;border:1.5px solid rgba(0,0,0,.15);border-radiu
 .apl{border:0;border-radius:999px;background:var(--o);color:#1d1600;font-weight:900;padding:8px 14px;font-size:15px}.apl:active{transform:scale(1.08)}
 .vuela{position:fixed;font-size:30px;pointer-events:none;animation:vuela 1s ease-out forwards;z-index:99}@keyframes vuela{to{transform:translateY(-140px) scale(1.6);opacity:0}}
 .rank{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.07)}body.an .rank{border-color:rgba(255,255,255,.08)}.rank .pos{font-size:24px;width:34px;text-align:center}
+.flw{position:fixed;right:10px;bottom:10px;z-index:50;display:flex;align-items:flex-end;gap:6px;max-width:330px}
+.flw .fa{width:64px;height:86px;flex:none;border-radius:16px;overflow:hidden;cursor:pointer}.flw .fa>*{width:100%!important;height:100%!important}
+.flw .fb{background:#fff;color:#2b2622;border-radius:16px 16px 4px 16px;padding:8px 10px;font-size:13.5px;box-shadow:0 6px 20px rgba(0,0,0,.25);border:2px solid var(--r)}
+.flw .fb b{display:block;font-size:12px;color:var(--r)}
+.anun{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#fff}
+.anun div{max-width:480px}.anun .em{font-size:72px}.anun p{font:900 26px/1.2 system-ui;margin:10px 0 18px}.anun .num{font:900 140px/1 system-ui;color:var(--o);text-shadow:0 0 30px rgba(255,215,80,.6)}
+.prog .it.ahora{background:rgba(201,151,26,.15);border-radius:12px;padding-left:8px}
+.lug{display:flex;flex-wrap:wrap;gap:6px}
+.chips a{display:inline-block;margin:4px;padding:9px 13px;border-radius:999px;background:var(--v);color:#fff;font-weight:800;text-decoration:none}body.an .chips a{background:#2b3b7a}
+@keyframes trineo{from{transform:translateX(-60vw)}to{transform:translateX(130vw)}}
+@keyframes caer{from{transform:translateY(-80px) rotate(0)}to{transform:translateY(110vh) rotate(360deg)}}
+.noel{position:fixed;top:14%;left:0;font-size:64px;z-index:95;animation:trineo 5.5s linear forwards;pointer-events:none;white-space:nowrap}
+.regalo{position:fixed;top:0;font-size:34px;z-index:94;pointer-events:none;animation:caer 3.2s ease-in forwards}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="wrap">
@@ -142,7 +157,10 @@ function listaHTML(P, puede){
 function invitacion(P, demo){
   tema(P.datos); const yo = P.yo, r = yo && yo.resp, puede = !!yo && (!r || r.va !== 'no');
   APP.innerHTML = cabecera(P) + `
-  ${demo ? '<div class="aviso">👀 Esto es un <b>ejemplo</b>. Así ve la invitación cada familiar en su celular. <a href="/navidad">Armá la tuya →</a></div>' : ''}
+  ${demo ? `<div class="aviso">👀 Esto es un <b>ejemplo</b>. Así ve la invitación cada familiar en su celular. <a href="/navidad">Armá la tuya →</a><br><button class="btn chico" style="margin-top:8px" type="button" onclick="hablaFlashy('${esAN(P.datos) ? '🥂 ¡FELIZ AÑO NUEVO! ¡A brindar y a abrazarse!' : '🎅 ¡Llegó Papá Noel! Dejó los regalitos abajo del árbol… ¡todos a abrir sus regalos! 🎁'}', true, '${esAN(P.datos) ? '🥂' : '🎅'}')">${esAN(P.datos) ? '🥂 Probar el brindis' : '🎅 Probar ¡Llegó Papá Noel!'}</button></div>` : ''}
+  ${!yo && !demo && (P.quienes || []).length ? `<h2>👋 ¿Quién sos?</h2><div class="box chips"><p style="margin:0 0 6px">Tocá tu nombre para entrar a tu invitación:</p>${P.quienes.map(x => `<a href="/navidad?e=${P.code}&i=${x.tok}">${esc(x.nombre)}</a>`).join('')}<p style="margin:8px 0 0;font-size:13.5px;opacity:.8">¿No estás en la lista? Pedile al organizador que te sume.</p></div>` : ''}
+  ${progHTML(P)}
+  ${guiaHTML(P)}
   ${yo ? `<h2>¿Venís?</h2><div class="box">
      ${r ? `<p style="margin:0 0 8px">${r.va === 'si' ? '✅ Confirmaste que venís' + (r.cuantos > 1 ? ' con ' + (r.cuantos - 1) + ' más' : '') + '.' : '❌ Avisaste que no podés venir.'} Podés cambiarlo cuando quieras.</p>` : ''}
      <div class="fila"><button class="btn v" id="bSi" type="button">🎉 ¡Voy!</button><button class="btn sec" id="bNo" type="button">😔 No puedo</button></div>
@@ -157,6 +175,8 @@ function invitacion(P, demo){
   ${premiosHTML(P, !!yo && !demo)}
   <h2>👨‍👩‍👧 Ya confirmaron (${P.total})</h2><div class="box">${P.vienen.map(v => `<span class="tag si" style="margin:3px">${esc(v.nombre)}${v.cuantos > 1 ? ' +' + (v.cuantos - 1) : ''}</span>`).join('') || '<span style="opacity:.7">Todavía nadie. ¡Sé el primero!</span>'}</div>`;
   cuentaRegresiva(P.datos, $('cta'));
+  flashyNoche(P);
+  APP.addEventListener('click', ev => { const gu = ev.target.closest('[data-gu]'); if(!gu) return; const g = P.guia.find(x => x.id === gu.dataset.gu); if(g){ $('guRes').textContent = '⚡ ' + g.lugar + ': ' + g.como; hablaFlashy(g.lugar.replace(/^\S+\s/, '') + ': ' + g.como); } });
   if(demo) return;
   const responder = async va => { try{ const j = await api('responder', {e: P.code, i: Q.get('i'), va, cuantos: $('iCu').value, nota: $('iNo').value, canasta: $('iCa') ? $('iCa').checked : false}); invitacion(j); window.scrollTo({top: 0, behavior: 'smooth'}); }catch(e){ $('mR').textContent = e.message; } };
   if($('bSi')){ $('bSi').onclick = () => responder('si'); $('bNo').onclick = () => responder('no'); }
@@ -200,6 +220,23 @@ function panel(nuevo){
     <div class="fila" style="margin-top:10px"><select id="lCat" style="flex:.8">${Object.keys(CATN).map(c => `<option value="${c}">${CATN[c]}</option>`).join('')}</select><input id="lIt" placeholder="Ej: 2 gaseosas, helado…"></div>
     <button class="btn v full" id="bLis" type="button">➕ Sumar a la lista</button></div>
 
+  <h2>📲 Cartel con QR para la casa</h2><div class="box" style="text-align:center"><p style="margin:0 0 8px;font-size:14px;opacity:.85">Imprimilo y ponelo en la puerta o en la mesa: quien lo escanea toca su nombre y entra a su invitación.</p>
+    <canvas id="qrCan" style="width:100%;max-width:260px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.2)"></canvas>
+    <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn v chico" id="qrBaj" type="button">⬇️ Descargar cartel</button><button class="btn sec chico" id="qrImp" type="button">🖨️ Imprimir</button></div></div>
+
+  <h2>🎉 Momentos en vivo</h2><div class="box"><p style="margin:0 0 8px;font-size:14px;opacity:.85">Tocá un botón y Flashy lo anuncia al instante en el celular de todos los invitados.</p>
+    <div class="lug">${esAN(d) ? '' : '<button class="btn chico" type="button" data-mo="noel">🎅 ¡Llegó Papá Noel!</button>'}<button class="btn chico" type="button" data-mo="brindis">🥂 ¡A brindar!</button><button class="btn chico" type="button" data-mo="dulce">🍰 ¡Mesa dulce!</button><button class="btn chico" type="button" data-mo="fuegos">🎆 ¡Fuegos artificiales!</button><button class="btn chico" type="button" data-mo="votar">👏 ¡A votar el asado!</button></div><div class="msg" id="mMo"></div></div>
+
+  <h2>🕐 Programa de la noche</h2><div class="box"><p style="margin:0 0 6px;font-size:14px;opacity:.85">Flashy avisa cada momento en el celular de los invitados (con voz si la activan). Cambiá las horas o los textos como quieras.</p>
+    ${(PN.programa || []).map((x, i) => `<div class="fila" style="margin:6px 0;align-items:center"><input data-xh="${i}" type="time" value="${esc(x.hora)}" style="flex:0 0 110px"><input data-xt="${i}" value="${esc(x.txt)}"><button class="btn sec chico" data-xb="${x.id}" type="button" style="flex:0 0 auto">🗑️</button></div>`).join('')}
+    <div class="fila" style="margin-top:8px"><input id="xH" type="time" style="flex:0 0 110px"><input id="xT" placeholder="Ej: ¡A cortar la torta!"></div>
+    <div class="fila" style="margin-top:6px"><button class="btn sec" id="bXAdd" type="button">➕ Sumar</button><button class="btn v" id="bXGua" type="button">💾 Guardar</button></div></div>
+
+  <h2>🏠 Guía de la casa</h2><div class="box"><p style="margin:0 0 6px;font-size:14px;opacity:.85">Para los que no conocen la casa: escribí cómo se llega a cada lugar y Flashy se lo dice al que pregunte. Lo que dejes vacío no aparece.</p>
+    ${(PN.guiaTodo || []).map((x, i) => `<div style="margin:8px 0"><div class="fila" style="align-items:center"><input data-gl="${i}" value="${esc(x.lugar)}" style="font-weight:700"><button class="btn sec chico" data-gb="${x.id}" type="button" style="flex:0 0 auto">🗑️</button></div><input data-gc="${i}" value="${esc(x.como)}" placeholder="Ej: entrando, pasás la cocina y al fondo a la derecha" style="margin-top:4px"></div>`).join('')}
+    <div class="fila" style="margin-top:8px"><input id="gL" placeholder="Ej: 🛏️ Dónde dormir la siesta"></div>
+    <div class="fila" style="margin-top:6px"><button class="btn sec" id="bGAdd" type="button">➕ Sumar lugar</button><button class="btn v" id="bGGua" type="button">💾 Guardar</button></div></div>
+
   <h2>👏 Un aplauso para…</h2><div class="box"><p style="margin:0 0 6px;font-size:14px;opacity:.85">Los invitados votan con estrellitas y aplausos a cada plato y a quien lo hizo. Poné quién hizo cada cosa.</p>
     ${(PN.premios || []).map((p, i) => `<div class="fila" style="margin:6px 0;align-items:center"><input data-pp="${i}" value="${esc(p.plato)}"><input data-pq="${i}" value="${esc(p.quien)}" placeholder="¿Quién lo hizo?"><button class="btn sec chico" data-bp="${p.id}" type="button" style="flex:0 0 auto">🗑️</button></div>`).join('')}
     <div class="fila" style="margin-top:8px"><input id="pNew" placeholder="Ej: 🥟 Las empanadas"><input id="pNewQ" placeholder="¿Quién las hizo?"></div>
@@ -225,6 +262,15 @@ function panel(nuevo){
   const lis = () => PN.lista.map(x => ({id: x.id, cat: x.cat, item: x.item}));
   $('bInv').onclick = () => { const n = $('gNom').value.trim(); if(!n) return $('mG').textContent = 'Escribí el nombre.'; guardarP({invitados: invs().concat({nombre: n, wa: $('gWa').value})}, 'mG'); };
   $('bLis').onclick = () => { const n = $('lIt').value.trim(); if(!n) return; guardarP({lista: lis().concat({cat: $('lCat').value, item: n})}); };
+  const progs = () => (PN.programa || []).map((x, i) => ({id: x.id, hora: (APP.querySelector(`[data-xh="${i}"]`) || {}).value || x.hora, txt: (APP.querySelector(`[data-xt="${i}"]`) || {}).value || x.txt}));
+  const guias = () => (PN.guiaTodo || []).map((x, i) => ({id: x.id, lugar: (APP.querySelector(`[data-gl="${i}"]`) || {}).value || x.lugar, como: (APP.querySelector(`[data-gc="${i}"]`) || {}).value || ''}));
+  $('bXGua').onclick = () => guardarP({programa: progs()});
+  $('bXAdd').onclick = () => { if(!$('xH').value || !$('xT').value.trim()) return; guardarP({programa: progs().concat({hora: $('xH').value, txt: $('xT').value}).sort((a, b) => ((a.hora < '12:00' ? '1' : '0') + a.hora).localeCompare((b.hora < '12:00' ? '1' : '0') + b.hora))}); };
+  $('bGGua').onclick = () => guardarP({guia: guias()});
+  $('bGAdd').onclick = () => { const n = $('gL').value.trim(); if(!n) return; guardarP({guia: guias().concat({lugar: n, como: ''})}); };
+  if(window.qrcode){ cartelQR(PN, $('qrCan'));
+    $('qrBaj').onclick = () => { const a = document.createElement('a'); a.href = $('qrCan').toDataURL('image/png'); a.download = 'Cartel-QR-' + (esAN(d) ? 'AnoNuevo' : 'Navidad') + '.png'; a.click(); };
+    $('qrImp').onclick = () => { const w = window.open(''); if(!w) return; w.document.write('<img src="' + $('qrCan').toDataURL('image/png') + '" style="width:100%;max-width:19cm;display:block;margin:auto" onload="setTimeout(()=>print(),300)">'); w.document.close(); }; }
   const prems = () => (PN.premios || []).map((p, i) => ({id: p.id, plato: (APP.querySelector(`[data-pp="${i}"]`) || {}).value || p.plato, quien: (APP.querySelector(`[data-pq="${i}"]`) || {}).value || ''}));
   $('bPGua').onclick = () => guardarP({premios: prems()});
   $('bPAdd').onclick = () => { const n = $('pNew').value.trim(); if(!n) return; guardarP({premios: prems().concat({plato: n, quien: $('pNewQ').value})}); };
@@ -233,7 +279,11 @@ function panel(nuevo){
   APP.onclick = ev => {
     const bi = ev.target.closest('[data-bi]'); if(bi){ const g = PN.invitados[+bi.dataset.bi]; if(confirm('¿Sacar a ' + g.nombre + ' de la lista?')) guardarP({invitados: invs().filter(x => x.id !== g.id)}); return; }
     const bl = ev.target.closest('[data-bl]'); if(bl){ guardarP({lista: lis().filter(x => x.id !== bl.dataset.bl)}); return; }
-    const bp = ev.target.closest('[data-bp]'); if(bp){ guardarP({premios: prems().filter(x => x.id !== bp.dataset.bp)}); }
+    const bp = ev.target.closest('[data-bp]'); if(bp){ guardarP({premios: prems().filter(x => x.id !== bp.dataset.bp)}); return; }
+    const mo = ev.target.closest('[data-mo]'); if(mo){ const T = {noel: '🎅 ¡Llegó Papá Noel! Dejó los regalitos abajo del árbol… ¡todos a abrir sus regalos! 🎁', brindis: '🥂 ¡Todos con la copa en la mano! ¡A brindar!', dulce: '🍰 ¡Llegó la mesa dulce! Vengan que hay de todo', fuegos: '🎆 ¡Hora de los fuegos artificiales! Con cuidado y lejos de los chicos y las mascotas', votar: '👏 ¡A votar! Un aplauso para el asador y los cocineros'};
+      api('anunciar', {e: PN.code, k: K, tipo: mo.dataset.mo, txt: T[mo.dataset.mo]}).then(() => { $('mMo').textContent = '✅ ¡Anunciado! Les llega a todos en unos segundos.'; if(mo.dataset.mo === 'noel') papaNoel(); }).catch(e => { $('mMo').textContent = e.message; }); return; }
+    const xb = ev.target.closest('[data-xb]'); if(xb){ guardarP({programa: progs().filter(x => x.id !== xb.dataset.xb)}); return; }
+    const gb = ev.target.closest('[data-gb]'); if(gb){ guardarP({guia: guias().filter(x => x.id !== gb.dataset.gb)}); }
   };
 }
 
@@ -245,6 +295,8 @@ function demo(n){
     vienen: [{nombre: 'Abuela Rosa', cuantos: 2}, {nombre: 'Tío Carlos', cuantos: 3}, {nombre: 'Tía Laura', cuantos: 2}, {nombre: 'Lucas', cuantos: 1}, {nombre: 'Martina', cuantos: 1}],
     lista: [{id: 'a', cat: 'comida', item: an ? 'Picada' : 'Vitel toné', quien: 'Abuela Rosa'}, {id: 'b', cat: 'comida', item: 'Plato principal', quien: ''}, {id: 'c', cat: 'bebida', item: 'Gaseosas', quien: 'Tío Carlos'}, {id: 'd', cat: 'bebida', item: 'Sidra para el brindis', quien: ''}, {id: 'e', cat: 'postre', item: an ? 'Helado' : 'Pan dulce', quien: 'Tía Laura'}, {id: 'f', cat: 'fuegos', item: 'Fuegos artificiales', quien: 'Tío Jorge'}],
     premios: [{id: 'p1', plato: '🔥 El asado', quien: 'Tío Carlos', prom: 4.9, votos: 8, aplausos: 37, coms: [{de: 'Abuela Rosa', c: '¡La mejor tira de asado del año!'}], mio: null}, {id: 'p2', plato: an ? '🥟 Las empanadas' : '🍥 El pionono', quien: 'Abuela Rosa', prom: 4.7, votos: 7, aplausos: 21, coms: [], mio: null}, {id: 'p3', plato: '🥗 Las ensaladas', quien: 'Tía Laura', prom: 4.2, votos: 5, aplausos: 9, coms: [], mio: null}, {id: 'p4', plato: '🏠 Los dueños de casa', quien: 'Familia Martínez', prom: 5, votos: 9, aplausos: 30, coms: [{de: 'Lucas', c: '¡Gracias por recibirnos!'}], mio: null}, {id: 'p5', plato: '📋 Quien organizó todo', quien: 'Ana y Pablo', prom: 5, votos: 6, aplausos: 18, coms: [], mio: null}],
+    programa: (an ? [['21:30', '¡Bienvenidos! 🎆'], ['22:00', '¡A comer! 🍽️'], ['23:45', '¡Faltan 15 minutos! Preparen las copas y las 12 uvas 🍇🥂'], ['00:00', '¡FELIZ AÑO NUEVO! 🎆🥂'], ['00:10', '¡Fuegos artificiales! 🎆'], ['00:30', '¡Llegó la mesa dulce! 🍰'], ['01:00', '¡A votar! 👏 Un aplauso para el asador']] : [['21:00', '¡Bienvenidos! 🎄'], ['22:00', '¡A comer! 🍽️'], ['23:45', '¡Faltan 15 minutos! Preparen las copas 🥂'], ['00:00', '¡FELIZ NAVIDAD! 🎄🥂'], ['00:10', '¡Fuegos artificiales! 🎆'], ['00:20', '¡A abrir los regalos! 🎁'], ['00:40', '¡Llegó la mesa dulce! 🍰'], ['01:00', '¡A votar! 👏 Un aplauso para el asador']]).map(([hora, txt], i) => ({id: 'x' + i, hora, txt})),
+    guia: [{id: 'g1', lugar: '🚻 El baño', como: 'Entrando, pasás la cocina y el comedor: al fondo, la puerta de la derecha.'}, {id: 'g2', lugar: '🔥 La parrilla / el patio', como: 'Salís por la puerta de la cocina y está al fondo del patio.'}, {id: 'g3', lugar: '🧥 Dónde dejar abrigos y carteras', como: 'En la primera habitación del pasillo, sobre la cama.'}],
     yo: {id: 'x', nombre: 'Sofi', resp: null}};
   invitacion(P, true);
 }
@@ -267,6 +319,71 @@ function premiosHTML(P, puede){
     `<h2>🏆 Ranking de la noche</h2><div class="box">${rankingHTML(P)}</div>`;
 }
 function volarAplausos(x, y){ for(let i = 0; i < 5; i++){ const s = document.createElement('span'); s.className = 'vuela'; s.textContent = ['👏','👏','🎉','⭐','👏'][i]; s.style.left = (x - 15 + (i - 2) * 18) + 'px'; s.style.top = (y - 20) + 'px'; s.style.animationDelay = (i * .06) + 's'; document.body.appendChild(s); setTimeout(() => s.remove(), 1300); } }
+
+// ================= Flashy anfitriona de la noche =================
+let FL = null, VOZ = false, FLT = null, ANUN = {};
+function fechaDe(d, hora){ const [h, m] = hora.split(':').map(Number); const f = new Date(d.fecha + 'T' + hora + ':00-03:00'); if(h < 12 && (d.hora || '21:00') >= '12:00') f.setDate(f.getDate() + 1); return f.getTime(); }
+function campanitas(){ try{ const A = new (window.AudioContext || window.webkitAudioContext)(); [0, .18, .36, .7, .88, 1.06].forEach((d, i) => { const o = A.createOscillator(), g = A.createGain(); o.type = 'sine'; o.frequency.value = [1319, 1319, 1319, 1319, 1319, 1568][i]; g.gain.setValueAtTime(.0001, A.currentTime + d); g.gain.exponentialRampToValueAtTime(.25, A.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.0001, A.currentTime + d + .5); o.connect(g).connect(A.destination); o.start(A.currentTime + d); o.stop(A.currentTime + d + .55); }); }catch(e){} }
+function papaNoel(){
+  campanitas(); const n = document.createElement('div'); n.className = 'noel'; n.textContent = '🎅🛷🦌🦌'; document.body.appendChild(n); setTimeout(() => n.remove(), 6000);
+  for(let i = 0; i < 18; i++){ const r = document.createElement('span'); r.className = 'regalo'; r.textContent = ['🎁','🎁','⭐','🎀','❄'][i % 5]; r.style.left = (Math.random() * 92) + 'vw'; r.style.animationDelay = (1 + Math.random() * 2.5) + 's'; document.body.appendChild(r); setTimeout(() => r.remove(), 7000); }
+}
+function hablaFlashy(txt, grande, emoji){
+  if(grande && /Papá Noel/.test(txt)) papaNoel();
+  if(!FL) return; FL.querySelector('.fb').innerHTML = '<b>⚡ Flashy</b>' + esc(txt);
+  if(grande){ const o = document.createElement('div'); o.className = 'anun'; o.innerHTML = `<div><div class="em">${emoji || '🎉'}</div><p>${esc(txt)}</p><button class="btn o" type="button">¡Dale! 🙌</button></div>`; o.onclick = () => o.remove(); document.body.appendChild(o); setTimeout(() => o.remove(), 20000); }
+  if(VOZ && 'speechSynthesis' in window){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, '')); u.lang = 'es-AR'; u.__suave = 1; u.rate = 1.02; u.pitch = 1.1; u.volume = .9; speechSynthesis.speak(u); }catch(e){} }
+}
+function flashyNoche(P){
+  if(FL || !window.FLASHY_HTML) return;
+  FL = document.createElement('div'); FL.className = 'flw';
+  FL.innerHTML = `<div class="fb"><b>⚡ Flashy</b>¡Hola${P.yo ? ' ' + esc(P.yo.nombre) : ''}! Soy Flashy, la anfitriona de la noche. Tocame para que te avise con mi voz 🔊</div><div class="fa">${FLASHY_HTML()}</div>`;
+  document.body.appendChild(FL);
+  FL.querySelector('.fa').onclick = () => { VOZ = !VOZ; hablaFlashy(VOZ ? '¡Listo! Te voy avisando todo con mi voz: el brindis, la mesa dulce y más 🎉' : 'Listo, te aviso solo por escrito 🤫'); };
+  const prog = (P.programa || []).slice(), d = P.datos, clave = 'fl-' + P.code;
+  try{ ANUN = JSON.parse(localStorage.getItem(clave) || '{}'); }catch(e){ ANUN = {}; }
+  const tic = () => {
+    const now = Date.now();
+    prog.forEach(x => { const t = fechaDe(d, x.hora);
+      if(x.hora === '00:00' && now >= t - 10500 && now < t && !document.querySelector('.anun .num')){ const o = document.createElement('div'); o.className = 'anun'; o.innerHTML = '<div><p>¡Se viene!</p><div class="num">10</div></div>'; document.body.appendChild(o);
+        const iv = setInterval(() => { const n = Math.ceil((t - Date.now()) / 1000); if(n <= 0){ clearInterval(iv); o.remove(); return; } o.querySelector('.num').textContent = n; if(VOZ && 'speechSynthesis' in window){ try{ const u = new SpeechSynthesisUtterance(String(n)); u.lang = 'es-AR'; u.__suave = 1; u.volume = .9; speechSynthesis.speak(u); }catch(e){} } }, 1000); }
+      if(now >= t && now < t + 4 * 60000 && !ANUN[x.id]){ ANUN[x.id] = 1; try{ localStorage.setItem(clave, JSON.stringify(ANUN)); }catch(e){} const em = (x.txt.match(/[\u{1F300}-\u{1FAFF}]/u) || ['🎉'])[0]; hablaFlashy(x.txt, true, em); pintarProg(P); } });
+  };
+  clearInterval(FLT); FLT = setInterval(tic, 1000); tic();
+  const vivo = a => { if(!a || ANUN['a' + a.id]) return; ANUN['a' + a.id] = 1; try{ localStorage.setItem(clave, JSON.stringify(ANUN)); }catch(e){} hablaFlashy(a.txt, true, {noel: '🎅', brindis: '🥂', dulce: '🍰', fuegos: '🎆', votar: '👏'}[a.tipo] || '🎉'); };
+  vivo(P.anuncio);
+  if(P.code !== 'DEMO') setInterval(async () => { if(document.hidden) return; try{ const j = await api('ver', null, {e: P.code, i: Q.get('i') || ''}); vivo(j.anuncio); }catch(e){} }, 20000);
+}
+function progActual(P){ const now = Date.now(); let a = null; (P.programa || []).forEach(x => { if(fechaDe(P.datos, x.hora) <= now) a = x.id; }); return a; }
+function progHTML(P){
+  if(!(P.programa || []).length) return '';
+  const a = progActual(P);
+  return `<h2>🕐 El programa de la noche</h2><div class="box prog" id="progBox">${P.programa.map(x => `<div class="it ${x.id === a ? 'ahora' : ''}"><b style="min-width:52px">${esc(x.hora)}</b><div class="tx">${esc(x.txt)}${x.id === a ? ' <span class="tag si">Ahora</span>' : ''}</div></div>`).join('')}<small style="opacity:.7">Flashy te avisa cada momento 🔔</small></div>`;
+}
+function pintarProg(P){ const b = $('progBox'); if(b) b.outerHTML = progHTML(P); }
+function guiaHTML(P){
+  if(!(P.guia || []).length) return '';
+  return `<h2>🏠 ¿Dónde queda…?</h2><div class="box"><p style="margin:0 0 8px;font-size:14px;opacity:.85">¿Es la primera vez que venís? Preguntale a Flashy:</p><div class="lug">${P.guia.map(g => `<button class="btn sec chico" type="button" data-gu="${g.id}">${esc(g.lugar)}</button>`).join('')}</div><p id="guRes" style="margin:10px 0 0;font-weight:700"></p></div>`;
+}
+
+// ================= Cartel con QR =================
+function cartelQR(P, canvas){
+  const d = P.datos, an = esAN(d), url = location.origin + '/navidad?e=' + P.code, W = 1240, H = 1754, c = canvas.getContext('2d');
+  canvas.width = W; canvas.height = H;
+  const g = c.createLinearGradient(0, 0, 0, H); if(an){ g.addColorStop(0, '#2b3b7a'); g.addColorStop(1, '#0b1026'); } else { g.addColorStop(0, '#1f6b4f'); g.addColorStop(1, '#0f3d2c'); }
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#fff'; c.textAlign = 'center';
+  c.font = '160px serif'; c.fillText(an ? '🥂🎆' : '🎄🎁', W / 2, 250);
+  c.font = '900 86px system-ui, sans-serif'; c.fillText('¡Bienvenidos!', W / 2, 400);
+  c.font = '700 54px system-ui, sans-serif'; c.fillText(an ? 'Año Nuevo' : 'Navidad', W / 2, 480);
+  if(d.anfitrion){ c.font = '800 58px system-ui, sans-serif'; c.fillText('en lo de ' + d.anfitrion, W / 2, 560); }
+  const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), S = 760, m = S / (n + 4), x0 = (W - S) / 2, y0 = 640;
+  c.fillStyle = '#fff'; c.beginPath(); c.roundRect ? c.roundRect(x0 - 20, y0 - 20, S + 40, S + 40, 40) : c.rect(x0 - 20, y0 - 20, S + 40, S + 40); c.fill();
+  c.fillStyle = '#111'; for(let r = 0; r < n; r++) for(let k = 0; k < n; k++) if(q.isDark(r, k)) c.fillRect(Math.floor(x0 + (k + 2) * m), Math.floor(y0 + (r + 2) * m), Math.ceil(m), Math.ceil(m));
+  c.fillStyle = '#fff'; c.font = '800 50px system-ui, sans-serif'; c.fillText('📲 Escaneá y tocá tu nombre', W / 2, 1520);
+  c.font = '500 38px system-ui, sans-serif'; c.fillText('Confirmá, mirá quién trae qué, dónde queda el baño', W / 2, 1580); c.fillText('y votá con un aplauso al asador 👏', W / 2, 1630);
+  c.globalAlpha = .7; c.font = '700 30px system-ui, sans-serif'; c.fillText((an ? 'ShopAñoNuevo' : 'ShopNavidad') + ' by Pro Video JSRHG', W / 2, 1715); c.globalAlpha = 1;
+}
 
 // ================= arranque =================
 (async () => {

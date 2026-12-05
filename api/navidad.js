@@ -8,6 +8,7 @@
 //   POST ?accion=responder  {e,i,va,cuantos,nota,canasta}     (invitados)   → confirma
 //   POST ?accion=activar   {e, admin}                         (Pro Video)   → activa la reunión (sin límite de invitados)
 //   POST ?accion=votar     {e,i,p,s,c} / aplaudir {e,i,p,n}  (invitados)   → "Un aplauso para…": estrellas, aplausos y comentario
+//   POST ?accion=anunciar  {e,k,tipo,txt}                   (organizador) → momento en vivo en todos los celulares (Papá Noel, brindis…)
 //   POST ?accion=anotar     {e,i,item | nuevo, quitar}        (invitados)   → "yo llevo esto"
 const crypto = require('crypto');
 const { cuerpo } = require('./_comun');
@@ -44,7 +45,9 @@ function publico(e, inv) {
     lista: (e.lista || []).map(x => ({ id: x.id, cat: x.cat, item: x.item, quien: x.quien ? nombre(x.quien) : '', mio: inv ? x.quien === inv.id : false })),
     vienen, total: vienen.reduce((a, v) => a + v.cuantos, 0),
     canastaSi: (e.invitados || []).filter(x => resp[x.id] && resp[x.id].canasta).length,
-    premios: rankingDe(e, inv),
+    premios: rankingDe(e, inv), programa: e.programa || [], guia: (e.guia || []).filter(x => x.como),
+    anuncio: e.anuncio && Date.now() - new Date(e.anuncio.t).getTime() < 15 * 60000 ? e.anuncio : null,
+    quienes: inv ? undefined : (e.invitados || []).map(x => ({ nombre: x.nombre, tok: x.tok })),
     yo: inv ? { id: inv.id, nombre: inv.nombre, resp: resp[inv.id] || null } : null
   };
 }
@@ -77,7 +80,12 @@ module.exports = async (req, res) => {
         ? [['comida', 'Picada / entrada'], ['comida', 'Plato principal'], ['bebida', 'Gaseosas'], ['bebida', 'Sidra / champagne para el brindis'], ['bebida', 'Hielo'], ['postre', 'Helado'], ['fuegos', 'Fuegos artificiales']]
         : [['comida', 'Vitel toné'], ['comida', 'Plato principal'], ['bebida', 'Gaseosas'], ['bebida', 'Sidra / champagne para el brindis'], ['bebida', 'Hielo'], ['postre', 'Pan dulce'], ['postre', 'Turrones y garrapiñadas'], ['fuegos', 'Fuegos artificiales']];
       const premios = (d.tipo === 'anionuevo' ? ['🔥 El asado', '🥗 Las ensaladas', '🥟 Las empanadas', '🍰 El postre', '🏠 Los dueños de casa', '📋 Quien organizó todo'] : ['🔥 El asado', '🥗 Las ensaladas', '🍖 El vitel toné', '🍥 El pionono', '🍰 El postre', '🏠 Los dueños de casa', '📋 Quien organizó todo']).map(pl => ({ id: azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), plato: pl, quien: pl.startsWith('🏠') ? d.anfitrion : pl.startsWith('📋') ? d.organiza : '' }));
-      const e = { code, kh: hash(k), premios, votos: {}, aplausos: {}, creado: new Date().toISOString(), datos: d, invitados: [], resp: {},
+      const prog = (d.tipo === 'anionuevo'
+        ? [['21:30', '¡Bienvenidos! Pasen y pónganse cómodos, que empieza la última noche del año 🎆'], ['22:00', '¡A comer! 🍽️ Que nadie se quede con hambre'], ['23:45', '¡Faltan 15 minutos! Preparen las copas, la sidra y las 12 uvas 🍇🥂'], ['00:00', '¡FELIZ AÑO NUEVO! 🎆🥂 ¡A brindar y a abrazarse!'], ['00:10', '¡Hora de los fuegos artificiales! 🎆 Con cuidado y lejos de los chicos y las mascotas'], ['00:30', '¡Llegó la mesa dulce! 🍰 Helado, budines y lo que trajeron'], ['01:00', '¡A votar! 👏 Un aplauso para el asador y los cocineros']]
+        : [['21:00', '¡Bienvenidos! Pasen y pónganse cómodos, que empieza la Nochebuena 🎄'], ['22:00', '¡A comer! 🍽️ Que nadie se quede con hambre'], ['23:45', '¡Faltan 15 minutos! Preparen las copas y la sidra para el brindis 🥂'], ['00:00', '¡FELIZ NAVIDAD! 🎄🥂 ¡A brindar y a abrazarse!'], ['00:10', '¡Hora de los fuegos artificiales! 🎆 Con cuidado y lejos de los chicos y las mascotas'], ['00:20', '🎅 ¡Llegó Papá Noel! Dejó los regalitos abajo del árbol… ¡todos a abrir sus regalos! 🎁'], ['00:40', '¡Llegó la mesa dulce! 🍰 Pan dulce, turrones y garrapiñadas'], ['01:00', '¡A votar! 👏 Un aplauso para el asador y los cocineros']]
+      ).map(([hora, txt]) => ({ id: azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), hora, txt }));
+      const guia = [['🚻 El baño', ''], ['🍽️ La cocina', ''], ['🔥 La parrilla / el patio', ''], ['🧥 Dónde dejar abrigos y carteras', ''], ['🧒 Dónde juegan los chicos', ''], ['🚗 Dónde estacionar', '']].map(([lugar, como]) => ({ id: azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), lugar, como }));
+      const e = { code, kh: hash(k), guia, programa: prog, premios, votos: {}, aplausos: {}, creado: new Date().toISOString(), datos: d, invitados: [], resp: {},
         lista: lista.map(([cat, item]) => ({ id: azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), cat, item, quien: '' })), canasta: { activa: false, monto: '', alias: '', nota: '' } };
       await guardar(e);
       return res.status(200).json({ code, k });
@@ -93,7 +101,12 @@ module.exports = async (req, res) => {
     }
     if (req.method === 'GET' && acc === 'panel') {
       if (!esOrg()) return res.status(403).json({ error: 'Clave incorrecta.' });
-      return res.status(200).json(Object.assign(publico(e, null), { invitados: e.invitados || [], resp: e.resp || {} }));
+      return res.status(200).json(Object.assign(publico(e, null), { invitados: e.invitados || [], resp: e.resp || {}, guiaTodo: e.guia || [] }));
+    }
+    if (req.method === 'POST' && acc === 'anunciar') { // el organizador dispara un momento en todos los celulares (ej: ¡Llegó Papá Noel!)
+      if (!esOrg()) return res.status(403).json({ error: 'Clave incorrecta.' });
+      e.anuncio = { id: azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), tipo: ['noel', 'brindis', 'dulce', 'fuegos', 'votar', 'otro'].includes(b.tipo) ? b.tipo : 'otro', txt: t(b.txt, 160), t: new Date().toISOString() };
+      await guardar(e); return res.status(200).json({ ok: true });
     }
     if (req.method === 'POST' && acc === 'guardar') {
       if (!esOrg()) return res.status(403).json({ error: 'Clave incorrecta.' });
@@ -111,13 +124,15 @@ module.exports = async (req, res) => {
         e.lista = b.lista.slice(0, 80).map(x => { const id = t(x.id, 10) || azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), p = prev.get(id);
           return { id, cat: CATS.includes(x.cat) ? x.cat : 'otro', item: t(x.item, 60), quien: p ? p.quien : '' }; }).filter(x => x.item);
       }
+      if (Array.isArray(b.guia)) e.guia = b.guia.slice(0, 20).map(x => ({ id: t(x.id, 10) || azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), lugar: t(x.lugar, 50), como: t(x.como, 240) })).filter(x => x.lugar);
+      if (Array.isArray(b.programa)) e.programa = b.programa.slice(0, 20).map(x => ({ id: t(x.id, 10) || azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), hora: /^\d{2}:\d{2}$/.test(String(x.hora)) ? String(x.hora) : '', txt: t(x.txt, 160) })).filter(x => x.hora && x.txt);
       if (Array.isArray(b.premios)) {
         e.premios = b.premios.slice(0, 20).map(x => ({ id: t(x.id, 10) || azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), plato: t(x.plato, 50), quien: t(x.quien, 50) })).filter(x => x.plato);
         const ok = new Set(e.premios.map(x => x.id)); Object.values(e.votos || {}).forEach(v => Object.keys(v).forEach(k => { if (!ok.has(k)) delete v[k]; })); Object.keys(e.aplausos || {}).forEach(k => { if (!ok.has(k)) delete e.aplausos[k]; });
       }
       if (b.canasta) e.canasta = { activa: !!b.canasta.activa, monto: t(b.canasta.monto, 20), alias: t(b.canasta.alias, 60), nota: t(b.canasta.nota, 160) };
       await guardar(e);
-      return res.status(200).json(Object.assign(publico(e, null), { invitados: e.invitados, resp: e.resp || {} }));
+      return res.status(200).json(Object.assign(publico(e, null), { invitados: e.invitados, resp: e.resp || {}, guiaTodo: e.guia || [] }));
     }
 
     const inv = (e.invitados || []).find(x => x.tok === String(q.i || b.i || '')) || null;
