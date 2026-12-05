@@ -31,7 +31,8 @@
   const path = location.pathname.replace(/\/+$/, '') || '/';
   const slugM = path.match(/^\/t\/([a-z0-9-]{3,40})$/);
   const isPanel = path === '/panel' || path === '/shoprevista';
-  if(path === '/panel'){ try{ if(localStorage.getItem('v360-ir-rev') === '1'){ localStorage.removeItem('v360-ir-rev'); location.replace('/shoprevista' + location.search + location.hash); } }catch(e){} }
+  let yendo = false; // si estamos redirigiendo a /shoprevista, no arrancamos nada acá (si no, se cortaba el pedido y se borraba la sesión recién creada)
+  if(path === '/panel'){ try{ if(localStorage.getItem('v360-ir-rev') === '1'){ localStorage.removeItem('v360-ir-rev'); yendo = true; location.replace('/shoprevista' + location.search + location.hash); } }catch(e){} }
   if(path === '/shoprevista'){ window.MODO_REV = true; document.title = 'ShopRevista'; }
   const SKEY = 'v360-sesion';
   const PLAN_LIM = {parquero: {vitrinas: 10, tiendas: 1, productos: 30, fotos: 5, videos: 10}, parquero_plus: {vitrinas: 20, tiendas: 1, productos: 30, fotos: 8, videos: 30}, emprendedora: {vitrinas: 10, tiendas: 1, productos: 30, fotos: 5, videos: 10}, comercio: {vitrinas: 20, tiendas: 1, productos: 30, fotos: 8, videos: 30}, pro: {vitrinas: 20, tiendas: 4, productos: 30, fotos: 8, videos: 60}};
@@ -175,8 +176,8 @@
         const j = await api('POST', '/auth/v1/verify', {body: {type: 'email', email: sentTo || o.querySelector('#v3mail').value.trim(), token}});
         if(!j || !j.access_token) throw new Error('sin sesión');
         keep({access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (+j.expires_in || 3600)});
-        try{ sessionStorage.setItem('v360-recien', '1'); }catch(e){}
-        location.replace(location.origin + '/panel');
+        try{ sessionStorage.setItem('v360-recien', '1'); if(window.MODO_REV) localStorage.removeItem('v360-ir-rev'); }catch(e){}
+        location.replace(location.origin + (window.MODO_REV ? '/shoprevista' : '/panel'));
       }catch(e){
         cb.disabled = false; m.className = 'msg err';
         m.textContent = T('Ese código no sirve o ya venció. Fijate que sea el del mail más nuevo, o pedí otro.', 'That code is wrong or expired. Use the newest email, or request another.', 'Esse código não serve ou venceu. Use o e-mail mais novo, ou peça outro.');
@@ -240,8 +241,10 @@
   async function start(){
     if(!ses){ onReady(() => showLogin(hashErr)); return; }
     let tok;
+    if(yendo) return;
     try{ tok = await token(); const u = await api('GET', '/auth/v1/user', {tok}); uid = u.id; userEmail = u.email || ''; }
-    catch(e){ keep(null); onReady(() => showLogin(T('Tu sesión venció. Pedí un link nuevo.', 'Your session expired. Request a new link.', 'Sua sessão expirou. Peça um novo link.'))); return; }
+    catch(e){ if(!e.status){ onReady(() => overlay(`<h2>${T('Sin conexión', 'No connection', 'Sem conexão')}</h2><p>${T('No pudimos conectarnos. Revisá internet y probá de nuevo.', "We couldn't connect. Check your internet and try again.", 'Não conseguimos conectar. Verifique a internet e tente de novo.')}</p><button class="pri" type="button" onclick="location.reload()">${T('Probar de nuevo', 'Try again', 'Tentar de novo')}</button>`)); return; }
+      keep(null); onReady(() => showLogin(T('Tu sesión venció. Pedí un link nuevo.', 'Your session expired. Request a new link.', 'Sua sessão expirou. Peça um novo link.'))); return; }
     let row = null;
     // Modo ayuda: el equipo de ShopFlash entra a la tienda de un comerciante que le dio permiso
     const AYUDA = new URLSearchParams(location.search).get('ayuda');
