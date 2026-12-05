@@ -7,6 +7,7 @@
 //   GET  ?accion=ver&e[&i]                                    (invitados)   → invitación + lista + quién trae qué
 //   POST ?accion=responder  {e,i,va,cuantos,nota,canasta}     (invitados)   → confirma
 //   POST ?accion=activar   {e, admin}                         (Pro Video)   → activa la reunión (sin límite de invitados)
+//   POST ?accion=votar     {e,i,p,s,c} / aplaudir {e,i,p,n}  (invitados)   → "Un aplauso para…": estrellas, aplausos y comentario
 //   POST ?accion=anotar     {e,i,item | nuevo, quitar}        (invitados)   → "yo llevo esto"
 const crypto = require('crypto');
 const { cuerpo } = require('./_comun');
@@ -43,8 +44,22 @@ function publico(e, inv) {
     lista: (e.lista || []).map(x => ({ id: x.id, cat: x.cat, item: x.item, quien: x.quien ? nombre(x.quien) : '', mio: inv ? x.quien === inv.id : false })),
     vienen, total: vienen.reduce((a, v) => a + v.cuantos, 0),
     canastaSi: (e.invitados || []).filter(x => resp[x.id] && resp[x.id].canasta).length,
+    premios: rankingDe(e, inv),
     yo: inv ? { id: inv.id, nombre: inv.nombre, resp: resp[inv.id] || null } : null
   };
+}
+
+// "Un aplauso para…": estrellas (1 a 5), aplausos y comentarios de la familia para cada plato
+function rankingDe(e, inv) {
+  const votos = e.votos || {}, ap = e.aplausos || {}, nom = id => ((e.invitados || []).find(x => x.id === id) || {}).nombre || 'Alguien';
+  return (e.premios || []).map(p => {
+    const vs = Object.entries(votos).map(([iid, v]) => [iid, v && v[p.id]]).filter(([, v]) => v && v.s);
+    const prom = vs.length ? Math.round(vs.reduce((a, [, v]) => a + v.s, 0) / vs.length * 10) / 10 : 0;
+    const apl = Object.values(ap[p.id] || {}).reduce((a, n) => a + n, 0);
+    return { id: p.id, plato: p.plato, quien: p.quien, prom, votos: vs.length, aplausos: apl,
+      coms: vs.filter(([, v]) => v.c).slice(-4).map(([iid, v]) => ({ de: nom(iid), c: v.c })),
+      mio: inv && votos[inv.id] && votos[inv.id][p.id] ? votos[inv.id][p.id] : null };
+  });
 }
 
 module.exports = async (req, res) => {
@@ -61,7 +76,8 @@ module.exports = async (req, res) => {
       const lista = d.tipo === 'anionuevo'
         ? [['comida', 'Picada / entrada'], ['comida', 'Plato principal'], ['bebida', 'Gaseosas'], ['bebida', 'Sidra / champagne para el brindis'], ['bebida', 'Hielo'], ['postre', 'Helado'], ['fuegos', 'Fuegos artificiales']]
         : [['comida', 'Vitel toné'], ['comida', 'Plato principal'], ['bebida', 'Gaseosas'], ['bebida', 'Sidra / champagne para el brindis'], ['bebida', 'Hielo'], ['postre', 'Pan dulce'], ['postre', 'Turrones y garrapiñadas'], ['fuegos', 'Fuegos artificiales']];
-      const e = { code, kh: hash(k), creado: new Date().toISOString(), datos: d, invitados: [], resp: {},
+      const premios = (d.tipo === 'anionuevo' ? ['🔥 El asado', '🥗 Las ensaladas', '🥟 Las empanadas', '🍰 El postre', '🏠 Los dueños de casa', '📋 Quien organizó todo'] : ['🔥 El asado', '🥗 Las ensaladas', '🍖 El vitel toné', '🍥 El pionono', '🍰 El postre', '🏠 Los dueños de casa', '📋 Quien organizó todo']).map(pl => ({ id: azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), plato: pl, quien: pl.startsWith('🏠') ? d.anfitrion : pl.startsWith('📋') ? d.organiza : '' }));
+      const e = { code, kh: hash(k), premios, votos: {}, aplausos: {}, creado: new Date().toISOString(), datos: d, invitados: [], resp: {},
         lista: lista.map(([cat, item]) => ({ id: azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), cat, item, quien: '' })), canasta: { activa: false, monto: '', alias: '', nota: '' } };
       await guardar(e);
       return res.status(200).json({ code, k });
@@ -95,6 +111,10 @@ module.exports = async (req, res) => {
         e.lista = b.lista.slice(0, 80).map(x => { const id = t(x.id, 10) || azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), p = prev.get(id);
           return { id, cat: CATS.includes(x.cat) ? x.cat : 'otro', item: t(x.item, 60), quien: p ? p.quien : '' }; }).filter(x => x.item);
       }
+      if (Array.isArray(b.premios)) {
+        e.premios = b.premios.slice(0, 20).map(x => ({ id: t(x.id, 10) || azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'), plato: t(x.plato, 50), quien: t(x.quien, 50) })).filter(x => x.plato);
+        const ok = new Set(e.premios.map(x => x.id)); Object.values(e.votos || {}).forEach(v => Object.keys(v).forEach(k => { if (!ok.has(k)) delete v[k]; })); Object.keys(e.aplausos || {}).forEach(k => { if (!ok.has(k)) delete e.aplausos[k]; });
+      }
       if (b.canasta) e.canasta = { activa: !!b.canasta.activa, monto: t(b.canasta.monto, 20), alias: t(b.canasta.alias, 60), nota: t(b.canasta.nota, 160) };
       await guardar(e);
       return res.status(200).json(Object.assign(publico(e, null), { invitados: e.invitados, resp: e.resp || {} }));
@@ -108,6 +128,13 @@ module.exports = async (req, res) => {
       e.resp = e.resp || {};
       e.resp[inv.id] = { va: b.va === 'no' ? 'no' : 'si', cuantos: Math.max(1, Math.min(20, parseInt(b.cuantos, 10) || 1)), nota: t(b.nota, 160), canasta: !!b.canasta, t: new Date().toISOString() };
       if (b.va === 'no') (e.lista || []).forEach(x => { if (x.quien === inv.id) x.quien = ''; });
+      await guardar(e); return res.status(200).json(publico(e, inv));
+    }
+    if (req.method === 'POST' && (acc === 'votar' || acc === 'aplaudir')) {
+      const p = (e.premios || []).find(x => x.id === String(b.p || '')); if (!p) return res.status(404).json({ error: 'Ese plato ya no está.' });
+      if (acc === 'votar') { e.votos = e.votos || {}; e.votos[inv.id] = e.votos[inv.id] || {};
+        const prev = e.votos[inv.id][p.id] || {}; e.votos[inv.id][p.id] = { s: Math.max(1, Math.min(5, parseInt(b.s, 10) || prev.s || 5)), c: b.c !== undefined ? t(b.c, 140) : (prev.c || '') }; }
+      else { e.aplausos = e.aplausos || {}; e.aplausos[p.id] = e.aplausos[p.id] || {}; e.aplausos[p.id][inv.id] = Math.min(30, (e.aplausos[p.id][inv.id] || 0) + Math.max(1, Math.min(10, parseInt(b.n, 10) || 1))); }
       await guardar(e); return res.status(200).json(publico(e, inv));
     }
     if (req.method === 'POST' && acc === 'anotar') {

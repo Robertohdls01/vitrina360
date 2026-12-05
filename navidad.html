@@ -42,6 +42,12 @@ input,textarea,select{width:100%;border:1.5px solid rgba(0,0,0,.15);border-radiu
 .cuenta{display:flex;justify-content:center;gap:8px;margin-top:12px}.cuenta div{background:rgba(255,255,255,.15);border-radius:12px;padding:6px 10px;min-width:58px}.cuenta b{display:block;font:900 22px system-ui}.cuenta small{font-size:11px}
 .msg{min-height:1em;font-size:14px;color:var(--r);margin-top:6px}
 .pv{display:block;text-align:center;margin-top:26px;font:800 13px system-ui;opacity:.7;text-decoration:none}
+.prem{background:var(--card);border-radius:18px;padding:12px;margin-bottom:8px;border:1.5px solid rgba(0,0,0,.06)}body.an .prem{border-color:rgba(255,255,255,.1)}
+.prem b.pl{font-size:16.5px}.prem small{opacity:.75}
+.est{display:flex;gap:2px;margin:6px 0}.est button{border:0;background:none;font-size:28px;padding:0 2px;line-height:1;filter:grayscale(1);opacity:.35;transition:transform .15s}.est button.on{filter:none;opacity:1}.est button:active{transform:scale(1.3)}
+.apl{border:0;border-radius:999px;background:var(--o);color:#1d1600;font-weight:900;padding:8px 14px;font-size:15px}.apl:active{transform:scale(1.08)}
+.vuela{position:fixed;font-size:30px;pointer-events:none;animation:vuela 1s ease-out forwards;z-index:99}@keyframes vuela{to{transform:translateY(-140px) scale(1.6);opacity:0}}
+.rank{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.07)}body.an .rank{border-color:rgba(255,255,255,.08)}.rank .pos{font-size:24px;width:34px;text-align:center}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="wrap">
@@ -84,6 +90,7 @@ function landing(){
     <div><b>🍗 Quién trae qué</b>Gaseosas, comida, postre, hielo… cada uno se anota y no se repite nada.</div>
     <div><b>🧺 La canasta entre todos</b>Si prefieren poner plata, ven cuánto y a qué alias.</div>
     <div><b>🎆 Fuegos artificiales</b>También queda anotado quién se encarga de los fuegos.</div>
+    <div><b>👏 Un aplauso para el asador</b>Después de comer, la familia vota con estrellitas y aplausos al asado, las ensaladas, el pionono, los dueños de casa… ¡y sale el ranking de la noche!</div>
     <div><b>🏠 Ayuda al que pone la casa</b>El organizador ve todo en un panel: quién viene, qué falta y quién puso a la canasta.</div>
   </div>
   <h2>Precios de lanzamiento</h2>
@@ -147,12 +154,16 @@ function invitacion(P, demo){
   <h2>🍗 ¿Quién trae qué?</h2><div class="box">${listaHTML(P, puede && !demo)}
     ${puede && !demo ? `<div class="fila" style="margin-top:10px"><select id="nCat" style="flex:.8">${Object.keys(CATN).map(c => `<option value="${c}">${CATN[c]}</option>`).join('')}</select><input id="nIt" placeholder="Otra cosa que llevo"></div><button class="btn v full" id="bNuevo" type="button">➕ Sumar lo que llevo</button>` : ''}
     <div class="msg" id="mL"></div></div>
+  ${premiosHTML(P, !!yo && !demo)}
   <h2>👨‍👩‍👧 Ya confirmaron (${P.total})</h2><div class="box">${P.vienen.map(v => `<span class="tag si" style="margin:3px">${esc(v.nombre)}${v.cuantos > 1 ? ' +' + (v.cuantos - 1) : ''}</span>`).join('') || '<span style="opacity:.7">Todavía nadie. ¡Sé el primero!</span>'}</div>`;
   cuentaRegresiva(P.datos, $('cta'));
   if(demo) return;
   const responder = async va => { try{ const j = await api('responder', {e: P.code, i: Q.get('i'), va, cuantos: $('iCu').value, nota: $('iNo').value, canasta: $('iCa') ? $('iCa').checked : false}); invitacion(j); window.scrollTo({top: 0, behavior: 'smooth'}); }catch(e){ $('mR').textContent = e.message; } };
   if($('bSi')){ $('bSi').onclick = () => responder('si'); $('bNo').onclick = () => responder('no'); }
   APP.onclick = async ev => {
+    const v = ev.target.closest('[data-v]'); if(v){ try{ const y = window.scrollY; invitacion(await api('votar', {e: P.code, i: Q.get('i'), p: v.dataset.v, s: v.dataset.s})); window.scrollTo(0, y); }catch(e){ alert(e.message); } return; }
+    const ap = ev.target.closest('[data-ap]'); if(ap){ volarAplausos(ev.clientX, ev.clientY); try{ const y = window.scrollY; invitacion(await api('aplaudir', {e: P.code, i: Q.get('i'), p: ap.dataset.ap, n: 1})); window.scrollTo(0, y); }catch(e){ alert(e.message); } return; }
+    const cs = ev.target.closest('[data-cs]'); if(cs){ const inp = APP.querySelector(`[data-ci="${cs.dataset.cs}"]`); try{ const y = window.scrollY; invitacion(await api('votar', {e: P.code, i: Q.get('i'), p: cs.dataset.cs, c: inp.value})); window.scrollTo(0, y); }catch(e){ alert(e.message); } return; }
     const a = ev.target.closest('[data-a],[data-q]'); if(!a) return;
     try{ invitacion(await api('anotar', a.dataset.a ? {e: P.code, i: Q.get('i'), item: a.dataset.a} : {e: P.code, i: Q.get('i'), item: a.dataset.q, quitar: 1})); }catch(e){ $('mL').textContent = e.message; recargarInv(); }
   };
@@ -189,6 +200,12 @@ function panel(nuevo){
     <div class="fila" style="margin-top:10px"><select id="lCat" style="flex:.8">${Object.keys(CATN).map(c => `<option value="${c}">${CATN[c]}</option>`).join('')}</select><input id="lIt" placeholder="Ej: 2 gaseosas, helado…"></div>
     <button class="btn v full" id="bLis" type="button">➕ Sumar a la lista</button></div>
 
+  <h2>👏 Un aplauso para…</h2><div class="box"><p style="margin:0 0 6px;font-size:14px;opacity:.85">Los invitados votan con estrellitas y aplausos a cada plato y a quien lo hizo. Poné quién hizo cada cosa.</p>
+    ${(PN.premios || []).map((p, i) => `<div class="fila" style="margin:6px 0;align-items:center"><input data-pp="${i}" value="${esc(p.plato)}"><input data-pq="${i}" value="${esc(p.quien)}" placeholder="¿Quién lo hizo?"><button class="btn sec chico" data-bp="${p.id}" type="button" style="flex:0 0 auto">🗑️</button></div>`).join('')}
+    <div class="fila" style="margin-top:8px"><input id="pNew" placeholder="Ej: 🥟 Las empanadas"><input id="pNewQ" placeholder="¿Quién las hizo?"></div>
+    <div class="fila" style="margin-top:6px"><button class="btn sec" id="bPAdd" type="button">➕ Sumar</button><button class="btn v" id="bPGua" type="button">💾 Guardar</button></div></div>
+  <h2>🏆 Ranking de la noche</h2><div class="box">${rankingHTML(PN)}</div>
+
   <h2>🧺 Canasta entre todos</h2><div class="box">
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cAct" style="width:auto" ${PN.canasta && PN.canasta.activa ? 'checked' : ''}> Hacemos canasta (cada uno pone plata)</label>
     <label for="cMon">¿Cuánto pone cada uno?</label><input id="cMon" placeholder="Ej: $10.000" value="${esc(PN.canasta ? PN.canasta.monto : '')}">
@@ -208,11 +225,15 @@ function panel(nuevo){
   const lis = () => PN.lista.map(x => ({id: x.id, cat: x.cat, item: x.item}));
   $('bInv').onclick = () => { const n = $('gNom').value.trim(); if(!n) return $('mG').textContent = 'Escribí el nombre.'; guardarP({invitados: invs().concat({nombre: n, wa: $('gWa').value})}, 'mG'); };
   $('bLis').onclick = () => { const n = $('lIt').value.trim(); if(!n) return; guardarP({lista: lis().concat({cat: $('lCat').value, item: n})}); };
+  const prems = () => (PN.premios || []).map((p, i) => ({id: p.id, plato: (APP.querySelector(`[data-pp="${i}"]`) || {}).value || p.plato, quien: (APP.querySelector(`[data-pq="${i}"]`) || {}).value || ''}));
+  $('bPGua').onclick = () => guardarP({premios: prems()});
+  $('bPAdd').onclick = () => { const n = $('pNew').value.trim(); if(!n) return; guardarP({premios: prems().concat({plato: n, quien: $('pNewQ').value})}); };
   $('bCan').onclick = () => guardarP({canasta: {activa: $('cAct').checked, monto: $('cMon').value, alias: $('cAli').value, nota: $('cNot').value}});
   $('bDat').onclick = () => guardarP({datos: {anfitrion: $('dFam').value, organiza: $('dOrg').value, wa: d.wa, casa: $('dCasa').value, fecha: $('dFe').value, hora: $('dHo').value, mensaje: $('dMsg').value}}, 'mD');
   APP.onclick = ev => {
     const bi = ev.target.closest('[data-bi]'); if(bi){ const g = PN.invitados[+bi.dataset.bi]; if(confirm('¿Sacar a ' + g.nombre + ' de la lista?')) guardarP({invitados: invs().filter(x => x.id !== g.id)}); return; }
-    const bl = ev.target.closest('[data-bl]'); if(bl){ guardarP({lista: lis().filter(x => x.id !== bl.dataset.bl)}); }
+    const bl = ev.target.closest('[data-bl]'); if(bl){ guardarP({lista: lis().filter(x => x.id !== bl.dataset.bl)}); return; }
+    const bp = ev.target.closest('[data-bp]'); if(bp){ guardarP({premios: prems().filter(x => x.id !== bp.dataset.bp)}); }
   };
 }
 
@@ -223,9 +244,29 @@ function demo(n){
     canasta: {activa: true, monto: '$10.000', alias: 'familia.martinez.mp', nota: 'Con la canasta compramos la carne y el helado.'}, canastaSi: 5, total: 9,
     vienen: [{nombre: 'Abuela Rosa', cuantos: 2}, {nombre: 'Tío Carlos', cuantos: 3}, {nombre: 'Tía Laura', cuantos: 2}, {nombre: 'Lucas', cuantos: 1}, {nombre: 'Martina', cuantos: 1}],
     lista: [{id: 'a', cat: 'comida', item: an ? 'Picada' : 'Vitel toné', quien: 'Abuela Rosa'}, {id: 'b', cat: 'comida', item: 'Plato principal', quien: ''}, {id: 'c', cat: 'bebida', item: 'Gaseosas', quien: 'Tío Carlos'}, {id: 'd', cat: 'bebida', item: 'Sidra para el brindis', quien: ''}, {id: 'e', cat: 'postre', item: an ? 'Helado' : 'Pan dulce', quien: 'Tía Laura'}, {id: 'f', cat: 'fuegos', item: 'Fuegos artificiales', quien: 'Tío Jorge'}],
+    premios: [{id: 'p1', plato: '🔥 El asado', quien: 'Tío Carlos', prom: 4.9, votos: 8, aplausos: 37, coms: [{de: 'Abuela Rosa', c: '¡La mejor tira de asado del año!'}], mio: null}, {id: 'p2', plato: an ? '🥟 Las empanadas' : '🍥 El pionono', quien: 'Abuela Rosa', prom: 4.7, votos: 7, aplausos: 21, coms: [], mio: null}, {id: 'p3', plato: '🥗 Las ensaladas', quien: 'Tía Laura', prom: 4.2, votos: 5, aplausos: 9, coms: [], mio: null}, {id: 'p4', plato: '🏠 Los dueños de casa', quien: 'Familia Martínez', prom: 5, votos: 9, aplausos: 30, coms: [{de: 'Lucas', c: '¡Gracias por recibirnos!'}], mio: null}, {id: 'p5', plato: '📋 Quien organizó todo', quien: 'Ana y Pablo', prom: 5, votos: 6, aplausos: 18, coms: [], mio: null}],
     yo: {id: 'x', nombre: 'Sofi', resp: null}};
   invitacion(P, true);
 }
+
+// ================= "Un aplauso para…" =================
+const estrellas = (n, id, puede) => `<div class="est">${[1,2,3,4,5].map(i => `<button type="button" ${puede ? `data-v="${id}" data-s="${i}"` : 'disabled'} class="${i <= n ? 'on' : ''}" aria-label="${i} estrellas">⭐</button>`).join('')}</div>`;
+function rankingHTML(P){
+  const r = (P.premios || []).filter(p => p.votos || p.aplausos).slice().sort((a, b) => (b.prom * 10 + b.aplausos / 10) - (a.prom * 10 + a.aplausos / 10));
+  if(!r.length) return '<p style="opacity:.7;margin:0">Todavía no votó nadie. ¡Después de comer, a votar! 😄</p>';
+  return r.map((p, i) => `<div class="rank"><div class="pos">${['🥇','🥈','🥉'][i] || '👏'}</div><div style="flex:1"><b>${esc(p.plato)}</b>${p.quien ? ' <small>de ' + esc(p.quien) + '</small>' : ''}<br><small>⭐ ${String(p.prom).replace('.', ',')} · ${p.votos} voto${p.votos === 1 ? '' : 's'} · 👏 ${p.aplausos}</small></div></div>`).join('');
+}
+function premiosHTML(P, puede){
+  if(!(P.premios || []).length) return '';
+  return `<h2>👏 Un aplauso para…</h2><p style="margin:-4px 4px 10px;opacity:.85">¡Votá con estrellitas y aplaudí a los que hicieron la comida y la noche! Es un juego para toda la familia.</p>` +
+    P.premios.map(p => `<div class="prem"><b class="pl">${esc(p.plato)}</b>${p.quien ? `<small> · de ${esc(p.quien)}</small>` : ''}
+      ${estrellas(puede ? (p.mio ? p.mio.s : 0) : Math.round(p.prom || 0), p.id, puede)}
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${puede ? `<button class="apl" type="button" data-ap="${p.id}">👏 Aplaudir</button>` : ''}<small>👏 ${p.aplausos} aplausos · ⭐ ${String(p.prom || 0).replace('.', ',')} (${p.votos} voto${p.votos === 1 ? '' : 's'})</small></div>
+      ${puede ? `<div class="fila" style="margin-top:8px"><input data-ci="${p.id}" placeholder="Dejale un comentario (opcional)" value="${esc(p.mio && p.mio.c || '')}"><button class="btn v chico" type="button" data-cs="${p.id}" style="flex:0 0 auto">Enviar</button></div>` : ''}
+      ${p.coms.length ? `<div style="margin-top:6px">${p.coms.map(c => `<small style="display:block">💬 <b>${esc(c.de)}:</b> ${esc(c.c)}</small>`).join('')}</div>` : ''}</div>`).join('') +
+    `<h2>🏆 Ranking de la noche</h2><div class="box">${rankingHTML(P)}</div>`;
+}
+function volarAplausos(x, y){ for(let i = 0; i < 5; i++){ const s = document.createElement('span'); s.className = 'vuela'; s.textContent = ['👏','👏','🎉','⭐','👏'][i]; s.style.left = (x - 15 + (i - 2) * 18) + 'px'; s.style.top = (y - 20) + 'px'; s.style.animationDelay = (i * .06) + 's'; document.body.appendChild(s); setTimeout(() => s.remove(), 1300); } }
 
 // ================= arranque =================
 (async () => {
