@@ -9,6 +9,7 @@
 <meta property="og:description" content="Aprendé a usar la IA y hacé tu primer video, con Flashy como profe.">
 <meta property="og:image" content="/flashy/flashy-presenta.jpg">
 <script src="/flashy/flashy.js"></script>
+<script>(function(){ var m = location.pathname.match(/^\/aprende\/([a-z0-9-]+)/), slug = m ? m[1] : 'videos'; document.write('<script src="/cursos/' + slug + '.js"><\/script>'); })();</script>
 <style>
 :root{--neg:#111;--fu:#e0559b;--fuS:#ffe0ef;--me:#5fae94;--meS:#e3f7ee}
 *{box-sizing:border-box}
@@ -66,25 +67,25 @@ footer{text-align:center;font-weight:900;color:var(--fu);margin-top:26px}
 </head>
 <body>
 <div class="w">
-<header><div><span class="logo">🎬 Curso con <i>Flashy</i></span><span class="by">by Pro Video JSRHG</span></div></header>
+<header><div><span class="logo"><span id="cEmo">🎓</span> Curso con <i>Flashy</i></span><span class="by">ShopCursos · by Pro Video JSRHG</span><a href="/shopcursos" style="display:inline-block;margin:10px 0 0;font-weight:800;color:#e0559b;text-decoration:none">‹ Todos los cursos de ShopCursos</a></div></header>
 
 <div class="hero">
   <div>
-    <h1>Creá tus videos con <em>IA</em> desde cero</h1>
-    <p>Un curso cortito y fácil: Flashy te explica todo con su voz, paso a paso. Con Claude y Meta AI hacés tu primer video, aunque nunca hayas usado la inteligencia artificial.</p>
+    <h1 id="cH1"></h1>
+    <p id="cIntro"></p>
   </div>
   <div class="fav" id="favHero"></div>
 </div>
 <div class="datos"><span>📱 Desde el celular</span><span>🧑‍🏫 6 revisiones de Flashy</span><span>🎓 Certificado</span><span>⏳ 2 a 3 horas</span><span>🆓 1ª parte gratis</span></div>
 
-<div class="prog"><b id="pTxt">Tu avance: 0 de 4 partes</b><div class="bar"><i id="pBar"></i></div></div>
+<div class="prog"><b id="pTxt">Tu avance</b><div class="bar"><i id="pBar"></i></div></div>
 
 <div id="lecs"></div>
 
 <div class="comprar" id="comprar">
   <h2>🔓 Desbloqueá el curso completo</h2>
   <div class="pr">$9.900 <small>pago único · 2 meses para hacerlo</small></div>
-  <p style="margin:6px 0 10px;color:#444">Las 4 partes, 6 revisiones de Flashy para tus primeros videos y tu certificado de Pro Video. Claude y Meta AI los usás gratis desde tu celular.</p>
+  <p style="margin:6px 0 10px;color:#444" id="cInc"></p>
   <div id="cPaso1">
     <input id="cNom" placeholder="Tu nombre (va en el certificado)" maxlength="60" autocomplete="name">
     <button class="btn full" type="button" id="cMp">💳 Pagar con Mercado Pago y empezar</button><button class="btn n full" type="button" id="cGo" style="margin-top:8px">Prefiero pagar por transferencia</button>
@@ -104,9 +105,9 @@ footer{text-align:center;font-weight:900;color:var(--fu);margin-top:26px}
 
 <div class="cert" id="cert">
   <div style="font-size:40px">🎓</div>
-  <div style="font-weight:800;color:#5fae94">✅ Flashy te da el OK: ya sabés hacer tus videos con IA</div><div>Pro Video JSRHG certifica que</div>
+  <div style="font-weight:800;color:#5fae94">✅ Flashy te da el OK: <span id="certOk"></span></div><div>Pro Video JSRHG certifica que</div>
   <div class="nm" id="certNom"></div>
-  <h2>completó el curso "Creá tus videos con IA desde cero"</h2>
+  <h2 id="certC"></h2>
   <div id="certF" style="color:#555"></div>
   <p style="margin-top:14px"><button class="btn" type="button" onclick="print()">🖨️ Imprimir o guardar en PDF</button></p>
 </div>
@@ -118,33 +119,13 @@ footer{text-align:center;font-weight:900;color:var(--fu);margin-top:26px}
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const LS = (k, v) => { try{ if(v === undefined) return JSON.parse(localStorage.getItem('curso-' + k) || 'null'); localStorage.setItem('curso-' + k, JSON.stringify(v)); }catch(e){ return null; } };
+const PFX = 'curso-' + (window.CURSO.slug === 'videos' ? '' : window.CURSO.slug + '-');
+const LS = (k, v) => { try{ if(v === undefined) return JSON.parse(localStorage.getItem(PFX + k) || 'null'); localStorage.setItem(PFX + k, JSON.stringify(v)); }catch(e){ return null; } };
 const WA = '5492235814437';
-const L = [
-  {t: 'Conocé a Flashy y el plan', s: 'Qué vas a hacer, en 3 pasos', libre: 1,
-   f: '¡Hola! Soy Flashy y te voy a acompañar en todo. No hace falta saber nada. El plan es muy simple: primero le pedís a Claude que te escriba el pedido del video, después lo pegás en Meta AI, y Meta te hace el video. Y al final lo publicás. ¡Vamos!',
-   p: ['<b>Paso 1:</b> Claude, una inteligencia artificial, te escribe el pedido del video (se llama "prompt").', '<b>Paso 2:</b> Meta AI, que ya está en tu WhatsApp, hace el video con ese pedido.', '<b>Paso 3:</b> lo publicás en Facebook, Instagram o TikTok.', 'Si te trabás en algo, escribile a Flashy acá abajo: te espera todo lo que necesites.'],
-   q: [{p: '¿Qué hace Claude en este curso?', o: ['Te escribe el pedido (prompt) del video', 'Publica el video por vos', 'Es una red social'], c: 0, x: 'Claude es la IA que te escribe el pedido del video, el prompt.'}, {p: '¿Dónde está Meta AI?', o: ['Hay que comprarla', 'En el círculo de colores de WhatsApp, Facebook e Instagram', 'Solo en la computadora'], c: 1, x: 'Meta AI ya está en tu WhatsApp: es el círculo de colores.'}],
-   pr: 'Contame de qué te gustaría hacer tu primer video (tu negocio, un producto, tu mascota, lo que quieras).'},
-  {t: 'Descargá Claude y pedile tu prompt', s: 'Claude te escribe el pedido del video',
-   f: 'Primero descargá la aplicación Claude. Buscala en la tienda de tu celular, Play Store si tenés Android o App Store si tenés iPhone, con el nombre Claude. Entrá con tu cuenta de Google o con tu mail. Después escribile, o tocá el micrófono y hablale, y pedile que te haga el prompt de tu video.',
-   p: ['Abrí <b>Play Store</b> (Android) o <b>App Store</b> (iPhone) y buscá <b>"Claude"</b>.', 'Tocá <b>Instalar</b> y abrila. Entrá con tu cuenta de <b>Google</b> o con tu mail.', 'Escribile o hablale con el <b>micrófono</b>: contale qué video querés.', 'Cuando te conteste, mantené apretado el texto del prompt y <b>copialo</b>.'],
-   mal: 'Haceme un video.', bien: 'Haceme un prompt para Meta AI de un video vertical de 10 segundos, estilo 3D animado, de mi perrita salchicha corriendo feliz en la playa al atardecer, sin texto.',
-   q: [{p: '¿Dónde descargás Claude?', o: ['En Play Store o App Store', 'En Mercado Libre', 'No se descarga'], c: 0, x: 'Buscás "Claude" en Play Store (Android) o App Store (iPhone).'}, {p: '¿Cuál es el mejor pedido para Claude?', o: ['Haceme un video', 'Haceme un prompt para Meta AI de un video vertical de 10 segundos, estilo 3D, de mi perrita corriendo en la playa, sin texto', 'Video lindo'], c: 1, x: 'Cuanto más le contás (qué, dónde, estilo, duración), mejor sale.'}, {p: '¿Le podés hablar a Claude en vez de escribir?', o: ['Sí, con el micrófono', 'No, solo escribiendo'], c: 0, x: 'Sí: tocás el micrófono y le hablás.'}],
-   pr: 'Escribí acá lo que le vas a pedir a Claude, y Flashy te ayuda a que quede bien.'},
-  {t: 'Andá a Meta AI y hacé tu video', s: 'Pegá el prompt y listo',
-   f: 'Ahora andá a Meta AI. Está en WhatsApp: es el círculo de colores. Abrilo, pegá el prompt que te dio Claude, y empezalo con "Creá un video". Si no te gusta, pedile cambios como si le hablaras a una persona.',
-   p: ['Abrí <b>WhatsApp</b> y tocá el <b>círculo de colores</b> (Meta AI). También está en Facebook e Instagram.', 'Escribí <b>"Creá un video:"</b> y pegá el prompt de Claude.', 'Si tu cuenta todavía no hace videos, pedí primero una imagen y después <b>"Animá esta imagen"</b>.', 'Si algo sale raro, pedí: <b>"Hacelo de nuevo"</b> o <b>"Igual, pero de noche"</b>.', 'Cuando te guste, <b>guardalo</b> en tu celular.'],
-   q: [{p: '¿Qué hacés con el prompt que te dio Claude?', o: ['Lo borro', 'Lo copio y lo pego en Meta AI', 'Lo mando por mail'], c: 1, x: 'Lo copiás y lo pegás en Meta AI, empezando con "Creá un video:".'}, {p: 'Si el video no te gusta, ¿qué hacés?', o: ['Me rindo', 'Le pido cambios: "Hacelo de nuevo" o "Igual, pero de noche"'], c: 1, x: 'Le pedís cambios como si hablaras con una persona.'}],
-   pr: 'Contale a Flashy cómo te salió el video o qué te gustaría cambiarle.'},
-  {t: 'Publicalo', s: 'Título, texto y hashtags',
-   f: '¡Ya tenés tu video! Volvé a Claude y pedile un título, una descripción y hashtags. Después publicalo como reel en Facebook, Instagram o TikTok. ¡Felicitaciones!',
-   p: ['Pedile a Claude: <b>"Escribí un título, una descripción y 8 hashtags para este video de…"</b>.', 'Publicá como <b>reel</b>: es lo que más se muestra.', 'Respondé los comentarios: así lo ven más personas.', 'Repetí los pasos: cada video te sale mejor.'],
-   q: [{p: '¿Cómo conviene publicar tu video?', o: ['Como reel', 'Como foto de perfil', 'No hace falta publicarlo'], c: 0, x: 'El reel es lo que más se muestra en Facebook, Instagram y TikTok.'}, {p: '¿Quién te ayuda con el título y los hashtags?', o: ['Nadie', 'Claude: le pedís título, descripción y hashtags'], c: 1, x: 'Le pedís a Claude el título, la descripción y los hashtags.'}],
-   pr: 'Escribí acá el texto para publicar tu video y Flashy te lo mejora.'}
-];
+const C = window.CURSO, L = C.L;
 
 let COD = LS('cod'), ACT = LS('act') === true, HECHAS = LS('hechas') || [];
+function mezcla(a){ a = a.slice(); for(let k = a.length - 1; k > 0; k--){ const r = Math.floor(Math.random() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; }
 function libreN(i){ return L[i].libre || ACT; }
 function pintarProg(){ const n = HECHAS.length; $('pTxt').textContent = 'Tu avance: ' + n + ' de ' + L.length + ' partes' + (n === L.length ? ' 🎉' : ''); $('pBar').style.width = (n / L.length * 100) + '%';
   $('comprar').style.display = ACT ? 'none' : 'block';
@@ -157,7 +138,7 @@ function pintar(){
         '<h4>Lo que tenés que saber</h4><ul>' + l.p.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
         (l.mal ? '<div class="ej"><div class="mal"><b>❌ Así no</b>' + esc(l.mal) + '</div><div class="bien"><b>✅ Así sí</b><span style="white-space:pre-wrap">' + esc(l.bien) + '</span><br><button class="cp" type="button" data-cp="' + i + '">📋 Copiar</button></div></div>' : '') +
         '<div class="prac"><b>✍️ Tu práctica</b><p style="margin:4px 0 8px;font-size:14px">' + esc(l.pr) + '</p><textarea id="t' + i + '" placeholder="Escribí acá…"></textarea><button class="btn" type="button" data-rev="' + i + '" style="margin-top:8px">💗 Que Flashy lo revise</button><div class="resp" id="r' + i + '"></div></div>' +
-        '<div class="quiz" id="q' + i + '"><b>📝 Autoevaluación de Flashy</b>' + (ok || LS('apr' + i) ? '<p>✅ ¡Aprobada! Entendiste esta parte.</p>' : l.q.map((x, k) => '<div class="qq"><p>' + (k + 1) + '. ' + esc(x.p) + '</p>' + x.o.map((op, m) => '<label><input type="radio" name="q' + i + '_' + k + '" value="' + m + '"> ' + esc(op) + '</label>').join('') + '</div>').join('') + '<button class="btn" type="button" data-ev="' + i + '">Ver cómo me fue</button><div class="qres" id="qr' + i + '"></div>') + '</div>' +
+        '<div class="quiz" id="q' + i + '"><b>📝 Autoevaluación de Flashy</b>' + (ok || LS('apr' + i) ? '<p>✅ ¡Aprobada! Entendiste esta parte.</p>' : l.q.map((x, k) => '<div class="qq"><p>' + (k + 1) + '. ' + esc(x.p) + '</p>' + mezcla(x.o.map((op, m) => '<label><input type="radio" name="q' + i + '_' + k + '" value="' + m + '"> ' + esc(op) + '</label>')).join('') + '</div>').join('') + '<button class="btn" type="button" data-ev="' + i + '">Ver cómo me fue</button><div class="qres" id="qr' + i + '"></div>') + '</div>' +
         '<button class="btn n full" type="button" data-ok="' + i + '" style="margin-top:12px"' + (ok || LS('apr' + i) ? '' : ' disabled') + '>' + (ok ? '✅ Parte terminada' : (LS('apr' + i) ? '✅ Terminé esta parte' : '🔒 Aprobá la autoevaluación para seguir')) + '</button>'
       : '<div class="lock">🔒 Esta parte es del curso completo.<br><a class="btn" href="#comprar" style="margin-top:10px">Desbloquear por $9.900</a></div>') +
       '</div></div>';
@@ -180,9 +161,9 @@ $('lecs').onclick = async e => {
     hablar('Casi. Te faltaron algunas. Leé lo que te explico y volvé a intentarlo, que vos podés.'); return; }
   if(b.dataset.rev !== undefined){ const i = +b.dataset.rev, q = $('t' + i).value.trim(), R = $('r' + i); if(!q){ $('t' + i).focus(); return; }
     const usadas = LS('revs') || 0, tope = ACT ? 6 : 1;
-    if(usadas >= tope){ R.style.display = 'block'; R.textContent = ACT ? 'Ya usaste tus 6 revisiones con Flashy 💗 ¡Ya estás lista/o para seguir sola/o! Claude y Meta AI son gratis: seguí haciendo videos con lo que aprendiste.' : 'La revisión gratis ya la usaste. Con el curso completo tenés 6 revisiones de Flashy para tus primeros videos.'; return; }
+    if(usadas >= tope){ R.style.display = 'block'; R.textContent = ACT ? 'Ya usaste tus 6 revisiones con Flashy 💗 ¡Ya estás lista/o para seguir sola/o! ' + C.fin : 'La revisión gratis ya la usaste. Con el curso completo tenés 6 revisiones de Flashy para tus primeros videos.'; return; }
     b.disabled = true; R.style.display = 'block'; R.textContent = '💗 Flashy está leyendo…';
-    try{ const r = await fetch('/api/guia?accion=curso', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, lec: L[i].t})}); const j = await r.json().catch(() => ({}));
+    try{ const r = await fetch('/api/guia?accion=curso', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, lec: L[i].t, curso: C.slug})}); const j = await r.json().catch(() => ({}));
       if(!r.ok) throw new Error(j.error === 'cupo' ? 'Ahora hay muchas consultas. Probá en un ratito 🙏' : 'No pude revisarlo. Probá de nuevo.');
       LS('revs', usadas + 1); R.textContent = j.texto + '\n\n(Revisiones usadas: ' + (usadas + 1) + ' de ' + tope + ')'; hablar(j.texto.split('Versión mejorada:')[0]);
     }catch(er){ R.textContent = er.message; }
@@ -190,27 +171,28 @@ $('lecs').onclick = async e => {
 };
 // ---- compra con código ----
 $('cMp').onclick = async () => { const n = $('cNom').value.trim(), M = $('cMsg'); if(n.length < 2){ $('cNom').focus(); M.className = 'msg err'; M.textContent = 'Escribí tu nombre (va en el certificado).'; return; } $('cMp').disabled = true; M.textContent = 'Abriendo Mercado Pago…';
-  try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({producto: 'curso', metodo: 'mp', nombre: n})}); const j = await r.json().catch(() => ({}));
+  try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({producto: C.prod, metodo: 'mp', nombre: n})}); const j = await r.json().catch(() => ({}));
     if(!r.ok || !j.url) throw new Error(j.error || 'No pudimos abrir Mercado Pago. Probá con transferencia.');
     LS('cod', j.codigo); LS('nom', n); location.href = j.url;
   }catch(er){ M.className = 'msg err'; M.textContent = er.message; $('cMp').disabled = false; } };
 $('cGo').onclick = async () => { const n = $('cNom').value.trim(), M = $('cMsg'); if(n.length < 2){ $('cNom').focus(); return; } $('cGo').disabled = true;
-  try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({producto: 'curso', metodo: 'transf', nombre: n})}); const j = await r.json().catch(() => ({}));
+  try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({producto: C.prod, metodo: 'transf', nombre: n})}); const j = await r.json().catch(() => ({}));
     if(!r.ok || !j.codigo) throw new Error(j.error || 'No pudimos generar tu código.');
     COD = j.codigo; LS('cod', COD); LS('nom', n); mostrarCod();
   }catch(er){ M.className = 'msg err'; M.textContent = er.message; }
   $('cGo').disabled = false; };
 function mostrarCod(){ if(!COD) return; $('cPaso1').hidden = true; $('cPaso2').hidden = false; $('cCod').textContent = COD; $('cYa').value = COD;
-  $('cWa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('¡Hola Pro Video! Quiero el Curso con Flashy ($9.900). Mi código es: ' + COD + '. ¿Me pasás los datos para pagar?'); }
+  $('cWa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('¡Hola Pro Video! Quiero el curso con Flashy "' + C.titulo + '" ($9.900). Mi código es: ' + COD + '. ¿Me pasás los datos para pagar?'); }
 async function verificar(c, silencioso){ const M = $('cMsg'); c = String(c || '').trim().toUpperCase(); if(c.length < 6){ if(!silencioso){ M.className = 'msg err'; M.textContent = 'Escribí el código completo.'; } return; }
   try{ const r = await fetch('/api/mundial?codigo=' + encodeURIComponent(c)); const j = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(j.error || 'No encontramos ese código.');
-    if(j.producto && j.producto !== 'curso') throw new Error('Ese código no es del curso.');
+    if(j.producto && j.producto !== C.prod) throw new Error('Ese código no es del curso.');
     if(!j.activo){ if(!silencioso){ M.className = 'msg'; M.textContent = '⏳ Tu código todavía no está activado. Cuando recibamos el pago lo activamos y entrás.'; } return; }
     COD = c; LS('cod', c); ACT = true; LS('act', true); M.className = 'msg'; M.textContent = '✅ ¡Curso activado! Ya podés hacer todas las lecciones.'; pintar(); hablar('¡Bienvenido al curso completo! Ya tenés todas las lecciones.');
   }catch(er){ if(!silencioso){ M.className = 'msg err'; M.textContent = er.message; } } }
 $('cYaGo').onclick = () => verificar($('cYa').value);
 // ---- inicio ----
+document.title = 'Curso con Flashy · ' + C.titulo; $('cH1').innerHTML = C.h1; $('cIntro').textContent = C.intro; $('cInc').textContent = C.incluye; $('certC').textContent = 'completó el curso "' + C.titulo + '"'; $('certOk').textContent = C.ok; $('cEmo').textContent = C.emoji;
 if(window.FLASHY_HTML) $('favHero').innerHTML = FLASHY_HTML({redonda: 1});
 pintar(); mostrarCod();
 if(COD && !ACT) verificar(COD, true);
