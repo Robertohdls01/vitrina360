@@ -2275,6 +2275,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;bor
 @media (prefers-reduced-motion:reduce){.sitem,.mini,.shop,.ordcard{animation:none}.btn{transition:none}}
 @media (prefers-color-scheme: dark) and (max-width: 1px){header h1,#brandName{background:linear-gradient(120deg,#fff 30%,color-mix(in srgb,var(--accent) 70%,#fff))}}
 body.modo-rev #homegrid, body.modo-rev .hometools .scope, body.modo-rev #ballBtn, body.modo-rev .homesize, body.modo-rev #editBtn, body.modo-rev #freeReset, body.modo-rev .qflyer, body.modo-rev #stage, body.modo-rev #viewTog, body.modo-rev #flyerView, body.modo-rev #holoBox, body.modo-rev #sectorBtn, body.modo-rev #guiaCartel, body.modo-rev #fixTools, body.modo-rev #hideCat, body.modo-rev #catStrip{display:none !important}
+body.modo-rev .qimp, body.modo-rev label[for="q-folder"], body.modo-rev #rvAFlash{display:none !important}
+.rvpasos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 4px}.rvpasos div{border:2px solid var(--accent);border-radius:14px;padding:10px 8px;text-align:center;font-weight:800;font-size:14px;line-height:1.25}.rvpasos b{display:block;font-size:22px}
 .revbox{display:grid;gap:14px}
 .revbox h2{margin:0}
 .revbox .rvsec{display:grid;gap:8px}
@@ -4811,6 +4813,9 @@ ${JSON.stringify(datos)}`);
     box.hidden = false;
     if($('quickPanel') && !box.dataset.abierto){ box.dataset.abierto = '1'; $('quickPanel').hidden = false; }
     if($('back')) $('back').textContent = '← Mi revista';
+    if(!box.dataset.txt){ box.dataset.txt = '1'; try{ const qp = $('quickPanel'), h = qp && qp.querySelector('h2'), n = h && h.parentNode.querySelector('p.note');
+      if(h) h.textContent = '📸 Paso 1: subí las fotos de tus productos';
+      if(n) n.textContent = 'Sacale fotos a tus productos (hasta 40 juntas) o una sola foto a la góndola o al folleto con varios productos. Flashy reconoce cada uno, le pone el nombre y lo acomoda en su sección de la revista. Después le ponés los precios.'; }catch(e){} }
     const sl = revSlug(), url = sl ? 'https://www.vitrina360app.com.ar/r/' + sl : '';
     const chips = (lista, val, key) => `<div class="rvchips">${lista.map(([k, n]) => `<button type="button" class="btn" data-rv="${key}" data-val="${k}" aria-pressed="${val === k}">${n}</button>`).join('')}</div>`;
     const reales = products.filter(p => !p.sample);
@@ -4819,6 +4824,7 @@ ${JSON.stringify(datos)}`);
         <h2>📖 Tu revista <small class="note" style="font-weight:600">${reales.length} producto${reales.length === 1 ? '' : 's'}</small></h2>
         ${url ? `<span class="row" style="gap:6px;flex-wrap:wrap"><a class="btn primary" href="${url}" target="_blank" rel="noopener">👀 Ver mi revista</a><button type="button" class="btn" id="rvCopy">🔗 Copiar link</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent('Mirá nuestra revista de ofertas 👉 ' + url)}" target="_blank" rel="noopener">📲 Compartir</a></span>` : ''}
       </div>
+      <div class="rvpasos"><div><b>📸</b>1. Subí las fotos</div><div><b>💲</b>2. Poné los precios</div><div><b>📲</b>3. Compartí tu revista</div></div>
       <p class="note" style="margin:0"><button type="button" class="linkbtn" id="rvAFlash">↗ Usar esta tienda en ShopFlash, con vitrinas</button></p>
       <p class="note" style="margin:0">Subí las fotos con la <b>Carga rápida</b> de abajo: la IA reconoce cada producto, le pone nombre y lo ordena en su sección. Cada sección es una parte de la revista, con su botón en la tapa.</p>
       <details><summary style="cursor:pointer;font-weight:800">🎨 Cómo se ve tu revista</summary>
