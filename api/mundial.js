@@ -89,6 +89,7 @@ module.exports = async (req, res) => {
     }
     if (req.method === 'GET') {
       const cod = String(q.codigo || '').toUpperCase(); if (!okCod(cod)) return res.status(400).json({ error: 'Código inválido.' });
+      if (process.env.CURSO_PRUEBA && cod === String(process.env.CURSO_PRUEBA).toUpperCase()) return res.status(200).json({ nombre: 'Prueba Pro Video', producto: '*', activo: true, metodo: 'prueba', estado: 'prueba' });
       const e = await estado(cod); if (!e) return res.status(404).json({ error: 'No encontramos ese código.' });
       return res.status(200).json(Object.assign({ nombre: e.f.nombre || '', producto: e.f.producto || 'mundial' }, e.r));
     }

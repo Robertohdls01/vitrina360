@@ -195,7 +195,7 @@ function mostrarCod(){ if(!COD) return; $('cPaso1').hidden = true; $('cPaso2').h
 async function verificar(c, silencioso){ const M = $('cMsg'); c = String(c || '').trim().toUpperCase(); if(c.length < 6){ if(!silencioso){ M.className = 'msg err'; M.textContent = 'Escribí el código completo.'; } return; }
   try{ const r = await fetch('/api/mundial?codigo=' + encodeURIComponent(c)); const j = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(j.error || 'No encontramos ese código.');
-    if(j.producto && j.producto !== C.prod && !(C.pack && j.producto === C.pack)) throw new Error('Ese código no es del curso.');
+    if(j.producto && j.producto !== '*' && j.producto !== C.prod && !(C.pack && j.producto === C.pack)) throw new Error('Ese código no es del curso.');
     if(!j.activo){ if(!silencioso){ M.className = 'msg'; M.textContent = '⏳ Tu código todavía no está activado. Cuando recibamos el pago lo activamos y entrás.'; } return; }
     COD = c; LS0('cod', c); ACT = true; LS0('act', true); M.className = 'msg'; M.textContent = '✅ ¡Curso activado! Ya podés hacer todas las lecciones.'; pintar(); hablar('¡Bienvenido al curso completo! Ya tenés todas las lecciones.');
   }catch(er){ if(!silencioso){ M.className = 'msg err'; M.textContent = er.message; } } }

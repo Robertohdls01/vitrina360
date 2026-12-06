@@ -72,7 +72,7 @@ function activarTodo(c){ try{ SLUGS.forEach(s => { localStorage.setItem('curso-'
 function listo(c){ $('msg').innerHTML = '✅ <b>¡Plan familiar activado!</b> Tu código: <b>' + c + '</b>. Pasáselo a tu familia: cada uno lo pone en su celular, o tocan "Cambiar de alumno" si usan el mismo. Elegí una escuela arriba para empezar.'; $('p1').style.display = 'none'; }
 async function verificar(c, sil){ c = String(c || '').trim().toUpperCase(); if(c.length !== 8){ if(!sil) $('msg').textContent = 'El código tiene 8 letras y números.'; return false; }
   try{ const r = await fetch('/api/mundial?codigo=' + encodeURIComponent(c)); const j = await r.json().catch(() => ({}));
-    if(!r.ok) throw new Error(j.error || 'No encontramos ese código.'); if(j.producto !== 'curso-autopack') throw new Error('Ese código no es del plan familiar.');
+    if(!r.ok) throw new Error(j.error || 'No encontramos ese código.'); if(j.producto !== '*' && j.producto !== 'curso-autopack') throw new Error('Ese código no es del plan familiar.');
     if(!j.activo){ if(!sil) $('msg').textContent = '⏳ Todavía no está activo. Si recién pagaste, esperá unos segundos.'; return false; }
     activarTodo(c); listo(c); return true;
   }catch(er){ if(!sil) $('msg').textContent = er.message; return false; } }

@@ -166,7 +166,7 @@ $('go').onclick = async () => { const n = $('nom').value.trim(); if(n.length < 2
   }catch(er){ $('aMsg').textContent = er.message; } $('go').disabled = false; };
 async function verificar(c, silencio){ c = String(c || '').trim().toUpperCase(); if(c.length < 6){ if(!silencio) $('aMsg').textContent = 'Escribí el código completo.'; return; }
   try{ const r = await fetch('/api/mundial?codigo=' + encodeURIComponent(c)); const j = await r.json().catch(() => ({}));
-    if(!r.ok) throw new Error(j.error || 'No encontramos ese código.'); if(j.producto && j.producto !== 'cocina') throw new Error('Ese código no es de Cociná con Flashy.');
+    if(!r.ok) throw new Error(j.error || 'No encontramos ese código.'); if(j.producto && j.producto !== '*' && j.producto !== 'cocina') throw new Error('Ese código no es de Cociná con Flashy.');
     if(!j.activo){ if(!silencio) $('aMsg').textContent = '⏳ Todavía no está activado. Cuando recibamos el pago te lo activamos.'; return; }
     ACT = true; LS('act', true); COD = c; LS('cod', c); $('aMsg').textContent = '✅ ¡Activado! Flashy te acompaña sin límite.'; cupoTxt(); $('caja').querySelector('#p1').hidden = true;
   }catch(er){ if(!silencio) $('aMsg').textContent = er.message; } }
