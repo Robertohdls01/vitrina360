@@ -35,7 +35,7 @@ async function claude(system, content, max) {
   if (process.env.MOCK_IA) return 'Respuesta de prueba de Flashy sobre: ' + (typeof content === 'string' ? content : 'la foto').slice(0, 60);
   const KEY = process.env.ANTHROPIC_API_KEY; if (!KEY) return '';
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', max_tokens: max, system, messages: Array.isArray(content) && content[0] && content[0].role ? content : [{ role: 'user', content }] }) });
+    body: JSON.stringify({ model: process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', max_tokens: max + 300, thinking: { type: 'disabled' }, system, messages: Array.isArray(content) && content[0] && content[0].role ? content : [{ role: 'user', content }] }) });
   if (!r.ok) { let e = ''; try { e = (await r.text()).slice(0, 300); } catch (_) {} ULTIMO_ERR = { status: r.status, error: e, cuando: new Date().toISOString() }; console.error('IA error', r.status, e); return ''; }
   const j = await r.json(); const txt = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('').replace(/[*#_`]/g, '').trim();
   if (!txt) { ULTIMO_ERR = { vacio: true, stop: j.stop_reason, tipos: (j.content || []).map(c => c.type), uso: j.usage, cuando: new Date().toISOString() }; console.error('IA vacía', JSON.stringify(ULTIMO_ERR)); }

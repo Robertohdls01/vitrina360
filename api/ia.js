@@ -97,7 +97,7 @@ module.exports = async (req, res) => {
   const ask = () => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: 8000, ...(temp ? { temperature: 0 } : {}), messages: [{ role: 'user', content }] })
+    body: JSON.stringify({ model, max_tokens: 16000, ...(temp ? { temperature: 0 } : {}), messages: [{ role: 'user', content }] })
   });
   try {
     let r = await ask(), j = await r.json().catch(() => ({}));
@@ -140,7 +140,7 @@ async function chatIA(req, res, KEY, user, body) {
   const ask = () => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: 1500, system, messages: msgs })
+    body: JSON.stringify({ model, max_tokens: 1800, thinking: { type: 'disabled' }, system, messages: msgs })
   });
   try {
     let r = await ask(), j = await r.json().catch(() => ({}));
@@ -197,7 +197,7 @@ Respondé en ${b.lang === 'en' ? 'inglés' : b.lang === 'pt' ? 'portugués' : 'e
   const model = process.env.IA_MODEL_CORTE || 'claude-sonnet-5-5';
   const ask = () => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: 1800, messages: [{ role: 'user', content: [
+    body: JSON.stringify({ model, max_tokens: 10000, messages: [{ role: 'user', content: [
       { type: 'image', source: { type: 'base64', media_type: TYPES.includes(im.type) ? im.type : 'image/jpeg', data: im.data } },
       { type: 'text', text: prompt }] }] })
   });
@@ -366,7 +366,7 @@ Entre 3 y 5 preguntas.`;
     const content = ims.map(im => ({ type: 'image', source: { type: 'base64', media_type: im.type && /^image\/(jpeg|png|webp|gif)$/.test(im.type) ? im.type : 'image/jpeg', data: im.data } })).concat([{ type: 'text', text: pr }]);
     try {
       const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: process.env.IA_MODEL_PREGUNTAS || 'claude-haiku-5-5', max_tokens: 900, messages: [{ role: 'user', content }] }) });
+        body: JSON.stringify({ model: process.env.IA_MODEL_PREGUNTAS || 'claude-haiku-5-5', max_tokens: 1200, thinking: { type: 'disabled' }, messages: [{ role: 'user', content }] }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) return res.status(502).json({ error: 'No se pudo mirar la foto.' });
       const txt = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join(''), m = txt.match(/\{[\s\S]*\}/);
       const o = m ? JSON.parse(m[0]) : {}, cut = (v, n) => String(v || '').slice(0, n);
@@ -450,7 +450,7 @@ Respondé en español rioplatense (con "vos") y SOLO con JSON válido:
   const model = diseno ? (process.env.IA_MODEL_PARQUE || 'claude-opus-5-5') : (process.env.IA_MODEL_PRESUPUESTO || 'claude-sonnet-5-5');
   const ask = () => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: opciones ? 7000 : 4000, messages: [{ role: 'user', content: [
+    body: JSON.stringify({ model, max_tokens: opciones ? 15000 : 12000, messages: [{ role: 'user', content: [
       ...ims.map(im => ({ type: 'image', source: { type: 'base64', media_type: TYPES.includes(im.type) ? im.type : 'image/jpeg', data: im.data } })),
       { type: 'text', text: prompt }] }] })
   });
@@ -563,7 +563,7 @@ Respondé en ${b.lang === 'en' ? 'inglés' : b.lang === 'pt' ? 'portugués' : 'e
   const model = process.env.IA_MODEL_CORTE || 'claude-sonnet-5-5';
   const ask = () => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: 1800, messages: [{ role: 'user', content: [
+    body: JSON.stringify({ model, max_tokens: 10000, messages: [{ role: 'user', content: [
       { type: 'image', source: { type: 'base64', media_type: TYPES.includes(im.type) ? im.type : 'image/jpeg', data: im.data } },
       { type: 'text', text: prompt }] }] })
   });

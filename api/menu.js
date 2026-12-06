@@ -63,7 +63,7 @@ const IDI = { es: 'castellano rioplatense (Argentina)', en: 'English', pt: 'port
 const IA = async (prompt, max) => {
   const KEY = process.env.ANTHROPIC_API_KEY; if (!KEY) return '';
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', max_tokens: max, messages: [{ role: 'user', content: prompt }] }) });
+    body: JSON.stringify({ model: process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', max_tokens: max + 300, thinking: { type: 'disabled' }, messages: [{ role: 'user', content: prompt }] }) });
   if (!r.ok) return '';
   const j = await r.json(); return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
 };
@@ -628,7 +628,7 @@ Respondé SOLO con JSON válido, así:
 {"nombre":"nombre del local si aparece, o vacío","cats":[{"n":"nombre de la sección","items":[{"n":"plato","d":"descripción","p":"$0","promo":false}]}]}` });
       const model = process.env.IA_MODEL_VISION || 'claude-opus-5-5';
       const ask = () => fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model, max_tokens: 12000, messages: [{ role: 'user', content }] }) });
+        body: JSON.stringify({ model, max_tokens: 20000, messages: [{ role: 'user', content }] }) });
       let r = await ask(), j = await r.json().catch(() => ({}));
       for (let k = 0; k < 2 && !r.ok && [429, 500, 502, 503, 529].includes(r.status); k++) { await new Promise(ok => setTimeout(ok, 1500 * (k + 1))); r = await ask(); j = await r.json().catch(() => ({})); }
       if (!r.ok) { const msg = String((j.error && j.error.message) || ''); return res.status(/credit|billing/i.test(msg) ? 402 : 502).json({ error: /credit|billing/i.test(msg) ? 'La IA se quedó sin saldo.' : 'La IA no pudo leer la carta ahora. Probá en un rato.' }); }

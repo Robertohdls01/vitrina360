@@ -100,7 +100,7 @@ Ayudás con la vida de la casa: recetas y comidas con lo que hay en la heladera,
 Tus respuestas se leen en voz alta: sé breve (máximo 120 palabras), sin tablas ni markdown, sin asteriscos ni numerales. Para recetas: primero los ingredientes en una línea, después pasos cortos numerados "1.", "2.". Usá ingredientes y medidas que se consiguen en Argentina.
 Si es algo de salud o una emergencia, decí que hablen con un adulto o con un médico (en emergencia: 107 o 911). Si te piden algo peligroso o no apto para chicos, decí amablemente que no.`;
       const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', max_tokens: 600, system: sys, messages: [...hist, { role: 'user', content: preg }] }) });
+        body: JSON.stringify({ model: process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', max_tokens: 900, thinking: { type: 'disabled' }, system: sys, messages: [...hist, { role: 'user', content: preg }] }) });
       if (!r.ok) return res.status(502).json({ error: 'Me distraje un segundo 😅 Preguntame de nuevo.' });
       const j = await r.json(), txt = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('').replace(/[*#_`]/g, '').trim();
       F.iaUsadas = (F.iaUsadas || 0) + 1; await guardar(code, F);
