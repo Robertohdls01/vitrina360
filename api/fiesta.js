@@ -86,7 +86,7 @@ async function rest(method, path, body, prefer) {
 
 // Bar de muestra (ShopEventos Boliche) para mostrar a los dueños de boliches, bares y peñas.
 const demoBar = () => ({
-  code: DEMOBAR, demo: true, tipo: 'boliche', modo: 'especial', plantilla: 'elegante', color: '#2f8f83', titulo: 'Esta noche', nombre: 'Bar de Prueba', frase: '',
+  code: DEMOBAR, demo: true, tipo: 'boliche', djNom: 'DJ Martín', djMusica: 'cumbia, reggaetón y lo mejor de los 2000', djHora: '01:00', modo: 'especial', plantilla: 'elegante', color: '#2f8f83', titulo: 'Esta noche', nombre: 'Bar de Prueba', frase: '',
   salon: 'Bar de Prueba', direccion: 'Mar del Plata', pk: 'demobar', paquete: 'completa', pagado: true, autos: true, salud: true, saludNom: 'Emergencias del bar', seguridad: true, seguNom: 'Seguridad del bar', mozas: [], modoP: 'encargada', flLook: 'fiesta',
   carta: [{ n: 'Fernet con coca', p: '$5.000', alc: true }, { n: 'Cerveza tirada', p: '$4.000', alc: true }, { n: 'Gin tonic', p: '$6.000', alc: true }, { n: 'Daiquiri de frutilla', p: '$5.500', alc: true }, { n: 'Coca-Cola', p: '$2.500' }, { n: 'Agua sin gas', p: '$2.000' }, { n: 'Energizante', p: '$3.500' }, { n: 'Hielo', p: 'Sin cargo' }],
   crono: [{ h: '23:30', t: 'Abre la barra', a: '🍹 ¡Ya abrió la barra! Pedí desde acá sin hacer fila.', m: 0 }, { h: '00:30', t: 'Happy hour', a: '🍻 Happy hour hasta la 1: 2x1 en cerveza tirada.', m: 0 }, { h: '01:30', t: 'Sube el DJ', a: '🎧 En 15 minutos sube el DJ. ¡A la pista!', m: 15 }, { h: '04:30', t: 'Última ronda', a: '⏰ Última ronda: pedí ahora tu último trago.', m: 15 }],
@@ -130,6 +130,9 @@ function limpiar(d, prev) {
     salon: corto(d.salon, 80), direccion: corto(d.direccion, 120), vestimenta: corto(d.vestimenta, 80), regalo: largo(d.regalo, 200), estaciona: largo(d.estaciona, 240),
     mostrarMesa: !!d.mostrarMesa, pedirMenu: d.pedirMenu !== false, autos: !!d.autos, salud: !!d.salud, saludNom: corto(d.saludNom, 50), saludTel: corto(d.saludTel, 30), seguridad: !!d.seguridad, seguNom: corto(d.seguNom, 50), organiza: corto(d.organiza, 60),
     // catering y mozas: se usan el día de la fiesta ("Ya va Karina a tu mesa")
+    // Flashy DJ (boliche / after / bar / peña): quién toca esta noche y qué música
+    lugarTipo: ['boliche', 'bar', 'after', 'pena'].includes(d.lugarTipo) ? d.lugarTipo : 'boliche',
+    djNom: corto(d.djNom, 40), djMusica: corto(d.djMusica, 120), djHora: corto(d.djHora, 10),
     catering: corto(d.catering, 60), cateringTel: corto(d.cateringTel, 20).replace(/[^\d+]/g, ''),
     mozas: (Array.isArray(d.mozas) ? d.mozas : []).map(x => corto(x, 30)).filter(Boolean).slice(0, 40),
     // fiesta en vivo: lo que se puede pedir a la mesa, el cronograma de la noche y cómo trabaja el personal
@@ -189,7 +192,7 @@ function limpiar(d, prev) {
 const VITS = ['arriba', 'pelicula', 'aro', 'alrededor', 'gira'];
 // Lo que puede ver cualquiera con el link de la fiesta (sin la lista de invitados ni claves).
 function publica(e) {
-  const o = {}; ['code', 'demo', 'tipo', 'modo', 'plantilla', 'color', 'titulo', 'nombre', 'frase', 'fecha', 'hora', 'salon', 'direccion', 'vestimenta', 'regalo', 'estaciona', 'mostrarMesa', 'pedirMenu', 'foto', 'fotoCuerpo', 'fondo', 'historia', 'video', 'vitEstilo', 'vitNom', 'sinCor', 'sinPolvo', 'sinSobre', 'sinGlobos', 'abre', 'efTipo', 'flForma', 'organiza', 'autos', 'salud', 'saludNom', 'saludTel', 'seguridad', 'seguNom'].forEach(k => { o[k] = e[k]; });
+  const o = {}; ['code', 'demo', 'tipo', 'modo', 'plantilla', 'color', 'titulo', 'nombre', 'frase', 'fecha', 'hora', 'salon', 'direccion', 'vestimenta', 'regalo', 'estaciona', 'mostrarMesa', 'pedirMenu', 'foto', 'fotoCuerpo', 'fondo', 'historia', 'video', 'vitEstilo', 'vitNom', 'sinCor', 'sinPolvo', 'sinSobre', 'sinGlobos', 'abre', 'efTipo', 'flForma', 'organiza', 'autos', 'salud', 'saludNom', 'saludTel', 'seguridad', 'seguNom', 'djNom', 'djMusica', 'djHora', 'lugarTipo'].forEach(k => { o[k] = e[k]; });
   if (e.vitMax && e.paquete === 'invitacion' && VITS.indexOf(o.vitEstilo) > VITS.indexOf(e.vitMax)) o.vitEstilo = e.vitMax; // no muestra más de lo que compró
   o.total = (e.invitados || []).length; o.vivo = vivoOk(e); o.hoy = enDia(e) || !!e.demo || esAbierto(e);
   if (esAbierto(e)) { o.abierto = true; o.fecha = nocheDe(); }

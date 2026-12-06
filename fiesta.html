@@ -442,7 +442,25 @@ html,body{overflow-x:hidden;max-width:100%}
 .alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;margin-top:12px}.alb div{position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:1}.alb img,.alb video{width:100%;height:100%;object-fit:cover;display:block}.alb small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cuadroF .fgr{width:70%;max-width:340px;margin:8px auto 0;display:block}
 </style>
 <script src="/flashy/flashy.js"></script>
-</head>
+<style id="ambCss">
+#amb{position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .6s}#amb.on{opacity:1}
+#amb .bola{position:absolute;left:50%;top:-140px;width:110px;height:110px;margin-left:-55px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffffffee 0 8%,transparent 22%),repeating-linear-gradient(0deg,transparent 0 9px,#4a4d5c 9px 11px),repeating-linear-gradient(90deg,transparent 0 9px,#4a4d5c 9px 11px),radial-gradient(circle at 40% 35%,#f4f6ff,#9ea4bb 55%,#555a6e);box-shadow:0 0 40px #fff8;animation:bolaBaja 1.4s ease-out forwards,bolaGira 1.2s linear infinite}
+#amb .hilo{position:absolute;left:50%;top:0;width:2px;height:0;background:#ccc;animation:hilo 1.4s ease-out forwards}
+#amb .rayo{position:absolute;left:50%;top:115px;width:8px;height:140vh;transform-origin:50% 0;opacity:.35;filter:blur(2px);animation:rayo 3s linear infinite}
+@keyframes bolaBaja{to{top:60px}}@keyframes hilo{to{height:70px}}@keyframes bolaGira{to{filter:hue-rotate(360deg)}}
+@keyframes rayo{from{transform:rotate(var(--a))}to{transform:rotate(calc(var(--a) + 360deg))}}
+#amb .vin{position:absolute;left:50%;top:70px;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:repeating-radial-gradient(#111 0 3px,#222 3px 5px);box-shadow:0 0 60px #f5a74266;animation:vin 2.5s linear infinite}
+#amb .vin:after{content:"";position:absolute;inset:55px;border-radius:50%;background:#c9483b}
+@keyframes vin{to{transform:rotate(360deg)}}
+#amb .calida{position:absolute;inset:0;background:radial-gradient(circle at 30% 70%,#f5a74255,transparent 40%),radial-gradient(circle at 75% 40%,#ffcc6640,transparent 35%)}
+#amb .sol{position:absolute;left:50%;top:40px;width:130px;height:130px;margin-left:-65px;border-radius:50%;background:radial-gradient(#ffe38a,#ff8a3d);box-shadow:0 0 80px #ff8a3d;animation:sol 6s ease-in forwards}
+#amb .mar{position:absolute;left:0;right:0;top:170px;height:120px;background:linear-gradient(#2a6fb8cc,#0b2d55ee)}
+#amb .cielo{position:absolute;inset:0;background:linear-gradient(#ff7a59aa,#ffb36b55 40%,transparent 60%)}
+@keyframes sol{to{transform:translateY(90px)}}
+#amb .gui{position:absolute;left:50%;top:60px;font-size:110px;margin-left:-55px;animation:gui 2s ease-in-out infinite alternate}
+#amb .vela{position:absolute;top:200px;font-size:40px;animation:vela 1.2s ease-in-out infinite alternate}
+@keyframes gui{to{transform:rotate(-8deg) scale(1.05)}}@keyframes vela{to{opacity:.6;transform:scale(.95)}}
+</style></head>
 <body>
 <div class="wrap" id="app"><div class="carga">Abriendo tu invitación… 💌</div></div>
 <div class="toast" id="toast"></div>
@@ -1427,6 +1445,7 @@ function pVivo() {
   const peds = (VIVO && VIVO.pedidos) || [];
   el.innerHTML = `<h3>${F.abierto ? t('Tu noche') : t('Tu fiesta')}</h3><p class="hola" style="text-align:center">${t('¡Hola {n}! 🎉', {n: esc(nom)})}</p>
     ${mesa ? `<div class="mesaG"><div class="mesa">${t('Mesa {m}', {m: esc(mesa)})}</div></div>` : ''}
+    ${F.abierto && F.djNom ? `<div class="prox" style="text-align:center">🎧 ${t('Esta noche en la cabina:')} <b>${esc(F.djNom)}</b>${F.djMusica ? `<br>🎶 ${esc(F.djMusica)}` : ''}${F.djHora ? `<br>⏰ ${t('Desde las {h}', {h: esc(F.djHora)})}` : ''}<br><button class="btn alt" id="djHabla" type="button" style="margin-top:6px">🔊 Flashy DJ</button></div>` : ''}
     ${prox ? `<div class="prox">⏰ <b>${hhmm(prox.ts)}</b> · ${prox.ts > ahora ? t('Se viene: ') : t('Ahora: ')}<b>${esc(tc(prox.nombre))}</b></div>` : ''}
     ${M.length ? `<details class="prog" ${progAbierto ? 'open' : ''}><summary>${t('📋 El programa de la noche')}${F.atraso ? t(' (corrido {m} min)', {m: F.atraso}) : ''}</summary>${M.map(x => { const ya = x.ts < ahora - 5 * 60e3, es = prox && x === prox; return `<div class="it ${ya ? 'ya' : ''} ${es ? 'ahora' : ''}"><b>${hhmm(x.ts)}</b><span>${ya ? '✅ ' : es ? '👉 ' : ''}${esc(tc(x.nombre))}</span></div>`; }).join('')}</details>` : ''}
     ${carta.length ? `<p style="font-weight:700;margin:12px 0 4px">${t('¿Qué te traemos? 🛎')}</p><button class="btn alt" id="aFlashy" style="width:100%;margin:2px 0 8px">${t('🎤 Pedíselo a Flashy (hablando o escribiendo)')}</button>${carta.map((x, i) => `<div class="item"><span>${esc(tc(x.n))}${x.p ? ` <small style="color:var(--soft)">${esc(x.p)}</small>` : ''}</span><span class="qty"><button data-q="${i}" data-d="-1" aria-label="${t('menos')}">−</button><b id="q${i}">${CANT[x.n] || 0}</b><button data-q="${i}" data-d="1" aria-label="${t('más')}">+</button></span></div>`).join('')}
@@ -1692,6 +1711,14 @@ async function instalar() {
   $('#modalIn').innerHTML = `<h3 style="margin:0 0 6px">${t('📲 Guardar la fiesta')}</h3><ol>${(ios ? ['Tocá el botón <b>Compartir</b> <span style="font-size:20px">⬆️</span> (abajo en Safari).', 'Elegí <b>“Agregar a inicio”</b>.', 'Tocá <b>Agregar</b>. ¡Listo! Te queda el ícono de la fiesta.'] : ['Tocá el menú <b>⋮</b> arriba a la derecha.', 'Elegí <b>“Agregar a la pantalla principal”</b> o <b>“Instalar”</b>.', 'Confirmá. ¡Listo! Te queda el ícono de la fiesta.']).map(x => `<li>${t(x)}</li>`).join('')}</ol><button class="btn big2" id="cerrar">${t('Entendido')}</button>`;
   $('#modal').classList.add('on'); $('#cerrar').onclick = () => $('#modal').classList.remove('on');
 }
+
+// ===== Ambiente del lugar (boliche, bar, after, peña) =====
+function ambiente(){ if(!F || !F.abierto) return; let a = document.getElementById('amb'); if(!a){ a = document.createElement('div'); a.id = 'amb'; document.body.appendChild(a); }
+  const L = F.lugarTipo || 'boliche', col = ['#ff4fa3', '#7b5cff', '#22d3ee', '#ffe14d', '#4dff88', '#ff8a3d'];
+  a.innerHTML = L === 'bar' ? '<div class="calida"></div><div class="vin"></div>' : L === 'after' ? '<div class="cielo"></div><div class="sol"></div><div class="mar"></div>' : L === 'pena' ? '<div class="calida"></div><div class="gui">🎸</div><div class="vela" style="left:22%">🕯️</div><div class="vela" style="right:22%">🕯️</div>'
+    : '<div class="hilo"></div>' + col.concat(col).map((c, i) => `<div class="rayo" style="background:${c};--a:${i * 30}deg;animation-delay:${-i * .2}s"></div>`).join('') + '<div class="bola"></div>';
+  requestAnimationFrame(() => a.classList.add('on')); clearTimeout(ambiente.t); ambiente.t = setTimeout(() => a.classList.remove('on'), 6500); }
+document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('#djHabla') || !F) return; ambiente(); flDecir(t('¡Esta noche en la cabina está {d}!', {d: F.djNom}) + (F.djMusica ? ' ' + t('Va a pasar {m}.', {m: F.djMusica}) : '') + (F.djHora ? ' ' + t('Arranca a las {h}.', {h: F.djHora}) : '') + ' ' + t('¡A disfrutar la noche! 🎶')); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
 document.addEventListener('click', e => { const b = e.target.closest('[data-copiar]'); if (!b) return; navigator.clipboard && navigator.clipboard.writeText(b.dataset.copiar).then(() => { b.textContent = t('✅ Copiado'); setTimeout(() => b.textContent = t('📋 Copiar'), 1800); }); });
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') e.currentTarget.classList.remove('on'); });
@@ -1717,7 +1744,7 @@ async function cargar() {
     const j = await r.json(); if (!r.ok) throw new Error(j.error || t('No encontramos esta fiesta.'));
     F = j.fiesta; INV = j.inv || null; if (F.abierto && !INV) cliAbierto();
     if (CODE === 'DEMO15' && TOK === 'demoroberto' && INV) { let dn = ''; try { dn = localStorage.getItem('demoNom') || ''; } catch (e) {} if (dn) INV.nombre = dn; else { render(); return nombreDemo(); } }
-    render(); arrancarVivo();
+    render(); arrancarVivo(); try{ if(F.abierto && !sessionStorage.getItem('amb')){ sessionStorage.setItem('amb', '1'); setTimeout(ambiente, 900); } }catch(_){}
     if (P.get('album') === '1') verAlbum(P.get('k') ? '&k=' + encodeURIComponent(P.get('k')) : P.get('p') ? '&p=' + encodeURIComponent(P.get('p')) : null);
     if (P.get('firmas') === '1') verCuadro(false, P.get('k') ? '&k=' + encodeURIComponent(P.get('k')) : P.get('p') ? '&p=' + encodeURIComponent(P.get('p')) : null);
   } catch (e) { $('#app').innerHTML = `<div class="carga">😕 ${esc(e.message)}</div>`; }
