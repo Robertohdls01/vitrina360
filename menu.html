@@ -326,7 +326,7 @@ window.BILLETERAS = {uala: ['🟣', 'Ualá', 'ar'], modo: ['🟢', 'MODO', 'ar']
     const o = location.origin + location.pathname, svg = u => { try{ const q = qrcode(0, 'M'); q.addData(u); q.make(); return q.createSvgTag({cellSize: 6, margin: 1, scalable: true}); }catch(e){ return ''; } };
     const caja = (u, tit, txt) => `<div class="cqr"><div class="cq">${svg(u)}</div><b>${tit}</b><span>${txt}</span></div>`;
     const UNO = `<div class="cartel">
-      ${CAJA_AVAS.flashi.replace('class="chef"', 'class="chef" style="width:1.7cm;height:1.7cm"')}
+      <img src="/flashy/flashy-cara.jpg" alt="Flashy" style="width:1.9cm;height:1.9cm;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid #ff5fc8;display:block;margin:0 auto">
       <h1>¡Gracias por venir! ⭐</h1>
       <div class="sub">Tu opinión nos ayuda muchísimo</div>
       <div class="cqrs">
@@ -379,7 +379,7 @@ window.BILLETERAS = {uala: ['🟣', 'Ualá', 'ar'], modo: ['🟢', 'MODO', 'ar']
           <p class="note">Con el alias o el link, el asistente le ofrece a cada mesa pagar ahí mismo, o al final.</p>
           <div id="mpBox" class="card" style="box-shadow:none;border:2px solid var(--line);margin-top:8px"><b>💳 Cobro automático con Mercado Pago</b><p class="note" style="margin:4px 0 8px">Conectás tu cuenta una sola vez: cada mesa paga el total exacto (con propina) y en la caja aparece "✅ Pagó con Mercado Pago" solo. La plata va directo a tu cuenta.</p><div id="mpEst" class="note">Guardá el menú primero para poder conectarlo.</div></div>
           <label>Link de reseñas de Google (opcional)<input id="fGrev" maxlength="300" inputmode="url" placeholder="https://g.page/r/…/review"></label><div id="gGuia" style="display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:start;background:#fff6fa;border:2px solid #f6d3e2;border-radius:16px;padding:12px;margin:6px 0">
-            <div>${CAJA_AVAS.flashi.replace('class="chef"', 'class="chef" style="width:66px;height:66px"')}</div>
+            <div><img src="/flashy/flashy-cara.jpg" alt="Flashy" style="width:66px;height:66px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid #ff5fc8;display:block;margin:0 auto"></div>
             <div><b>⭐ ¡Esto es muy importante!</b> Las reseñas de Google hacen que más gente encuentre tu local. Yo se las pido a cada cliente cuando termina, pero necesito tu link:
               <ol style="margin:6px 0 6px 18px;padding:0">
                 <li>Buscá tu local en <b>Google</b> o en <b>Google Maps</b>, entrando con la cuenta de Google del negocio.</li>

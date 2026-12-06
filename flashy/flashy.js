@@ -169,6 +169,25 @@
       }catch(e){}
     }, 150);
   };
+  // ---- FLASHY_FLOTANTE(texto, saludo): Flashy abajo a la derecha; al tocarla habla. Se esconde si la pantalla ya tiene otra Flashy ----
+  window.FLASHY_FLOTANTE = function(texto, saludo){
+    if(document.getElementById('flFlot')) return;
+    var poner = function(){
+      var d = document.createElement('div'); d.id = 'flFlot';
+      d.style.cssText = 'position:fixed;right:10px;bottom:12px;z-index:9998;display:flex;align-items:flex-end;gap:6px;font-family:system-ui';
+      d.innerHTML = '<div class="flG" style="position:relative;background:#fff;color:#3a2433;border:2px solid #ff5fc8;border-radius:14px;padding:7px 24px 7px 10px;font:700 13px/1.25 system-ui;max-width:200px;box-shadow:0 6px 16px rgba(0,0,0,.18)">' + (saludo || '⚡ ¡Hola! Soy Flashy. Tocame y te explico 🔊') + '<button type="button" class="flX" aria-label="Cerrar" style="position:absolute;right:3px;top:2px;border:0;background:none;font:900 14px system-ui;color:#c8008f;cursor:pointer">✕</button></div>' +
+        '<button type="button" class="flC" aria-label="Escuchar a Flashy" style="width:78px;height:78px;padding:0;border:0;background:none;cursor:pointer;flex:none">' + window.FLASHY_HTML({redonda: 1}) + '</button>';
+      document.body.appendChild(d);
+      var hab = function(){ window.FLASHY_DECIR(texto, 'es'); };
+      d.querySelector('.flC').onclick = hab;
+      d.querySelector('.flG').onclick = function(e){ if(e.target.closest('.flX')){ d.remove(); return; } hab(); };
+      setInterval(function(){
+        var otra = Array.prototype.some.call(document.querySelectorAll('.flashyv, .flw, #fl:not(.tapa)'), function(x){ return !d.contains(x) && x.offsetParent !== null; });
+        d.style.display = otra ? 'none' : 'flex';
+      }, 1500);
+    };
+    if(document.body) poner(); else document.addEventListener('DOMContentLoaded', poner);
+  };
   // quieta hasta que hable
   document.addEventListener('DOMContentLoaded', function(){ setTimeout(quieta, 300); });
   setTimeout(quieta, 1200);
