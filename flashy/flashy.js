@@ -188,6 +188,27 @@
     };
     if(document.body) poner(); else document.addEventListener('DOMContentLoaded', poner);
   };
+  // ---- FLASHY_BIENVENIDA(clave, texto, sub): al entrar, cartel con botón grande "Que Flashy me hable" (los celulares no dejan hablar sin un toque) ----
+  window.FLASHY_BIENVENIDA = function(clave, texto, sub){
+    try{ if(sessionStorage.getItem('bienv-' + clave)) return; }catch(e){}
+    var poner = function(){
+      if(document.getElementById('bienv')) return;
+      var o = document.createElement('div'); o.id = 'bienv';
+      o.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(40,10,35,.55);display:grid;place-items:center;padding:18px';
+      o.innerHTML = '<div style="background:#fff;border-radius:22px;padding:20px 18px;max-width:340px;width:100%;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.3);font-family:system-ui">' +
+        '<div style="width:120px;height:120px;margin:0 auto 8px">' + window.FLASHY_HTML({redonda: 1}) + '</div>' +
+        '<div style="font:900 21px system-ui;color:#c8008f">¡Hola! Soy Flashy 👋</div>' +
+        '<p style="margin:6px 0 14px;font-size:16px;color:#3a2433">' + (sub || 'Te explico todo con mi voz.') + '</p>' +
+        '<button type="button" class="bSi" style="width:100%;border:0;border-radius:16px;padding:16px;font:900 19px system-ui;color:#fff;background:linear-gradient(90deg,#ff4fa3,#c8008f);cursor:pointer">🔊 Que Flashy me hable</button>' +
+        '<button type="button" class="bNo" style="margin-top:10px;border:0;background:none;color:#8a6a7d;font:700 14px system-ui;cursor:pointer;text-decoration:underline">Prefiero leer sin voz</button>' +
+        '<p style="margin:10px 0 0;font-size:12px;color:#8a6a7d">Subí el volumen del celular 🔊</p></div>';
+      document.body.appendChild(o);
+      var cerrar = function(){ o.remove(); try{ sessionStorage.setItem('bienv-' + clave, '1'); }catch(e){} };
+      o.querySelector('.bSi').onclick = function(){ cerrar(); window.FLASHY_DECIR(texto, 'es'); };
+      o.querySelector('.bNo').onclick = cerrar;
+    };
+    if(document.body) poner(); else document.addEventListener('DOMContentLoaded', poner);
+  };
   // quieta hasta que hable
   document.addEventListener('DOMContentLoaded', function(){ setTimeout(quieta, 300); });
   setTimeout(quieta, 1200);
