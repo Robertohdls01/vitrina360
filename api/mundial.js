@@ -17,6 +17,7 @@ async function listar() {
   return r.ok ? r.json().catch(() => []) : [];
 }
 const PRECIO_ARS = () => Number(process.env.MUNDIAL_PRECIO_ARS) || 5900;
+const SERV_ARS = () => Number(process.env.SERVICIOS_PRECIO_ARS) || 3900;
 const DIARIO = () => ({ ars: Number(process.env.DIARIO_PRECIO_ARS) || 2900, usd: Number(process.env.DIARIO_PRECIO_USD) || 3 });
 const okCod = c => /^[A-Z0-9]{8}$/.test(String(c || ''));
 const nuevoCod = () => Array.from(crypto.randomBytes(8), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
@@ -89,6 +90,14 @@ module.exports = async (req, res) => {
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
     const b = cuerpo(req);
+    if (q.accion === 'svGuardar' || q.accion === 'svLeer') { // ShopServicios e Impuestos: copia en la nube de las cuentas del usuario
+      const cod = String(b.codigo || '').toUpperCase(); if (!okCod(cod)) return res.status(400).json({ error: 'Código inválido.' });
+      const e = await estado(cod); if (!e || !e.r.activo || e.f.producto !== 'servicios') return res.status(403).json({ error: 'Tu suscripción no está activa.' });
+      const path = 'servicios/' + cod + '.json';
+      if (q.accion === 'svLeer') return res.status(200).json((await leer(path)) || { cuentas: [] });
+      const d = b.datos && Array.isArray(b.datos.cuentas) ? b.datos : null; if (!d || JSON.stringify(d).length > 200000) return res.status(400).json({ error: 'Datos inválidos.' });
+      await guardar(path, { cuentas: d.cuentas.slice(0, 80), guardado: new Date().toISOString() }); return res.status(200).json({ ok: true });
+    }
     if (q.accion === 'certificado') { // emite (una sola vez) el certificado de finalización de un curso pagado
       const cod = String(b.codigo || '').toUpperCase(); if (!okCod(cod)) return res.status(400).json({ error: 'Código inválido.' });
       const e = await estado(cod); if (!e || !e.r.activo || !CURSOS[e.f.producto]) return res.status(403).json({ error: 'El certificado es para el curso completo activado.' });
@@ -106,7 +115,7 @@ module.exports = async (req, res) => {
       if (guia && !dias) return res.status(400).json({ error: 'Elige un pase.' });
       const codigo = nuevoCod(), f = { codigo, metodo, email, nombre, creado: new Date().toISOString() };
       if (guia) { f.producto = 'guia'; f.dias = dias; }
-      const diario = b.producto === 'diario'; if (diario) f.producto = 'diario';
+      const diario = b.producto === 'diario'; if (diario) f.producto = 'diario'; const serv = b.producto === 'servicios'; if (serv) f.producto = 'servicios';
       const cur = CURSOS[b.producto]; if (cur) { f.producto = b.producto; f.dias = cur.dias; }
       if (cur && metodo === 'mp') {
         if (!process.env.MP_ACCESS_TOKEN) return res.status(503).json({ error: 'Mercado Pago todavía no está configurado. Pagá por transferencia y avisanos por WhatsApp.' });
@@ -131,8 +140,8 @@ module.exports = async (req, res) => {
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Escribe el mail de tu cuenta de Mercado Pago.' });
         const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host);
         try {
-          const pre = await mp('POST', '/preapproval', { reason: diario ? 'Mi Diario con Flashy · suscripción mensual' : 'ShopRevista Mundial · suscripción mensual', external_reference: (diario ? 'diario:' : 'mundial:') + codigo, payer_email: email, back_url: origin + (diario ? '/diario' : '/mundial') + '?pagado=1&codigo=' + codigo, status: 'pending',
-            auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: diario ? DIARIO().ars : PRECIO_ARS(), currency_id: 'ARS' } });
+          const pre = await mp('POST', '/preapproval', { reason: serv ? 'ShopServicios · suscripción mensual' : diario ? 'Mi Diario con Flashy · suscripción mensual' : 'ShopRevista Mundial · suscripción mensual', external_reference: (serv ? 'servicios:' : diario ? 'diario:' : 'mundial:') + codigo, payer_email: email, back_url: origin + (serv ? '/servicios' : diario ? '/diario' : '/mundial') + '?pagado=1&codigo=' + codigo, status: 'pending',
+            auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: serv ? SERV_ARS() : diario ? DIARIO().ars : PRECIO_ARS(), currency_id: 'ARS' } });
           f.mpSus = pre.id; await guardar(DIR + codigo + '.json', f);
           return res.status(200).json({ codigo, url: pre.init_point });
         } catch (e) {

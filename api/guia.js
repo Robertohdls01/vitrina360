@@ -262,6 +262,20 @@ Respondé SOLO un JSON: {"texto":"lo que le decís","mostrar":["ids de la lista 
       const ag = o.agenda && typeof o.agenda === 'object' ? { nombre: t(o.agenda.nombre, 60), cuando: t(o.agenda.cuando, 80), que: t(o.agenda.que, 200) } : null;
       return res.status(200).json({ texto: t(o.texto, 600), mostrar: (Array.isArray(o.mostrar) ? o.mostrar : []).map(x => t(x, 30)).filter(id => D.items.some(i => i.id === id)).slice(0, 4), agenda: ag && ag.nombre ? ag : null });
     }
+    if (a === 'servicios') { // ShopServicios: servicios, expensas, impuestos y trámites
+      const q = t(b.q, 500).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-10).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: t(m.content, 800) })).filter(m => m.content);
+      const ctx = t(b.resumen, 1500);
+      let out = await claude(`Sos Flashy, la asistente de ShopServicios de Pro Video JSRHG (Argentina): ayudás a ordenar servicios (luz, gas, agua, internet, celular), expensas, alquiler e impuestos (municipales, inmobiliario, patente, monotributo) y a hacer trámites. Hablás en castellano rioplatense, cálida, clara y práctica.
+Explicá los trámites paso a paso y en general: qué documentación suele hacer falta, dónde se hace (sitio oficial del organismo o de la empresa, oficina, app) y qué conviene revisar. Los requisitos, montos y sitios cambian: no inventes montos, fechas ni direcciones web exactas; decí que lo confirme en el sitio oficial (por ejemplo ARCA, ex AFIP, para el monotributo, o el municipio o la provincia para tasas e impuestos). Si te preguntan cuánto subió algo, usá el resumen de sus cuentas si lo tenés.
+Nunca pidas claves, datos de tarjeta ni números de cuenta, y no pagues nada por la persona. Si hay una deuda o un problema legal serio, sugerí consultar con un contador o con defensa del consumidor. Respuestas cortas (hasta 7 oraciones), texto simple sin markdown; para pasos usá guiones.`,
+        `${ctx ? 'Resumen de sus cuentas: ' + ctx + '\n\n' : ''}${hist.length ? 'Charla previa:\n' + hist.map(m => (m.role === 'user' ? 'Usuario: ' : 'Flashy: ') + m.content).join('\n') + '\n\n' : ''}El usuario dice: "${q}"`, 600);
+      out = String(out || '').trim();
+      if (process.env.MOCK_IA && !out) out = '¡Te ayudo! Para eso normalmente necesitás tu DNI y la última factura. Confirmalo en el sitio oficial de la empresa.';
+      if (!out) return res.status(502).json({ error: 'sin respuesta' });
+      return res.status(200).json({ texto: t(out, 1600) });
+    }
     if (a === 'cocina') { // Cociná con Flashy: maestra de cocina paso a paso
       const q = t(b.q, 500).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
       if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
