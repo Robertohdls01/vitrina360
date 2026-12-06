@@ -51,6 +51,10 @@ header{display:flex;align-items:center;gap:8px;padding:14px 0}
 .prac textarea{width:100%;min-height:90px;border:2px solid var(--neg);border-radius:12px;padding:10px;font:15px system-ui;resize:vertical}
 .resp{white-space:pre-wrap;margin-top:10px;background:#fff;border:2px solid var(--fu);border-radius:12px;padding:10px 12px;display:none;font-size:15px;line-height:1.5}
 .esc{margin:8px 0;border-radius:14px;overflow:hidden;border:2px solid var(--neg)}.esc svg{display:block;width:100%;height:auto}
+.sgr{margin:10px 0}.sgr p{font-size:13px;margin:2px 0 6px}.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.sen{background:#fff;border:2px solid #e6e0f5;border-radius:12px;padding:6px;cursor:pointer;font:700 12px system-ui;color:#333;display:flex;flex-direction:column;align-items:center;gap:4px}.sen svg{width:64px;height:64px}
+.exa{background:#fff7e6;border:2px solid #f5c26b;border-radius:14px;padding:12px;margin-top:12px}.exn{font-size:13px;color:#8a6a3d;font-weight:700}.exs{text-align:center}.exs svg{width:140px;height:140px}.exp{font-weight:800;font-size:17px;margin:6px 0}
+.exo{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border-radius:12px;border:2px solid #e3d6b8;background:#fff;font:700 15px system-ui;cursor:pointer}.exo.si{background:#e3f7ea;border-color:#2e9d6a}.exo.no{background:#fde8e8;border-color:#d11}
 .quiz{background:#f3f0ff;border:2px solid #b8a6f0;border-radius:14px;padding:12px;margin-top:12px}.qq p{margin:10px 0 4px;font-weight:700}.qq label{display:block;padding:6px 4px;font-size:15px;cursor:pointer}.qres{margin-top:8px;font-size:15px}
 .lock{background:#f6f6f6;border-radius:12px;padding:14px;text-align:center;color:#444}
 .comprar{background:#fff;border:3px solid var(--neg);border-radius:20px;padding:18px;box-shadow:5px 5px 0 var(--fu);margin:20px 0}
@@ -145,18 +149,69 @@ function pintar(){
     return '<div class="lec' + (ok ? ' ok' : '') + '" id="l' + i + '"><button type="button" data-i="' + i + '"><span class="n">' + (ok ? '✓' : i + 1) + '</span><span>' + esc(l.t) + '<small>' + esc(l.s) + (l.libre && !ACT ? ' · gratis' : '') + '</small></span><span class="lk">' + (abierta ? '▾' : '🔒') + '</span></button><div class="cont">' +
       (abierta ? '<div class="fl"><span class="fa">' + (window.FLASHY_HTML ? FLASHY_HTML({redonda: 1}) : '') + '</span><div class="globo">' + esc(l.f) + ' <button class="cp" type="button" data-hab="' + i + '">🔊 Escuchar</button></div></div>' +
         (l.esc ? '<div class="esc">' + l.esc + '</div>' : '') + '<h4>Lo que tenés que saber</h4><ul>' + l.p.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+        exaHTML(l, i) +
         (l.mal ? '<div class="ej"><div class="mal"><b>❌ Así no</b>' + esc(l.mal) + '</div><div class="bien"><b>✅ Así sí</b><span style="white-space:pre-wrap">' + esc(l.bien) + '</span><br><button class="cp" type="button" data-cp="' + i + '">📋 Copiar</button></div></div>' : '') +
         '<div class="prac"><b>✍️ Tu práctica</b><p style="margin:4px 0 8px;font-size:14px">' + esc(l.pr) + '</p><textarea id="t' + i + '" placeholder="Escribí acá…"></textarea><button class="btn" type="button" data-rev="' + i + '" style="margin-top:8px">💗 Que Flashy lo revise</button><div class="resp" id="r' + i + '"></div></div>' +
-        '<div class="quiz" id="q' + i + '"><b>📝 Autoevaluación de Flashy</b>' + (ok || LS('apr' + i) ? '<p>✅ ¡Aprobada! Entendiste esta parte.</p>' : l.q.map((x, k) => '<div class="qq"><p>' + (k + 1) + '. ' + esc(x.p) + '</p>' + mezcla(x.o.map((op, m) => '<label><input type="radio" name="q' + i + '_' + k + '" value="' + m + '"> ' + esc(op) + '</label>')).join('') + '</div>').join('') + '<button class="btn" type="button" data-ev="' + i + '">Ver cómo me fue</button><div class="qres" id="qr' + i + '"></div>') + '</div>' +
-        '<button class="btn n full" type="button" data-ok="' + i + '" style="margin-top:12px"' + (ok || LS('apr' + i) ? '' : ' disabled') + '>' + (ok ? '✅ Parte terminada' : (LS('apr' + i) ? '✅ Terminé esta parte' : '🔒 Aprobá la autoevaluación para seguir')) + '</button>'
+        (l.examen === 'sim' ? '' : '<div class="quiz" id="q' + i + '"><b>📝 Autoevaluación de Flashy</b>' + (ok || LS('apr' + i) ? '<p>✅ ¡Aprobada! Entendiste esta parte.</p>' : l.q.map((x, k) => '<div class="qq"><p>' + (k + 1) + '. ' + esc(x.p) + '</p>' + mezcla(x.o.map((op, m) => '<label><input type="radio" name="q' + i + '_' + k + '" value="' + m + '"> ' + esc(op) + '</label>')).join('') + '</div>').join('') + '<button class="btn" type="button" data-ev="' + i + '">Ver cómo me fue</button><div class="qres" id="qr' + i + '"></div>') + '</div>') +
+        '<button class="btn n full" type="button" data-ok="' + i + '" style="margin-top:12px"' + (ok || LS('apr' + i) ? '' : ' disabled') + '>' + (ok ? '✅ Parte terminada' : (LS('apr' + i) ? '✅ Terminé esta parte' : (l.examen === 'sim' ? '🔒 Aprobá el simulacro para terminar' : '🔒 Aprobá la autoevaluación para seguir'))) + '</button>'
       : '<div class="lock">🔒 Esta parte es del curso completo.<br><a class="btn" href="#comprar" style="margin-top:10px">Desbloquear por ' + PRECIO + '</a></div>') +
       '</div></div>';
   }).join('');
   pintarProg();
 }
 function hablar(t){ if(window.FLASHY_DECIR) FLASHY_DECIR(t, 'es'); }
+// ---- Señales y simulacro de examen ----
+const baraja = a => { a = a.slice(); for(let k = a.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+function exaHTML(l, i){
+  let h = '';
+  if(l.examen === 'senales' && window.SENALES){
+    h += '<h4>🚦 Las señales, una por una</h4><p style="font-size:14px;margin:4px 0 8px">Tocá cada señal y Flashy te dice qué significa. Cuando te las sepas, pedile que te tome examen.</p>';
+    h += SENALES_GRUPOS.map(G => '<div class="sgr"><b>' + G.g + '</b><p>' + G.c + '</p><div class="sgrid">' + SENALES.map((x, k) => x.g === G.g ? '<button type="button" class="sen" data-sn="' + k + '">' + x.svg + '<span>' + esc(x.n) + '</span></button>' : '').join('') + '</div></div>').join('');
+  }
+  if(l.examen){
+    const rec = LS('exa' + i);
+    h += '<div class="exa" id="ex' + i + '"><b>🎯 ' + (l.examen === 'sim' ? 'Simulacro del examen teórico' : 'Examen de señales con Flashy') + '</b><p style="font-size:14px;margin:4px 0 8px">' + (l.examen === 'sim' ? '20 preguntas al azar de todo el curso, con señales incluidas. Aprobás con 16 bien (80%), como en muchos centros de licencias.' : '10 señales al azar. Aprobás con 8 bien.') + (rec ? ' Tu mejor resultado: <b>' + rec + '</b>.' : '') + '</p><button class="btn" type="button" data-exa="' + i + '">' + (rec ? '🔁 Hacerlo de nuevo' : '▶️ Empezar') + '</button></div>';
+  }
+  return h;
+}
+let EX = null;
+function preguntaSenal(x){ const otras = baraja(SENALES.filter(y => y !== x && y.g === x.g)).slice(0, 2); while(otras.length < 2){ const y = SENALES[Math.floor(Math.random() * SENALES.length)]; if(y !== x && !otras.includes(y)) otras.push(y); }
+  const o = baraja([x].concat(otras)); return {svg: x.svg, p: '¿Qué significa esta señal?', o: o.map(y => y.n), c: o.indexOf(x), x: x.n + ': ' + x.d}; }
+function empezarExa(i){
+  const l = L[i]; let P = [];
+  if(l.examen === 'senales') P = baraja(SENALES).slice(0, 10).map(preguntaSenal);
+  else { const pool = []; L.forEach(x => (x.q || []).forEach(q => pool.push(q)));
+    P = baraja(pool).slice(0, 14).map(q => { const idx = baraja(q.o.map((_, m) => m)); return {p: q.p, o: idx.map(m => q.o[m]), c: idx.indexOf(q.c), x: q.x}; });
+    if(window.SENALES) P = P.concat(baraja(SENALES).slice(0, 20 - P.length).map(preguntaSenal)); P = baraja(P); }
+  EX = {i, P, k: 0, bien: 0, mal: []}; mostrarExa();
+}
+function mostrarExa(){
+  const B = $('ex' + EX.i); if(!B) return; const q = EX.P[EX.k];
+  B.innerHTML = '<div class="exn">Pregunta ' + (EX.k + 1) + ' de ' + EX.P.length + ' · ✅ ' + EX.bien + '</div>' + (q.svg ? '<div class="exs">' + q.svg + '</div>' : '') + '<p class="exp">' + esc(q.p) + '</p>' + q.o.map((o, m) => '<button type="button" class="exo" data-exr="' + m + '">' + esc(o) + '</button>').join('') + '<div class="exf" id="exf"></div>';
+  hablar(q.svg ? '¿Qué significa esta señal?' : q.p);
+}
+function responderExa(m, btn){
+  const q = EX.P[EX.k], B = $('ex' + EX.i); if(q.r !== undefined) return; q.r = m;
+  B.querySelectorAll('.exo').forEach((b, n) => { b.disabled = true; if(n === q.c) b.classList.add('si'); else if(n === m) b.classList.add('no'); });
+  const ok = m === q.c; if(ok) EX.bien++; else EX.mal.push(q.x);
+  $('exf').innerHTML = '<p>' + (ok ? '✅ ¡Muy bien!' : '❌ No. ' + esc(q.x)) + '</p><button class="btn" type="button" data-exn="1">' + (EX.k + 1 < EX.P.length ? 'Siguiente ▶️' : 'Ver mi resultado') + '</button>';
+  hablar(ok ? '¡Muy bien!' : 'No. ' + q.x);
+}
+function finExa(){
+  const i = EX.i, l = L[i], n = EX.P.length, min = Math.ceil(n * 0.8), paso = EX.bien >= min, B = $('ex' + i), txt = EX.bien + ' de ' + n;
+  const prev = LS('exa' + i); if(!prev || +prev.split(' ')[0] < EX.bien) LS('exa' + i, txt);
+  B.innerHTML = '<b>' + (paso ? '🎉 ¡Aprobaste! ' : '💪 ¡Casi! ') + txt + '</b>' + (paso ? '<p>Flashy te da el OK ✅' + (l.examen === 'sim' ? ' Estás listo/a para el examen teórico de verdad.' : ' Ya reconocés las señales.') + '</p>' : '<p>Necesitás ' + min + ' bien. Repasá esto:</p><ul>' + EX.mal.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul><p>¿Querés hacerlo de nuevo?</p>') + '<button class="btn" type="button" data-exa="' + i + '">🔁 ' + (paso ? 'Hacerlo otra vez' : 'Sí, de nuevo') + '</button>';
+  hablar(paso ? '¡Aprobaste! Tuviste ' + txt + '. Te doy el OK.' : 'Tuviste ' + txt + '. Necesitás ' + min + '. Repasá lo que te marco y lo hacemos de nuevo, que vos podés.');
+  if(paso && l.examen === 'sim' && !LS('apr' + i)){ LS('apr' + i, true); const t = B.innerHTML; pintar(); $('l' + i).classList.add('ab'); $('ex' + i).innerHTML = t; }
+  EX = null;
+}
+
 $('lecs').onclick = async e => {
   const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.sn !== undefined){ const x = SENALES[+b.dataset.sn]; return hablar(x.n + '. ' + x.d); }
+  if(b.dataset.exa !== undefined) return empezarExa(+b.dataset.exa);
+  if(b.dataset.exr !== undefined && EX) return responderExa(+b.dataset.exr, b);
+  if(b.dataset.exn !== undefined && EX){ EX.k++; if(EX.k < EX.P.length) mostrarExa(); else finExa(); return; }
   if(b.dataset.i !== undefined){ const d = $('l' + b.dataset.i), ab = d.classList.toggle('ab'); if(ab && libreN(+b.dataset.i)) hablar(L[b.dataset.i].f); else if(!ab) try{ speechSynthesis.cancel(); }catch(_){} return; }
   if(b.dataset.hab !== undefined) return hablar(L[b.dataset.hab].f);
   if(b.dataset.cp !== undefined){ try{ await navigator.clipboard.writeText(L[b.dataset.cp].bien); b.textContent = '✅ Copiado'; }catch(er){} return; }
