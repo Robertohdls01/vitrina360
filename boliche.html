@@ -36,7 +36,8 @@ footer{text-align:center;font-weight:900;color:var(--ro);margin-top:26px}
 <body>
 <div class="w">
 <div class="top">
-  <div class="fav" id="fav"></div>
+  <div class="fav" id="fav" style="cursor:pointer"></div>
+  <button type="button" id="oirFl" style="margin:8px auto 0;display:block;border:1.5px solid #8d84b8;background:transparent;color:#fff;border-radius:999px;padding:7px 14px;font:800 14px system-ui">🔊 Escuchar a Flashy</button>
   <h1>La app de tu <i>boliche</i></h1>
   <p><b>ShopEventos Boliche</b> y <b>ShopAfter</b> con Flashy: tus clientes piden desde el celular, se enteran de quién toca y vuelven cuando les avisás.</p>
   <div class="tabs"><span>🪩 Boliches</span><span>🌅 Afters y paradores de playa</span><span>🍸 Bares</span><span>🎸 Peñas</span></div>
@@ -76,7 +77,10 @@ footer{text-align:center;font-weight:900;color:var(--ro);margin-top:26px}
 <p class="nota">Pagás por mes y cancelás cuando quieras. La configuramos con tu carta, tus horarios y tu logo, y la manejás vos desde tu panel.</p>
 <footer>⚡ Pro Video JSRHG</footer>
 </div>
-<script>if(window.FLASHY_HTML) document.getElementById('fav').innerHTML = FLASHY_HTML({redonda: 1});</script>
+<script>if(window.FLASHY_HTML) document.getElementById('fav').innerHTML = FLASHY_HTML({redonda: 1});
+(function(){ var t = '¡Hola! Soy Flashy, la DJ de tu boliche. Con nuestra app tus clientes piden a la barra desde el celular, saben quién toca esta noche y se enteran de la próxima fecha. Tocá el botón de la muestra y probalo como si fueras un cliente.';
+  function hab(){ if(window.FLASHY_DECIR) FLASHY_DECIR(t, 'es'); }
+  document.getElementById('oirFl').onclick = hab; document.getElementById('fav').onclick = hab; })();</script>
 <script src="/pv-ref.js" defer></script>
 </body>
 </html>

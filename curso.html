@@ -154,12 +154,7 @@ function pintar(){
   }).join('');
   pintarProg();
 }
-function hablar(t){ try{ if(!window.speechSynthesis){ alert('Este navegador no tiene voz. Probá abrirlo con Google Chrome.'); return; }
-  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/^- /gm, '')); u.lang = 'es-AR'; u.rate = 1.02;
-  try{ const v = window.FLASHY_VOZ && FLASHY_VOZ('es'); if(v){ u.voice = v; u.lang = v.lang; } }catch(_){}
-  const fin = () => document.body.classList.remove('talking'); u.onstart = () => document.body.classList.add('talking'); u.onend = fin; u.onerror = fin;
-  setTimeout(() => { try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(_){} }, 150); }catch(e){} }
-try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }catch(_){}
+function hablar(t){ if(window.FLASHY_DECIR) FLASHY_DECIR(t, 'es'); }
 $('lecs').onclick = async e => {
   const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.i !== undefined){ const d = $('l' + b.dataset.i), ab = d.classList.toggle('ab'); if(ab && libreN(+b.dataset.i) && !LS('oyo' + b.dataset.i)){ LS('oyo' + b.dataset.i, true); hablar(L[b.dataset.i].f); } return; }

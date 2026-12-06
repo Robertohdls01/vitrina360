@@ -204,5 +204,38 @@ footer{padding:30px 0 50px;text-align:center;color:var(--muted);font-size:15px}
   </div>
 </section>
 <footer>🌿 ShopFlash Parques y Jardines · by Vitrina 360<br><a href="/provideo" target="_blank" rel="noopener" title="Conocé todos los productos de Pro Video" style="color:inherit;text-decoration:none;font-weight:700;white-space:nowrap"><img src="/pv-logo-180.jpg?v=2" alt="" width="20" height="20" style="width:20px;height:20px;border-radius:50%;vertical-align:middle;margin-right:5px;display:inline-block">Pro Video JSRHG</a></footer>
+<div id="fmW" style="position:fixed;right:12px;bottom:14px;z-index:9999;display:flex;align-items:flex-end;gap:8px;font-family:system-ui">
+  <div id="fmG" style="background:#fff;color:#1d2b1f;border:2px solid #2f7d32;border-radius:16px;padding:8px 12px;font:700 14px system-ui;max-width:220px;box-shadow:0 6px 18px rgba(0,0,0,.2)">👷 ¡Hola! Soy Flashman. Tocame y te explico.</div>
+  <button type="button" id="fmB" aria-label="Escuchar a Flashman" style="width:86px;height:86px;border-radius:50%;border:3px solid #2f7d32;padding:0;overflow:hidden;background:#fff url(/flashy/flashman-cara.jpg) center/cover;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.3);flex:none">
+    <video id="fmV" src="/flashy/flashman-loop.mp4" poster="/flashy/flashman-cara.jpg" autoplay muted loop playsinline preload="auto" style="width:100%;height:100%;object-fit:cover"></video></button>
+</div>
+<script>
+(function(){
+  var T = '¡Hola! Soy Flashman, el ayudante de ShopOficios. Si sos parquero, plomero, electricista, gasista, pintor o albañil, te armamos tu app con tu logo. Tu cliente te manda fotos, la inteligencia artificial le arma el presupuesto con tus precios, y te reserva el turno. Probalo siete días gratis.';
+  var V = document.getElementById('fmV'), G = document.getElementById('fmG'), hablando = false;
+  function voz(){ var vs = []; try{ vs = speechSynthesis.getVoices() || []; }catch(e){}
+    var es = vs.filter(function(v){ return /^es/i.test(v.lang); });
+    var H = /male|hombre|jorge|diego|pablo|juan|carlos|enrique|x-esd|x-eed|x-eef|x-eee|smtm|[-_]m\d\d/i;
+    return es.find(function(v){ return H.test(v.name + ' ' + v.voiceURI) && /^es-(ar|419|us|mx)/i.test(v.lang); }) || es.find(function(v){ return H.test(v.name + ' ' + v.voiceURI); }) || es.find(function(v){ return /^es-(ar|419|us|mx)/i.test(v.lang); }) || es[0] || null; }
+  function cara(on){ V.src = on ? '/flashy/flashman-habla.mp4' : '/flashy/flashman-loop.mp4'; try{ var pp = V.play(); if(pp && pp.catch) pp.catch(function(){}); }catch(e){} }
+  function decir(){
+    if(!window.speechSynthesis){ G.textContent = '🔇 Abrí la página con Google Chrome para escucharme.'; return; }
+    if(hablando){ speechSynthesis.cancel(); hablando = false; cara(false); return; }
+    try{ var m = new SpeechSynthesisUtterance(' '); m.volume = 0; speechSynthesis.speak(m); }catch(e){}
+    speechSynthesis.cancel(); G.textContent = '👷 Te cuento…';
+    setTimeout(function(){
+      var v = voz(), fr = T.match(/[^.!?]+[.!?]*/g) || [T], ok = false;
+      fr.forEach(function(p, i){ var u = new SpeechSynthesisUtterance(p.trim()); u.lang = 'es-AR'; if(v) u.voice = v; u.rate = 1; u.pitch = v ? 0.95 : 0.8; u.volume = 1;
+        if(i === 0) u.onstart = function(){ ok = true; hablando = true; cara(true); };
+        if(i === fr.length - 1) u.onend = function(){ hablando = false; cara(false); G.textContent = '👷 ¿Querés probarlo? Tocá “Probalo 7 días gratis”.'; };
+        u.onerror = function(){ hablando = false; cara(false); };
+        speechSynthesis.speak(u); });
+      setTimeout(function(){ if(!ok && !speechSynthesis.speaking) G.textContent = '🔇 Si no me escuchás, subí el volumen y sacá el modo silencio.'; }, 2500);
+    }, 150);
+  }
+  document.getElementById('fmB').onclick = decir; G.onclick = decir;
+  try{ speechSynthesis.getVoices(); }catch(e){}
+})();
+</script>
 </body>
 </html>

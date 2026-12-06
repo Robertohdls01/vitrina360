@@ -131,6 +131,44 @@
       speechSynthesis.__flashy = 1;
     }
   }catch(e){}
+  // ---- FLASHY_DECIR: la misma forma de hablar que ShopGuía (la que anda en Android) ----
+  // 1) el primer toque en la pantalla "despierta" la voz con una frase muda;
+  // 2) si todavía no tocaron, el texto queda guardado y se dice al primer toque;
+  // 3) se dice en frases cortas, con voz de mujer del idioma.
+  var despierta = false, pendiente = null;
+  function aviso(t){ try{ var d = document.createElement('div'); d.className = 'fltoast'; d.textContent = t; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 3500); }catch(e){} }
+  function despertarVoz(){
+    if(despierta || !window.speechSynthesis) return; despierta = true;
+    try{ var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.__suave = 1; u.__parte = 1; speechSynthesis.speak(u); }catch(e){}
+    if(pendiente){ var p = pendiente; pendiente = null; setTimeout(function(){ window.FLASHY_DECIR(p[0], p[1]); }, 160); }
+  }
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function(ev){ document.addEventListener(ev, despertarVoz, true); });
+  window.FLASHY_DECIR = function(txt, lang){
+    if(!window.speechSynthesis){ aviso('🔇 Este navegador no tiene voz. Abrilo con Google Chrome.'); return; }
+    txt = String(txt || '').replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu, '').replace(/^- /gm, '').trim(); if(!txt) return;
+    lang = lang || 'es';
+    if(!despierta){ pendiente = [txt, lang]; aviso('🔊 Tocá la pantalla para escuchar a Flashy'); return; }
+    try{ speechSynthesis.cancel(); }catch(e){}
+    setTimeout(function(){
+      try{
+        var l2 = String(lang).slice(0, 2), loc = l2 === 'en' ? 'en-US' : l2 === 'pt' ? 'pt-BR' : 'es-AR';
+        var v = vozMujer(l2), fr = String(txt).match(/[^.!?…\n]+[.!?…]*[\s\n]*|[.!?…\n]+/g) || [txt], partes = [], cur = '';
+        fr.forEach(function(f){ if(cur && (cur + f).length > 160){ partes.push(cur); cur = f; } else cur += f; });
+        if(cur.trim()) partes.push(cur);
+        partes = partes.map(function(s){ return s.trim(); }).filter(function(s){ return /[\wáéíóúñ]/i.test(s); });
+        var arranco = false;
+        partes.forEach(function(p, i){
+          var u = new SpeechSynthesisUtterance(p); u.__parte = 1; u.__suave = 1;
+          u.lang = loc; if(v){ u.voice = v; } u.rate = 1.02; u.pitch = 1.1; u.volume = 1;
+          u.onstart = function(){ arranco = true; document.body.classList.add('talking'); };
+          if(i === partes.length - 1) u.onend = function(){ document.body.classList.remove('talking'); };
+          u.onerror = function(e){ document.body.classList.remove('talking'); var er = e && e.error; if(er && er !== 'interrupted' && er !== 'canceled') aviso('🔇 La voz no arrancó (' + er + '). Subí el volumen y tocá de nuevo.'); };
+          speechSynthesis.speak(u);
+        });
+        setTimeout(function(){ if(!arranco && !speechSynthesis.speaking){ aviso('🔇 Si no escuchás a Flashy: subí el volumen multimedia y sacá el modo silencio.'); } }, 2500);
+      }catch(e){}
+    }, 150);
+  };
   // quieta hasta que hable
   document.addEventListener('DOMContentLoaded', function(){ setTimeout(quieta, 300); });
   setTimeout(quieta, 1200);

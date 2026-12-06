@@ -107,6 +107,7 @@ let D = LS('datos') || {cuentas: []}, ACT = LS('act') === true, COD = LS('cod'),
 let uso = LS('uso'); if(!uso || uso.d !== hoy.toISOString().slice(0, 10)) uso = {d: hoy.toISOString().slice(0, 10), n: 0};
 $('nTipo').innerHTML = TIPOS.map(x => '<option value="' + x[0] + '">' + x[1] + ' ' + x[2] + '</option>').join('');
 if(window.FLASHY_HTML) $('fav').innerHTML = FLASHY_HTML({redonda: 1});
+$('fav').style.cursor = 'pointer'; $('fav').onclick = () => hablar('¡Hola! Soy Flashy. Te ordeno los servicios, las expensas y los impuestos, y te aviso antes de cada vencimiento. Cargá tu primera cuenta y yo me encargo de recordártela.');
 function venc(c){ const ult = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(); return new Date(hoy.getFullYear(), hoy.getMonth(), Math.min(c.dia, ult)); }
 function estado(c){ if(c.pagos && c.pagos[YM] != null) return {k: 'pag', t: '✅ Pagada'}; const d = Math.round((venc(c) - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) / 864e5);
   if(d < 0) return {k: 'ven', t: '⚠️ Vencida', d}; if(d <= 3) return {k: 'pro', t: d === 0 ? '⏰ Vence hoy' : '⏰ Vence en ' + d + (d === 1 ? ' día' : ' días'), d}; return {k: 'ok', t: 'Vence el ' + c.dia, d}; }
@@ -132,7 +133,7 @@ function pintar(){
   $('pro').style.display = ACT ? 'none' : 'block'; cupoTxt();
 }
 function cupoTxt(){ $('cupoTxt').textContent = ACT ? '' : '🆓 Te quedan ' + Math.max(0, 5 - uso.n) + ' preguntas gratis hoy.'; }
-function hablar(t){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-AR'; speechSynthesis.speak(u); }catch(e){} }
+function hablar(t){ if(window.FLASHY_DECIR) FLASHY_DECIR(t, 'es'); }
 $('bNueva').onclick = () => { editId = null; $('fNueva').reset(); $('fNueva').classList.toggle('on'); };
 $('fNueva').onsubmit = e => { e.preventDefault(); const dia = +$('nDia').value, monto = +$('nMonto').value;
   if(!dia || dia < 1 || dia > 31){ $('nMsg').textContent = 'Poné el día del mes en que vence (1 a 31).'; return; }
