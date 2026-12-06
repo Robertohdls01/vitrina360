@@ -1,11 +1,11 @@
 (function(){
-document.write('<script src="/cursos/senales.js"><\/script>');
+document.write('<script src="/cursos/senales.js"><\/script><script src="/cursos/auto-partes.js"><\/script>');
 var sv = function(b){ return '<svg viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">' + b + '</svg>'; };
 var ESC_EQ = sv('<rect width="360" height="150" fill="#f4fbf7"/><text x="30" y="80" font-size="48">🪖</text><text x="115" y="80" font-size="48">🥽</text><text x="200" y="80" font-size="48">💡</text><text x="285" y="80" font-size="48">🪪</text><text x="38" y="120" font-size="12" font-weight="700">Casco</text><text x="108" y="120" font-size="12" font-weight="700">Anteojos*</text><text x="200" y="120" font-size="12" font-weight="700">Luces</text><text x="280" y="120" font-size="12" font-weight="700">Licencia A</text><text x="180" y="142" text-anchor="middle" font-size="10">*si la moto no tiene parabrisas</text>');
 window.CURSO = {slug: 'moto', prod: 'curso-moto', pack: 'curso-autopack', emoji: '🏍️', precio: '$3.900', titulo: 'Motoescuela con Flashy (Argentina)',
  h1: '<em>Motoescuela</em> con Flashy',
  intro: 'Preparate para el examen teórico de moto. Flashy te explica las licencias, el equipo obligatorio, las velocidades, la prioridad de paso y cómo manejar seguro en dos ruedas. Basado en la Ley Nacional de Tránsito 24.449 y en la información oficial de argentina.gob.ar.',
- incluye: 'Las 10 partes con las señales de tránsito con examen, un simulacro final, autoevaluaciones, 6 consultas a Flashy y tu certificado de finalización. 🇦🇷 Argentina.',
+ incluye: 'Las 11 partes con las señales de tránsito con examen, un simulacro final, autoevaluaciones, 6 consultas a Flashy y tu certificado de finalización. 🇦🇷 Argentina.',
  ok: 'ya conocés las reglas para andar seguro en moto', fin: 'Repasá el manual oficial de tu jurisdicción antes del examen y practicá con un instructor o un adulto habilitado.',
  L: [
   {t: 'Tu licencia de moto', s: 'Clases, edades y cilindrada', libre: 1,
@@ -13,6 +13,12 @@ window.CURSO = {slug: 'moto', prod: 'curso-moto', pack: 'curso-autopack', emoji:
    p: ['<b>Ciclomotores</b>: desde los <b>16 años</b> con autorización de tus padres, y <b>sin llevar pasajeros</b>.', '<b>Motos de hasta 150 cc</b>: desde los <b>17 años</b> con autorización de tus padres.', 'Las motos de <b>más cilindrada</b> piden más edad y antigüedad en la clase anterior.', 'La licencia de auto <b>no te habilita</b> para manejar moto.', 'Cada provincia o municipio puede pedir más: algunas exigen 18 años. Confirmalo en tu centro de licencias.'],
    q: [{p: '¿Con la licencia de auto podés manejar una moto?', o: ['No, necesitás la clase A', 'Sí, es la misma'], c: 0, x: 'La moto tiene su propia clase de licencia (A).'}, {p: '¿Desde qué edad se puede manejar un ciclomotor según la ley nacional?', o: ['16 años con autorización y sin pasajeros', '12 años', '21 años'], c: 0, x: 'Desde los 16 con autorización de los padres, sin llevar pasajeros.'}],
    pr: 'Contale a Flashy qué moto querés manejar y te dice qué clase de licencia necesitás.'},
+  {t: 'Conocé tu moto', s: 'Frenos, embrague, cambios, espejos y tablero', examen: 'senales', items: 'MOTO_PARTES', grupos: 'MOTO_GRUPOS',
+   galTit: '🏍️ Tu moto, parte por parte', galTxt: 'Tocá cada parte y Flashy te explica para qué sirve. Cuando las sepas, pedile que te tome examen.', exaTit: 'Examen: conocé tu moto', exaTxt: '10 preguntas al azar con dibujos. Aprobás con 8 bien.', exaPreg: '¿Qué es esto?', exaOk: ' Ya conocés tu moto.',
+   f: 'Te presento la moto. A la derecha tenés el acelerador, la manija del freno de adelante y, abajo, el pedal del freno de atrás. A la izquierda, la manija del embrague y el pedal de los cambios. Antes de arrancar: casco abrochado, espejos regulados, luz baja prendida y la pata levantada.',
+   p: ['<b>Lado derecho</b>: acelerador (puño), freno delantero (manija) y freno trasero (pedal).', '<b>Lado izquierdo</b>: embrague (manija) y palanca de cambios (pedal). La primera suele ir para abajo y las demás para arriba.', '<b>Frenar bien</b>: con los <b>dos frenos</b>, de a poco y con la moto derecha. El de adelante es el más fuerte.', '<b>Antes de arrancar</b>: casco abrochado, espejos regulados, luz baja prendida y <b>pata levantada</b>.', '<b>Cómo mirar</b>: espejos cada pocos segundos; para cambiar de carril, luz de giro y <b>girar la cabeza</b> para mirar el punto ciego.', '<b>Tablero</b>: rojo, pará apenas puedas; amarillo, revisá pronto; la <b>N verde</b> es punto muerto y el faro azul, la luz alta.'],
+   q: [{p: '¿Dónde está el freno delantero?', o: ['En la manija derecha', 'En la manija izquierda', 'En el pedal izquierdo'], c: 0, x: 'La manija derecha es el freno delantero; la izquierda, el embrague.'}, {p: '¿Cómo se frena bien en moto?', o: ['Con los dos frenos, de a poco', 'Solo con el de adelante, de golpe'], c: 0, x: 'Con los dos frenos, progresivo y con la moto derecha.'}, {p: 'Antes de arrancar, fijate que:', o: ['La pata esté levantada', 'La luz esté apagada'], c: 0, x: 'Arrancar con la pata baja puede hacerte caer.'}, {p: 'La N verde en el tablero significa:', o: ['Punto muerto', 'Nafta baja'], c: 0, x: 'La N indica punto muerto.'}],
+   pr: 'Contale a Flashy qué modelo de moto tenés o vas a usar, y te explica sus comandos.'},
   {t: 'Equipo obligatorio', s: 'Casco, anteojos y luces', esc: ESC_EQ,
    f: 'Antes de subir: casco puesto y bien abrochado, siempre, aunque sea una vuelta a la manzana. Si tu moto no tiene parabrisas, también anteojos. Y la documentación: licencia, cédula y seguro, como en el auto.',
    p: ['<b>Casco obligatorio</b>, bien abrochado y de tu talle.', 'Si la moto <b>no tiene parabrisas</b>, los <b>anteojos</b> son obligatorios.', 'Documentación: <b>licencia</b>, <b>cédula</b> del vehículo y <b>seguro</b>; según la jurisdicción, VTV y patente.', 'Ropa que te proteja y te haga visible: campera, guantes y calzado cerrado.'],
@@ -55,7 +61,7 @@ window.CURSO = {slug: 'moto', prod: 'curso-moto', pack: 'curso-autopack', emoji:
    pr: 'Preguntale a Flashy qué hacer en la situación que más te preocupe andando en moto.'},
   {t: 'Simulacro final', s: '20 preguntas al azar de todo el curso', examen: 'sim',
    f: 'Llegó el examen final: te tomo 20 preguntas al azar de todo el curso, con señales incluidas. Aprobás con 16. Si no te sale, te muestro en qué fallaste y lo hacemos de nuevo las veces que quieras. Cada vez salen preguntas distintas.',
-   p: ['<b>20 preguntas al azar</b> de las 9 partes, más señales de tránsito.', 'Aprobás con <b>16 bien (80%)</b>.', 'Podés repetirlo <b>todas las veces que quieras</b>.', 'Cuando lo aprobás, terminás el curso y recibís tu <b>certificado de finalización</b>.'],
+   p: ['<b>20 preguntas al azar</b> de las 10 partes, más señales de tránsito.', 'Aprobás con <b>16 bien (80%)</b>.', 'Podés repetirlo <b>todas las veces que quieras</b>.', 'Cuando lo aprobás, terminás el curso y recibís tu <b>certificado de finalización</b>.'],
    q: [],
    pr: 'Contale a Flashy qué tema te cuesta más y te ayuda a repasarlo.'}
  ]};
