@@ -9,9 +9,12 @@
 //   POST ?accion=activar   {e, admin}                         (Pro Video)   → activa la reunión (sin límite de invitados)
 //   POST ?accion=votar     {e,i,p,s,c} / aplaudir {e,i,p,n}  (invitados)   → "Un aplauso para…": estrellas, aplausos y comentario
 //   POST ?accion=anunciar  {e,k,tipo,txt}                   (organizador) → momento en vivo en todos los celulares (Papá Noel, brindis…)
+//   POST ?accion=pagar {e,k,plan} / verpago {e,k}   (organizador) → Mercado Pago y activación automática
+//   POST ?accion=canjear {e,k,vale}                   (organizador) → activa con un código ML… (ventas por Mercado Libre)
+//   POST ?accion=vales {admin,n,plan}                 (Pro Video)   → genera códigos de activación
 //   POST ?accion=anotar     {e,i,item | nuevo, quitar}        (invitados)   → "yo llevo esto"
 const crypto = require('crypto');
-const { cuerpo } = require('./_comun');
+const { cuerpo, mp } = require('./_comun');
 
 const BUCKET = 'pedidos';
 const base = () => String(process.env.SUPABASE_URL || '').replace(/\/+$/, '') + '/storage/v1';
@@ -22,6 +25,11 @@ const hash = s => crypto.createHash('sha256').update('navidad:' + String(s)).dig
 const okCode = c => /^[A-Z0-9]{5,10}$/.test(String(c || ''));
 const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return a.length >= 12 && String(k || '') === a; };
 const MAX_PRUEBA = 6;
+const PRECIOS = { una: Number(process.env.NAVIDAD_PRECIO_UNA) || 9900, dos: Number(process.env.NAVIDAD_PRECIO_DOS) || 14900 };
+const rutaVale = v => base() + '/object/' + BUCKET + '/navidad-vales/' + v + '.json';
+async function leerVale(v) { if (!/^ML[A-Z0-9]{6}$/.test(v)) return null; const r = await fetch(rutaVale(v), { headers: head({ 'cache-control': 'no-cache' }) }); return r.ok ? await r.json().catch(() => null) : null; }
+async function guardarVale(o) { const r = await fetch(rutaVale(o.vale), { method: 'POST', headers: head({ 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'no-store' }), body: JSON.stringify(o) }); if (!r.ok) throw new Error('No se pudo guardar el código.'); }
+async function nuevoVale(usos, origen) { const o = { vale: 'ML' + azar(6, 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'), usos, usados: [], origen, creado: new Date().toISOString() }; await guardarVale(o); return o.vale; }
 const CATS = ['comida', 'bebida', 'postre', 'fuegos', 'otro'];
 const ruta = c => base() + '/object/' + BUCKET + '/navidad/' + c + '.json';
 
@@ -91,17 +99,58 @@ module.exports = async (req, res) => {
       return res.status(200).json({ code, k });
     }
 
+    if (req.method === 'POST' && acc === 'vales') { // Pro Video genera códigos de activación (ventas por Mercado Libre u otras)
+      if (!esAdmin(b.admin)) return res.status(403).json({ error: 'Clave incorrecta.' });
+      const n = Math.max(1, Math.min(20, Number(b.n) || 1)), usos = b.plan === 'dos' ? 2 : 1, L = [];
+      for (let i = 0; i < n; i++) L.push(await nuevoVale(usos, t(b.origen, 40) || 'Mercado Libre'));
+      return res.status(200).json({ vales: L, usos });
+    }
     const e = await leer(String(q.e || b.e || '').toUpperCase());
     if (!e) return res.status(404).json({ error: 'No encontré esa reunión. Revisá el link.' });
     const esOrg = () => String(q.k || b.k || '') && hash(String(q.k || b.k)) === e.kh;
 
+    if (req.method === 'POST' && acc === 'canjear') { // el organizador activa con un código (compra por Mercado Libre)
+      if (!esOrg()) return res.status(403).json({ error: 'Clave incorrecta.' });
+      if (e.activa) return res.status(200).json({ ok: true, activa: true });
+      const v = await leerVale(t(b.vale, 12).toUpperCase().replace(/[^A-Z0-9]/g, ''));
+      if (!v) return res.status(404).json({ error: 'Ese código no existe. Revisalo (empieza con ML).' });
+      if (v.usados.length >= v.usos) return res.status(409).json({ error: 'Ese código ya se usó.' });
+      v.usados.push(e.code); await guardarVale(v);
+      e.activa = true; e.activada = new Date().toISOString(); e.pago = { via: 'vale', vale: v.vale }; await guardar(e);
+      return res.status(200).json({ ok: true, activa: true });
+    }
+    if (req.method === 'POST' && acc === 'pagar') { // el organizador paga con Mercado Pago
+      if (!esOrg()) return res.status(403).json({ error: 'Clave incorrecta.' });
+      if (e.activa) return res.status(200).json({ activa: true });
+      if (!process.env.MP_ACCESS_TOKEN) return res.status(503).json({ error: 'El pago con Mercado Pago no está disponible. Activala por WhatsApp.' });
+      const plan = b.plan === 'dos' ? 'dos' : 'una', an = e.datos && e.datos.tipo === 'anionuevo';
+      const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host), vuelta = origin + '/navidad?e=' + e.code + '&pagado=1';
+      try {
+        const pref = await mp('POST', '/checkout/preferences', { items: [{ title: plan === 'dos' ? 'ShopNavidad + ShopAñoNuevo (las dos fiestas)' : (an ? 'ShopAñoNuevo' : 'ShopNavidad') + ' (una fiesta)', quantity: 1, unit_price: PRECIOS[plan], currency_id: 'ARS' }],
+          external_reference: 'navidad:' + e.code + ':' + plan, back_urls: { success: vuelta, pending: vuelta, failure: vuelta }, auto_return: 'approved' });
+        return res.status(200).json({ url: pref.init_point });
+      } catch (er) { console.error('navidad mp', er.status || '', er.message); return res.status(502).json({ error: 'No se pudo conectar con Mercado Pago. Probá en un rato.' }); }
+    }
+    if (req.method === 'POST' && acc === 'verpago') { // después de pagar: confirma con Mercado Pago y activa sola
+      if (!esOrg()) return res.status(403).json({ error: 'Clave incorrecta.' });
+      if (!e.activa && process.env.MP_ACCESS_TOKEN) {
+        for (const plan of ['dos', 'una']) {
+          try {
+            const L = await mp('GET', '/v1/payments/search?external_reference=' + encodeURIComponent('navidad:' + e.code + ':' + plan) + '&sort=date_created&criteria=desc');
+            const ok = ((L && L.results) || []).find(x => x.status === 'approved');
+            if (ok) { e.activa = true; e.activada = new Date().toISOString(); e.pago = { via: 'mp', id: ok.id, plan }; if (plan === 'dos' && !e.valeExtra) e.valeExtra = await nuevoVale(1, 'pago doble ' + e.code); await guardar(e); break; }
+          } catch (er) { console.error('navidad verpago', er.status || '', er.message); }
+        }
+      }
+      return res.status(200).json({ activa: !!e.activa, valeExtra: e.valeExtra || null });
+    }
     if (req.method === 'POST' && acc === 'activar') { // Pro Video activa la reunión cuando el cliente paga
       if (!esAdmin(b.admin)) return res.status(403).json({ error: 'Clave incorrecta.' });
       e.activa = true; e.activada = new Date().toISOString(); await guardar(e); return res.status(200).json({ ok: true, code: e.code });
     }
     if (req.method === 'GET' && acc === 'panel') {
       if (!esOrg()) return res.status(403).json({ error: 'Clave incorrecta.' });
-      return res.status(200).json(Object.assign(publico(e, null), { invitados: e.invitados || [], resp: e.resp || {}, guiaTodo: e.guia || [] }));
+      return res.status(200).json(Object.assign(publico(e, null), { invitados: e.invitados || [], resp: e.resp || {}, guiaTodo: e.guia || [], valeExtra: e.valeExtra || null }));
     }
     if (req.method === 'POST' && acc === 'anunciar') { // el organizador dispara un momento en todos los celulares (ej: ¡Llegó Papá Noel!)
       if (!esOrg()) return res.status(403).json({ error: 'Clave incorrecta.' });

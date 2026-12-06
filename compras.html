@@ -239,6 +239,10 @@ footer{text-align:center;color:#a0928b;font-size:13px;margin-top:30px}
     <div style="font-size:14.5px;margin-bottom:4px">Cuando el cliente te paga, escribí su código (empieza con NV o AN) y tocá Activar: su fiesta queda sin límite de invitados.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="nvCod" placeholder="Ej: NVAB12C" maxlength="12" style="flex:1;min-width:140px;padding:10px;border:2px solid #0f7a3c;border-radius:10px;font:700 16px ui-monospace,monospace;text-transform:uppercase"><button id="nvAct" type="button" style="padding:10px 16px;border:0;border-radius:10px;background:#0f7a3c;color:#fff;font-weight:800">✅ Activar</button></div>
     <div id="nvMsg" style="font-size:14px;margin-top:6px"></div>
+    <div style="margin-top:14px;border-top:1px dashed #0f7a3c;padding-top:10px"><b>🛒 Códigos para ventas por Mercado Libre</b>
+      <div style="font-size:13px;margin:4px 0 6px">Generá un código y mandáselo al comprador por el chat de Mercado Libre. Lo pone en su invitación ("¿La compraste en Mercado Libre?") y se activa sola.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="mlPlan" style="padding:10px;border:2px solid #0f7a3c;border-radius:10px;font-weight:700"><option value="una">Una fiesta ($9.900)</option><option value="dos">Navidad + Año Nuevo ($14.900)</option></select><input id="mlN" type="number" min="1" max="20" value="1" style="width:70px;padding:10px;border:2px solid #0f7a3c;border-radius:10px"><button id="mlGen" type="button" style="padding:10px 16px;border:0;border-radius:10px;background:#0f7a3c;color:#fff;font-weight:800">Generar</button></div>
+      <div id="mlMsg" style="font-size:15px;margin-top:8px"></div></div>
     <h3 style="margin:18px 0 6px;color:#6b5ba8">⚡ ShopEmprende · Quiénes se anotaron</h3>
     <div id="aEmp" style="font-size:14.5px"><small>Cargando…</small></div>
     <h3 style="margin:18px 0 6px;color:#b9862f">🪙 Flashy Coins de tus clientes</h3>
@@ -433,6 +437,16 @@ async function pintaEmp(){
   }catch(e){ E.innerHTML = '<small>No pude cargar la lista. Probá recargando.</small>'; }
 }
 // ---------------- activar ShopNavidad ----------------
+document.addEventListener('click', async ev => {
+  if(!ev.target || ev.target.id !== 'mlGen') return;
+  const M = $('mlMsg'); ev.target.disabled = true; M.textContent = 'Generando…';
+  try{
+    const r = await fetch('/api/navidad?accion=vales', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({admin: KEY, n: +$('mlN').value || 1, plan: $('mlPlan').value})});
+    const j = await r.json().catch(() => ({}));
+    M.innerHTML = r.ok ? '✅ Códigos (' + (j.usos === 2 ? 'sirven para las dos fiestas' : 'una fiesta') + '):<br>' + j.vales.map(v => '<b style="font:900 18px ui-monospace,monospace;user-select:all">' + esc(v) + '</b>').join('<br>') + '<br><small>Mensaje para el comprador: "¡Gracias por tu compra! Entrá a vitrina360app.com.ar/navidad, armá tu invitación y en el cartel de activación poné este código."</small>' : '❌ ' + esc(j.error || 'No se pudo.');
+  }catch(e){ M.textContent = '❌ No pude conectar. Probá de nuevo.'; }
+  ev.target.disabled = false;
+});
 document.addEventListener('click', async ev => {
   if(!ev.target || ev.target.id !== 'nvAct') return;
   const c = ($('nvCod').value || '').trim().toUpperCase(), M = $('nvMsg');
