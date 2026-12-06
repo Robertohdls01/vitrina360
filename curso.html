@@ -50,6 +50,7 @@ header{display:flex;align-items:center;gap:8px;padding:14px 0}
 .prac{background:#fffbea;border:2px dashed #d9b400;border-radius:14px;padding:12px;margin-top:12px}
 .prac textarea{width:100%;min-height:90px;border:2px solid var(--neg);border-radius:12px;padding:10px;font:15px system-ui;resize:vertical}
 .resp{white-space:pre-wrap;margin-top:10px;background:#fff;border:2px solid var(--fu);border-radius:12px;padding:10px 12px;display:none;font-size:15px;line-height:1.5}
+.esc{margin:8px 0;border-radius:14px;overflow:hidden;border:2px solid var(--neg)}.esc svg{display:block;width:100%;height:auto}
 .quiz{background:#f3f0ff;border:2px solid #b8a6f0;border-radius:14px;padding:12px;margin-top:12px}.qq p{margin:10px 0 4px;font-weight:700}.qq label{display:block;padding:6px 4px;font-size:15px;cursor:pointer}.qres{margin-top:8px;font-size:15px}
 .lock{background:#f6f6f6;border-radius:12px;padding:14px;text-align:center;color:#444}
 .comprar{background:#fff;border:3px solid var(--neg);border-radius:20px;padding:18px;box-shadow:5px 5px 0 var(--fu);margin:20px 0}
@@ -84,7 +85,7 @@ footer{text-align:center;font-weight:900;color:var(--fu);margin-top:26px}
 
 <div class="comprar" id="comprar">
   <h2>🔓 Desbloqueá el curso completo</h2>
-  <div class="pr">$9.900 <small>pago único · 2 meses para hacerlo</small></div>
+  <div class="pr"><span class="precio">$9.900</span> <small>pago único · 2 meses para hacerlo</small></div>
   <p style="margin:6px 0 10px;color:#444" id="cInc"></p>
   <div id="cPaso1">
     <input id="cNom" placeholder="Tu nombre (va en el certificado)" maxlength="60" autocomplete="name">
@@ -93,7 +94,7 @@ footer{text-align:center;font-weight:900;color:var(--fu);margin-top:26px}
   <div id="cPaso2" hidden>
     <p style="margin:6px 0">Este es tu código. Guardalo:</p>
     <div class="cod" id="cCod"></div>
-    <p style="margin:6px 0">1️⃣ Escribinos por WhatsApp con tu código y te pasamos los datos para pagar <b>$9.900</b>.<br>2️⃣ Mandanos el comprobante.<br>3️⃣ Te activamos el curso y entrás con tu código.</p>
+    <p style="margin:6px 0">1️⃣ Escribinos por WhatsApp con tu código y te pasamos los datos para pagar <b class="precio">$9.900</b>.<br>2️⃣ Mandanos el comprobante.<br>3️⃣ Te activamos el curso y entrás con tu código.</p>
     <a class="btn v full" id="cWa" target="_blank" rel="noopener">💬 Pedir los datos de pago por WhatsApp</a>
   </div>
   <div style="margin-top:14px;border-top:1px dashed #ccc;padding-top:12px">
@@ -123,7 +124,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&am
 const PFX = 'curso-' + (window.CURSO.slug === 'videos' ? '' : window.CURSO.slug + '-');
 const LS = (k, v) => { try{ if(v === undefined) return JSON.parse(localStorage.getItem(PFX + k) || 'null'); localStorage.setItem(PFX + k, JSON.stringify(v)); }catch(e){ return null; } };
 const WA = '5492235814437';
-const C = window.CURSO, L = C.L;
+const C = window.CURSO, L = C.L, PRECIO = C.precio || '$9.900';
 
 let COD = LS('cod'), ACT = LS('act') === true, HECHAS = LS('hechas') || [];
 function mezcla(a){ a = a.slice(); for(let k = a.length - 1; k > 0; k--){ const r = Math.floor(Math.random() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; }
@@ -139,12 +140,12 @@ function pintar(){
     const ok = HECHAS.includes(i), abierta = libreN(i);
     return '<div class="lec' + (ok ? ' ok' : '') + '" id="l' + i + '"><button type="button" data-i="' + i + '"><span class="n">' + (ok ? '✓' : i + 1) + '</span><span>' + esc(l.t) + '<small>' + esc(l.s) + (l.libre && !ACT ? ' · gratis' : '') + '</small></span><span class="lk">' + (abierta ? '▾' : '🔒') + '</span></button><div class="cont">' +
       (abierta ? '<div class="fl"><span class="fa">' + (window.FLASHY_HTML ? FLASHY_HTML({redonda: 1}) : '') + '</span><div class="globo">' + esc(l.f) + ' <button class="cp" type="button" data-hab="' + i + '">🔊 Escuchar</button></div></div>' +
-        '<h4>Lo que tenés que saber</h4><ul>' + l.p.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+        (l.esc ? '<div class="esc">' + l.esc + '</div>' : '') + '<h4>Lo que tenés que saber</h4><ul>' + l.p.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
         (l.mal ? '<div class="ej"><div class="mal"><b>❌ Así no</b>' + esc(l.mal) + '</div><div class="bien"><b>✅ Así sí</b><span style="white-space:pre-wrap">' + esc(l.bien) + '</span><br><button class="cp" type="button" data-cp="' + i + '">📋 Copiar</button></div></div>' : '') +
         '<div class="prac"><b>✍️ Tu práctica</b><p style="margin:4px 0 8px;font-size:14px">' + esc(l.pr) + '</p><textarea id="t' + i + '" placeholder="Escribí acá…"></textarea><button class="btn" type="button" data-rev="' + i + '" style="margin-top:8px">💗 Que Flashy lo revise</button><div class="resp" id="r' + i + '"></div></div>' +
         '<div class="quiz" id="q' + i + '"><b>📝 Autoevaluación de Flashy</b>' + (ok || LS('apr' + i) ? '<p>✅ ¡Aprobada! Entendiste esta parte.</p>' : l.q.map((x, k) => '<div class="qq"><p>' + (k + 1) + '. ' + esc(x.p) + '</p>' + mezcla(x.o.map((op, m) => '<label><input type="radio" name="q' + i + '_' + k + '" value="' + m + '"> ' + esc(op) + '</label>')).join('') + '</div>').join('') + '<button class="btn" type="button" data-ev="' + i + '">Ver cómo me fue</button><div class="qres" id="qr' + i + '"></div>') + '</div>' +
         '<button class="btn n full" type="button" data-ok="' + i + '" style="margin-top:12px"' + (ok || LS('apr' + i) ? '' : ' disabled') + '>' + (ok ? '✅ Parte terminada' : (LS('apr' + i) ? '✅ Terminé esta parte' : '🔒 Aprobá la autoevaluación para seguir')) + '</button>'
-      : '<div class="lock">🔒 Esta parte es del curso completo.<br><a class="btn" href="#comprar" style="margin-top:10px">Desbloquear por $9.900</a></div>') +
+      : '<div class="lock">🔒 Esta parte es del curso completo.<br><a class="btn" href="#comprar" style="margin-top:10px">Desbloquear por ' + PRECIO + '</a></div>') +
       '</div></div>';
   }).join('');
   pintarProg();
@@ -186,7 +187,7 @@ $('cGo').onclick = async () => { const n = $('cNom').value.trim(), M = $('cMsg')
   }catch(er){ M.className = 'msg err'; M.textContent = er.message; }
   $('cGo').disabled = false; };
 function mostrarCod(){ if(!COD) return; $('cPaso1').hidden = true; $('cPaso2').hidden = false; $('cCod').textContent = COD; $('cYa').value = COD;
-  $('cWa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('¡Hola Pro Video! Quiero el curso con Flashy "' + C.titulo + '" ($9.900). Mi código es: ' + COD + '. ¿Me pasás los datos para pagar?'); }
+  $('cWa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('¡Hola Pro Video! Quiero el curso con Flashy "' + C.titulo + '" (' + PRECIO + '). Mi código es: ' + COD + '. ¿Me pasás los datos para pagar?'); }
 async function verificar(c, silencioso){ const M = $('cMsg'); c = String(c || '').trim().toUpperCase(); if(c.length < 6){ if(!silencioso){ M.className = 'msg err'; M.textContent = 'Escribí el código completo.'; } return; }
   try{ const r = await fetch('/api/mundial?codigo=' + encodeURIComponent(c)); const j = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(j.error || 'No encontramos ese código.');
@@ -196,7 +197,7 @@ async function verificar(c, silencioso){ const M = $('cMsg'); c = String(c || ''
   }catch(er){ if(!silencioso){ M.className = 'msg err'; M.textContent = er.message; } } }
 $('cYaGo').onclick = () => verificar($('cYa').value);
 // ---- inicio ----
-document.title = 'Curso con Flashy · ' + C.titulo; $('cH1').innerHTML = C.h1; $('cIntro').textContent = C.intro; $('cInc').textContent = C.incluye; $('certC').textContent = 'completó el curso "' + C.titulo + '"'; $('certOk').textContent = C.ok; $('cEmo').textContent = C.emoji;
+document.title = 'Curso con Flashy · ' + C.titulo; $('cH1').innerHTML = C.h1; $('cIntro').textContent = C.intro; $('cInc').textContent = C.incluye; $('certC').textContent = 'completó el curso "' + C.titulo + '"'; $('certOk').textContent = C.ok; $('cEmo').textContent = C.emoji; document.querySelectorAll('.precio').forEach(x => x.textContent = PRECIO);
 if(window.FLASHY_HTML) $('favHero').innerHTML = FLASHY_HTML({redonda: 1});
 pintar(); mostrarCod();
 if(COD && !ACT) verificar(COD, true);

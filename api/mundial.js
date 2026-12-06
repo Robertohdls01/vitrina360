@@ -30,7 +30,8 @@ const CURSOS = { curso: { titulo: 'Curso con Flashy · Creá tus videos con IA',
   'curso-canva': { titulo: 'Curso con Flashy · Diseñá con Canva', ars: 9900, dias: 60, pag: '/aprende/canva' },
   'curso-capcut': { titulo: 'Curso con Flashy · Editá con CapCut', ars: 9900, dias: 60, pag: '/aprende/capcut' },
   'curso-vender': { titulo: 'Curso con Flashy · Vendé al mundo', ars: 9900, dias: 60, pag: '/aprende/vender' },
-  'curso-youtube': { titulo: 'Curso con Flashy · Tu canal de YouTube', ars: 9900, dias: 60, pag: '/aprende/youtube' } };
+  'curso-youtube': { titulo: 'Curso con Flashy · Tu canal de YouTube', ars: 9900, dias: 60, pag: '/aprende/youtube' },
+  'curso-manejo': { titulo: 'Curso con Flashy · Sacá tu carnet (Argentina)', ars: 2900, dias: 60, pag: '/aprende/manejo' } };
 const PASES = () => { try { const j = JSON.parse(process.env.GUIA_PASES || ''); if (j && j['3']) return j; } catch (e) {} return { 3: { ars: 3000, usd: 3 }, 7: { ars: 5000, usd: 5 }, 30: { ars: 9000, usd: 9 } }; };
 
 async function estado(cod) {
