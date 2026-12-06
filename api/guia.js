@@ -53,11 +53,6 @@ const perfilTx = p => {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method === 'GET' && req.query && req.query.diag === '1') { // diagnóstico: ¿responde la IA? (sin datos privados)
-    if (req.query.prueba === 'cocina') { const t0 = Date.now(); const out = await claude('Sos Flashy, maestra de cocina argentina. Pasá la lista de ingredientes con cantidades para 4 porciones. Texto simple, guiones.', 'Quiero aprender a hacer budín de limón.', 700); return res.status(200).json({ ms: Date.now() - t0, largo: (out || '').length, ia: out ? 'ok' : 'falla', ultimoError: ULTIMO_ERR, muestra: String(out || '').slice(0, 160) }); }
-    const ok = await claude('Respondé solo: ok', 'ping', 5);
-    return res.status(200).json({ ia: ok ? 'ok' : 'falla', modelo: process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', hayClave: !!process.env.ANTHROPIC_API_KEY, ultimoError: ULTIMO_ERR });
-  }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Usá POST.' });
   const a = String(req.query.accion || ''), b = cuerpo(req), lang = IDI[b.lang] ? b.lang : 'es';
   try {
