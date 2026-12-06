@@ -30,12 +30,13 @@ async function cupo() {
   u.n++; await guardar(p, u); return true;
 }
 
+let ULTIMO_ERR = null;
 async function claude(system, content, max) {
   if (process.env.MOCK_IA) return 'Respuesta de prueba de Flashy sobre: ' + (typeof content === 'string' ? content : 'la foto').slice(0, 60);
   const KEY = process.env.ANTHROPIC_API_KEY; if (!KEY) return '';
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({ model: process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', max_tokens: max, system, messages: Array.isArray(content) && content[0] && content[0].role ? content : [{ role: 'user', content }] }) });
-  if (!r.ok) return '';
+  if (!r.ok) { let e = ''; try { e = (await r.text()).slice(0, 300); } catch (_) {} ULTIMO_ERR = { status: r.status, error: e, cuando: new Date().toISOString() }; console.error('IA error', r.status, e); return ''; }
   const j = await r.json(); return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('').replace(/[*#_`]/g, '').trim();
 }
 
@@ -50,6 +51,10 @@ const perfilTx = p => {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET' && req.query && req.query.diag === '1') { // diagnóstico: ¿responde la IA? (sin datos privados)
+    const ok = await claude('Respondé solo: ok', 'ping', 5);
+    return res.status(200).json({ ia: ok ? 'ok' : 'falla', modelo: process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', hayClave: !!process.env.ANTHROPIC_API_KEY, ultimoError: ULTIMO_ERR });
+  }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Usá POST.' });
   const a = String(req.query.accion || ''), b = cuerpo(req), lang = IDI[b.lang] ? b.lang : 'es';
   try {
