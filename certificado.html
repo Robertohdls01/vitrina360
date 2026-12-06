@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verificar certificado · ShopCursos</title>
+<meta name="description" content="Verificá un certificado de finalización de ShopCursos de Pro Video JSRHG.">
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#222;background:linear-gradient(180deg,#ffe4f1,#fff 40%,#e3f7ee) fixed;min-height:100vh}
+.w{max-width:520px;margin:0 auto;padding:30px 16px}
+h1{font-size:28px;margin:0 0 6px}h1 i{font-style:normal;color:#e0559b}
+p{color:#555}
+input{width:100%;box-sizing:border-box;border:2px solid #222;border-radius:12px;padding:12px;font:18px ui-monospace,monospace;text-transform:uppercase;margin:8px 0}
+button{width:100%;border:2px solid #222;border-radius:14px;padding:12px;font:800 16px system-ui;background:#e0559b;color:#fff;box-shadow:3px 3px 0 #222;cursor:pointer}
+.r{margin-top:16px;border-radius:16px;padding:16px;display:none;line-height:1.5}
+.ok{background:#e3f7ee;border:2px solid #5fae94}.no{background:#fde8e8;border:2px solid #e5a3a3}
+.nota{font-size:13px;color:#777;margin-top:22px}
+footer{text-align:center;font-weight:900;color:#e0559b;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Verificar <i>certificado</i></h1>
+<p>Escribí el código que figura en el certificado de finalización de ShopCursos (por ejemplo PV-ABCD2345).</p>
+<input id="c" placeholder="PV-XXXXXXXX" maxlength="11" autocomplete="off">
+<button type="button" id="b">Verificar</button>
+<div class="r" id="r"></div>
+<p class="nota">Los certificados de ShopCursos son certificados de finalización: indican que la persona completó el curso y aprobó sus autoevaluaciones. No son títulos oficiales ni están avalados por organismos educativos.</p>
+<footer>⚡ Pro Video JSRHG</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+async function ver(){ const id = $('c').value.trim().toUpperCase(), R = $('r'); if(!id) return; R.style.display = 'block'; R.className = 'r'; R.textContent = 'Buscando…';
+  try{ const r = await fetch('/api/mundial?cert=' + encodeURIComponent(id)); const j = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(j.error || 'No encontramos ese certificado.');
+    const f = new Date(j.fecha + 'T12:00:00').toLocaleDateString('es-AR', {day: 'numeric', month: 'long', year: 'numeric'});
+    R.className = 'r ok'; R.innerHTML = '✅ <b>Certificado válido</b><br><b>' + esc(j.nombre) + '</b> completó el curso <b>"' + esc(j.curso) + '"</b> el ' + esc(f) + '.<br>Código: ' + esc(j.id);
+  }catch(e){ R.className = 'r no'; R.textContent = '❌ ' + e.message; } }
+$('b').onclick = ver; $('c').onkeydown = e => { if(e.key === 'Enter') ver(); };
+const q = new URLSearchParams(location.search).get('c'); if(q){ $('c').value = q; ver(); }
+</script>
+</body>
+</html>

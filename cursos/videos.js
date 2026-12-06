@@ -1,7 +1,7 @@
 window.CURSO = {slug: 'videos', prod: 'curso', emoji: '🎬', titulo: 'Creá tus videos con IA desde cero',
  h1: 'Creá tus videos con <em>IA</em> desde cero',
  intro: 'Un curso cortito y fácil: Flashy te explica todo con su voz, paso a paso. Con Claude y Meta AI hacés tu primer video, aunque nunca hayas usado la inteligencia artificial.',
- incluye: 'Las 4 partes, 6 revisiones de Flashy para tus primeros videos y tu certificado de Pro Video. Claude y Meta AI los usás gratis desde tu celular.',
+ incluye: 'Las 4 partes, 6 revisiones de Flashy para tus primeros videos y tu certificado de finalización de Pro Video. Claude y Meta AI los usás gratis desde tu celular.',
  ok: 'ya sabés hacer tus videos con IA', fin: 'Claude y Meta AI son gratis: seguí haciendo videos con lo que aprendiste.',
  L: [
   {t: 'Conocé a Flashy y el plan', s: 'Qué vas a hacer, en 3 pasos', libre: 1,

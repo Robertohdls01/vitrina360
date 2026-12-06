@@ -1,7 +1,7 @@
 window.CURSO = {slug: 'capcut', prod: 'curso-capcut', emoji: '✂️', titulo: 'Editá tus videos con CapCut',
  h1: 'Editá tus videos con <em>CapCut</em>',
  intro: 'Aprendé a cortar, poner subtítulos, música y textos a tus videos desde el celular. Flashy te explica todo con su voz, paso a paso, aunque nunca hayas editado.',
- incluye: 'Las 4 partes, 6 revisiones de Flashy y tu certificado de Pro Video. CapCut tiene versión gratis: lo usás desde tu celular.',
+ incluye: 'Las 4 partes, 6 revisiones de Flashy y tu certificado de finalización de Pro Video. CapCut tiene versión gratis: lo usás desde tu celular.',
  ok: 'ya sabés editar tus videos con CapCut', fin: 'CapCut tiene versión gratis: seguí editando con lo que aprendiste.',
  L: [
   {t: 'Conocé CapCut', s: 'Qué es y cómo empezar', libre: 1,

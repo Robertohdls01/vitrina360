@@ -1,7 +1,7 @@
 window.CURSO = {slug: 'youtube', prod: 'curso-youtube', emoji: '▶️', titulo: 'Tu canal de YouTube en castellano e inglés',
  h1: 'Tu canal de <em>YouTube</em> en castellano e inglés',
  intro: 'Aprendé a crear tu canal, hacer los videos con IA en los dos idiomas y llegar a público de todo el mundo. Flashy te explica todo con su voz, paso a paso.',
- incluye: 'Las 4 partes, 6 revisiones de Flashy para tus títulos y guiones, y tu certificado de Pro Video. YouTube, Claude y Meta AI los usás gratis.',
+ incluye: 'Las 4 partes, 6 revisiones de Flashy para tus títulos y guiones, y tu certificado de finalización de Pro Video. YouTube, Claude y Meta AI los usás gratis.',
  ok: 'ya sabés crear y hacer crecer tu canal', fin: 'Seguí subiendo videos con constancia: es lo que más hace crecer un canal.',
  L: [
   {t: 'Tu canal en dos idiomas', s: 'Por qué en castellano y en inglés', libre: 1,

@@ -76,7 +76,7 @@ footer{text-align:center;font-weight:900;color:var(--fu);margin-top:26px}
   </div>
   <div class="fav" id="favHero"></div>
 </div>
-<div class="datos"><span>📱 Desde el celular</span><span>🧑‍🏫 6 revisiones de Flashy</span><span>🎓 Certificado</span><span>⏳ 2 a 3 horas</span><span>🆓 1ª parte gratis</span></div>
+<div class="datos"><span>📱 Desde el celular</span><span>🧑‍🏫 6 revisiones de Flashy</span><span>🎓 Certificado de finalización</span><span>⏳ 2 a 3 horas</span><span>🆓 1ª parte gratis</span></div>
 
 <div class="prog"><b id="pTxt">Tu avance</b><div class="bar"><i id="pBar"></i></div></div>
 
@@ -105,10 +105,11 @@ footer{text-align:center;font-weight:900;color:var(--fu);margin-top:26px}
 
 <div class="cert" id="cert">
   <div style="font-size:40px">🎓</div>
-  <div style="font-weight:800;color:#5fae94">✅ Flashy te da el OK: <span id="certOk"></span></div><div>Pro Video JSRHG certifica que</div>
+  <div style="font-weight:800;color:#5fae94">✅ Flashy te da el OK: <span id="certOk"></span></div><div style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#777">Certificado de finalización</div><div>Pro Video JSRHG certifica que</div>
   <div class="nm" id="certNom"></div>
   <h2 id="certC"></h2>
   <div id="certF" style="color:#555"></div>
+  <div id="certId" style="margin-top:10px;font-size:14px;color:#555"></div>
   <p style="margin-top:14px"><button class="btn" type="button" onclick="print()">🖨️ Imprimir o guardar en PDF</button></p>
 </div>
 
@@ -127,9 +128,12 @@ const C = window.CURSO, L = C.L;
 let COD = LS('cod'), ACT = LS('act') === true, HECHAS = LS('hechas') || [];
 function mezcla(a){ a = a.slice(); for(let k = a.length - 1; k > 0; k--){ const r = Math.floor(Math.random() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; }
 function libreN(i){ return L[i].libre || ACT; }
+async function emitirCert(){ const C0 = LS('cert'); if(C0){ verCert(C0); return; } if(!ACT || !COD) return;
+  try{ const r = await fetch('/api/mundial?accion=certificado', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({codigo: COD, nombre: LS('nom') || ''})}); const j = await r.json().catch(() => ({})); if(r.ok && j.id){ LS('cert', j); verCert(j); } }catch(e){} }
+function verCert(c){ $('certNom').textContent = c.nombre; $('certId').innerHTML = 'Código del certificado: <b>' + esc(c.id) + '</b><br>Verificalo en vitrina360app.com.ar/certificado<br><span style="font-size:12px">Certificado de finalización. No es un título oficial.</span>'; }
 function pintarProg(){ const n = HECHAS.length; $('pTxt').textContent = 'Tu avance: ' + n + ' de ' + L.length + ' partes' + (n === L.length ? ' 🎉' : ''); $('pBar').style.width = (n / L.length * 100) + '%';
   $('comprar').style.display = ACT ? 'none' : 'block';
-  if(n === L.length){ $('cert').style.display = 'block'; $('certNom').textContent = LS('nom') || 'Alumno/a de Pro Video'; $('certF').textContent = new Date().toLocaleDateString('es-AR', {day: 'numeric', month: 'long', year: 'numeric'}); } }
+  if(n === L.length){ emitirCert(); $('cert').style.display = 'block'; $('certNom').textContent = LS('nom') || 'Alumno/a de Pro Video'; $('certF').textContent = new Date().toLocaleDateString('es-AR', {day: 'numeric', month: 'long', year: 'numeric'}); } }
 function pintar(){
   $('lecs').innerHTML = L.map((l, i) => {
     const ok = HECHAS.includes(i), abierta = libreN(i);

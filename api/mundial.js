@@ -77,6 +77,11 @@ module.exports = async (req, res) => {
       } catch (e) { return res.status(502).json({ error: 'No pude traer el dólar ahora.' }); }
     }
     if (req.method === 'GET' && q.pases) return res.status(200).json({ pases: PASES(), diario: DIARIO(), datos: DATOS_PAGO });
+    if (req.method === 'GET' && q.cert) { // verificación pública de un certificado de finalización
+      const id = String(q.cert || '').toUpperCase().trim(); if (!/^PV-[A-Z0-9]{8}$/.test(id)) return res.status(400).json({ error: 'Código de certificado inválido.' });
+      const c = await leer('mundial/cert/' + id + '.json'); if (!c) return res.status(404).json({ error: 'No encontramos ese certificado.' });
+      return res.status(200).json({ id: c.id, nombre: c.nombre, curso: c.curso, fecha: c.fecha });
+    }
     if (req.method === 'GET') {
       const cod = String(q.codigo || '').toUpperCase(); if (!okCod(cod)) return res.status(400).json({ error: 'Código inválido.' });
       const e = await estado(cod); if (!e) return res.status(404).json({ error: 'No encontramos ese código.' });
@@ -84,6 +89,15 @@ module.exports = async (req, res) => {
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido.' });
     const b = cuerpo(req);
+    if (q.accion === 'certificado') { // emite (una sola vez) el certificado de finalización de un curso pagado
+      const cod = String(b.codigo || '').toUpperCase(); if (!okCod(cod)) return res.status(400).json({ error: 'Código inválido.' });
+      const e = await estado(cod); if (!e || !e.r.activo || !CURSOS[e.f.producto]) return res.status(403).json({ error: 'El certificado es para el curso completo activado.' });
+      if (e.f.cert) { const c = await leer('mundial/cert/' + e.f.cert + '.json'); if (c) return res.status(200).json(c); }
+      const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', rnd = crypto.randomBytes(8), id = 'PV-' + Array.from(rnd, x => AL[x % AL.length]).join('');
+      const c = { id, nombre: String(b.nombre || e.f.nombre || 'Alumno/a').trim().slice(0, 60), curso: CURSOS[e.f.producto].titulo.replace(/^Curso con Flashy · /, ''), fecha: new Date().toISOString().slice(0, 10) };
+      await guardar('mundial/cert/' + id + '.json', c); e.f.cert = id; await guardar(DIR + cod + '.json', e.f);
+      return res.status(200).json(c);
+    }
     if (q.accion === 'suscribir') {
       const metodo = METODOS.includes(b.metodo) ? b.metodo : null; if (!metodo) return res.status(400).json({ error: 'Elige una forma de pago.' });
       const email = String(b.email || '').trim().toLowerCase().slice(0, 120), nombre = String(b.nombre || '').trim().slice(0, 60);

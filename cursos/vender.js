@@ -1,7 +1,7 @@
 window.CURSO = {slug: 'vender', prod: 'curso-vender', emoji: '🌎', titulo: 'Vendé al mundo con Hotmart y Shopify',
  h1: 'Vendé al <em>mundo</em> con Hotmart y Shopify',
  intro: 'Aprendé a publicar tus productos para vender a otros países: digitales en Hotmart y físicos en tu tienda de Shopify. Flashy te ayuda a escribir cada parte de la publicación.',
- incluye: 'Las 4 partes, 6 revisiones de Flashy para tus publicaciones y tu certificado de Pro Video.',
+ incluye: 'Las 4 partes, 6 revisiones de Flashy para tus publicaciones y tu certificado de finalización de Pro Video.',
  ok: 'ya sabés publicar y vender al mundo', fin: 'Ya tenés todo para seguir publicando con lo que aprendiste.',
  L: [
   {t: 'Qué podés vender al mundo', s: 'Digital o físico', libre: 1,

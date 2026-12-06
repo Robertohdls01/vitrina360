@@ -1,7 +1,7 @@
 window.CURSO = {slug: 'canva', prod: 'curso-canva', emoji: '🎨', titulo: 'Diseñá con Canva desde cero',
  h1: 'Diseñá con <em>Canva</em> desde cero',
  intro: 'Aprendé a hacer flyers, publicaciones y logos lindos desde el celular, aunque nunca hayas diseñado nada. Flashy te explica todo con su voz, paso a paso.',
- incluye: 'Las 4 partes, 6 revisiones de Flashy y tu certificado de Pro Video. Canva tiene versión gratis: lo usás desde tu celular o la compu.',
+ incluye: 'Las 4 partes, 6 revisiones de Flashy y tu certificado de finalización de Pro Video. Canva tiene versión gratis: lo usás desde tu celular o la compu.',
  ok: 'ya sabés diseñar con Canva', fin: 'Canva tiene versión gratis: seguí diseñando con lo que aprendiste.',
  L: [
   {t: 'Conocé Canva', s: 'Qué es y cómo entrar', libre: 1,
