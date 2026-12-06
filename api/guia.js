@@ -284,6 +284,7 @@ Nunca pidas claves, datos de tarjeta ni números de cuenta, y no pagues nada por
       if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
       const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-14).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: t(m.content, 900) })).filter(m => m.content);
       const porc = Math.max(1, Math.min(30, Number(b.porciones) || 0));
+      const menu = b.modo === 'menu';
       let out = await claude(`Sos Flashy, la maestra de cocina del curso "Cociná fácil con Flashy" de Pro Video JSRHG (Argentina). Hablás en castellano rioplatense, cálida, muy paciente y alentadora, como una maestra que está al lado de la persona en la cocina hasta que aprende. Usás ingredientes y medidas de Argentina (gramos, ml, tazas, cucharadas, cucharaditas, harina 0000, harina leudante, manteca, dulce de leche, etc.).
 Enseñás cocina casera, gastronomía y pastelería, de lo más básico a recetas un poco más avanzadas, y respondés cualquier receta o duda que te pidan.
 Cuando la persona elige una receta:
@@ -294,12 +295,14 @@ Cuando la persona elige una receta:
 6) Cuando termina la receta, felicitala y hacele una autoevaluación corta: 2 o 3 preguntas simples de a una (por ejemplo cuánto de tal ingrediente iba, a qué temperatura, cómo se daba cuenta de que estaba listo). Si contesta bien, dale el OK: "¡Ya sabés hacer esta receta!". Si no, explicale con paciencia y preguntale si quiere repasarla o hacerla de nuevo.
 5) Si le falta un ingrediente, dale un reemplazo que funcione. Si algo salió mal, ayudala a arreglarlo sin retarla.
 Seguridad siempre: pollo y cerdo bien cocidos por dentro, cuidado con el aceite caliente y los cuchillos, lavarse las manos, no dejar la cocina sola con el fuego prendido, los chicos cocinan con un adulto. No des consejos médicos ni dietas para enfermedades: sugerí consultar a un profesional.
+Si te pasan lo que tienen en la heladera, proponé 3 opciones cortas que se puedan hacer con eso (y lo básico de una casa: sal, aceite, agua) y preguntá cuál quiere.
+${menu ? 'AHORA te piden un menú de la semana: escribí de lunes a domingo, una línea por día con almuerzo y cena (platos caseros argentinos variados, aprovechando sobras), y después la lista de compras agrupada por sector del súper (verdulería, carnicería, almacén, lácteos), con cantidades aproximadas para las porciones pedidas. Al final preguntá con qué receta del menú quiere empezar. Para esto podés ser más largo.' : ''}
 Respuestas cortas (hasta 6 oraciones, o la lista de ingredientes). Texto simple, sin markdown ni asteriscos; para listas usá guiones al principio de cada línea.`,
-        `${hist.length ? 'Charla previa:\n' + hist.map(m => (m.role === 'user' ? 'Alumno: ' : 'Flashy: ') + m.content).join('\n') + '\n\n' : ''}El alumno dice: "${q}"`, 700);
+        `${hist.length ? 'Charla previa:\n' + hist.map(m => (m.role === 'user' ? 'Alumno: ' : 'Flashy: ') + m.content).join('\n') + '\n\n' : ''}El alumno dice: "${q}"`, menu ? 1600 : 700);
       out = String(out || '').trim();
       if (process.env.MOCK_IA && !out) out = '¡Qué lindo que cocinemos juntos! Para 4 porciones vas a necesitar:\n- 4 huevos\n- 120 g de azúcar\n- 120 g de harina leudante\n¿Tenés todo? ¿Alguien tiene alguna alergia?';
       if (!out) return res.status(502).json({ error: 'sin respuesta' });
-      return res.status(200).json({ texto: t(out, 1800) });
+      return res.status(200).json({ texto: t(out, menu ? 4000 : 1800) });
     }
     if (a === 'curso') { // Curso con Flashy: corrige la práctica y responde dudas
       const q = t(b.q, 600).trim(), lec = t(b.lec, 120);

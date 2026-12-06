@@ -8,6 +8,7 @@
 <meta property="og:title" content="Cociná fácil con Flashy">
 <meta property="og:description" content="Tu maestra de cocina paso a paso: cocina, gastronomía y pastelería.">
 <meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<script src="/cursos/cocina-recetas.js"></script>
 <script src="/flashy/flashy.js"></script>
 <style>
 :root{--neg:#2b2b2b;--na:#f08a4b;--naS:#fff1e6}
@@ -22,8 +23,8 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;c
 h1{margin:10px 0 4px;font-size:clamp(28px,7vw,38px);font-weight:900}
 h1 em{font-style:normal;color:var(--na)}
 .top p{margin:0;color:#555}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0 12px}
-.tabs button{border:2px solid var(--neg);background:#fff;border-radius:14px;padding:9px 4px;font:800 13px system-ui;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:18px 0 12px}
+.tabs button{border:2px solid var(--neg);background:#fff;border-radius:14px;padding:8px 2px;font:800 12px system-ui;cursor:pointer}
 .tabs button b{display:block;font-size:22px}
 .tabs button.on{background:var(--na);color:#fff}
 .sec{display:none}.sec.on{display:block}
@@ -41,6 +42,11 @@ h1 em{font-style:normal;color:var(--na)}
 .opc{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:8px}
 .opc select{font:15px system-ui;border:1.5px solid #bbb;border-radius:8px;padding:4px}
 .lista{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.busca{width:100%;box-sizing:border-box;padding:12px 14px;border:2px solid var(--neg);border-radius:14px;font:600 16px system-ui;margin:4px 0 10px}
+.cat{margin:14px 0 6px;font:900 17px system-ui}.cat small{font-weight:600;color:#888;font-size:13px}
+.lista button{position:relative}.lista .st{position:absolute;top:4px;right:6px;font-size:18px;opacity:.35}.lista .st.si{opacity:1}
+.lista .ok{position:absolute;top:4px;left:6px;font-size:14px}
+.card2{background:#fff;border:2px solid var(--neg);border-radius:16px;padding:14px;margin:10px 0}.card2 textarea,.card2 select{width:100%;box-sizing:border-box;padding:10px;border:2px solid #ddd;border-radius:12px;font:600 15px system-ui;margin:6px 0}
 .lista button{border:2px solid var(--neg);background:#fff;border-radius:14px;padding:14px 8px;font:700 15px system-ui;cursor:pointer;text-align:center}
 .lista button b{display:block;font-size:28px}
 .nota{font-size:14px;color:#666;margin:10px 0}
@@ -61,12 +67,14 @@ footer{text-align:center;font-weight:900;color:var(--na);margin-top:24px}
   <div class="fav" id="fav"></div>
   <h1>Cociná fácil con <em>Flashy</em></h1>
   <p>Tu maestra de cocina: te enseña cualquier receta paso a paso, con las cantidades justas y mucha paciencia.</p>
+  <p style="font-weight:800;color:#d9762f;margin:4px 0 0">Más de 130 recetas · ¿Qué tengo en la heladera? · Menú de la semana · Certificado</p>
 </div>
 
 <div class="tabs" id="tabs">
   <button type="button" class="on" data-s="sChat"><b>👩‍🍳</b>Cocinemos</button>
   <button type="button" data-s="sRec"><b>🍝</b>Recetas</button>
   <button type="button" data-s="sPas"><b>🧁</b>Pastelería</button>
+  <button type="button" data-s="sHel"><b>🧊</b>Heladera</button>
   <button type="button" data-s="sAcc"><b>🔓</b>Acceso</button>
 </div>
 
@@ -81,21 +89,26 @@ footer{text-align:center;font-weight:900;color:var(--na);margin-top:24px}
 </div>
 
 <div class="sec" id="sRec">
-  <p class="nota">Elegí una y Flashy te la enseña paso a paso. O pedile la que quieras en "Cocinemos".</p>
-  <div class="lista" data-tipo="rec">
-    <button type="button"><b>🍝</b>Fideos con salsa fileto</button><button type="button"><b>🥩</b>Milanesas al horno</button>
-    <button type="button"><b>🍚</b>Arroz bien sueltito</button><button type="button"><b>🥧</b>Tarta de verduras</button>
-    <button type="button"><b>🍕</b>Pizza casera</button><button type="button"><b>🥟</b>Empanadas de carne</button>
-  </div>
+  <p class="nota">Elegí una y Flashy te la enseña paso a paso, para las porciones que elijas. Tocá la ⭐ para guardarla en tus favoritas.</p>
+  <input class="busca" id="bRec" placeholder="🔎 Buscar: pollo, merluza, tarta…" enterkeyhint="search">
+  <div id="lRec"></div>
 </div>
 
 <div class="sec" id="sPas">
   <p class="nota">Pastelería sin miedo: Flashy te dice las medidas exactas, el horno y cuándo está listo.</p>
-  <div class="lista" data-tipo="pas">
-    <button type="button"><b>🍰</b>Bizcochuelo de vainilla</button><button type="button"><b>🍋</b>Budín de limón</button>
-    <button type="button"><b>🍪</b>Galletitas de manteca</button><button type="button"><b>🍫</b>Torta de chocolate</button>
-    <button type="button"><b>🥞</b>Panqueques con dulce de leche</button><button type="button"><b>🍮</b>Flan casero</button>
-  </div>
+  <input class="busca" id="bPas" placeholder="🔎 Buscar: torta, pan, alfajores…" enterkeyhint="search">
+  <div id="lPas"></div>
+</div>
+
+<div class="sec" id="sHel">
+  <div class="card2"><b>🧊 ¿Qué tengo en la heladera?</b>
+    <p class="nota" style="margin:4px 0">Escribí lo que tenés y Flashy te dice qué podés cocinar con eso, sin salir a comprar.</p>
+    <textarea id="hel" rows="3" placeholder="Ej: 3 huevos, media cebolla, arroz, un zapallito, queso"></textarea>
+    <button class="btn" type="button" id="helGo">👩‍🍳 ¿Qué cocino?</button></div>
+  <div class="card2"><b>📅 Menú de la semana + lista de compras</b>
+    <p class="nota" style="margin:4px 0">Flashy te arma el almuerzo y la cena de lunes a domingo, y la lista de compras para ir al súper una sola vez.</p>
+    <select id="menTipo"><option value="económico">💰 Económico</option><option value="saludable y casero">🥗 Saludable</option><option value="rico y fácil para chicos">🧒 Para chicos</option><option value="rápido, de menos de 30 minutos">⚡ Rápido</option><option value="vegetariano">🌱 Vegetariano</option></select>
+    <button class="btn" type="button" id="menGo">📅 Armar mi menú</button></div>
 </div>
 
 <div class="sec" id="sAcc">
@@ -109,6 +122,12 @@ footer{text-align:center;font-weight:900;color:var(--na);margin-top:24px}
     <input id="ya" placeholder="Ej: ABCD1234" maxlength="12" style="text-transform:uppercase"><button class="btn b" type="button" id="yaGo">Entrar</button>
     <p class="nota" id="aMsg"></p>
   </div>
+  <div class="card2" id="certBox"><b>🎓 Tu certificado de finalización</b>
+    <p class="nota" style="margin:4px 0" id="certTxt"></p>
+    <div id="certForm" hidden><input id="certNom" placeholder="Tu nombre y apellido" maxlength="60" style="width:100%;box-sizing:border-box;padding:10px;border:2px solid #ddd;border-radius:12px;font:600 15px system-ui;margin:6px 0"><button class="btn" type="button" id="certGo">🎓 Pedir mi certificado</button></div>
+    <div id="certOk"></div>
+    <p class="nota" style="font-size:12px">Es un certificado de finalización de Pro Video JSRHG, verificable con su código. No es un título oficial.</p>
+  </div>
 </div>
 
 <p style="text-align:center;font-size:13px;color:#777;margin-top:20px">¿Algo no funciona en la página? <a href="https://wa.me/5492235814437?text=Hola%2C%20tengo%20un%20problema%20t%C3%A9cnico%20con%20Cocin%C3%A1%20con%20Flashy" target="_blank" rel="noopener">Avisanos un problema técnico</a></p>
@@ -120,7 +139,7 @@ footer{text-align:center;font-weight:900;color:var(--na);margin-top:24px}
 const $ = id => document.getElementById(id);
 const LS = (k, v) => { try{ if(v === undefined) return JSON.parse(localStorage.getItem('cocina-' + k) || 'null'); localStorage.setItem('cocina-' + k, JSON.stringify(v)); }catch(e){ return null; } };
 const WA = '5492235814437', GRATIS = 15, hoy = new Date().toISOString().slice(0, 10);
-let ACT = LS('act') === true, COD = LS('cod'), HIST = [], ocupado = false;
+let ACT = LS('act') === true, COD = LS('cod'), HIST = [], ocupado = false, RECACT = '';
 let uso = LS('uso'); if(!uso || uso.d !== hoy) uso = {d: hoy, n: 0};
 if(window.FLASHY_HTML) $('fav').innerHTML = FLASHY_HTML({redonda: 1});
 $('fav').style.cursor = 'pointer'; $('fav').onclick = () => hablar('¡Hola! Soy Flashy, tu maestra de cocina. Decime qué querés cocinar y lo hacemos juntos, paso a paso.');
@@ -143,13 +162,14 @@ function timer(min){ clearInterval(tId); let fin = Date.now() + min * 60e3; cons
   const tic = () => { const r = Math.max(0, fin - Date.now()), s = Math.ceil(r / 1000); T.textContent = '⏱️ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if(r <= 0){ clearInterval(tId); T.textContent = '⏰ ¡Listo!'; try{ const a = new AudioContext(), o = a.createOscillator(); o.frequency.value = 880; o.connect(a.destination); o.start(); o.stop(a.currentTime + 1); }catch(e){} hablar('¡Pasaron los ' + min + ' minutos! Fijate cómo está.'); setTimeout(() => T.style.display = 'none', 15000); } };
   tic(); tId = setInterval(tic, 1000); }
 $('timer').onclick = () => { clearInterval(tId); $('timer').style.display = 'none'; };
-async function enviar(q){ q = String(q || '').trim(); if(!q) return; if(ocupado){ const t = document.createElement('div'); t.className = 'fltoast'; t.textContent = '👩‍🍳 Esperá que Flashy termina de pensar…'; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); return; }
+async function enviar(q, extra){ q = String(q || '').trim(); if(!q) return; extra = extra || {}; if(ocupado){ const t = document.createElement('div'); t.className = 'fltoast'; t.textContent = '👩‍🍳 Esperá que Flashy termina de pensar…'; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); return; }
   if(ACT && uso.n >= 60){ burbuja('Por hoy ya cocinamos un montón 😄 Mañana seguimos.', 'f'); return; }
   if(!ACT && uso.n >= GRATIS){ burbuja('Por hoy se terminaron las preguntas gratis 🙈 Mañana seguimos, o activá el acceso completo y te acompaño todo lo que quieras.', 'f'); mostrar('sAcc'); return; }
+  const mr = q.match(/(?:aprender a hacer|quiero hacer|quiero cocinar|enseñame a hacer|enseñame)\s+(.{3,60}?)[.!?]*$/i); if(mr) RECACT = mr[1].replace(/^(un|una|unos|unas|el|la|los|las)\s+/i, '').trim();
   ocupado = true; burbuja(q, 'u'); $('txt').value = ''; const B = burbuja('👩‍🍳 Flashy está pensando…', 'f');
   try{ try{ speechSynthesis.cancel(); }catch(_){}
     const pedir = async () => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 25000);
-      try{ return await fetch('/api/guia?accion=cocina', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, hist: HIST, porciones: +$('porc').value}), signal: ac.signal}); } finally { clearTimeout(to); } };
+      try{ return await fetch('/api/guia?accion=cocina', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, hist: HIST, porciones: +$('porc').value, modo: extra.modo || ''}), signal: ac.signal}); } finally { clearTimeout(to); } };
     let r, j = {};
     for(let k = 0; k < 2; k++){
       try{ r = await pedir(); j = await r.json().catch(() => ({})); if(r.ok && j.texto) break; if(r.status === 429) break; }catch(_){ r = null; }
@@ -157,7 +177,7 @@ async function enviar(q){ q = String(q || '').trim(); if(!q) return; if(ocupado)
     }
     if(!r || !r.ok || !j.texto) throw new Error(r && r.status === 429 ? 'Ahora hay muchas consultas. Probá en un ratito 🙏' : 'Se cortó la conexión 😕 Tocá de nuevo el botón y seguimos donde estábamos.');
     B.textContent = j.texto; HIST.push({role: 'user', content: q}, {role: 'assistant', content: j.texto}); HIST = HIST.slice(-14);
-    uso.n++; LS('uso', uso); cupoTxt(); hablar(j.texto); verTimer(j.texto);
+    uso.n++; LS('uso', uso); cupoTxt(); hablar(j.texto); verTimer(j.texto); aprendio(j.texto);
   }catch(er){ B.textContent = er.message; }
   finally{ $('msgs').scrollTop = 1e9; ocupado = false; } }
 $('env').onclick = () => enviar($('txt').value);
@@ -165,7 +185,43 @@ $('txt').onkeydown = e => { if(e.key === 'Enter') enviar($('txt').value); };
 $('rap').onclick = e => { const b = e.target.closest('button[data-t]'); if(b) enviar(b.dataset.t); };
 function mostrar(id){ document.querySelectorAll('.sec').forEach(s => s.classList.toggle('on', s.id === id)); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.s === id)); }
 $('tabs').onclick = e => { const b = e.target.closest('button'); if(b) mostrar(b.dataset.s); };
-document.querySelectorAll('.lista').forEach(l => l.onclick = e => { const b = e.target.closest('button'); if(!b) return; mostrar('sChat'); enviar('Quiero aprender a hacer ' + b.textContent.trim().toLowerCase() + '.'); });
+// ---- recetas: listas, buscador y favoritas ----
+const sinEmoji = t => t.replace(/^[^\wÁÉÍÓÚÑáéíóúñ]+/u, '').trim();
+const norm = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+let FAV = LS('fav') || [], APR = LS('apr') || [];
+function pintarLista(sec, cont, filtro){
+  const f = norm(filtro || ''), favs = FAV.filter(n => (window.RECETAS || []).some(G => G.sec === sec && G.r.some(r => sinEmoji(r) === n)));
+  const boton = r => { const n = sinEmoji(r), e = r.slice(0, r.length - n.length).trim();
+    return '<button type="button" data-r="' + n.replace(/"/g, '') + '">' + (APR.includes(n) ? '<span class="ok" title="Ya la aprendiste">🎓</span>' : '') + '<span class="st' + (FAV.includes(n) ? ' si' : '') + '" data-fav="1">⭐</span><b>' + e + '</b>' + n + '</button>'; };
+  let h = '';
+  if(!f && favs.length) h += '<div class="cat">⭐ Mis favoritas</div><div class="lista">' + (window.RECETAS || []).filter(G => G.sec === sec).flatMap(G => G.r).filter(r => FAV.includes(sinEmoji(r))).map(boton).join('') + '</div>';
+  (window.RECETAS || []).filter(G => G.sec === sec).forEach(G => { const rs = G.r.filter(r => !f || norm(r + ' ' + G.c).includes(f)); if(!rs.length) return;
+    h += '<div class="cat">' + G.c + ' <small>(' + rs.length + ')</small></div><div class="lista">' + rs.map(boton).join('') + '</div>'; });
+  $(cont).innerHTML = h || '<p class="nota">No la tengo en la lista, pero Flashy la sabe igual: <button class="btn" type="button" data-r="' + (filtro || '').replace(/"/g, '') + '">👩‍🍳 Pedile "' + (filtro || '').replace(/</g, '') + '"</button></p>';
+}
+function pintarRecetas(){ pintarLista('rec', 'lRec', $('bRec').value); pintarLista('pas', 'lPas', $('bPas').value); }
+$('bRec').oninput = () => pintarLista('rec', 'lRec', $('bRec').value); $('bPas').oninput = () => pintarLista('pas', 'lPas', $('bPas').value);
+['lRec', 'lPas'].forEach(id => $(id).onclick = e => { const b = e.target.closest('[data-r]'); if(!b) return; const n = b.dataset.r;
+  if(e.target.closest('[data-fav]')){ FAV = FAV.includes(n) ? FAV.filter(x => x !== n) : FAV.concat(n); LS('fav', FAV); pintarRecetas(); return; }
+  mostrar('sChat'); enviar('Quiero aprender a hacer ' + n.toLowerCase() + '.'); });
+pintarRecetas();
+// ---- heladera y menú de la semana ----
+$('helGo').onclick = () => { const t = $('hel').value.trim(); if(t.length < 3){ $('hel').focus(); return; } mostrar('sChat'); RECACT = ''; enviar('En mi heladera y alacena tengo: ' + t + '. ¿Qué puedo cocinar con eso? Dame 3 opciones cortas y después te elijo una.'); };
+$('menGo').onclick = () => { mostrar('sChat'); RECACT = ''; enviar('Armame un menú de la semana ' + $('menTipo').value + ' para ' + $('porc').value + ' personas: almuerzo y cena de lunes a domingo, y al final la lista de compras agrupada por sector del súper.', {modo: 'menu'}); };
+// ---- recetas aprendidas y certificado ----
+const META = 5;
+function aprendio(t){ if(!/ya sab[eé]s hacer esta receta/i.test(t)) return; const n = RECACT ? RECACT.charAt(0).toUpperCase() + RECACT.slice(1) : 'Receta ' + (APR.length + 1);
+  if(!APR.includes(n)){ APR.push(n); LS('apr', APR); } pintarRecetas(); certPintar();
+  const d = document.createElement('div'); d.className = 'fltoast'; d.textContent = '🎓 ¡Receta aprendida! Llevás ' + APR.length + (APR.length < META ? ' de ' + META + ' para tu certificado' : ' recetas'); document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
+function certPintar(){ const c = LS('cert');
+  if(c){ $('certTxt').textContent = ''; $('certForm').hidden = true; $('certOk').innerHTML = '<p>✅ <b>' + c.nombre + '</b> completó <b>' + c.curso + '</b>.<br>Código: <b>' + c.id + '</b></p><a class="btn b" href="/certificado?c=' + c.id + '" target="_blank" rel="noopener">Ver y compartir mi certificado</a>'; return; }
+  $('certTxt').innerHTML = 'Aprendé <b>' + META + ' recetas</b> completas con Flashy (cuando terminás una, ella te evalúa y te da el OK). Llevás <b>' + APR.length + '</b>' + (APR.length ? ': ' + APR.slice(-5).join(', ') : '') + '.' + (APR.length >= META && !ACT ? '<br>Para pedir el certificado necesitás el acceso completo.' : '');
+  $('certForm').hidden = !(APR.length >= META && ACT && COD); }
+$('certGo').onclick = async () => { const n = $('certNom').value.trim(); if(n.length < 3){ $('certNom').focus(); return; } $('certGo').disabled = true;
+  try{ const r = await fetch('/api/mundial?accion=certificado', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({codigo: COD, nombre: n, curso: 'Cociná fácil con Flashy'})}); const j = await r.json().catch(() => ({}));
+    if(!r.ok || !j.id) throw new Error(j.error || 'No pudimos emitir el certificado.'); LS('cert', j); certPintar(); hablar('¡Felicitaciones, ' + n + '! Ya tenés tu certificado.');
+  }catch(er){ $('certTxt').textContent = er.message; } $('certGo').disabled = false; };
+certPintar();
 // micrófono
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if(SR){ $('mic').onclick = () => { try{ speechSynthesis.cancel(); const r = new SR(); r.lang = 'es-AR'; $('mic').textContent = '👂'; r.onresult = ev => enviar(ev.results[0][0].transcript); r.onend = () => $('mic').textContent = '🎤'; r.start(); }catch(e){} }; } else $('mic').style.display = 'none';
@@ -184,7 +240,7 @@ async function verificar(c, silencio){ c = String(c || '').trim().toUpperCase();
   try{ const r = await fetch('/api/mundial?codigo=' + encodeURIComponent(c)); const j = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(j.error || 'No encontramos ese código.'); if(j.producto && j.producto !== '*' && j.producto !== 'cocina') throw new Error('Ese código no es de Cociná con Flashy.');
     if(!j.activo){ if(!silencio) $('aMsg').textContent = '⏳ Todavía no está activado. Cuando recibamos el pago te lo activamos.'; return; }
-    ACT = true; LS('act', true); COD = c; LS('cod', c); $('aMsg').textContent = '✅ ¡Activado! Flashy te acompaña sin límite.'; cupoTxt(); $('caja').querySelector('#p1').hidden = true;
+    ACT = true; LS('act', true); COD = c; LS('cod', c); $('aMsg').textContent = '✅ ¡Activado! Flashy te acompaña sin límite.'; cupoTxt(); $('caja').querySelector('#p1').hidden = true; try{ certPintar(); }catch(_){}
   }catch(er){ if(!silencio) $('aMsg').textContent = er.message; } }
 $('yaGo').onclick = () => verificar($('ya').value);
 verCod(); cupoTxt(); if(COD && !ACT) verificar(COD, true);
