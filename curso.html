@@ -154,7 +154,12 @@ function pintar(){
   }).join('');
   pintarProg();
 }
-function hablar(t){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-AR'; u.rate = 1.02; const fin = () => document.body.classList.remove('talking'); u.onstart = () => document.body.classList.add('talking'); u.onend = fin; u.onerror = fin; speechSynthesis.speak(u); }catch(e){} }
+function hablar(t){ try{ if(!window.speechSynthesis){ alert('Este navegador no tiene voz. Probá abrirlo con Google Chrome.'); return; }
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/^- /gm, '')); u.lang = 'es-AR'; u.rate = 1.02;
+  try{ const v = window.FLASHY_VOZ && FLASHY_VOZ('es'); if(v){ u.voice = v; u.lang = v.lang; } }catch(_){}
+  const fin = () => document.body.classList.remove('talking'); u.onstart = () => document.body.classList.add('talking'); u.onend = fin; u.onerror = fin;
+  setTimeout(() => { try{ speechSynthesis.resume(); speechSynthesis.speak(u); }catch(_){} }, 150); }catch(e){} }
+try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }catch(_){}
 $('lecs').onclick = async e => {
   const b = e.target.closest('button'); if(!b) return;
   if(b.dataset.i !== undefined){ const d = $('l' + b.dataset.i), ab = d.classList.toggle('ab'); if(ab && libreN(+b.dataset.i) && !LS('oyo' + b.dataset.i)){ LS('oyo' + b.dataset.i, true); hablar(L[b.dataset.i].f); } return; }
@@ -208,6 +213,8 @@ if(C.pack) $('cInc').insertAdjacentHTML('afterend', '<p style="margin:0 0 10px">
 // ---- inicio ----
 document.title = 'Curso con Flashy · ' + C.titulo; $('cH1').innerHTML = C.h1; $('cIntro').textContent = C.intro; $('cInc').textContent = C.incluye; $('certC').textContent = 'completó el curso "' + C.titulo + '"'; $('certOk').textContent = C.ok; $('cEmo').textContent = C.emoji; document.querySelectorAll('.precio').forEach(x => x.textContent = PRECIO);
 if(window.FLASHY_HTML) $('favHero').innerHTML = FLASHY_HTML({redonda: 1});
+$('favHero').style.cursor = 'pointer'; $('favHero').onclick = () => hablar('¡Hola! Soy Flashy, tu profe. ' + C.intro);
+document.addEventListener('click', e => { const f = e.target.closest('.fl .fa'); if(!f) return; const d = f.closest('.lec'); if(d){ const i = +d.id.slice(1); if(L[i]) hablar(L[i].f); } });
 pintar(); mostrarCod();
 if(COD && !ACT) verificar(COD, true);
 const QS = new URLSearchParams(location.search), q = QS.get('codigo');
