@@ -31,7 +31,10 @@ const CURSOS = { curso: { titulo: 'Curso con Flashy · Creá tus videos con IA',
   'curso-capcut': { titulo: 'Curso con Flashy · Editá con CapCut', ars: 9900, dias: 60, pag: '/aprende/capcut' },
   'curso-vender': { titulo: 'Curso con Flashy · Vendé al mundo', ars: 9900, dias: 60, pag: '/aprende/vender' },
   'curso-youtube': { titulo: 'Curso con Flashy · Tu canal de YouTube', ars: 9900, dias: 60, pag: '/aprende/youtube' },
-  'curso-manejo': { titulo: 'Curso con Flashy · Sacá tu carnet (Argentina)', ars: 2900, dias: 60, pag: '/aprende/manejo' } };
+  'curso-manejo': { titulo: 'Curso con Flashy · Autoescuela (Argentina)', ars: 4900, dias: 60, pag: '/aprende/manejo' },
+  'curso-moto': { titulo: 'Curso con Flashy · Motoescuela (Argentina)', ars: 3900, dias: 60, pag: '/aprende/moto' },
+  'curso-bici': { titulo: 'Curso con Flashy · Biciescuela', ars: 2800, dias: 60, pag: '/aprende/bici' },
+  'curso-autopack': { titulo: 'ShopAutoescuela · Plan familiar (auto, moto y bici)', ars: 6500, dias: 60, pag: '/autoescuela', familia: true } };
 const PASES = () => { try { const j = JSON.parse(process.env.GUIA_PASES || ''); if (j && j['3']) return j; } catch (e) {} return { 3: { ars: 3000, usd: 3 }, 7: { ars: 5000, usd: 5 }, 30: { ars: 9000, usd: 9 } }; };
 
 async function estado(cod) {
@@ -102,10 +105,12 @@ module.exports = async (req, res) => {
     if (q.accion === 'certificado') { // emite (una sola vez) el certificado de finalización de un curso pagado
       const cod = String(b.codigo || '').toUpperCase(); if (!okCod(cod)) return res.status(400).json({ error: 'Código inválido.' });
       const e = await estado(cod); if (!e || !e.r.activo || !CURSOS[e.f.producto]) return res.status(403).json({ error: 'El certificado es para el curso completo activado.' });
-      if (e.f.cert) { const c = await leer('mundial/cert/' + e.f.cert + '.json'); if (c) return res.status(200).json(c); }
+      const fam = CURSOS[e.f.producto].familia, quien = String(b.nombre || '').trim().slice(0, 60).toLowerCase(), cursoNom = String(b.curso || '').trim().slice(0, 80);
+      if (fam) { e.f.certs = e.f.certs || {}; const k = quien + '|' + cursoNom; if (e.f.certs[k]) { const c = await leer('mundial/cert/' + e.f.certs[k] + '.json'); if (c) return res.status(200).json(c); } if (Object.keys(e.f.certs).length >= 30) return res.status(429).json({ error: 'Se alcanzó el máximo de certificados de este plan.' }); }
+      else if (e.f.cert) { const c = await leer('mundial/cert/' + e.f.cert + '.json'); if (c) return res.status(200).json(c); }
       const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', rnd = crypto.randomBytes(8), id = 'PV-' + Array.from(rnd, x => AL[x % AL.length]).join('');
-      const c = { id, nombre: String(b.nombre || e.f.nombre || 'Alumno/a').trim().slice(0, 60), curso: CURSOS[e.f.producto].titulo.replace(/^Curso con Flashy · /, ''), fecha: new Date().toISOString().slice(0, 10) };
-      await guardar('mundial/cert/' + id + '.json', c); e.f.cert = id; await guardar(DIR + cod + '.json', e.f);
+      const c = { id, nombre: String(b.nombre || e.f.nombre || 'Alumno/a').trim().slice(0, 60), curso: (fam && cursoNom) ? cursoNom : CURSOS[e.f.producto].titulo.replace(/^Curso con Flashy · /, ''), fecha: new Date().toISOString().slice(0, 10) };
+      await guardar('mundial/cert/' + id + '.json', c); if (fam) e.f.certs[quien + '|' + cursoNom] = id; else e.f.cert = id; await guardar(DIR + cod + '.json', e.f);
       return res.status(200).json(c);
     }
     if (q.accion === 'suscribir') {

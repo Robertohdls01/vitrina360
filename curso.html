@@ -79,6 +79,7 @@ footer{text-align:center;font-weight:900;color:var(--fu);margin-top:26px}
 </div>
 <div class="datos"><span>📱 Desde el celular</span><span>🧑‍🏫 6 revisiones de Flashy</span><span>🎓 Certificado de finalización</span><span>⏳ 2 a 3 horas</span><span>🆓 1ª parte gratis</span></div>
 
+<div id="alumnoBox" style="display:none;margin:6px 0;font-size:14px">👨‍👩‍👧 Alumno: <b id="alNom"></b> <button class="cp" type="button" id="alCambio">Cambiar de alumno</button></div>
 <div class="prog"><b id="pTxt">Tu avance</b><div class="bar"><i id="pBar"></i></div></div>
 
 <div id="lecs"></div>
@@ -121,16 +122,19 @@ footer{text-align:center;font-weight:900;color:var(--fu);margin-top:26px}
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const PFX = 'curso-' + (window.CURSO.slug === 'videos' ? '' : window.CURSO.slug + '-');
+const PFX0 = 'curso-' + (window.CURSO.slug === 'videos' ? '' : window.CURSO.slug + '-');
+let ALUMNO = ''; try{ ALUMNO = localStorage.getItem('curso-alumno') || ''; }catch(e){}
+const PFX = PFX0 + (ALUMNO ? 'al-' + ALUMNO.toLowerCase().replace(/[^a-z0-9]+/g, '') + '-' : '');
+const LS0 = (k, v) => { try{ if(v === undefined) return JSON.parse(localStorage.getItem(PFX0 + k) || 'null'); localStorage.setItem(PFX0 + k, JSON.stringify(v)); }catch(e){ return null; } };
 const LS = (k, v) => { try{ if(v === undefined) return JSON.parse(localStorage.getItem(PFX + k) || 'null'); localStorage.setItem(PFX + k, JSON.stringify(v)); }catch(e){ return null; } };
 const WA = '5492235814437';
 const C = window.CURSO, L = C.L, PRECIO = C.precio || '$9.900';
 
-let COD = LS('cod'), ACT = LS('act') === true, HECHAS = LS('hechas') || [];
+let COD = LS0('cod'), ACT = LS0('act') === true, HECHAS = LS('hechas') || [];
 function mezcla(a){ a = a.slice(); for(let k = a.length - 1; k > 0; k--){ const r = Math.floor(Math.random() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; }
 function libreN(i){ return L[i].libre || ACT; }
 async function emitirCert(){ const C0 = LS('cert'); if(C0){ verCert(C0); return; } if(!ACT || !COD) return;
-  try{ const r = await fetch('/api/mundial?accion=certificado', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({codigo: COD, nombre: LS('nom') || ''})}); const j = await r.json().catch(() => ({})); if(r.ok && j.id){ LS('cert', j); verCert(j); } }catch(e){} }
+  try{ const r = await fetch('/api/mundial?accion=certificado', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({codigo: COD, nombre: LS('nom') || ALUMNO || '', curso: C.titulo})}); const j = await r.json().catch(() => ({})); if(r.ok && j.id){ LS('cert', j); verCert(j); } }catch(e){} }
 function verCert(c){ $('certNom').textContent = c.nombre; $('certId').innerHTML = 'Código del certificado: <b>' + esc(c.id) + '</b><br>Verificalo en vitrina360app.com.ar/certificado<br><span style="font-size:12px">Certificado de finalización. No es un título oficial.</span>'; }
 function pintarProg(){ const n = HECHAS.length; $('pTxt').textContent = 'Tu avance: ' + n + ' de ' + L.length + ' partes' + (n === L.length ? ' 🎉' : ''); $('pBar').style.width = (n / L.length * 100) + '%';
   $('comprar').style.display = ACT ? 'none' : 'block';
@@ -178,12 +182,12 @@ $('lecs').onclick = async e => {
 $('cMp').onclick = async () => { const n = $('cNom').value.trim(), M = $('cMsg'); if(n.length < 2){ $('cNom').focus(); M.className = 'msg err'; M.textContent = 'Escribí tu nombre (va en el certificado).'; return; } $('cMp').disabled = true; M.textContent = 'Abriendo Mercado Pago…';
   try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({producto: C.prod, metodo: 'mp', nombre: n})}); const j = await r.json().catch(() => ({}));
     if(!r.ok || !j.url) throw new Error(j.error || 'No pudimos abrir Mercado Pago. Probá con transferencia.');
-    LS('cod', j.codigo); LS('nom', n); location.href = j.url;
+    LS0('cod', j.codigo); LS('nom', n); location.href = j.url;
   }catch(er){ M.className = 'msg err'; M.textContent = er.message; $('cMp').disabled = false; } };
 $('cGo').onclick = async () => { const n = $('cNom').value.trim(), M = $('cMsg'); if(n.length < 2){ $('cNom').focus(); return; } $('cGo').disabled = true;
   try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({producto: C.prod, metodo: 'transf', nombre: n})}); const j = await r.json().catch(() => ({}));
     if(!r.ok || !j.codigo) throw new Error(j.error || 'No pudimos generar tu código.');
-    COD = j.codigo; LS('cod', COD); LS('nom', n); mostrarCod();
+    COD = j.codigo; LS0('cod', COD); LS('nom', n); mostrarCod();
   }catch(er){ M.className = 'msg err'; M.textContent = er.message; }
   $('cGo').disabled = false; };
 function mostrarCod(){ if(!COD) return; $('cPaso1').hidden = true; $('cPaso2').hidden = false; $('cCod').textContent = COD; $('cYa').value = COD;
@@ -191,11 +195,16 @@ function mostrarCod(){ if(!COD) return; $('cPaso1').hidden = true; $('cPaso2').h
 async function verificar(c, silencioso){ const M = $('cMsg'); c = String(c || '').trim().toUpperCase(); if(c.length < 6){ if(!silencioso){ M.className = 'msg err'; M.textContent = 'Escribí el código completo.'; } return; }
   try{ const r = await fetch('/api/mundial?codigo=' + encodeURIComponent(c)); const j = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(j.error || 'No encontramos ese código.');
-    if(j.producto && j.producto !== C.prod) throw new Error('Ese código no es del curso.');
+    if(j.producto && j.producto !== C.prod && !(C.pack && j.producto === C.pack)) throw new Error('Ese código no es del curso.');
     if(!j.activo){ if(!silencioso){ M.className = 'msg'; M.textContent = '⏳ Tu código todavía no está activado. Cuando recibamos el pago lo activamos y entrás.'; } return; }
-    COD = c; LS('cod', c); ACT = true; LS('act', true); M.className = 'msg'; M.textContent = '✅ ¡Curso activado! Ya podés hacer todas las lecciones.'; pintar(); hablar('¡Bienvenido al curso completo! Ya tenés todas las lecciones.');
+    COD = c; LS0('cod', c); ACT = true; LS0('act', true); M.className = 'msg'; M.textContent = '✅ ¡Curso activado! Ya podés hacer todas las lecciones.'; pintar(); hablar('¡Bienvenido al curso completo! Ya tenés todas las lecciones.');
   }catch(er){ if(!silencioso){ M.className = 'msg err'; M.textContent = er.message; } } }
 $('cYaGo').onclick = () => verificar($('cYa').value);
+// ---- plan familiar: varios alumnos en el mismo celular ----
+if(C.pack){ $('alumnoBox').style.display = 'block'; $('alNom').textContent = ALUMNO || 'sin nombre';
+  $('alCambio').onclick = () => { const n = prompt('¿Quién va a estudiar ahora? Escribí su nombre (cada uno guarda su propio avance y certificado).', ''); if(n && n.trim()){ try{ localStorage.setItem('curso-alumno', n.trim().slice(0, 40)); }catch(e){} location.reload(); } }; }
+if(C.pack && ALUMNO && !LS('nom')) LS('nom', ALUMNO);
+if(C.pack) $('cInc').insertAdjacentHTML('afterend', '<p style="margin:0 0 10px">👨‍👩‍👧‍👦 ¿Son varios? <a href="/autoescuela#fam"><b>Plan familiar: auto, moto y bici para toda la familia por $6.500</b></a></p>');
 // ---- inicio ----
 document.title = 'Curso con Flashy · ' + C.titulo; $('cH1').innerHTML = C.h1; $('cIntro').textContent = C.intro; $('cInc').textContent = C.incluye; $('certC').textContent = 'completó el curso "' + C.titulo + '"'; $('certOk').textContent = C.ok; $('cEmo').textContent = C.emoji; document.querySelectorAll('.precio').forEach(x => x.textContent = PRECIO);
 if(window.FLASHY_HTML) $('favHero').innerHTML = FLASHY_HTML({redonda: 1});

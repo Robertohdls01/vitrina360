@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopAutoescuela · Autoescuela, Motoescuela y Biciescuela con Flashy</title>
+<meta name="description" content="Prepará el examen teórico de auto y moto, y aprendé a andar en bici seguro, con Flashy. Basado en la Ley Nacional de Tránsito 24.449. Plan familiar para toda la familia.">
+<meta property="og:title" content="ShopAutoescuela con Flashy">
+<meta property="og:description" content="Autoescuela, Motoescuela y Biciescuela: aprendé las reglas de tránsito con Flashy. Plan familiar.">
+<meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<script src="/flashy/flashy.js"></script>
+<style>
+:root{--neg:#222;--az:#2f6fd0;--azS:#e7f0fd;--ve:#2e9d6a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#222;background:linear-gradient(180deg,#e7f0fd 0%,#fff 32%,#fff 80%,#e3f7ee 100%) fixed;min-height:100vh}
+.w{max-width:640px;margin:0 auto;padding:0 16px 50px}
+.top{text-align:center;padding:20px 0 6px}
+.fav{width:110px;height:110px;margin:0 auto}
+.logo{font-size:clamp(30px,8vw,42px);font-weight:900;margin:8px 0 2px}.logo i{font-style:normal;color:var(--az)}
+.top p{margin:4px 0;color:#555}
+.c{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--neg);border-radius:16px;padding:14px;margin:10px 0;text-decoration:none;color:inherit;box-shadow:3px 3px 0 var(--az)}
+.c .e{font-size:40px;flex:none}.c b{display:block;font-size:18px}.c small{color:#555;display:block;margin-top:2px}
+.c .pr{margin-left:auto;background:var(--azS);border-radius:999px;padding:4px 10px;font-weight:900;white-space:nowrap}
+.fam{background:#fff;border:3px solid var(--neg);border-radius:20px;padding:16px;margin:18px 0;box-shadow:5px 5px 0 var(--ve)}
+.fam h2{margin:0 0 4px}.big{font-size:32px;font-weight:900}.big small{font-size:14px;color:#555;font-weight:600}
+.fam ul{margin:8px 0;padding-left:20px;line-height:1.55}
+input{width:100%;border:2px solid var(--neg);border-radius:12px;padding:11px;font:16px system-ui;margin:6px 0}
+.btn{display:block;width:100%;border:2px solid var(--neg);border-radius:14px;padding:12px;font:800 15px system-ui;background:var(--ve);color:#fff;cursor:pointer;text-align:center;box-shadow:3px 3px 0 var(--neg)}
+.btn.b{background:#fff;color:#222}.btn:disabled{opacity:.55}
+.msg{font-size:14px;margin-top:6px}
+.nota{font-size:13px;color:#666}
+footer{text-align:center;font-weight:900;color:var(--az);margin-top:22px}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="top">
+  <div class="fav" id="fav"></div>
+  <div class="logo">Shop<i>Autoescuela</i></div>
+  <p><b>Aprendé las reglas de tránsito con Flashy</b>: ella maneja, vos vas al lado y te explica todo.</p>
+  <p class="nota">🇦🇷 Argentina · Basado en la Ley Nacional de Tránsito 24.449 y la información oficial de argentina.gob.ar</p>
+</div>
+
+<a class="c" href="/aprende/manejo"><span class="e">🚗</span><span><b>Autoescuela</b><small>Teórico de auto: velocidades, prioridades, documentación y seguridad.</small></span><span class="pr">$4.900</span></a>
+<a class="c" href="/aprende/moto"><span class="e">🏍️</span><span><b>Motoescuela</b><small>Licencias de moto, casco, equipo y manejo seguro.</small></span><span class="pr">$3.900</span></a>
+<a class="c" href="/aprende/bici"><span class="e">🚲</span><span><b>Biciescuela</b><small>Para chicos y grandes: bici en regla, casco y señas con los brazos.</small></span><span class="pr">$2.800</span></a>
+
+<div class="fam" id="fam">
+  <h2>👨‍👩‍👧‍👦 Plan familiar</h2>
+  <div class="big">$6.500 <small>pago único · 2 meses</small></div>
+  <ul>
+    <li>Las <b>3 escuelas</b>: auto, moto y bici.</li>
+    <li><b>Para toda la familia</b>: hermanos, papás, quien quiera aprender.</li>
+    <li>Cada uno con <b>su avance</b> y <b>su certificado</b> de finalización.</li>
+    <li>En el celular de cada uno, o turnándose en el mismo.</li>
+  </ul>
+  <div id="p1"><input id="nom" placeholder="Tu nombre (quien paga)" maxlength="60" autocomplete="name"><button class="btn" type="button" id="mp">💳 Pagar con Mercado Pago y empezar</button></div>
+  <p style="margin:14px 0 2px"><b>¿Ya tenés el código del plan familiar?</b></p>
+  <input id="ya" placeholder="Ej: ABCD2345" maxlength="8" style="text-transform:uppercase"><button class="btn b" type="button" id="yaGo">Entrar</button>
+  <div class="msg" id="msg"></div>
+</div>
+
+<p class="nota">⚠️ Te prepara para el examen teórico y para circular seguro. No reemplaza las clases prácticas: al volante, siempre con un instructor o un adulto habilitado y con la edad legal. Cada jurisdicción puede tener requisitos propios: confirmalos en tu centro de licencias.</p>
+<p class="nota" style="text-align:center">¿Algo no funciona en la página? <a href="https://wa.me/5492235814437?text=Hola%2C%20tengo%20un%20problema%20t%C3%A9cnico%20con%20ShopAutoescuela" target="_blank" rel="noopener">Avisanos un problema técnico</a></p>
+<footer>⚡ Pro Video JSRHG</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+if(window.FLASHY_HTML) $('fav').innerHTML = FLASHY_HTML({redonda: 1});
+const SLUGS = ['manejo', 'moto', 'bici'];
+function activarTodo(c){ try{ SLUGS.forEach(s => { localStorage.setItem('curso-' + s + '-cod', JSON.stringify(c)); localStorage.setItem('curso-' + s + '-act', 'true'); }); localStorage.setItem('auto-pack', JSON.stringify(c)); }catch(e){} }
+function listo(c){ $('msg').innerHTML = '✅ <b>¡Plan familiar activado!</b> Tu código: <b>' + c + '</b>. Pasáselo a tu familia: cada uno lo pone en su celular, o tocan "Cambiar de alumno" si usan el mismo. Elegí una escuela arriba para empezar.'; $('p1').style.display = 'none'; }
+async function verificar(c, sil){ c = String(c || '').trim().toUpperCase(); if(c.length !== 8){ if(!sil) $('msg').textContent = 'El código tiene 8 letras y números.'; return false; }
+  try{ const r = await fetch('/api/mundial?codigo=' + encodeURIComponent(c)); const j = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(j.error || 'No encontramos ese código.'); if(j.producto !== 'curso-autopack') throw new Error('Ese código no es del plan familiar.');
+    if(!j.activo){ if(!sil) $('msg').textContent = '⏳ Todavía no está activo. Si recién pagaste, esperá unos segundos.'; return false; }
+    activarTodo(c); listo(c); return true;
+  }catch(er){ if(!sil) $('msg').textContent = er.message; return false; } }
+$('mp').onclick = async () => { const n = $('nom').value.trim(); if(n.length < 2){ $('nom').focus(); $('msg').textContent = 'Escribí tu nombre.'; return; } $('mp').disabled = true; $('msg').textContent = 'Abriendo Mercado Pago…';
+  try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({producto: 'curso-autopack', metodo: 'mp', nombre: n})}); const j = await r.json().catch(() => ({}));
+    if(!r.ok || !j.url) throw new Error(j.error || 'No pudimos abrir Mercado Pago.'); location.href = j.url;
+  }catch(er){ $('msg').textContent = er.message; $('mp').disabled = false; } };
+$('yaGo').onclick = () => verificar($('ya').value);
+const QS = new URLSearchParams(location.search), qc = QS.get('codigo');
+if(qc && QS.get('pagado')){ $('msg').textContent = '⏳ Confirmando tu pago…'; let n = 0; const rev = async () => { if(await verificar(qc, true)) return; if(++n < 10) setTimeout(rev, 4000); else $('msg').textContent = 'Tu pago todavía no se acreditó. Volvé en un rato con tu código: ' + qc; }; rev(); }
+else if(qc) verificar(qc);
+else { try{ const p = JSON.parse(localStorage.getItem('auto-pack') || 'null'); if(p) verificar(p, true); }catch(e){} }
+</script>
+<script src="/pv-ref.js" defer></script>
+</body>
+</html>
