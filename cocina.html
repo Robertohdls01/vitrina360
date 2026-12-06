@@ -125,7 +125,16 @@ let uso = LS('uso'); if(!uso || uso.d !== hoy) uso = {d: hoy, n: 0};
 if(window.FLASHY_HTML) $('fav').innerHTML = FLASHY_HTML({redonda: 1});
 $('fav').style.cursor = 'pointer'; $('fav').onclick = () => hablar('¡Hola! Soy Flashy, tu maestra de cocina. Decime qué querés cocinar y lo hacemos juntos, paso a paso.');
 function cupoTxt(){ $('cupoTxt').textContent = ACT ? '✅ Acceso completo activado.' : '🆓 Te quedan ' + Math.max(0, GRATIS - uso.n) + ' preguntas gratis hoy.'; }
-function hablar(t){ if(!$('voz').checked) return; if(window.FLASHY_DECIR) FLASHY_DECIR(t, 'es'); }
+function paraVoz(t){ return String(t || '')
+  .replace(/^\s*[-•]\s*/gm, '').replace(/\s*\n+\s*/g, '. ').replace(/:\s*\./g, ':').replace(/\.\s*\./g, '.')
+  .replace(/\b0000\b/g, 'cuatro ceros').replace(/\b000\b/g, 'tres ceros')
+  .replace(/\b1\s*kg\b/gi, 'un kilo').replace(/(\d)\s*kg\b/gi, '$1 kilos').replace(/(\d)\s*g\b/g, '$1 gramos').replace(/(\d)\s*gr\b\.?/gi, '$1 gramos')
+  .replace(/(\d)\s*ml\b/gi, '$1 mililitros').replace(/(\d)\s*cc\b/gi, '$1 centímetros cúbicos').replace(/(\d)\s*l\b/g, '$1 litros')
+  .replace(/(\d)\s*[°º]\s*C?\b/g, '$1 grados').replace(/(\d)\s*cm\b/g, '$1 centímetros')
+  .replace(/\b1\/2\s*cdtas?\b\.?/gi, 'media cucharadita').replace(/\b1\/2\s*cdas?\b\.?/gi, 'media cucharada').replace(/\b1\s*cdta\b\.?/gi, 'una cucharadita').replace(/\b1\s*cda\b\.?/gi, 'una cucharada').replace(/\bcdtas?\b\.?/gi, 'cucharaditas').replace(/\bcdas?\b\.?/gi, 'cucharadas')
+  .replace(/\b1\/2\b/g, 'media').replace(/\b1\/4\b/g, 'un cuarto').replace(/\b3\/4\b/g, 'tres cuartos')
+  .replace(/(\d+)\s*-\s*(\d+)/g, '$1 a $2').replace(/\s{2,}/g, ' '); }
+function hablar(t){ if(!$('voz').checked) return; if(window.FLASHY_DECIR) FLASHY_DECIR(paraVoz(t), 'es'); }
 function burbuja(t, quien){ const d = document.createElement('div'); d.className = 'm ' + quien; d.textContent = t; $('msgs').appendChild(d); $('msgs').scrollTop = 1e9; return d; }
 function verTimer(t){ document.querySelectorAll('#rap .tm').forEach(x => x.remove()); const m = t.match(/(\d{1,3})\s*(?:a\s*\d{1,3}\s*)?min/i); if(!m) return; const min = +m[1]; if(min < 1 || min > 240) return;
   const b = document.createElement('button'); b.type = 'button'; b.className = 'tm'; b.textContent = '⏱️ Timer ' + min + ' min'; b.onclick = () => timer(min); $('rap').appendChild(b); }
@@ -134,16 +143,23 @@ function timer(min){ clearInterval(tId); let fin = Date.now() + min * 60e3; cons
   const tic = () => { const r = Math.max(0, fin - Date.now()), s = Math.ceil(r / 1000); T.textContent = '⏱️ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if(r <= 0){ clearInterval(tId); T.textContent = '⏰ ¡Listo!'; try{ const a = new AudioContext(), o = a.createOscillator(); o.frequency.value = 880; o.connect(a.destination); o.start(); o.stop(a.currentTime + 1); }catch(e){} hablar('¡Pasaron los ' + min + ' minutos! Fijate cómo está.'); setTimeout(() => T.style.display = 'none', 15000); } };
   tic(); tId = setInterval(tic, 1000); }
 $('timer').onclick = () => { clearInterval(tId); $('timer').style.display = 'none'; };
-async function enviar(q){ q = String(q || '').trim(); if(!q || ocupado) return;
+async function enviar(q){ q = String(q || '').trim(); if(!q) return; if(ocupado){ const t = document.createElement('div'); t.className = 'fltoast'; t.textContent = '👩‍🍳 Esperá que Flashy termina de pensar…'; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); return; }
   if(ACT && uso.n >= 60){ burbuja('Por hoy ya cocinamos un montón 😄 Mañana seguimos.', 'f'); return; }
   if(!ACT && uso.n >= GRATIS){ burbuja('Por hoy se terminaron las preguntas gratis 🙈 Mañana seguimos, o activá el acceso completo y te acompaño todo lo que quieras.', 'f'); mostrar('sAcc'); return; }
   ocupado = true; burbuja(q, 'u'); $('txt').value = ''; const B = burbuja('👩‍🍳 Flashy está pensando…', 'f');
-  try{ const r = await fetch('/api/guia?accion=cocina', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, hist: HIST, porciones: +$('porc').value})}); const j = await r.json().catch(() => ({}));
-    if(!r.ok) throw new Error(j.error === 'cupo' ? 'Ahora hay muchas consultas. Probá en un ratito 🙏' : 'No te escuché bien, ¿me lo mandás de nuevo?');
+  try{ try{ speechSynthesis.cancel(); }catch(_){}
+    const pedir = async () => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 25000);
+      try{ return await fetch('/api/guia?accion=cocina', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, hist: HIST, porciones: +$('porc').value}), signal: ac.signal}); } finally { clearTimeout(to); } };
+    let r, j = {};
+    for(let k = 0; k < 2; k++){
+      try{ r = await pedir(); j = await r.json().catch(() => ({})); if(r.ok && j.texto) break; if(r.status === 429) break; }catch(_){ r = null; }
+      if(k === 0) B.textContent = '👩‍🍳 Un segundito, que se cortó… lo intento de nuevo.';
+    }
+    if(!r || !r.ok || !j.texto) throw new Error(r && r.status === 429 ? 'Ahora hay muchas consultas. Probá en un ratito 🙏' : 'Se cortó la conexión 😕 Tocá de nuevo el botón y seguimos donde estábamos.');
     B.textContent = j.texto; HIST.push({role: 'user', content: q}, {role: 'assistant', content: j.texto}); HIST = HIST.slice(-14);
     uso.n++; LS('uso', uso); cupoTxt(); hablar(j.texto); verTimer(j.texto);
   }catch(er){ B.textContent = er.message; }
-  $('msgs').scrollTop = 1e9; ocupado = false; }
+  finally{ $('msgs').scrollTop = 1e9; ocupado = false; } }
 $('env').onclick = () => enviar($('txt').value);
 $('txt').onkeydown = e => { if(e.key === 'Enter') enviar($('txt').value); };
 $('rap').onclick = e => { const b = e.target.closest('button[data-t]'); if(b) enviar(b.dataset.t); };
