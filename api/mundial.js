@@ -35,6 +35,7 @@ const CURSOS = { curso: { titulo: 'Curso con Flashy · Creá tus videos con IA',
   'curso-moto': { titulo: 'Curso con Flashy · Motoescuela (Argentina)', ars: 3900, dias: 60, pag: '/aprende/moto' },
   'curso-bici': { titulo: 'Curso con Flashy · Biciescuela', ars: 2800, dias: 60, pag: '/aprende/bici' },
   mama: { titulo: 'Embarazo y Bebé con Flashy', ars: 9900, dias: 365, pag: '/mama' },
+  web: { titulo: 'Tu página web con Flashy Code', ars: 18700, dias: 30, pag: '/code' }, 'web-mant': { titulo: 'Mantenimiento de tu página (Flashy Code)', ars: 9900, dias: 30, pag: '/code' },
   'curso-autopack': { titulo: 'ShopAutoescuela · Plan familiar (auto, moto y bici)', ars: 6500, dias: 60, pag: '/autoescuela', familia: true } };
 const PASES = () => { try { const j = JSON.parse(process.env.GUIA_PASES || ''); if (j && j['3']) return j; } catch (e) {} return { 3: { ars: 3000, usd: 3 }, 7: { ars: 5000, usd: 5 }, 30: { ars: 9000, usd: 9 } }; };
 
@@ -83,6 +84,92 @@ module.exports = async (req, res) => {
       } catch (e) { return res.status(502).json({ error: 'No pude traer el dólar ahora.' }); }
     }
     if (req.method === 'GET' && q.pases) return res.status(200).json({ pases: PASES(), diario: DIARIO(), datos: DATOS_PAGO });
+    // ---- 🧩 Flashy Code: el cliente arma su página, la manda a revisar, Pro Video la prueba y la publica cuando paga ----
+    if (q.accion && /^web-/.test(q.accion) || (req.method === 'GET' && (q.webmia || q.web || q.webadmin))) {
+      const W = 'mundial/webs/', b = req.method === 'POST' ? cuerpo(req) : q, H = x => crypto.createHash('sha256').update('web|' + x).digest('hex').slice(0, 20);
+      const okId = x => /^W[A-Z0-9]{9}$/.test(String(x || '')), okSlug = x => /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(String(x || ''));
+      const IDX = async () => (await leer(W + '_index.json')) || {}; const setIdx = async (id, d) => { const I = await IDX(); if (d) I[id] = d; else delete I[id]; await guardar(W + '_index.json', I); };
+      const mia = async () => { if (!okId(b.id)) return null; const w = await leer(W + b.id + '.json'); return w && w.tokH === H(String(b.tok || '')) ? w : null; };
+      const pub = w => ({ id: w.id, estado: w.estado, slug: w.slug || '', nota: w.nota || '', links: w.links || {}, pagoHasta: w.pagoHasta || 0, enviado: w.enviado || 0, contacto: w.contactoRev || '' });
+      const limpio = s => { const j = JSON.stringify(s || {}); if (j.length > 3500000) throw Object.assign(new Error('La página pesa demasiado: sacá algunas fotos.'), { st: 413 }); return JSON.parse(j); };
+      try {
+        if (req.method === 'GET' && q.web) { // página pública
+          const slug = String(q.web).toLowerCase(); if (!okSlug(slug)) return res.status(404).json({ error: 'Página no encontrada.' });
+          const m = await leer(W + 'slug-' + slug + '.json'); const w = m && await leer(W + m.id + '.json');
+          if (!w || !w.publicada) return res.status(404).json({ error: 'Esta página todavía no está publicada.' });
+          if ((w.pagoHasta || 0) + 7 * 864e5 < Date.now()) return res.status(402).json({ error: 'Esta página está en pausa.', nombre: w.publicada.nombre || '' });
+          res.setHeader('Cache-Control', 'public, s-maxage=60'); return res.status(200).json({ site: w.publicada, links: w.links || {}, slug });
+        }
+        if (req.method === 'GET' && q.webmia) { b.id = q.webmia; const w = await mia(); if (!w) return res.status(404).json({ error: 'No encontramos tu página.' }); return res.status(200).json(Object.assign(pub(w), { site: w.site })); }
+        if (req.method === 'GET' && q.webadmin) { if (!esAdmin(q.webadmin)) return res.status(403).json({ error: 'Clave incorrecta.' });
+          if (q.id) { const w = await leer(W + String(q.id) + '.json'); if (!w) return res.status(404).json({ error: 'No existe.' }); return res.status(200).json(Object.assign(pub(w), { site: w.site, publicada: !!w.publicada })); }
+          const I = await IDX(); return res.status(200).json({ lista: Object.entries(I).map(([id, d]) => Object.assign({ id }, d)).sort((x, y) => (y.t || 0) - (x.t || 0)) }); }
+        if (q.accion === 'web-chat') { // el asistente de la página publicada atiende a los clientes de ese negocio
+          const slug = String(b.slug || '').toLowerCase(), mm = okSlug(slug) && await leer(W + 'slug-' + slug + '.json'), w = mm && await leer(W + mm.id + '.json');
+          if (!w || !w.publicada || (w.pagoHasta || 0) + 7 * 864e5 < Date.now()) return res.status(404).json({ error: 'Página no disponible.' });
+          const preg = String(b.pregunta || '').trim().slice(0, 400); if (!preg) return res.status(400).json({ error: 'Escribí tu pregunta.' });
+          const S = JSON.parse(JSON.stringify(w.publicada)); delete S.trad; S.logo = ''; if (S.hero) S.hero.foto = ''; (S.secciones || []).forEach(s => (s.items || []).forEach(x => { x.foto = ''; }));
+          const A = S.asistente || {}, quien = A.tipo === 'flashman' ? 'Flashman' : A.tipo === 'flashy' || !A.tipo ? 'Flashy' : (A.nombre || 'el asistente');
+          const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-6).map(x => ({ role: x.r === 'a' ? 'assistant' : 'user', content: String(x.t || '').slice(0, 400) })).filter(x => x.content);
+          while (hist.length && hist[0].role === 'assistant') hist.shift(); if (hist.length && hist[hist.length - 1].role === 'user') hist.pop();
+          const sys = 'Sos ' + quien + ', el asistente virtual de la página web de "' + (S.nombre || 'este negocio') + '". Atendés a los clientes con calidez, en el idioma en que te escriben (si es castellano, rioplatense con voseo), en 1 a 3 frases cortas y sin markdown. Respondé SOLO con la información de esta página; si no está, decí que no lo sabés y sugerí escribir por WhatsApp' + (S.contacto && S.contacto.whatsapp ? ' (' + S.contacto.whatsapp + ')' : '') + '. No inventes precios, horarios ni datos. Información de la página: ' + JSON.stringify(S).slice(0, 20000);
+          const K = process.env.ANTHROPIC_API_KEY; if (!K) return res.status(503).json({ error: 'El asistente no está disponible ahora.' });
+          const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': K, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', max_tokens: 500, thinking: { type: 'disabled' }, system: sys, messages: hist.concat([{ role: 'user', content: preg }]) }) });
+          const j = await r.json().catch(() => ({})), txt = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('').replace(/[*#_`]/g, '').trim();
+          if (!txt) return res.status(502).json({ error: 'No te pude responder ahora, probá de nuevo.' }); return res.status(200).json({ texto: txt.slice(0, 800) });
+        }
+        if (q.accion === 'web-guardar') { // crea o guarda el borrador
+          let w = await mia(); const nueva = !w;
+          if (!w) { if (b.id) return res.status(403).json({ error: 'Esa página no es tuya.' }); const tok = String(b.tok || ''); if (tok.length < 16) return res.status(400).json({ error: 'Falta la clave del borrador.' });
+            const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; w = { id: 'W' + Array.from(crypto.randomBytes(9), x => AL[x % AL.length]).join(''), tokH: H(tok), estado: 'borrador', creado: Date.now() }; }
+          w.site = limpio(b.site); w.act = Date.now(); if (w.estado === 'aprobada' || w.estado === 'publicada') w.cambios = true;
+          await guardar(W + w.id + '.json', w);
+          const I0 = await IDX(), d0 = I0[w.id]; if (!d0 || (d0.estado === 'borrador' && Date.now() - (d0.t || 0) > 90e3)) await setIdx(w.id, Object.assign(d0 || {}, { nombre: (w.site && w.site.nombre) || '', slug: w.slug || '', estado: d0 ? d0.estado : 'borrador', t: Date.now(), wa: w.contactoRev || '', pagoHasta: w.pagoHasta || 0 })); return res.status(200).json(Object.assign(pub(w), { nueva }));
+        }
+        if (q.accion === 'web-slug') { const w = await mia(); if (!w) return res.status(403).json({ error: 'Volvé a abrir tu página.' });
+          const s = String(b.slug || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+          if (!okSlug(s)) return res.status(400).json({ error: 'Usá entre 3 y 40 letras o números.' });
+          if (['admin', 'api', 'code', 'w', 'pro', 'provideo', 'flashy', 'shop'].includes(s)) return res.status(409).json({ error: 'Esa dirección no está disponible.' });
+          const m = await leer(W + 'slug-' + s + '.json'); if (m && m.id !== w.id) return res.status(409).json({ error: 'Esa dirección ya la tiene otra página. Probá con otra.' });
+          if (w.slug && w.slug !== s) { if (w.publicada) return res.status(409).json({ error: 'Tu página ya está publicada: para cambiar la dirección escribinos.' }); await guardar(W + 'slug-' + w.slug + '.json', { id: '', libre: true }); }
+          await guardar(W + 'slug-' + s + '.json', { id: w.id }); w.slug = s; await guardar(W + w.id + '.json', w); const I1 = await IDX(); if (I1[w.id]) { I1[w.id].slug = s; await guardar(W + '_index.json', I1); } return res.status(200).json(pub(w));
+        }
+        if (q.accion === 'web-revisar') { const w = await mia(); if (!w) return res.status(403).json({ error: 'Volvé a abrir tu página.' });
+          if (!w.slug) return res.status(400).json({ error: 'Primero elegí la dirección de tu página.' });
+          const wa = String(b.contacto || '').replace(/\D/g, ''); if (wa.length < 10) return res.status(400).json({ error: 'Dejanos tu WhatsApp para avisarte cuando esté lista.' });
+          w.estado = w.publicada ? 'publicada' : 'revision'; w.enRevision = true; w.contactoRev = wa; w.enviado = Date.now(); w.cambios = false; w.nota = '';
+          await guardar(W + w.id + '.json', w); await setIdx(w.id, { nombre: (w.site && w.site.nombre) || '', slug: w.slug, estado: 'revision', wa, t: Date.now(), pagoHasta: w.pagoHasta || 0 });
+          return res.status(200).json(pub(w));
+        }
+        if (q.accion === 'web-pagar') { // paga con el código de Mercado Pago (o el que le pasaste por WhatsApp)
+          const w = await mia(); if (!w) return res.status(403).json({ error: 'Volvé a abrir tu página.' });
+          if (!['aprobada', 'publicada'].includes(w.estado) || !w.aprobada) return res.status(409).json({ error: 'Primero tenemos que aprobar tu página.' });
+          const cod = String(b.codigo || '').toUpperCase(); if (!okCod(cod)) return res.status(400).json({ error: 'Código inválido.' });
+          const prueba = !!(process.env.CURSO_PRUEBA && cod === String(process.env.CURSO_PRUEBA).toUpperCase()); // código de prueba de Roberto
+          const U = (await leer(W + '_usados.json')) || {}; if (U[cod] && !prueba) return res.status(409).json({ error: 'Ese código ya se usó.' });
+          if (!prueba) { const e = await estado(cod); if (!e || !e.r.activo || !['web', 'web-mant'].includes(e.f.producto)) return res.status(402).json({ error: 'Todavía no vemos el pago de ese código. Si recién pagaste, esperá un minuto.' });
+            if (e.f.producto === 'web-mant' && !w.publicada) return res.status(400).json({ error: 'Ese código es de mantenimiento: el primer pago es el de la página.' });
+            U[cod] = w.id; await guardar(W + '_usados.json', U); }
+          w.pagoHasta = Math.max(Date.now(), w.pagoHasta || 0) + 30 * 864e5; w.publicada = w.aprobada; w.estado = 'publicada'; (w.pagos = w.pagos || []).push({ cod, t: Date.now(), via: 'mp' });
+          await guardar(W + w.id + '.json', w); await setIdx(w.id, { nombre: w.publicada.nombre || '', slug: w.slug, estado: 'publicada', wa: w.contactoRev || '', t: Date.now(), pagoHasta: w.pagoHasta });
+          return res.status(200).json(pub(w));
+        }
+        if (q.accion === 'web-admin') { if (!esAdmin(b.key)) return res.status(403).json({ error: 'Clave incorrecta.' });
+          if (!okId(b.id)) return res.status(400).json({ error: 'Falta la página.' }); const w = await leer(W + b.id + '.json'); if (!w) return res.status(404).json({ error: 'No existe.' });
+          const que = String(b.que || ''), I = await IDX(), d = I[w.id] || { nombre: (w.site && w.site.nombre) || '', slug: w.slug, wa: w.contactoRev || '' };
+          if (que === 'links') { const L = {}; Object.entries(b.links && typeof b.links === 'object' ? b.links : {}).slice(0, 20).forEach(([k, v]) => { v = String(v || '').trim(); if (/^https:\/\/[^\s"<>]{4,300}$/.test(v)) L[String(k).slice(0, 20)] = v; }); w.links = L; }
+          else if (que === 'aprobar') { w.aprobada = w.site; w.nota = String(b.nota || '').slice(0, 400); w.enRevision = false; if (w.publicada && (w.pagoHasta || 0) > Date.now()) { w.publicada = w.site; w.estado = 'publicada'; } else w.estado = 'aprobada'; }
+          else if (que === 'cambios') { w.estado = w.publicada ? 'publicada' : 'cambios'; w.enRevision = false; w.nota = String(b.nota || 'Revisá algunos detalles.').slice(0, 400); }
+          else if (que === 'pagado') { const dias = Math.max(1, Math.min(400, parseInt(b.dias, 10) || 30)); if (!w.aprobada) w.aprobada = w.site;
+            w.pagoHasta = Math.max(Date.now(), w.pagoHasta || 0) + dias * 864e5; w.publicada = w.aprobada; w.estado = 'publicada'; w.enRevision = false; (w.pagos = w.pagos || []).push({ t: Date.now(), via: String(b.via || 'manual').slice(0, 30), dias }); }
+          else if (que === 'pausar') { w.pagoHasta = Date.now() - 8 * 864e5; }
+          else return res.status(400).json({ error: 'Acción inválida.' });
+          await guardar(W + w.id + '.json', w); Object.assign(d, { estado: w.enRevision ? 'revision' : w.estado, t: Date.now(), pagoHasta: w.pagoHasta || 0, slug: w.slug }); await setIdx(w.id, d);
+          return res.status(200).json(pub(w));
+        }
+      } catch (er) { if (er.st) return res.status(er.st).json({ error: er.message }); throw er; }
+      return res.status(400).json({ error: 'Acción inválida.' });
+    }
     // ---- 🍰 ShopCocina: la cocinera vende SUS recetas (link + QR; Mercado Pago reparte solo y Pro Video cobra su comisión) ----
     if (q.accion === 'cocinera') { // activa su cocina vendedora (hace falta el acceso de ShopCocina)
       const b = cuerpo(req), cod = String(b.codigo || '').toUpperCase();

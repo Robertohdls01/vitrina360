@@ -31,13 +31,13 @@ async function cupo() {
 }
 
 let ULTIMO_ERR = null;
-async function claude(system, content, max) {
+async function claude(system, content, max, crudo) {
   if (process.env.MOCK_IA) return 'Respuesta de prueba de Flashy sobre: ' + (typeof content === 'string' ? content : 'la foto').slice(0, 60);
   const KEY = process.env.ANTHROPIC_API_KEY; if (!KEY) return '';
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({ model: process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', max_tokens: max + 300, thinking: { type: 'disabled' }, system, messages: Array.isArray(content) && content[0] && content[0].role ? content : [{ role: 'user', content }] }) });
   if (!r.ok) { let e = ''; try { e = (await r.text()).slice(0, 300); } catch (_) {} ULTIMO_ERR = { status: r.status, error: e, cuando: new Date().toISOString() }; console.error('IA error', r.status, e); return ''; }
-  const j = await r.json(); const txt = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('').replace(/[*#_`]/g, '').trim();
+  const j = await r.json(); const txt0 = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join(''), txt = (crudo ? txt0 : txt0.replace(/[*#_`]/g, '')).trim();
   if (!txt) { ULTIMO_ERR = { vacio: true, stop: j.stop_reason, tipos: (j.content || []).map(c => c.type), uso: j.usage, cuando: new Date().toISOString() }; console.error('IA vacía', JSON.stringify(ULTIMO_ERR)); }
   return txt;
 }
@@ -299,6 +299,30 @@ Respuestas cortas (hasta 6 oraciones), texto simple sin markdown; listas con gui
       return res.status(200).json({ texto: t(out, 2000) });
     }
 
+    if (a === 'code') { // 🧩 Flashy Code: arma y cambia la página web del cliente según lo que pide (hablando o escribiendo)
+      const site = b.site && typeof b.site === 'object' ? b.site : {}, pedido = t(b.pedido, 800);
+      if (!pedido) return res.status(400).json({ error: 'Contame qué querés en tu página.' });
+      const s = JSON.stringify(site); if (s.length > 60000) return res.status(413).json({ error: 'La página es muy grande para cambiarla de una vez.' });
+      const sys = `Sos Flashy, la asistente de Flashy Code (Pro Video JSRHG). Ayudás a una persona común (no sabe de computación) a armar SU página web hablándote. Hablás en castellano rioplatense, con voseo, cálida y breve.
+Recibís la página actual como JSON y el pedido (muchas veces dictado por voz: puede tener errores de transcripción, palabras mal escritas o sin puntuación; interpretá la intención más lógica). Devolvés SOLO un objeto JSON válido, sin texto antes ni después, así:
+{"site": {...la página completa actualizada...}, "dice": "frase corta (máx 30 palabras) contando qué cambiaste o preguntando lo que falta", "duda": false}
+Si el pedido no se entiende o no tiene sentido para una página web, NO cambies nada: devolvé el site igual, "duda": true y en "dice" preguntá "¿Qué me quisiste decir?" con una o dos opciones posibles.
+ESTRUCTURA del site (respetala; no agregues otras claves):
+{"nombre","rubro","eslogan","estilo":{"color":"#hex principal","fondo":"#hex","texto":"#hex","letra":"moderna|clasica|redonda|elegante","forma":"redondeada|recta"},"logo":"","hero":{"titulo","sub","foto":"","boton"},"secciones":[{"id","tipo":"texto|servicios|precios|galeria|horarios|preguntas|contacto|mapa","titulo","texto","items":[{"titulo","texto","precio","foto"}]}],"contacto":{"whatsapp","telefono","email","direccion","instagram","facebook","tiktok"},"idiomas":["es"],"trad":{}}
+REGLAS:
+- Los campos de imagen (logo, foto) pueden traer valores como "IMG:3": dejalos EXACTAMENTE igual y en el mismo lugar. Nunca inventes URLs de imágenes; si piden una foto, decí que la suban con el botón "Logo y fotos".
+- Nunca inventes datos reales: teléfonos, direcciones, precios, horarios, nombres de clientes, opiniones o testimonios. Si hacen falta, dejá el campo vacío y preguntalo en "dice". Podés redactar textos lindos de presentación a partir de lo que la persona cuenta.
+- Colores por nombre: traducilos a hex agradables. Si dicen "clarito", "suave" o "pastel", usá tonos suaves. Por defecto preferí colores suaves (no fluor ni muy saturados). Cuidá que el texto se lea bien sobre el fondo.
+- "Sacá/borrá X" = quitar la sección o el dato. "Agregá X" = sumar sección o item. "Más arriba/abajo" = reordenar secciones. Conservá los "id" de las secciones; las nuevas llevan id corto nuevo (ej "s7").
+- Tipos: galeria (items con foto), precios (items con titulo y precio), servicios (titulo y texto), horarios (items titulo=día, texto=horario), preguntas (titulo=pregunta, texto=respuesta), contacto y mapa (usan "contacto"; mapa usa la dirección).
+- Si "idiomas" incluye "en" o "pt", completá "trad" con la traducción de los textos visibles: "trad":{"en":{"eslogan","hero":{"titulo","sub","boton"},"secciones":[{"titulo","texto","items":[{"titulo","texto"}]}]}} en el mismo orden que "secciones". Si sacan un idioma, borrá su traducción.
+- Si la página está vacía y te cuentan qué negocio es, armá una página completa y linda: nombre, eslogan, hero, 3 a 5 secciones que tengan sentido para ese rubro (con textos de ejemplo propios del negocio, sin datos inventados), colores acordes y contacto vacío para que lo completen.
+- En "dice" no uses asteriscos ni markdown.`;
+      const txt = await claude(sys, 'PÁGINA ACTUAL:\n' + s + '\n\nPEDIDO: ' + pedido, 7000, true);
+      const m = txt && txt.match(/\{[\s\S]*\}/); let j = null; try { j = m && JSON.parse(m[0]); } catch (_) {}
+      if (!j || !j.site || typeof j.site !== 'object') return res.status(502).json({ error: 'No te entendí bien, ¿me lo decís de otra forma?' });
+      return res.status(200).json({ site: j.site, dice: t(j.dice, 300), duda: !!j.duda });
+    }
     if (a === 'cocina-ordenar') { // "Contale todo a Flashy": ordena compras, viandas y el menú de la semana a partir de lo que la persona cuenta
       const txt = t(b.texto, 3000); if (txt.length < 5) return res.status(400).json({ error: 'Contame un poco más.' });
       if (!(await cupo())) return res.status(429).json({ error: 'cupo' });

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flashy Code · Creá tu página web, hecha por vos, en horas</title>
+<meta name="description" content="Armá tu página web hablándole a Flashy: fácil, rápido, económico y con inteligencia artificial. $18.700 y la tenés en el día.">
+<meta property="og:title" content="Flashy Code · Creá tu página web en horas">
+<meta property="og:description" content="No pagues de más: armala vos con Flashy, a tu medida, por $18.700. La tenés en el día.">
+<meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<meta name="theme-color" content="#2f8f83">
+<script src="/flashy/flashy.js?v=5"></script>
+<script src="/code/plantilla.js?v=1"></script>
+<style>
+:root{--ac:#2f8f83;--ac2:#e7f4f2;--ln:#d6e8e4;--tx:#22302f;--mu:#62736f;--bg:#f6faf9}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg)}
+button{font-family:inherit}input,textarea,select{font:inherit;font-size:15px;width:100%;padding:9px 10px;border:1.5px solid var(--ln);border-radius:10px;background:#fff;color:var(--tx)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:11px 14px;font-weight:800;font-size:15px;cursor:pointer;background:var(--ac);color:#fff;text-decoration:none}.btn.b{background:#fff;color:var(--ac);border:1.5px solid var(--ac)}.btn.w{width:100%;margin-top:8px}.btn:disabled{opacity:.55}
+.mini{border:1.5px solid var(--ln);background:#fff;border-radius:9px;padding:4px 8px;font-weight:700;cursor:pointer;font-size:13px}
+/* portada */
+#portada{max-width:820px;margin:0 auto;padding:18px 16px 60px;text-align:center}
+#portada h1{font-size:clamp(38px,9vw,64px);margin:6px 0 0;letter-spacing:-1px}#portada h1 span{color:var(--ac)}
+#portada .sub{font-size:clamp(19px,4.4vw,26px);font-weight:800;margin:4px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}.chips span{background:#fff;border:1.5px solid var(--ln);border-radius:99px;padding:6px 12px;font-weight:800;font-size:14px}
+.cta{font-size:19px;padding:16px 26px;margin:12px 0}
+.caja{background:#fff;border:1.5px solid var(--ln);border-radius:18px;padding:16px;margin:12px 0;text-align:left}.caja h3{margin:0 0 6px}
+.pre{font-size:34px;font-weight:900;color:var(--ac)}.lista{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.lista div{background:var(--ac2);border-radius:12px;padding:10px;font-weight:700;font-size:14.5px}
+@media(max-width:520px){.lista{grid-template-columns:1fr}}
+/* editor */
+#editor{display:none;height:100vh;height:100dvh}
+.ed{display:grid;grid-template-columns:270px 1fr 270px;height:100%}
+.lado{overflow:auto;background:#fff;border-right:1px solid var(--ln);padding:10px}.lado.der{border-right:0;border-left:1px solid var(--ln)}
+.pn{border:1.5px solid var(--ln);border-radius:14px;margin:0 0 9px;overflow:hidden}.pn>button{width:100%;text-align:left;border:0;background:var(--ac2);padding:10px 12px;font-weight:800;font-size:15px;cursor:pointer;color:var(--tx)}.pn>div{padding:10px;display:none}.pn.on>div{display:block}
+.centro{display:flex;flex-direction:column;min-width:0;height:100%;padding:10px 14px}
+.fl{display:flex;gap:10px;align-items:flex-start}.fl .cara{width:64px;height:64px;flex:0 0 64px;cursor:pointer}
+.bur{flex:1;background:#fff;border:1.5px solid var(--ln);border-radius:4px 16px 16px 16px;padding:9px 12px;font-size:15.5px;min-height:44px}
+.op{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0 74px}.op button{border:1.5px solid var(--ln);background:#fff;border-radius:99px;padding:6px 11px;font-weight:700;cursor:pointer;font-size:14px}.op .sw{width:40px;height:40px;border-radius:50%;padding:0;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--ln)}
+.hab{display:flex;gap:8px;margin:8px 0}.hab input{flex:1;font-size:16px;padding:12px}
+#mic{width:58px;height:50px;flex:0 0 58px;border-radius:14px;border:0;background:var(--ac);color:#fff;font-size:24px;cursor:pointer}#mic.on{background:#d9534f;animation:la 1s infinite}@keyframes la{50%{transform:scale(1.06)}}
+.marco{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border:2px solid var(--ln);border-radius:18px;overflow:hidden}
+.mtop{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--ln);background:#fbfdfd;flex-wrap:wrap}.mtop b{flex:1;font-size:14px;color:var(--mu);min-width:120px}
+.mtop .mini.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.vista{flex:1;min-height:0;display:flex;justify-content:center;background:#eef3f2;padding:10px;overflow:auto}#prev{border:0;background:#fff;width:100%;height:100%;border-radius:10px;box-shadow:0 4px 18px #0001}.cel #prev{width:390px;max-width:100%;border-radius:22px;border:8px solid #22302f}
+.sw2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sw2 button{height:46px;border-radius:10px;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--ln);cursor:pointer;padding:0;overflow:hidden;display:flex}.sw2 button i{flex:1}
+.lbl{font-weight:800;font-size:13px;color:var(--mu);margin:8px 0 3px;display:block}
+.it{display:flex;gap:4px;align-items:center;border:1px solid var(--ln);border-radius:10px;padding:6px 7px;margin:5px 0;font-size:14px}.it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec-ed{border:1.5px dashed var(--ac);border-radius:12px;padding:8px;margin:6px 0;background:#fbfffe}
+.chk{display:flex;gap:6px;align-items:flex-start;font-size:14px;margin:4px 0}.chk.mal{color:#a33}
+.estado{border-radius:12px;padding:10px;font-size:14.5px;margin:6px 0}.estado.ok{background:#e9f7ee}.estado.esp{background:#fff6e0}.estado.mal{background:#fdecec}
+.mobtabs{display:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#22302f;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:50;max-width:90%}
+@media(max-width:1000px){
+  #editor{height:auto}.ed{display:block}.lado{display:none}.centro{height:auto;padding:8px}
+  .marco{height:72vh;flex:none}.cel #prev{width:100%;border-width:5px}
+  .mobtabs{display:flex;gap:6px;overflow-x:auto;padding:8px 2px;position:sticky;top:0;background:var(--bg);z-index:3}.mobtabs button{flex:0 0 auto;border:1.5px solid var(--ln);background:#fff;border-radius:99px;padding:7px 11px;font-weight:800;font-size:14px}.mobtabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+  #mobpn .pn>button{display:none}#mobpn .pn>div{display:block}#mobpn .pn{display:none}#mobpn .pn.ver{display:block}
+  .op{margin-left:0}
+}
+/* admin */
+#admin{display:none;max-width:1200px;margin:0 auto;padding:14px}
+.adm{display:grid;grid-template-columns:330px 1fr;gap:12px}.adm .ls{max-height:85vh;overflow:auto}
+.adm .row{border:1.5px solid var(--ln);border-radius:12px;padding:8px 10px;margin:6px 0;cursor:pointer;background:#fff}.adm .row.on{border-color:var(--ac);background:var(--ac2)}
+.tag{display:inline-block;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;background:#eee}.tag.revision{background:#fff1c9}.tag.aprobada{background:#dff3ff}.tag.publicada{background:#dcf5e3}.tag.cambios{background:#fde2e2}.tag.borrador{background:#eee}
+@media(max-width:900px){.adm{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ================= PORTADA ================= -->
+<div id="portada">
+  <div style="width:120px;height:120px;margin:0 auto" id="favP"></div>
+  <button class="mini" type="button" id="oirP" style="margin-top:6px">🔊 Escuchar a Flashy</button>
+  <h1>Flashy <span>Code</span></h1>
+  <div class="sub">Creá tu página web, hecha por vos, en horas</div>
+  <div class="chips"><span>⚡ Fácil</span><span>🚀 Rápido</span><span>🧠 Con inteligencia artificial</span><span>👌 Entendible para todos</span><span>💸 Económico</span></div>
+  <button class="btn cta" type="button" id="empezar">✨ Empezar mi página ahora</button>
+  <div id="seguir"></div>
+  <div class="caja" style="background:#fffaf0;border-color:#f1dfbd">
+    <h3>No pagues de más</h3>
+    <p style="margin:0;font-size:17px">No gastes una fortuna en algo que podés crear vos en muy pocas horas, a tu medida y como vos lo quieras.</p>
+  </div>
+  <div class="caja">
+    <div class="pre">$18.700 <small style="font-size:16px;color:var(--mu)">y la tenés en el día</small></div>
+    <p style="margin:4px 0">Con tu <b>link privado de dueño</b> para editarla y tu <b>link para vender</b>. Después, un mantenimiento mínimo de <b>$9.900 por mes</b>.</p>
+  </div>
+  <div class="caja">
+    <h3>No importa si nunca creaste una página</h3>
+    <p style="margin:0">No importa si no sabés de computación. Le hablás a Flashy ("poneme un verde clarito", "agregá mis precios") y nuestra inteligencia artificial te ayuda en todo. Queda como hecha por un profesional.</p>
+  </div>
+  <div class="caja">
+    <h3>Todo lo que tiene una página profesional</h3>
+    <div class="lista"><div>📱 Se ve perfecta en celular y compu</div><div>💬 Botón de WhatsApp</div><div>📍 Mapa y cómo llegar</div><div>🖼️ Galería de fotos</div><div>💲 Precios y servicios</div><div>🌎 En varios idiomas</div><div>🤖 Asistente con IA que atiende a tus clientes</div><div>🧩 Sistemas Pro Video: tienda, revista, menú y más</div></div>
+  </div>
+  <div class="caja">
+    <h3>Cómo funciona</h3>
+    <ol style="margin:4px 0;padding-left:22px;line-height:1.7"><li>Le contás a Flashy qué negocio tenés y te arma la primera versión.</li><li>La cambiás a tu gusto, hablando o tocando: colores, fotos, textos, secciones.</li><li>La mandás a revisar: el equipo de Pro Video la prueba para que quede perfecta.</li><li>Pagás y te mandamos tus links. ¡Listo!</li></ol>
+  </div>
+  <button class="btn cta" type="button" id="empezar2">✨ Empezar mi página ahora</button>
+  <p style="color:var(--mu);font-weight:800;margin-top:20px">⚡ Pro Video JSRHG</p>
+</div>
+
+<!-- ================= EDITOR ================= -->
+<div id="editor">
+  <div class="ed">
+    <div class="lado" id="ladoIzq"></div>
+    <div class="centro">
+      <div class="fl"><div class="cara" id="cara"></div><div class="bur" id="bur">¡Hola! Soy Flashy 👋</div></div>
+      <div class="op" id="op"></div>
+      <div class="hab"><button type="button" id="mic" aria-label="Hablarle a Flashy">🎤</button><input id="txt" placeholder="Hablale o escribile a Flashy: “poneme un celeste clarito”"><button class="btn" type="button" id="env">➤</button></div>
+      <div class="mobtabs" id="mobtabs"></div>
+      <div id="mobpn"></div>
+      <div class="marco">
+        <div class="mtop"><b id="mtit">Tu página</b><button class="mini" type="button" id="undo" title="Deshacer">↩️ Deshacer</button><button class="mini" type="button" id="vCel">📱 Celular</button><button class="mini" type="button" id="vPc">💻 Compu</button><select id="vLang" style="width:auto;padding:4px 6px;font-size:13px"></select></div>
+        <div class="vista cel" id="vista"><iframe id="prev" title="Vista previa de tu página"></iframe></div>
+      </div>
+      <p style="font-size:12.5px;color:var(--mu);margin:6px 2px 0">💾 Se guarda solo. El equipo de Pro Video te acompaña y puede ver tu página para ayudarte. · ⚡ Pro Video JSRHG</p>
+    </div>
+    <div class="lado der" id="ladoDer"></div>
+  </div>
+</div>
+
+<!-- ================= ADMIN ================= -->
+<div id="admin"></div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id), QS = new URLSearchParams(location.search), esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const LS = (k, v) => { try{ if(v === undefined) return JSON.parse(localStorage.getItem('fc-' + k) || 'null'); if(v === null) localStorage.removeItem('fc-' + k); else localStorage.setItem('fc-' + k, JSON.stringify(v)); }catch(e){ return null; } };
+const WA = '5492235814437', toast = t => { const d = $('toast'); d.textContent = t; d.style.display = 'block'; clearTimeout(toast.k); toast.k = setTimeout(() => d.style.display = 'none', 2800); };
+const hablar = t => { if(window.FLASHY_DECIR) FLASHY_DECIR(String(t).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, ''), 'es'); };
+async function api(u, b){ const r = await fetch(u, b ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)} : {}); const j = await r.json().catch(() => ({})); if(!r.ok) throw Object.assign(new Error(j.error || 'No se pudo, probá de nuevo.'), {st: r.status}); return j; }
+['favP'].forEach(i => { if(window.FLASHY_HTML) $(i).innerHTML = FLASHY_HTML({redonda: 1}); });
+const SALUDO_P = 'Hola, soy Flashy. Con Flashy Code armás tu propia página web hablándome: vos me decís cómo la querés y yo la voy armando delante tuyo. No importa si nunca hiciste una. Son dieciocho mil setecientos pesos y la tenés en el día.';
+$('oirP').onclick = () => hablar(SALUDO_P);
+
+// ---------- datos ----------
+const VACIO = () => ({nombre: '', rubro: '', eslogan: '', estilo: {color: '#2f8f83', fondo: '#ffffff', texto: '#22302f', letra: 'moderna', forma: 'redondeada'}, logo: '', hero: {titulo: '', sub: '', foto: '', boton: ''}, secciones: [], contacto: {whatsapp: '', telefono: '', email: '', direccion: '', instagram: '', facebook: '', tiktok: ''}, idiomas: ['es'], trad: {}, asistente: {tipo: 'flashy', emoji: '🙂', foto: '', nombre: '', saludo: ''}});
+let ID = LS('id'), TOK = LS('tok'), S = LS('site') || null, INFO = {estado: 'borrador'}, HIST = [], FUT = [], VLANG = 'es';
+if(QS.get('w') && QS.get('k')){ ID = QS.get('w'); TOK = QS.get('k'); LS('id', ID); LS('tok', TOK); }
+if(!TOK){ TOK = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join(''); LS('tok', TOK); }
+const fix = s => { const v = VACIO(); s = Object.assign(v, s || {}); s.estilo = Object.assign(VACIO().estilo, s.estilo || {}); s.hero = Object.assign(VACIO().hero, s.hero || {}); s.contacto = Object.assign(VACIO().contacto, s.contacto || {}); s.asistente = Object.assign(VACIO().asistente, s.asistente || {}); if(!Array.isArray(s.secciones)) s.secciones = []; if(!Array.isArray(s.idiomas) || !s.idiomas.length) s.idiomas = ['es']; s.secciones.forEach((x, i) => { if(!x.id) x.id = 's' + (i + 1) + Math.random().toString(36).slice(2, 5); if(!Array.isArray(x.items)) x.items = []; }); return s; };
+const nuevoId = () => 's' + Math.random().toString(36).slice(2, 7);
+
+// ---------- vista previa ----------
+let tPrev = 0; function render(){ clearTimeout(tPrev); tPrev = setTimeout(() => { const html = FC_PLANTILLA(S, {lang: VLANG, preview: true, links: INFO.links || {}}); $('prev').srcdoc = html; $('mtit').textContent = (S.nombre || 'Tu página') + (INFO.slug ? ' · /w/' + INFO.slug : ''); }, 60); }
+$('prev').onload = () => { try{ const d = $('prev').contentDocument; d.addEventListener('click', e => { const a = e.target.closest('a'); if(a && a.dataset.lang){ e.preventDefault(); VLANG = a.dataset.lang; $('vLang').value = VLANG; render(); } else if(a) e.preventDefault(); }); }catch(_){} };
+$('vCel').onclick = () => { $('vista').classList.add('cel'); $('vCel').classList.add('on'); $('vPc').classList.remove('on'); }; $('vPc').onclick = () => { $('vista').classList.remove('cel'); $('vPc').classList.add('on'); $('vCel').classList.remove('on'); };
+$('vLang').onchange = () => { VLANG = $('vLang').value; render(); };
+function langs(){ const N = {es: '🇦🇷 ES', en: '🇺🇸 EN', pt: '🇧🇷 PT'}; $('vLang').innerHTML = S.idiomas.map(l => `<option value="${l}">${N[l] || l}</option>`).join(''); if(!S.idiomas.includes(VLANG)) VLANG = 'es'; $('vLang').value = VLANG; }
+
+// ---------- cambios, deshacer y guardado ----------
+function cambiar(fn, sinHist){ if(!sinHist){ HIST.push(JSON.stringify(S)); if(HIST.length > 40) HIST.shift(); FUT = []; } fn && fn(S); S = fix(S); LS('site', S); langs(); render(); pintarPaneles(); guardarLuego(); }
+function deshacer(){ if(!HIST.length){ decir('No hay nada para deshacer.'); return; } FUT.push(JSON.stringify(S)); S = fix(JSON.parse(HIST.pop())); LS('site', S); langs(); render(); pintarPaneles(); guardarLuego(); decir('Listo, volví al paso anterior.'); }
+function rehacer(){ if(!FUT.length){ decir('No hay nada para rehacer.'); return; } HIST.push(JSON.stringify(S)); S = fix(JSON.parse(FUT.pop())); LS('site', S); render(); pintarPaneles(); guardarLuego(); decir('Listo, lo volví a poner.'); }
+$('undo').onclick = deshacer;
+let tG = 0; function guardarLuego(){ clearTimeout(tG); tG = setTimeout(guardar, 1500); }
+async function guardar(){ try{ const j = await api('/api/mundial?accion=web-guardar', {id: ID || '', tok: TOK, site: S}); if(j.id && j.id !== ID){ ID = j.id; LS('id', ID); } INFO = Object.assign(INFO, j); pintarEstado(); }catch(e){ if(e.st === 403){ ID = null; LS('id', null); } else if(e.st === 413) toast(e.message); } }
+
+// ---------- Flashy: hablar, opciones y entender ----------
+function decir(t, opciones){ $('bur').textContent = t; hablar(t); $('op').innerHTML = ''; if(opciones) opciones(); }
+const PALETAS = [['Verde agua', '#2f8f83', '#ffffff', '#22302f'], ['Celeste', '#3a86c8', '#f7fbff', '#1f2d3a'], ['Rosa suave', '#d77a9e', '#fff8fb', '#3a2430'], ['Lila', '#8a78c8', '#faf8ff', '#2a2540'], ['Arena', '#b98a4e', '#fffaf3', '#3a2f22'], ['Oliva', '#6f8a3c', '#fbfcf5', '#2a3220'], ['Coral', '#e07a5f', '#fff8f5', '#3a2620'], ['Noche', '#e0b75a', '#1d2430', '#f2efe8'], ['Azul marino', '#24477a', '#ffffff', '#1c2533'], ['Bordó', '#8c2f39', '#fffafa', '#2e1d1f'], ['Gris elegante', '#4a5560', '#f6f7f8', '#20262b'], ['Turquesa', '#1aa3a3', '#f4fdfd', '#173535']];
+const LETRAS = [['moderna', 'Moderna', 'system-ui'], ['clasica', 'Clásica', 'Georgia,serif'], ['redonda', 'Redondita', "'Trebuchet MS',sans-serif"], ['elegante', 'Elegante', "'Palatino Linotype',Palatino,serif"]];
+const ASIS = [['flashy', '👩 Flashy'], ['flashman', '👨 Flashman'], ['emoji', '😀 Un emoji'], ['foto', '📷 Mi foto'], ['ninguno', '🚫 Sin asistente']];
+const opColores = () => { $('op').innerHTML = PALETAS.map((p, i) => `<button class="sw" type="button" data-pal="${i}" title="${p[0]}" style="background:linear-gradient(135deg,${p[1]} 50%,${p[2]} 50%)"></button>`).join(''); };
+const opLetras = () => { $('op').innerHTML = LETRAS.map(l => `<button type="button" data-letra="${l[0]}" style="font-family:${l[2]}">${l[1]}</button>`).join('') + '<button type="button" data-forma="redondeada">⬭ Bordes redondeados</button><button type="button" data-forma="recta">▭ Bordes rectos</button>'; };
+const opIdiomas = () => { $('op').innerHTML = '<button type="button" data-idi="en">🇺🇸 Sumar inglés</button><button type="button" data-idi="pt">🇧🇷 Sumar portugués</button><button type="button" data-idi="solo">🇦🇷 Solo castellano</button>'; };
+const opAsis = () => { $('op').innerHTML = ASIS.map(a => `<button type="button" data-asis="${a[0]}">${a[1]}</button>`).join(''); };
+const opSec = () => { $('op').innerHTML = [['servicios', '🧰 Servicios'], ['precios', '💲 Precios'], ['galeria', '🖼️ Galería'], ['horarios', '🕐 Horarios'], ['preguntas', '❓ Preguntas'], ['contacto', '📞 Contacto'], ['mapa', '📍 Mapa'], ['texto', '📝 Quiénes somos']].map(x => `<button type="button" data-addsec="${x[0]}">${x[1]}</button>`).join(''); };
+const opSist = () => { $('op').innerHTML = Object.entries(FC_MODULOS).map(([k, m]) => `<button type="button" data-mod="${k}">${m.ico} ${m.t}</button>`).join(''); };
+const opInicio = () => { $('op').innerHTML = ['💇 Peluquería', '🥐 Panadería', '🔧 Plomero', '🏋️ Gimnasio', '🐶 Veterinaria', '👗 Ropa', '🍕 Pizzería', '⚖️ Abogada'].map(x => `<button type="button" data-ej="${x.slice(2).trim()}">${x}</button>`).join(''); };
+$('op').onclick = e => { const b = e.target.closest('button'); if(!b) return; const d = b.dataset;
+  if(d.pal){ const p = PALETAS[+d.pal]; cambiar(s => Object.assign(s.estilo, {color: p[1], fondo: p[2], texto: p[3]})); decir('¡Listo! Te puse ' + p[0].toLowerCase() + '. ¿Te gusta o probamos otro?', opColores); }
+  else if(d.letra){ cambiar(s => s.estilo.letra = d.letra); decir('Listo, letra ' + b.textContent.toLowerCase() + '.', opLetras); }
+  else if(d.forma){ cambiar(s => s.estilo.forma = d.forma); decir('Listo, ' + b.textContent.slice(2).toLowerCase() + '.', opLetras); }
+  else if(d.idi){ if(d.idi === 'solo') cambiar(s => { s.idiomas = ['es']; s.trad = {}; }), decir('Listo, solo en castellano.'); else pedirIA('Agregá el idioma ' + (d.idi === 'en' ? 'inglés' : 'portugués') + ' y traducí todos los textos.'); }
+  else if(d.asis){ cambiar(s => s.asistente.tipo = d.asis); decir(d.asis === 'ninguno' ? 'Listo, sin asistente.' : d.asis === 'foto' ? 'Listo. Subí tu foto en el panel "Asistente" y yo la pongo.' : d.asis === 'emoji' ? 'Listo. Elegí el emoji en el panel "Asistente".' : '¡Listo! ' + b.textContent.slice(2).trim() + ' va a atender a tus clientes en tu página.'); abrirPanel('asis'); }
+  else if(d.addsec){ agregarSec(d.addsec); } else if(d.mod){ agregarMod(d.mod); } else if(d.ej){ pedirIA('Mi negocio es una ' + d.ej.toLowerCase() + '. Armame la página.'); } };
+
+const COLOR_PAL = /\b(rojo|roja|azul|verde|celeste|rosa|rosado|fucsia|violeta|lila|morado|amarillo|naranja|negro|negra|blanco|blanca|gris|marr[oó]n|beige|turquesa|dorado|plateado|bord[oó]|crema|coral|menta|oliva|salm[oó]n|aqua|agua|marino|pastel|oscuro|claro|clarito)\b/i;
+function entender(t){ const n = t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  if(/\b(deshace|deshacer|volve atras|volver atras|como estaba antes|deshace eso)\b/.test(n)) return deshacer();
+  if(/\b(rehace|rehacer)\b/.test(n)) return rehacer();
+  if(/\b(colores?)\b/.test(n) && !COLOR_PAL.test(n) && n.split(' ').length < 9) return decir('Acá te dejo los colores, elegí vos el que más te guste:', opColores);
+  if(/\b(letra|letras|tipografia|formato|formatos|estilo)\b/.test(n) && n.split(' ').length < 8) return decir('Acá tenés las letras y los formatos, tocá el que quieras:', opLetras);
+  if(/\b(idioma|idiomas)\b/.test(n) && !/\b(ingles|portugues)\b/.test(n)) return decir('¿En qué idiomas querés tu página?', opIdiomas);
+  if(/\b(asistente|quien atiende|ayudante)\b/.test(n) && n.split(' ').length < 9) return decir('¿Quién querés que atienda a tus clientes en tu página?', opAsis);
+  if(/\b(sistemas?|tienda|revista|vitrina|menu qr)\b/.test(n) && /\b(que hay|opciones|mostrame|cuales)\b/.test(n)) return decir('Estos son los sistemas de Pro Video que podés sumar:', opSist);
+  if(/\b(subir|subo|poner|pone|agrega)\b.*\b(foto|fotos|logo|imagen)\b/.test(n)){ abrirPanel('fotos'); return decir('Tocá "Logo y fotos" y elegí la foto de tu celular; yo la pongo en su lugar.'); }
+  return pedirIA(t); }
+let ocupado = false;
+async function pedirIA(t){ if(ocupado) return; ocupado = true; $('bur').textContent = '⏳ Armándolo…'; $('op').innerHTML = '';
+  const F = {}; let n = 0; const sinFotos = JSON.parse(JSON.stringify(S), (k, v) => typeof v === 'string' && /^data:image\//.test(v) ? (F['IMG:' + (++n)] = v, 'IMG:' + n) : v);
+  try{ const j = await api('/api/guia?accion=code', {site: sinFotos, pedido: t});
+    if(!j.duda){ const back = JSON.parse(JSON.stringify(j.site), (k, v) => typeof v === 'string' && F[v] ? F[v] : v); cambiar(s => { Object.keys(s).forEach(k => delete s[k]); Object.assign(s, back); }); }
+    decir(j.dice || (j.duda ? '¿Qué me quisiste decir?' : '¡Listo!'));
+    if(!j.duda && !S.contacto.whatsapp && !S.contacto.telefono && S.nombre) setTimeout(() => { if(!$('op').innerHTML) $('op').innerHTML = '<button type="button" onclick="abrirPanel(\'cont\')">📞 Poner mi WhatsApp</button><button type="button" onclick="abrirPanel(\'fotos\')">🖼️ Subir mi logo y fotos</button><button type="button" onclick="decir(\'Acá te dejo los colores:\', opColores)">🎨 Ver colores</button>'; }, 400);
+  }catch(e){ decir(e.message || 'Uy, no me salió. ¿Me lo repetís?'); }
+  ocupado = false; }
+function enviar(){ const t = $('txt').value.trim(); if(!t) return; $('txt').value = ''; entender(t); }
+$('env').onclick = enviar; $('txt').onkeydown = e => { if(e.key === 'Enter') enviar(); };
+$('cara').onclick = () => hablar($('bur').textContent);
+// micrófono: muestra lo que entendió antes de mandar
+const SRc = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null, tMic = 0;
+$('mic').onclick = () => { if(!SRc){ toast('Tu navegador no deja usar el micrófono: escribile a Flashy.'); return; } if(rec){ rec.stop(); return; }
+  try{ speechSynthesis.cancel(); }catch(_){} rec = new SRc(); rec.lang = 'es-AR'; rec.interimResults = true; rec.continuous = false; $('mic').classList.add('on'); $('txt').placeholder = '🎤 Te escucho…';
+  rec.onresult = e => { let fin = '', tmp = ''; for(const r of e.results){ (r.isFinal ? (fin += r[0].transcript) : (tmp += r[0].transcript)); } $('txt').value = (fin || tmp).trim(); clearTimeout(tMic); if(fin) tMic = setTimeout(enviar, 900); };
+  rec.onerror = ev => { if(ev.error === 'not-allowed') toast('Permití el micrófono para hablarle a Flashy.'); else if(ev.error === 'no-speech') decir('No te escuché. ¿Me lo decís de nuevo?'); };
+  rec.onend = () => { rec = null; $('mic').classList.remove('on'); $('txt').placeholder = 'Hablale o escribile a Flashy: “poneme un celeste clarito”'; };
+  try{ rec.start(); }catch(_){ rec = null; $('mic').classList.remove('on'); } };
+
+// ---------- fotos (se achican en el celular) ----------
+function achicar(file, max, cb, fmt){ const i = new Image(); i.onload = () => { const k = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src);
+  let q = .82, d = c.toDataURL(fmt || 'image/jpeg', q); while(d.length > 260000 && q > .45){ q -= .08; d = c.toDataURL('image/jpeg', q); } cb(d); }; i.onerror = () => toast('No pude abrir esa foto.'); i.src = URL.createObjectURL(file); }
+function pedirFoto(max, cb, fmt){ const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.onchange = () => f.files[0] && achicar(f.files[0], max, cb, fmt); f.click(); }
+
+// ---------- secciones y sistemas ----------
+const TIPOS = {texto: '📝 Quiénes somos', servicios: '🧰 Servicios', precios: '💲 Precios', galeria: '🖼️ Galería', horarios: '🕐 Horarios', preguntas: '❓ Preguntas', contacto: '📞 Contacto', mapa: '📍 Mapa', modulo: '🧩 Sistema'};
+const BASE = {texto: {titulo: 'Quiénes somos', texto: 'Contá acá tu historia.'}, servicios: {titulo: 'Servicios', items: [{titulo: 'Servicio 1', texto: 'Contá de qué se trata.'}]}, precios: {titulo: 'Precios', items: [{titulo: 'Producto', precio: '$'}]}, galeria: {titulo: 'Galería', items: []},
+  horarios: {titulo: 'Horarios', items: [{titulo: 'Lunes a viernes', texto: ''}, {titulo: 'Sábados', texto: ''}]}, preguntas: {titulo: 'Preguntas frecuentes', items: [{titulo: '¿Hacen envíos?', texto: ''}]}, contacto: {titulo: 'Contacto'}, mapa: {titulo: 'Dónde estamos'}};
+function agregarSec(t){ cambiar(s => s.secciones.push(Object.assign({id: nuevoId(), tipo: t, titulo: '', texto: '', items: []}, JSON.parse(JSON.stringify(BASE[t] || {}))))); decir('Listo, agregué ' + TIPOS[t].slice(2).toLowerCase() + '. Tocá ✏️ en "Secciones" para completarla, o decime qué poner.'); abrirPanel('secs'); }
+function agregarMod(k){ const m = FC_MODULOS[k]; if(S.secciones.some(x => x.tipo === 'modulo' && x.modulo === k)){ decir(m.t + ' ya está en tu página.'); return; } cambiar(s => s.secciones.push({id: nuevoId(), tipo: 'modulo', modulo: k, titulo: m.t, texto: m.d, items: []})); decir('¡Listo! Sumé ' + m.t.toLowerCase() + '. Cuando aprobemos tu página lo conectamos con tu sistema de Pro Video.'); }
+let EDIT = '';
+function pintarSecs(){ const L = S.secciones.map((x, i) => `<div class="it"><span>${TIPOS[x.tipo] ? TIPOS[x.tipo].split(' ')[0] : '▫️'} ${esc(x.titulo || (x.modulo && FC_MODULOS[x.modulo] ? FC_MODULOS[x.modulo].t : TIPOS[x.tipo] || ''))}</span><button class="mini" data-se="${i}">✏️</button><button class="mini" data-su="${i}">↑</button><button class="mini" data-sd="${i}">↓</button><button class="mini" data-sx="${i}">✕</button></div>` + (EDIT === x.id ? edSec(x, i) : '')).join('');
+  return `<span class="lbl">Portada</span><input data-f="nombre" placeholder="Nombre del negocio" value="${esc(S.nombre)}"><input data-f="hero.titulo" placeholder="Título grande" value="${esc(S.hero.titulo)}"><textarea data-f="hero.sub" rows="2" placeholder="Frase de bienvenida">${esc(S.hero.sub)}</textarea><input data-f="hero.boton" placeholder="Texto del botón (ej: Pedí tu turno)" value="${esc(S.hero.boton)}">
+    <span class="lbl">Secciones de tu página</span>${L || '<p style="font-size:14px;color:var(--mu)">Todavía no hay secciones.</p>'}<span class="lbl">Agregar</span><div style="display:flex;flex-wrap:wrap;gap:4px">${Object.entries(TIPOS).filter(([k]) => k !== 'modulo').map(([k, v]) => `<button class="mini" data-add="${k}">${v}</button>`).join('')}</div>`; }
+function edSec(x, i){ const it = x.items || [], conPrecio = x.tipo === 'precios', conFoto = ['servicios', 'precios', 'galeria'].includes(x.tipo), sinItems = ['texto', 'contacto', 'mapa', 'modulo'].includes(x.tipo);
+  return `<div class="sec-ed"><input data-sf="${i}.titulo" placeholder="Título" value="${esc(x.titulo)}">${x.tipo !== 'galeria' ? `<textarea data-sf="${i}.texto" rows="3" placeholder="Texto">${esc(x.texto)}</textarea>` : ''}
+    ${sinItems ? '' : it.map((y, j) => `<div style="border-top:1px dashed var(--ln);padding-top:5px;margin-top:5px"><input data-if="${i}.${j}.titulo" placeholder="${x.tipo === 'horarios' ? 'Día' : x.tipo === 'preguntas' ? 'Pregunta' : 'Título'}" value="${esc(y.titulo)}">${x.tipo !== 'galeria' ? `<textarea data-if="${i}.${j}.texto" rows="2" placeholder="${x.tipo === 'horarios' ? 'Horario (ej: 9 a 18)' : x.tipo === 'preguntas' ? 'Respuesta' : 'Descripción'}">${esc(y.texto)}</textarea>` : ''}${conPrecio ? `<input data-if="${i}.${j}.precio" placeholder="Precio (ej: $5.000)" value="${esc(y.precio)}">` : ''}
+      <div style="display:flex;gap:4px;margin-top:4px">${conFoto ? `<button class="mini" data-ifoto="${i}.${j}">${y.foto ? '🖼️ Cambiar foto' : '📷 Poner foto'}</button>` : ''}<button class="mini" data-ix="${i}.${j}">🗑️</button></div></div>`).join('') + `<button class="mini" data-iadd="${i}" style="margin-top:6px">➕ Agregar ${x.tipo === 'galeria' ? 'foto' : 'otro'}</button>`}
+    <button class="mini" data-se="${i}" style="margin-top:6px">✅ Listo</button></div>`; }
+
+// ---------- paneles ----------
+const PANELES = [
+  ['col', '🎨 Colores', 'izq', () => `<div class="sw2">${PALETAS.map((p, i) => `<button data-pal2="${i}" title="${p[0]}"><i style="background:${p[1]}"></i><i style="background:${p[2]}"></i></button>`).join('')}</div>
+    <span class="lbl">O elegí cada color</span><label class="chk">Principal <input type="color" data-c="color" value="${S.estilo.color}" style="width:60px;padding:0;height:32px"></label><label class="chk">Fondo <input type="color" data-c="fondo" value="${S.estilo.fondo}" style="width:60px;padding:0;height:32px"></label><label class="chk">Letras <input type="color" data-c="texto" value="${S.estilo.texto}" style="width:60px;padding:0;height:32px"></label>`],
+  ['let', '🔤 Letras y formas', 'izq', () => LETRAS.map(l => `<button class="mini" data-letra2="${l[0]}" style="font-family:${l[2]};margin:2px;${S.estilo.letra === l[0] ? 'background:var(--ac);color:#fff' : ''}">${l[1]}</button>`).join('') + `<span class="lbl">Bordes</span><button class="mini" data-forma2="redondeada" style="${S.estilo.forma !== 'recta' ? 'background:var(--ac);color:#fff' : ''}">⬭ Redondeados</button> <button class="mini" data-forma2="recta" style="${S.estilo.forma === 'recta' ? 'background:var(--ac);color:#fff' : ''}">▭ Rectos</button>`],
+  ['fotos', '🖼️ Logo y fotos', 'izq', () => `<span class="lbl">Logo</span>${S.logo ? `<img src="${S.logo}" style="width:70px;height:70px;object-fit:cover;border-radius:10px;display:block">` : ''}<button class="mini" data-foto="logo">${S.logo ? 'Cambiar logo' : '📷 Subir logo'}</button> ${S.logo ? '<button class="mini" data-fotox="logo">Quitar</button>' : ''}
+    <span class="lbl">Foto grande de portada</span>${S.hero.foto ? `<img src="${S.hero.foto}" style="width:100%;border-radius:10px;display:block">` : ''}<button class="mini" data-foto="hero">${S.hero.foto ? 'Cambiar foto' : '📷 Subir foto de portada'}</button> ${S.hero.foto ? '<button class="mini" data-fotox="hero">Quitar</button>' : ''}
+    <span class="lbl">Galería</span><button class="mini" data-foto="galeria">➕ Agregar fotos a la galería</button><p style="font-size:12.5px;color:var(--mu)">Las fotos se achican solas para que la página cargue rápido.</p>`],
+  ['secs', '🧱 Textos y secciones', 'izq', pintarSecs],
+  ['sist', '🧩 Sistemas Pro Video', 'izq', () => '<p style="font-size:13px;color:var(--mu);margin:0 0 6px">Sumalos con un toque y mirá cómo quedan. Los conectamos al aprobar tu página.</p>' + Object.entries(FC_MODULOS).map(([k, m]) => { const on = S.secciones.some(x => x.tipo === 'modulo' && x.modulo === k); return `<div class="it"><span>${m.ico} ${m.t}</span><button class="mini" data-mod2="${k}">${on ? '✕ Quitar' : '➕ Sumar'}</button></div>`; }).join('')],
+  ['idi', '🌎 Idiomas', 'der', () => [['es', '🇦🇷 Castellano'], ['en', '🇺🇸 Inglés'], ['pt', '🇧🇷 Portugués']].map(([k, n]) => `<label class="chk"><input type="checkbox" data-idi2="${k}" ${S.idiomas.includes(k) ? 'checked' : ''} ${k === 'es' ? 'disabled' : ''} style="width:auto"> ${n}</label>`).join('') + '<p style="font-size:12.5px;color:var(--mu)">Flashy traduce toda la página sola. Tus clientes eligen el idioma arriba.</p>'],
+  ['cont', '📞 Contacto y redes', 'der', () => [['whatsapp', 'WhatsApp (ej: 223 581-4437)'], ['telefono', 'Teléfono'], ['email', 'Email'], ['direccion', 'Dirección (para el mapa)'], ['instagram', 'Instagram (@usuario)'], ['facebook', 'Facebook (link o usuario)'], ['tiktok', 'TikTok (@usuario)']].map(([k, p]) => `<input data-k="${k}" placeholder="${p}" value="${esc(S.contacto[k])}" style="margin:3px 0">`).join('')],
+  ['asis', '🤖 Asistente de tu página', 'der', () => `<p style="font-size:13px;color:var(--mu);margin:0 0 6px">Atiende a tus clientes con inteligencia artificial y responde con lo que dice tu página.</p>${ASIS.map(a => `<button class="mini" data-asis2="${a[0]}" style="margin:2px;${S.asistente.tipo === a[0] ? 'background:var(--ac);color:#fff' : ''}">${a[1]}</button>`).join('')}
+    ${S.asistente.tipo === 'emoji' ? `<span class="lbl">Emoji</span><div>${['🙂', '😎', '🤖', '🦊', '🐶', '🐱', '👩‍🍳', '💇', '🧑‍🔧', '🌸', '⭐', '💪'].map(e => `<button class="mini" data-emo="${e}" style="font-size:20px">${e}</button>`).join('')}</div>` : ''}
+    ${S.asistente.tipo === 'foto' ? `<span class="lbl">Tu foto</span>${S.asistente.foto ? `<img src="${S.asistente.foto}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;display:block">` : ''}<button class="mini" data-foto="asis">📷 ${S.asistente.foto ? 'Cambiar' : 'Subir'} foto</button>` : ''}
+    ${S.asistente.tipo !== 'ninguno' ? `<span class="lbl">Nombre y saludo</span><input data-a="nombre" placeholder="Nombre (ej: Sofi)" value="${esc(S.asistente.nombre)}"><input data-a="saludo" placeholder="Saludo (ej: ¡Hola! ¿Querés sacar turno?)" value="${esc(S.asistente.saludo)}" style="margin-top:4px">` : ''}`],
+  ['dir', '🔗 Tu dirección', 'der', () => `<p style="font-size:13px;color:var(--mu);margin:0 0 6px">Así te van a encontrar:</p><div style="font-size:13px;font-weight:700">vitrina360app.com.ar/w/</div><input id="slugIn" placeholder="tu-negocio" value="${esc(INFO.slug || (S.nombre || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))}"><button class="btn w" type="button" id="slugGo">${INFO.slug ? 'Cambiar dirección' : 'Reservar esta dirección'}</button><p id="slugR" style="font-size:13px;margin:6px 0 0">${INFO.slug ? '✅ Tu dirección: <b>vitrina360app.com.ar/w/' + esc(INFO.slug) + '</b>' : ''}</p>
+    <span class="lbl">🔑 Tu link privado de dueño</span><p style="font-size:12.5px;color:var(--mu);margin:0">Guardalo: con este link seguís editando tu página desde cualquier celular. No lo compartas.</p>${ID ? `<button class="mini" id="cpPriv" style="margin-top:4px">📋 Copiar mi link privado</button>` : '<p style="font-size:12.5px">Se crea apenas empezás.</p>'}`],
+  ['dom', '🌐 Dominio propio', 'der', () => `<p style="font-size:13.5px;margin:0">¿Querés <b>tunegocio.com.ar</b>? Es opcional y se paga aparte:</p><ul style="font-size:13.5px;padding-left:18px;margin:6px 0"><li><b>.com.ar</b>: unos $8.500 por año (lo cobra NIC Argentina)</li><li><b>.ar</b>: unos $25.500 por año</li><li>Nosotros lo conectamos a tu página</li></ul><a class="btn b w" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('¡Hola Pro Video! Estoy armando mi página con Flashy Code' + (ID ? ' (' + ID + ')' : '') + ' y quiero mi dominio propio.')}">💬 Quiero mi dominio</a>`],
+  ['rev', '✅ Revisión y publicación', 'der', () => '<div id="estadoBox"></div>']
+];
+function abrirPanel(k){ document.querySelectorAll('.pn').forEach(p => p.classList.toggle('on', p.dataset.k === k)); document.querySelectorAll('#mobpn .pn').forEach(p => p.classList.toggle('ver', p.dataset.k === k)); document.querySelectorAll('#mobtabs button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); }
+function pintarPaneles(){ const ab = (document.querySelector('.pn.on') || {}).dataset; const abK = ab && ab.k, foco = document.activeElement && document.activeElement.dataset && JSON.stringify(document.activeElement.dataset);
+  if(foco && document.activeElement.closest && document.activeElement.closest('.pn')) return; // no repintar mientras escribe
+  const mob = matchMedia('(max-width:1000px)').matches, html = p => `<div class="pn${p[0] === abK ? ' on' : ''}${mob && p[0] === abK ? ' ver' : ''}" data-k="${p[0]}"><button type="button" data-pk="${p[0]}">${p[1]}</button><div>${p[3]()}</div></div>`;
+  if(mob){ $('ladoIzq').innerHTML = $('ladoDer').innerHTML = ''; $('mobpn').innerHTML = PANELES.map(html).join(''); $('mobtabs').innerHTML = PANELES.map(p => `<button type="button" data-k="${p[0]}" class="${p[0] === abK ? 'on' : ''}">${p[1]}</button>`).join(''); }
+  else { $('mobpn').innerHTML = $('mobtabs').innerHTML = ''; $('ladoIzq').innerHTML = PANELES.filter(p => p[2] === 'izq').map(html).join(''); $('ladoDer').innerHTML = PANELES.filter(p => p[2] === 'der').map(html).join(''); }
+  pintarEstado(); }
+$('mobtabs').onclick = e => { const b = e.target.closest('button'); if(!b) return; const ya = b.classList.contains('on'); abrirPanel(ya ? '' : b.dataset.k); };
+let anchoMob = matchMedia('(max-width:1000px)').matches; addEventListener('resize', () => { const m = matchMedia('(max-width:1000px)').matches; if(m !== anchoMob){ anchoMob = m; pintarPaneles(); } });
+const setPath = (o, p, v) => { const k = p.split('.'); let x = o; while(k.length > 1) x = x[k.shift()]; x[k[0]] = v; };
+document.addEventListener('click', e => { const b = e.target.closest('button'); if(!b || !b.closest('.lado,#mobpn')) return; const d = b.dataset;
+  if(d.pk){ const p = b.parentElement; const on = p.classList.contains('on'); abrirPanel(on ? '' : d.pk); return; }
+  if(d.pal2){ const p = PALETAS[+d.pal2]; cambiar(s => Object.assign(s.estilo, {color: p[1], fondo: p[2], texto: p[3]})); decir('Listo, ' + p[0].toLowerCase() + '.'); }
+  else if(d.letra2) cambiar(s => s.estilo.letra = d.letra2); else if(d.forma2) cambiar(s => s.estilo.forma = d.forma2);
+  else if(d.foto){ const k = d.foto; if(k === 'galeria'){ pedirFoto(1100, url => { cambiar(s => { let g = s.secciones.find(x => x.tipo === 'galeria'); if(!g){ g = {id: nuevoId(), tipo: 'galeria', titulo: 'Galería', texto: '', items: []}; s.secciones.push(g); } g.items.push({titulo: '', foto: url}); }); decir('¡Linda foto! La sumé a la galería.'); }); }
+    else pedirFoto(k === 'hero' ? 1500 : k === 'logo' ? 400 : 300, url => { cambiar(s => { if(k === 'logo') s.logo = url; else if(k === 'hero') s.hero.foto = url; else s.asistente.foto = url; }); decir(k === 'logo' ? '¡Quedó tu logo!' : k === 'hero' ? '¡Qué linda portada!' : 'Listo, ahora atendés vos.'); }, k === 'logo' ? 'image/png' : 'image/jpeg'); }
+  else if(d.fotox) cambiar(s => { if(d.fotox === 'logo') s.logo = ''; else s.hero.foto = ''; });
+  else if(d.add) agregarSec(d.add);
+  else if(d.se !== undefined){ const x = S.secciones[+d.se]; EDIT = EDIT === x.id ? '' : x.id; pintarPaneles(); }
+  else if(d.su !== undefined){ const i = +d.su; if(i > 0) cambiar(s => s.secciones.splice(i - 1, 0, s.secciones.splice(i, 1)[0])); }
+  else if(d.sd !== undefined){ const i = +d.sd; if(i < S.secciones.length - 1) cambiar(s => s.secciones.splice(i + 1, 0, s.secciones.splice(i, 1)[0])); }
+  else if(d.sx !== undefined){ const i = +d.sx; cambiar(s => s.secciones.splice(i, 1)); decir('Listo, la saqué. Si te arrepentís, tocá Deshacer.'); }
+  else if(d.iadd !== undefined){ const i = +d.iadd; if(S.secciones[i].tipo === 'galeria') pedirFoto(1100, url => cambiar(s => s.secciones[i].items.push({titulo: '', foto: url}))); else cambiar(s => s.secciones[i].items.push({titulo: '', texto: '', precio: ''})); }
+  else if(d.ix){ const [i, j] = d.ix.split('.').map(Number); cambiar(s => s.secciones[i].items.splice(j, 1)); }
+  else if(d.ifoto){ const [i, j] = d.ifoto.split('.').map(Number); pedirFoto(900, url => cambiar(s => s.secciones[i].items[j].foto = url)); }
+  else if(d.mod2){ const on = S.secciones.findIndex(x => x.tipo === 'modulo' && x.modulo === d.mod2); if(on >= 0) cambiar(s => s.secciones.splice(on, 1)); else agregarMod(d.mod2); }
+  else if(d.asis2) cambiar(s => s.asistente.tipo = d.asis2); else if(d.emo) cambiar(s => s.asistente.emoji = d.emo);
+  else if(b.id === 'slugGo') reservarSlug(); else if(b.id === 'cpPriv') copiarPriv();
+});
+document.addEventListener('change', e => { const t = e.target; if(!t.closest || !t.closest('.lado,#mobpn')) return; const d = t.dataset;
+  if(d.c) cambiar(s => s.estilo[d.c] = t.value);
+  else if(d.idi2){ if(t.checked) pedirIA('Agregá el idioma ' + (d.idi2 === 'en' ? 'inglés' : 'portugués') + ' y traducí todos los textos.'); else cambiar(s => { s.idiomas = s.idiomas.filter(x => x !== d.idi2); delete s.trad[d.idi2]; }); }
+});
+let tIn = 0; document.addEventListener('input', e => { const t = e.target; if(!t.closest || !t.closest('.lado,#mobpn')) return; const d = t.dataset; let fn = null;
+  if(d.f) fn = s => setPath(s, d.f, t.value); else if(d.k) fn = s => s.contacto[d.k] = t.value; else if(d.a) fn = s => s.asistente[d.a] = t.value;
+  else if(d.sf){ const [i, k] = d.sf.split('.'); fn = s => s.secciones[+i][k] = t.value; } else if(d.if){ const [i, j, k] = d.if.split('.'); fn = s => s.secciones[+i].items[+j][k] = t.value; }
+  if(!fn) return; if(!tIn) HIST.push(JSON.stringify(S)); clearTimeout(tIn); tIn = setTimeout(() => tIn = 0, 1200); fn(S); LS('site', S); render(); guardarLuego(); });
+document.addEventListener('focusout', e => { if(e.target.closest && e.target.closest('.lado,#mobpn')) setTimeout(() => { if(!document.activeElement || !document.activeElement.closest || !document.activeElement.closest('.pn')) pintarPaneles(); }, 50); });
+
+// ---------- dirección y link privado ----------
+async function reservarSlug(){ if(!ID){ await guardar(); if(!ID) return toast('Esperá un segundito y probá de nuevo.'); } try{ const j = await api('/api/mundial?accion=web-slug', {id: ID, tok: TOK, slug: $('slugIn').value}); INFO = Object.assign(INFO, j); decir('¡Listo! Tu página va a estar en vitrina360app.com.ar barra w barra ' + j.slug + '.'); pintarPaneles(); render(); }catch(e){ $('slugR').textContent = '⚠️ ' + e.message; } }
+const linkPriv = () => location.origin + '/code?w=' + ID + '&k=' + TOK;
+function copiarPriv(){ const u = linkPriv(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('✅ Copiado. Guardalo en un lugar seguro.')).catch(() => prompt('Copiá tu link privado:', u)); }
+
+// ---------- control automático antes de mandar a revisar ----------
+function controlar(){ const R = [], ok = (b, t) => R.push({ok: !!b, t}), K = S.contacto, wa = String(K.whatsapp || '').replace(/\D/g, '');
+  ok(S.nombre && S.nombre.trim().length >= 2, 'Tiene el nombre del negocio');
+  ok((S.hero.titulo || S.nombre) && (S.hero.sub || S.eslogan), 'La portada tiene título y frase');
+  ok(wa.length >= 10 || String(K.telefono || '').replace(/\D/g, '').length >= 8 || /@/.test(K.email || ''), 'Tiene cómo contactarte (WhatsApp, teléfono o email)');
+  ok(!K.whatsapp || wa.length >= 10, 'El WhatsApp está completo (con característica)');
+  ok(!K.email || /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(K.email), 'El email está bien escrito');
+  const llenas = S.secciones.filter(s => s.tipo === 'contacto' || s.tipo === 'mapa' || s.tipo === 'modulo' || (s.texto && s.texto.trim().length > 10) || (s.items || []).some(i => i.titulo || i.foto));
+  ok(llenas.length >= 2, 'Tiene al menos 2 secciones con contenido');
+  ok(!S.secciones.some(s => s.tipo === 'mapa') || (K.direccion || '').trim().length > 5, 'El mapa tiene la dirección cargada');
+  ok(!S.secciones.some(s => s.tipo === 'galeria' && !(s.items || []).some(i => i.foto)), 'La galería tiene fotos');
+  ok(!S.secciones.some(s => (s.items || []).some(i => !i.titulo && !i.foto)), 'No hay items vacíos');
+  const txts = []; (function rec(o){ if(typeof o === 'string'){ if(!/^data:image/.test(o)) txts.push(o); } else if(o && typeof o === 'object') Object.values(o).forEach(rec); })(S);
+  ok(!txts.some(t => /lorem|\[[^\]]*\]|xxx|contá acá tu historia|^servicio 1$|contá de qué se trata/i.test(t)), 'No quedan textos de ejemplo sin cambiar');
+  ok(FC_CONTRASTE(S.estilo.texto, S.estilo.fondo) >= 4.5, 'Las letras se leen bien sobre el fondo');
+  ok(JSON.stringify(S).length < 3400000, 'Las fotos no son demasiado pesadas');
+  let anchoOk = true; try{ const d = $('prev').contentDocument; if($('vista').classList.contains('cel') && d && d.documentElement) anchoOk = d.documentElement.scrollWidth <= d.documentElement.clientWidth + 2; }catch(_){} ok(anchoOk, 'Se ve bien en el celular');
+  ok(!!INFO.slug, 'Elegiste la dirección de tu página');
+  return R; }
+function pintarEstado(){ const box = $('estadoBox'); if(!box) return; const e = INFO.estado || 'borrador', fecha = t => new Date(t).toLocaleDateString('es-AR', {day: 'numeric', month: 'long'}); let h = '';
+  if(INFO.nota && (e === 'cambios' || e === 'aprobada' || e === 'publicada')) h += `<div class="estado esp">💬 <b>Pro Video te dice:</b> ${esc(INFO.nota)}</div>`;
+  if(e === 'revision' || INFO.enRevision) h += `<div class="estado esp">⏳ <b>Estamos revisando tu página.</b> La probamos en celular y compu y te avisamos por WhatsApp. Podés seguir mirándola mientras tanto.</div>`;
+  if(e === 'aprobada') h += `<div class="estado ok">🎉 <b>¡Tu página está aprobada!</b> Pagá y te la publicamos con tus links.</div><button class="btn w" type="button" id="pagMp">💳 Pagar $18.700 con Mercado Pago</button><a class="btn b w" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('¡Hola Pro Video! Mi página de Flashy Code (' + ID + ', ' + (S.nombre || '') + ') está aprobada y quiero pagar por transferencia o en persona.')}">💬 Pagar por transferencia o en persona</a><input id="codIn" placeholder="¿Ya tenés un código de pago?" style="margin-top:8px"><button class="btn b w" type="button" id="codGo">Usar código</button>`;
+  if(e === 'publicada'){ const u = 'https://www.vitrina360app.com.ar/w/' + INFO.slug, vig = (INFO.pagoHasta || 0) > Date.now();
+    h += `<div class="estado ok">✅ <b>¡Tu página está publicada!</b><br>Tu link para vender:<br><a href="${u}" target="_blank" rel="noopener" style="word-break:break-all;font-weight:800">${u}</a></div><a class="btn w" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('¡Mirá mi página! ' + u)}">💬 Compartir por WhatsApp</a>
+      <div class="estado ${vig ? 'ok' : 'mal'}">🛠️ Mantenimiento ${vig ? 'al día hasta el <b>' + fecha(INFO.pagoHasta) + '</b>' : '<b>vencido</b>: tu página se pausa en unos días'}</div><button class="btn b w" type="button" id="pagMant">💳 Pagar mantenimiento $9.900</button><input id="codIn" placeholder="¿Tenés un código de pago?" style="margin-top:8px"><button class="btn b w" type="button" id="codGo">Usar código</button>`; }
+  if(e === 'borrador' || e === 'cambios' || ((e === 'publicada' || e === 'aprobada') && INFO.cambios && !INFO.enRevision)){ const R = controlar(), mal = R.filter(x => !x.ok).length;
+    h += `<span class="lbl">${e === 'publicada' ? 'Hiciste cambios: mandalos a revisar' : 'Control automático'}</span>${R.map(x => `<div class="chk ${x.ok ? '' : 'mal'}">${x.ok ? '✅' : '⚠️'} ${x.t}</div>`).join('')}
+      <input id="revWa" placeholder="Tu WhatsApp para avisarte" value="${esc(INFO.contacto || S.contacto.whatsapp || '')}" style="margin-top:6px"><button class="btn w" type="button" id="revGo" ${mal ? 'disabled' : ''}>📤 Enviar a revisar</button>${mal ? '<p style="font-size:12.5px;color:#a33;margin:4px 0 0">Arreglá lo que tiene ⚠️ y se habilita el botón. Si no sabés cómo, preguntale a Flashy.</p>' : ''}`; }
+  box.innerHTML = h;
+  if($('revGo')) $('revGo').onclick = async () => { $('revGo').disabled = true; try{ await guardar(); const j = await api('/api/mundial?accion=web-revisar', {id: ID, tok: TOK, contacto: $('revWa').value}); INFO = Object.assign(INFO, j, {cambios: false}); decir('¡Listo! Ya la mandaste. El equipo de Pro Video la va a probar y te avisa por WhatsApp.'); pintarEstado(); }catch(er){ toast(er.message); $('revGo').disabled = false; } };
+  const pagar = async (prod, b) => { b.disabled = true; try{ const j = await api('/api/mundial?accion=suscribir', {producto: prod, metodo: 'mp', nombre: S.nombre || 'Mi página'}); LS('codPend', j.codigo); location.href = j.url; }catch(er){ toast(er.message); b.disabled = false; } };
+  if($('pagMp')) $('pagMp').onclick = () => pagar('web', $('pagMp')); if($('pagMant')) $('pagMant').onclick = () => pagar('web-mant', $('pagMant'));
+  if($('codGo')) $('codGo').onclick = () => usarCodigo($('codIn').value); }
+async function usarCodigo(c){ try{ const j = await api('/api/mundial?accion=web-pagar', {id: ID, tok: TOK, codigo: String(c || '').trim()}); INFO = Object.assign(INFO, j); LS('codPend', null); decir('¡Pago recibido! Tu página ya está publicada.'); pintarEstado(); render(); }catch(e){ toast(e.message); } }
+
+// ---------- arranque ----------
+async function abrirEditor(){ $('portada').style.display = 'none'; $('editor').style.display = 'block'; if(window.FLASHY_HTML) $('cara').innerHTML = FLASHY_HTML({redonda: 1});
+  if(ID){ try{ const j = await api('/api/mundial?webmia=' + ID + '&tok=' + TOK); INFO = Object.assign(INFO, j); if(j.site && j.site.nombre !== undefined) S = j.site; }catch(e){ if(e.st === 404){ ID = null; LS('id', null); } } }
+  S = fix(S); langs(); render(); pintarPaneles(); $('vCel').classList.add('on');
+  if(QS.get('pagado') && (QS.get('codigo') || LS('codPend'))){ await usarCodigo(QS.get('codigo') || LS('codPend')); abrirPanel('rev'); return; }
+  if(!S.nombre) decir('¡Hola! Soy Flashy 👋 Contame cómo se llama tu negocio y a qué te dedicás, y te armo la primera versión de tu página. Tocá el micrófono y hablame.', opInicio);
+  else decir('¡Hola de nuevo! Seguimos con ' + S.nombre + '. Decime qué querés cambiar.'); }
+$('empezar').onclick = $('empezar2').onclick = abrirEditor;
+if(S && S.nombre) $('seguir').innerHTML = `<button class="btn b" type="button" id="seguirB">✏️ Seguir con mi página (${esc(S.nombre)})</button>`, $('seguirB').onclick = abrirEditor;
+if(QS.get('w') || QS.get('pagado') || QS.get('editar')) abrirEditor();
+
+// ================= PANEL DE PRO VIDEO (revisión) =================
+if(QS.get('admin')) (async () => { const KEY = QS.get('admin'); $('portada').style.display = 'none'; $('admin').style.display = 'block'; let SEL = null;
+  const EST = {revision: '⏳ Para revisar', borrador: '✏️ Armando ahora', cambios: '🔁 Pidió cambios', aprobada: '💳 Aprobada, falta pagar', publicada: '✅ Publicada'};
+  async function lista(){ let j; try{ j = await api('/api/mundial?webadmin=' + encodeURIComponent(KEY)); }catch(e){ $('admin').innerHTML = '<p>⚠️ ' + esc(e.message) + '</p>'; return; }
+    const L = j.lista || [], orden = ['revision', 'borrador', 'cambios', 'aprobada', 'publicada'];
+    $('admin').innerHTML = `<h2 style="margin:0 0 8px">🧩 Flashy Code · Panel de Pro Video</h2><div class="adm"><div class="ls">${orden.map(e => { const g = L.filter(x => x.estado === e); return g.length ? `<b>${EST[e]} (${g.length})</b>` + g.map(x => `<div class="row" data-id="${x.id}"><b>${esc(x.nombre || '(sin nombre)')}</b> <span class="tag ${x.estado}">${x.estado}</span><br><small>${x.slug ? '/w/' + esc(x.slug) : 'sin dirección'} · ${new Date(x.t).toLocaleString('es-AR')}${x.pagoHasta ? ' · paga hasta ' + new Date(x.pagoHasta).toLocaleDateString('es-AR') : ''}</small></div>`).join('') : ''; }).join('') || '<p>Todavía no hay páginas.</p>'}</div><div id="det"><p>Elegí una página de la lista.</p></div></div>`;
+    document.querySelectorAll('.row').forEach(r => r.onclick = () => ver(r.dataset.id)); if(SEL) ver(SEL); }
+  async function ver(id){ SEL = id; document.querySelectorAll('.row').forEach(r => r.classList.toggle('on', r.dataset.id === id)); const w = await api('/api/mundial?webadmin=' + encodeURIComponent(KEY) + '&id=' + id), s = w.site || {}, mods = (s.secciones || []).filter(x => x.tipo === 'modulo').map(x => x.modulo);
+    const wa = w.contacto ? 'https://wa.me/' + (w.contacto.length === 10 ? '549' + w.contacto : w.contacto) : '';
+    $('det').innerHTML = `<div class="caja" style="margin-top:0"><b style="font-size:18px">${esc(s.nombre || '')}</b> <span class="tag ${w.estado}">${w.estado}</span><br><small>${id} · ${w.slug ? 'vitrina360app.com.ar/w/' + esc(w.slug) : 'sin dirección'}${w.contacto ? ' · WhatsApp ' + esc(w.contacto) : ''}</small>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button class="btn" id="aAp">✅ Aprobar</button><button class="btn b" id="aCa">🔁 Pedir cambios</button><button class="btn b" id="aPa">💵 Marcar pagado y publicar</button><button class="btn b" id="aPau">⏸️ Pausar</button>${wa ? `<a class="btn b" target="_blank" rel="noopener" href="${wa}?text=${encodeURIComponent('¡Hola! Te escribimos de Pro Video por tu página ' + (s.nombre || '') + ' de Flashy Code.')}">💬 WhatsApp</a>` : ''}${w.slug && w.publicada ? `<a class="btn b" target="_blank" rel="noopener" href="/w/${w.slug}">🔗 Ver publicada</a>` : ''}</div>
+      <textarea id="aNota" rows="2" placeholder="Mensaje para el cliente (se lo muestra Flashy)" style="margin-top:8px">${esc(w.nota || '')}</textarea>
+      ${mods.length ? `<span class="lbl">Links de los sistemas Pro Video</span>${mods.map(m => `<input data-ln="${m}" placeholder="${FC_MODULOS[m] ? FC_MODULOS[m].t : m}: https://..." value="${esc((w.links || {})[m] || '')}" style="margin:3px 0">`).join('')}<button class="btn b" id="aLn">💾 Guardar links</button>` : ''}
+      <span class="lbl">Control automático</span><div id="aCtl"></div></div>
+      <div class="marco" style="height:75vh"><div class="mtop"><b>Vista previa</b><button class="mini" id="aCel">📱</button><button class="mini" id="aPc">💻</button></div><div class="vista cel" id="aVista"><iframe id="aPrev" style="border:0;background:#fff;width:100%;height:100%"></iframe></div></div>`;
+    const doc = FC_PLANTILLA(s, {preview: true, links: w.links || {}}); $('aPrev').srcdoc = doc; $('aCel').onclick = () => $('aVista').classList.add('cel'); $('aPc').onclick = () => $('aVista').classList.remove('cel');
+    S = fix(s); INFO = {slug: w.slug}; $('aCtl').innerHTML = controlar().map(x => `<div class="chk ${x.ok ? '' : 'mal'}">${x.ok ? '✅' : '⚠️'} ${x.t}</div>`).join('');
+    const hacer = async (que, extra) => { try{ await api('/api/mundial?accion=web-admin', Object.assign({key: KEY, id, que, nota: $('aNota').value}, extra || {})); toast('✅ Hecho'); lista(); }catch(e){ toast(e.message); } };
+    $('aAp').onclick = () => hacer('aprobar'); $('aCa').onclick = () => hacer('cambios'); $('aPau').onclick = () => confirm('¿Pausar esta página?') && hacer('pausar');
+    $('aPa').onclick = () => { const d = prompt('¿Cuántos días pagó? (30 = un mes)', '30'); if(d) hacer('pagado', {dias: +d, via: 'manual'}); };
+    if($('aLn')) $('aLn').onclick = () => { const L = {}; document.querySelectorAll('[data-ln]').forEach(i => { if(i.value.trim()) L[i.dataset.ln] = i.value.trim(); }); hacer('links', {links: L}); }; }
+  lista(); setInterval(() => { if(document.visibilityState === 'visible' && !document.activeElement.matches('textarea,input')) lista(); }, 30000);
+})();
+</script>
+</body>
+</html>
