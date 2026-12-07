@@ -23,7 +23,7 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;c
 h1{margin:10px 0 4px;font-size:clamp(28px,7vw,38px);font-weight:900}
 h1 em{font-style:normal;color:var(--na)}
 .top p{margin:0;color:#555}
-.mic.esc{background:#ffe3cc!important;animation:lat 1s infinite}@keyframes lat{50%{transform:scale(1.12)}}
+.mic2.esc{animation:lat 1s infinite}.mic.esc{background:#ffe3cc!important;animation:lat 1s infinite}@keyframes lat{50%{transform:scale(1.12)}}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:18px 0 12px}
 .tabs button{border:2px solid var(--neg);background:#fff;border-radius:14px;padding:8px 2px;font:800 12px system-ui;cursor:pointer}
 .tabs button b{display:block;font-size:22px}
@@ -47,6 +47,10 @@ h1 em{font-style:normal;color:var(--na)}
 .cat{margin:14px 0 6px;font:900 17px system-ui}.cat small{font-weight:600;color:#888;font-size:13px}
 .lista button{position:relative}.lista .st{position:absolute;top:4px;right:6px;font-size:18px;opacity:.35}.lista .st.si{opacity:1}
 .lista .ok{position:absolute;top:4px;left:6px;font-size:14px}
+.dl{margin:10px 0}.dl h4{margin:8px 0 4px;font:900 16px system-ui}.it{display:flex;align-items:center;gap:5px;padding:7px 8px;border:1.5px solid #eee;border-radius:12px;margin:5px 0;background:#fffdf9;flex-wrap:wrap}
+.it .n{flex:1;min-width:110px;font-weight:700}.it .n small{display:block;font-weight:500;color:#888;font-size:12px}.it button{border:1.5px solid #ddd;background:#fff;border-radius:10px;padding:6px 7px;font:700 13px system-ui;cursor:pointer}
+.it.falta{border-color:#f3a3a3;background:#fff1f1}.it.rev{border-color:#f5c26b;background:#fff8e8}.card2 .it select{border:1.5px solid #ddd;border-radius:10px;padding:5px;font:600 12px system-ui;width:auto;margin:0}
+.aviso{background:#fff3e0;border:2px solid #f5c26b;border-radius:14px;padding:10px;margin:8px 0;font-weight:600}.tabs button .pt{display:inline-block;min-width:16px;padding:0 4px;border-radius:9px;background:#e33;color:#fff;font-size:11px;margin-left:2px}
 .card2{background:#fff;border:2px solid var(--neg);border-radius:16px;padding:14px;margin:10px 0}.card2 textarea,.card2 select{width:100%;box-sizing:border-box;padding:10px;border:2px solid #ddd;border-radius:12px;font:600 15px system-ui;margin:6px 0}
 .lista button{border:2px solid var(--neg);background:#fff;border-radius:14px;padding:14px 8px;font:700 15px system-ui;cursor:pointer;text-align:center}
 .lista button b{display:block;font-size:28px}
@@ -75,7 +79,7 @@ footer{text-align:center;font-weight:900;color:var(--na);margin-top:24px}
   <button type="button" class="on" data-s="sChat"><b>👩‍🍳</b>Cocinemos</button>
   <button type="button" data-s="sRec"><b>🍝</b>Recetas</button>
   <button type="button" data-s="sPas"><b>🧁</b>Pastelería</button>
-  <button type="button" data-s="sHel"><b>🧊</b>Heladera</button>
+  <button type="button" data-s="sHel" id="tabHel"><b>🧊</b>Mi cocina</button>
   <button type="button" data-s="sAcc"><b>🔓</b>Acceso</button>
 </div>
 
@@ -102,15 +106,38 @@ footer{text-align:center;font-weight:900;color:var(--na);margin-top:24px}
 </div>
 
 <div class="sec" id="sHel">
+  <div class="card2" style="border-color:#f08a3c;background:#fffaf4"><b style="font-size:18px">✨ Contale todo a Flashy</b>
+    <p class="nota" style="margin:4px 0">Tocá el micrófono y contale <b>de una sola vez</b>: qué comprás en el súper y cada cuánto, qué día hacés las compras, <b>qué comidas hacés en la semana</b> y qué viandas les preparás a los chicos. Flashy ordena todo: tu heladera, tu despensa, el menú de los 7 días y las viandas.</p>
+    <button class="btn mic2" type="button" id="tMic" style="background:#f08a3c;color:#fff;font-size:18px;padding:16px">🎤 Contale todo a Flashy</button>
+    <textarea id="tTxt" rows="4" placeholder="Ej: Compro leche, carne picada, pollo, arroz y fideos todas las semanas; aceite y yerba una vez por mes. Voy al súper los sábados. En la semana hago milanesas, pastel de papa, ensalada, tarta y pizza los viernes. A los chicos les mando sándwich de jamón y queso y fruta."></textarea>
+    <button class="btn" type="button" id="tGo">✨ Ordenar todo</button>
+    <p class="nota" id="tMsg"></p>
+    <p class="nota" style="font-size:12px">Flashy solo ordena lo que vos comés: no es nutricionista ni te dice qué comer.</p>
+  </div>
+  <div id="m7"></div>
+  <div class="card2" id="despensa"><b>🛒 Mi heladera y mi despensa</b>
+    <p class="nota" style="margin:4px 0">Decí o escribí lo que comprás siempre. Flashy lo ordena en <b>heladera</b> o <b>despensa</b> y te avisa cuando conviene revisar si te queda.</p>
+    <div id="dAvisos"></div>
+    <button class="btn" type="button" id="dMic" style="background:#fff;color:#d9762f;border:3px solid #f08a3c;font-size:17px;padding:13px">🎤 Decí lo que comprás siempre</button>
+    <div style="display:flex;gap:6px"><input id="dTxt" placeholder="Ej: arroz, fideos, leche, carne picada, latas de choclo" style="flex:1;padding:10px;border:2px solid #ddd;border-radius:12px;font:600 15px system-ui"><button class="btn" type="button" id="dAdd" style="width:auto;padding:0 14px">➕</button></div>
+    <div id="dListas"></div>
+    <div id="dCompra"></div>
+    <p class="nota" style="margin:10px 0 4px"><b>📅 ¿Qué día hacés las compras?</b></p>
+    <select id="dDia"><option value="">Elegí un día</option><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select>
+    <button class="btn b" type="button" id="dCal">🔔 Agregar el aviso a mi calendario</button>
+    <p class="nota" style="font-size:12px">Tu lista queda guardada en este celular.</p>
+  </div>
+  <div class="card2" id="viandas"><b>🎒 Viandas de la semana</b>
+    <p class="nota" style="margin:4px 0">Qué lleva cada día. Flashy te avisa la noche anterior para que la dejes lista.</p>
+    <input id="vQuien" placeholder="¿Para quién? Ej: los chicos, Juan y Sofi" maxlength="60" style="width:100%;box-sizing:border-box;padding:10px;border:2px solid #ddd;border-radius:12px;font:600 15px system-ui;margin:6px 0">
+    <div id="vDias"></div>
+    <button class="btn b" type="button" id="vCal" style="margin-top:10px">🔔 Avisarme la noche anterior (calendario)</button>
+  </div>
   <div class="card2"><b>🧊 ¿Qué tengo en la heladera?</b>
     <p class="nota" style="margin:4px 0">Tocá el micrófono y decí lo que tenés (o escribilo). Flashy te dice qué podés cocinar con eso, sin salir a comprar.</p>
     <button class="btn" type="button" id="helMic" style="background:#fff;color:#d9762f;border:3px solid #f08a3c;font-size:18px;padding:14px">🎤 Tocá y decí lo que tenés</button>
     <textarea id="hel" rows="3" placeholder="Ej: tengo huevos, media cebolla, arroz, un zapallito y queso"></textarea>
     <button class="btn" type="button" id="helGo">👩‍🍳 ¿Qué cocino?</button></div>
-  <div class="card2"><b>📅 Menú de la semana + lista de compras</b>
-    <p class="nota" style="margin:4px 0">Flashy te arma el almuerzo y la cena de lunes a domingo, y la lista de compras para ir al súper una sola vez.</p>
-    <select id="menTipo"><option value="económico">💰 Económico</option><option value="saludable y casero">🥗 Saludable</option><option value="rico y fácil para chicos">🧒 Para chicos</option><option value="rápido, de menos de 30 minutos">⚡ Rápido</option><option value="vegetariano">🌱 Vegetariano</option></select>
-    <button class="btn" type="button" id="menGo">📅 Armar mi menú</button></div>
 </div>
 
 <div class="sec" id="sAcc">
@@ -209,7 +236,6 @@ $('bRec').oninput = () => pintarLista('rec', 'lRec', $('bRec').value); $('bPas')
 pintarRecetas();
 // ---- heladera y menú de la semana ----
 $('helGo').onclick = () => { const t = $('hel').value.trim(); if(t.length < 3){ $('hel').focus(); return; } mostrar('sChat'); RECACT = ''; enviar('En mi heladera y alacena tengo: ' + t + '. ¿Qué puedo cocinar con eso? Dame 3 opciones cortas y después te elijo una.'); };
-$('menGo').onclick = () => { mostrar('sChat'); RECACT = ''; enviar('Armame un menú de la semana ' + $('menTipo').value + ' para ' + $('porc').value + ' personas: almuerzo y cena de lunes a domingo, y al final la lista de compras agrupada por sector del súper.', {modo: 'menu'}); };
 // ---- recetas aprendidas y certificado ----
 const META = 5;
 function aprendio(t){ if(!/ya sab[eé]s hacer esta receta/i.test(t)) return; const n = RECACT ? RECACT.charAt(0).toUpperCase() + RECACT.slice(1) : 'Receta ' + (APR.length + 1);
@@ -224,6 +250,109 @@ $('certGo').onclick = async () => { const n = $('certNom').value.trim(); if(n.le
     if(!r.ok || !j.id) throw new Error(j.error || 'No pudimos emitir el certificado.'); LS('cert', j); certPintar(); hablar('¡Felicitaciones, ' + n + '! Ya tenés tu certificado.');
   }catch(er){ $('certTxt').textContent = er.message; } $('certGo').disabled = false; };
 certPintar();
+const SRx = window.SpeechRecognition || window.webkitSpeechRecognition;
+// ---- 🛒 heladera y despensa: qué comprás, cada cuánto, avisos y lista de compras ----
+const escD = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const DIA = 864e5, hoyD = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const FRIO = /(leche|yogur|queso|manteca|crema|huevo|carne|picada|pollo|milanesa|bife|asado|cerdo|bondiola|pescado|merluza|fiambre|jam[oó]n|salame|salchicha|verdura|lechuga|tomate|zanahoria|zapallit|acelga|espinaca|fruta|manzana|banana|naranja|lim[oó]n|frutilla|ricota|tapa|pascualina|masa|fideos frescos|ravioles|[ñn]oquis|dulce de leche|gaseosa|cerveza|jugo)/i;
+const DIAS_DEF = {hel: 7, des: 15};
+let DES = LS('despensa') || [];
+const guardarD = () => LS('despensa', DES);
+function agregarD(txt){ String(txt || '').split(/,|;|\n|\s+y\s+|\s+e\s+|\s+tambi[eé]n\s+/i).map(x => x.replace(/^\s*((tengo|compro|compramos|siempre|y|un|una|unos|unas|el|la|los|las)\s+)+/gi, '').replace(/[.!¡¿?]+/g, '').trim()).filter(x => x.length > 1)
+  .forEach(n => { n = n.charAt(0).toUpperCase() + n.slice(1); if(DES.some(d => norm(d.n) === norm(n))) return; const l = FRIO.test(n) ? 'hel' : 'des'; DES.push({n, l, c: DIAS_DEF[l], u: hoyD(), f: false}); });
+  guardarD(); pintarD(); }
+function estadoD(d){ if(d.f) return 'falta'; const prox = d.u + d.c * DIA; return hoyD() >= prox - Math.min(2, Math.floor(d.c / 3)) * DIA ? 'rev' : 'ok'; }
+function pintarD(){
+  const fila = (d, k) => { const e = estadoD(d), dias = Math.round((hoyD() - d.u) / DIA);
+    return '<div class="it ' + e + '"><span class="n">' + (e === 'falta' ? '❌ ' : e === 'rev' ? '🔔 ' : '') + escD(d.n) + '<small>' + (d.f ? 'Te falta: va a la lista' : 'Comprado ' + (dias <= 0 ? 'hoy' : 'hace ' + dias + ' día' + (dias > 1 ? 's' : ''))) + '</small></span>' +
+      '<select data-dc="' + k + '">' + [[3, 'c/3 días'], [7, 'c/semana'], [15, 'c/15 días'], [30, 'c/mes']].map(o => '<option value="' + o[0] + '"' + (d.c === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>' +
+      '<button type="button" data-dok="' + k + '" title="Lo compré / tengo">✅</button><button type="button" data-dfa="' + k + '" title="Me falta">❌</button><button type="button" data-dmv="' + k + '" title="Pasarlo a ' + (d.l === 'hel' ? 'la despensa' : 'la heladera') + '">' + (d.l === 'hel' ? '🥫' : '🧊') + '</button><button type="button" data-ddel="' + k + '" title="Borrar">🗑️</button></div>'; };
+  const lista = l => DES.map((d, k) => d.l === l ? fila(d, k) : '').join('');
+  $('dListas').innerHTML = DES.length ? '<div class="dl"><h4>🧊 Heladera</h4>' + (lista('hel') || '<p class="nota">Nada todavía.</p>') + '</div><div class="dl"><h4>🥫 Despensa</h4>' + (lista('des') || '<p class="nota">Nada todavía.</p>') + '</div><p class="nota" style="font-size:12px">✅ lo compré o lo tengo · ❌ me falta (va a la lista) · 🧊/🥫 cambiar de lugar</p>' : '';
+  const rev = DES.filter(d => estadoD(d) === 'rev'), falta = DES.filter(d => d.f);
+  $('dAvisos').innerHTML = rev.length ? '<div class="aviso">👩‍🍳 Revisá si te queda: <b>' + rev.map(d => escD(d.n.toLowerCase())).join(', ') + '</b>. Tocá ✅ si tenés o ❌ si te falta.</div>' : '';
+  $('dCompra').innerHTML = falta.length ? '<div class="aviso" style="background:#fff;border-color:#f08a3c"><b>📋 Lista de compras (' + falta.length + ')</b><br>' + falta.map(d => '• ' + escD(d.n)).join('<br>') +
+    '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><a class="btn v" style="width:auto;flex:1" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('🛒 Lista de compras (Flashy):\n' + falta.map(d => '• ' + d.n).join('\n')) + '">💬 Mandar por WhatsApp</a><button class="btn" type="button" id="dTodo" style="width:auto;flex:1">✅ Compré todo</button></div></div>' : '';
+  const n = rev.length + falta.length; $('tabHel').innerHTML = '<b>🧊</b>Mi cocina' + (n ? '<span class="pt">' + n + '</span>' : '');
+}
+$('dAdd').onclick = () => { agregarD($('dTxt').value); $('dTxt').value = ''; };
+$('dTxt').onkeydown = e => { if(e.key === 'Enter') $('dAdd').onclick(); };
+$('dListas').onclick = e => { const b = e.target.closest('button'); if(!b) return; const k = +(b.dataset.dok ?? b.dataset.dfa ?? b.dataset.dmv ?? b.dataset.ddel), d = DES[k]; if(!d) return;
+  if(b.dataset.dok !== undefined){ d.u = hoyD(); d.f = false; } else if(b.dataset.dfa !== undefined) d.f = !d.f; else if(b.dataset.dmv !== undefined) d.l = d.l === 'hel' ? 'des' : 'hel'; else DES.splice(k, 1);
+  guardarD(); pintarD(); };
+$('dListas').onchange = e => { const k = e.target.dataset.dc; if(k === undefined) return; DES[+k].c = +e.target.value; guardarD(); pintarD(); };
+$('dCompra').onclick = e => { if(e.target.id !== 'dTodo') return; DES.forEach(d => { if(d.f){ d.f = false; d.u = hoyD(); } }); guardarD(); pintarD(); hablar('¡Bien! Ya anoté que compraste todo.'); };
+$('dDia').value = LS('diaCompra') || ''; $('dDia').onchange = () => LS('diaCompra', $('dDia').value);
+$('dCal').onclick = () => { const v = $('dDia').value; if(v === ''){ $('dDia').focus(); alert('Primero elegí qué día hacés las compras.'); return; }
+  const d = new Date(); d.setDate(d.getDate() + ((+v - d.getDay() + 7) % 7)); const f = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'), BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][+v];
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pro Video JSRHG//Flashy Cocina//ES', 'BEGIN:VEVENT', 'UID:flashy-compras-' + Date.now() + '@vitrina360app.com.ar', 'DTSTART:' + f + 'T090000', 'DTEND:' + f + 'T091500', 'RRULE:FREQ=WEEKLY;BYDAY=' + BY,
+    'SUMMARY:🛒 Flashy: revisá la heladera y la despensa', 'DESCRIPTION:Abrí tu lista y fijate qué te falta: https://www.vitrina360app.com.ar/cocina#despensa', 'BEGIN:VALARM', 'TRIGGER:-PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Hoy es día de compras', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'})); a.download = 'compras-flashy.ics'; document.body.appendChild(a); a.click(); a.remove(); };
+if(SRx){ let rd = null;
+  $('dMic').onclick = () => { if(rd){ try{ rd.stop(); }catch(_){} return; }
+    try{ speechSynthesis.cancel(); rd = new SRx(); rd.lang = 'es-AR'; rd.interimResults = true; rd.continuous = true; let fin = '';
+      $('dMic').textContent = '👂 Te escucho… (tocá para terminar)'; $('dMic').style.background = '#fff3e8';
+      rd.onresult = ev => { let tmp = ''; for(let k = ev.resultIndex; k < ev.results.length; k++){ if(ev.results[k].isFinal) fin += (fin ? ', ' : '') + ev.results[k][0].transcript.trim(); else tmp += ev.results[k][0].transcript; } $('dTxt').value = [fin, tmp.trim()].filter(Boolean).join(', '); };
+      rd.onerror = ev => { if(ev.error === 'not-allowed') alert('Para usar el micrófono, permitile el acceso a la página.'); };
+      rd.onend = () => { rd = null; $('dMic').textContent = '🎤 Decí lo que comprás siempre'; $('dMic').style.background = '#fff'; if($('dTxt').value.trim()) $('dAdd').onclick(); };
+      rd.start(); }catch(e){ rd = null; } }; } else $('dMic').style.display = 'none';
+pintarD();
+// aviso de Flashy al entrar (una vez por día)
+(function(){ const rev = DES.filter(d => estadoD(d) !== 'ok'); if(!rev.length || LS('avisoD') === hoyD()) return; LS('avisoD', hoyD());
+  setTimeout(() => { burbuja('🛒 ¡Ojo! Revisá si te queda: ' + rev.map(d => d.n.toLowerCase()).join(', ') + '. Lo ves en la pestaña "Mi cocina".', 'f'); }, 600); })();
+// ---- 🎒 viandas de la semana ----
+const DS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+let VI = LS('viandas') || {quien: '', d: ['', '', '', '', '']};
+$('vQuien').value = VI.quien; $('vDias').innerHTML = DS.map((d, k) => '<label style="display:block;margin:6px 0 0;font-weight:800">' + d + '<input data-vd="' + k + '" value="' + escD(VI.d[k] || '') + '" placeholder="Ej: milanesa con puré y una manzana" style="width:100%;box-sizing:border-box;padding:9px;border:2px solid #ddd;border-radius:12px;font:600 15px system-ui;margin-top:3px"></label>').join('');
+const guardarV = () => { VI.quien = $('vQuien').value.trim(); document.querySelectorAll('[data-vd]').forEach(i => VI.d[+i.dataset.vd] = i.value.trim()); LS('viandas', VI); };
+$('vQuien').oninput = guardarV; $('vDias').oninput = guardarV;
+$('vCal').onclick = () => { guardarV(); if(!VI.d.some(Boolean)){ alert('Primero cargá qué lleva cada día (o pedile a Flashy que te las arme y copialas).'); return; }
+  const BY = ['SU', 'MO', 'TU', 'WE', 'TH'], ev = BY.map((b, k) => { const txt = VI.d[k]; if(!txt) return ''; const d = new Date(); d.setDate(d.getDate() + ((k - d.getDay() + 7) % 7)); const f = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    return ['BEGIN:VEVENT', 'UID:flashy-vianda-' + k + '-' + Date.now() + '@vitrina360app.com.ar', 'DTSTART:' + f + 'T203000', 'DTEND:' + f + 'T204500', 'RRULE:FREQ=WEEKLY;BYDAY=' + b,
+      'SUMMARY:🎒 Vianda de mañana (' + DS[k] + '): ' + txt.replace(/[,;\n]/g, ' '), 'DESCRIPTION:Flashy te recuerda preparar la vianda' + (VI.quien ? ' de ' + VI.quien.replace(/[,;\n]/g, ' ') : '') + '.', 'BEGIN:VALARM', 'TRIGGER:-PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Prepará la vianda de mañana', 'END:VALARM', 'END:VEVENT'].join('\r\n'); }).filter(Boolean);
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pro Video JSRHG//Flashy Cocina//ES'].concat(ev, ['END:VCALENDAR']).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'})); a.download = 'viandas-flashy.ics'; document.body.appendChild(a); a.click(); a.remove(); };
+// aviso al entrar, de tarde/noche: la vianda de mañana
+(function(){ const ahora = new Date(), man = (ahora.getDay() + 1) % 7; if(ahora.getHours() < 16 || man < 1 || man > 5) return; const txt = VI.d[man - 1]; if(!txt || LS('avisoV') === hoyD()) return; LS('avisoV', hoyD());
+  setTimeout(() => burbuja('🎒 Acordate: mañana ' + DS[man - 1].toLowerCase() + (VI.quien ? ', ' + VI.quien + ' lleva' : ' va de vianda') + ': ' + txt + '. ¿Lo dejás preparado esta noche?', 'f'), 900); })();
+// ---- ✨ Contale todo a Flashy: compras + comidas de la semana + viandas, de una sola vez ----
+const D7 = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+let M7 = LS('menu7') || null;
+function pintarM7(){
+  if(!M7){ $('m7').innerHTML = ''; return; } const hoy = (new Date().getDay() + 6) % 7;
+  $('m7').innerHTML = '<div class="card2"><b>📅 Tu menú de la semana</b><p class="nota" style="margin:4px 0">Lo ordenó Flashy con lo que vos comés. Podés cambiar cualquier día escribiendo encima.</p>' +
+    M7.map((d, k) => '<div class="it' + (k === hoy ? ' rev' : '') + '" style="display:block"><b>' + (k === hoy ? '👉 Hoy, ' + d.dia.toLowerCase() : d.dia) + '</b>' +
+      ['almuerzo', 'cena'].map(m => '<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><span style="width:72px;font-size:13px;color:#888">' + (m === 'almuerzo' ? '☀️ Almuerzo' : '🌙 Cena') + '</span><input data-m7="' + k + '" data-mm="' + m + '" value="' + escD(d[m] || '') + '" placeholder="—" style="flex:1;padding:7px;border:1.5px solid #ddd;border-radius:10px;font:600 14px system-ui">' + (d[m] ? '<button type="button" data-cook="' + escD(d[m]) + '" title="Cocinarlo con Flashy">👩‍🍳</button>' : '') + '</div>').join('') + '</div>').join('') +
+    '<a class="btn v" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('📅 Menú de la semana (Flashy)\n' + M7.map(d => d.dia + ': ' + [d.almuerzo, d.cena].filter(Boolean).join(' / ')).join('\n')) + '">💬 Compartir el menú por WhatsApp</a></div>';
+}
+$('m7').oninput = e => { const i = e.target; if(i.dataset.m7 === undefined) return; M7[+i.dataset.m7][i.dataset.mm] = i.value.trim(); LS('menu7', M7); };
+$('m7').onclick = e => { const b = e.target.closest('[data-cook]'); if(!b) return; mostrar('sChat'); enviar('Quiero aprender a hacer ' + b.dataset.cook.toLowerCase() + '.'); };
+pintarM7();
+if(SRx){ let rt = null;
+  $('tMic').onclick = () => { if(rt){ try{ rt.stop(); }catch(_){} return; }
+    try{ speechSynthesis.cancel(); rt = new SRx(); rt.lang = 'es-AR'; rt.interimResults = true; rt.continuous = true; const base = $('tTxt').value.trim(); let fin = '';
+      $('tMic').textContent = '👂 Te escucho… contame todo (tocá para terminar)'; $('tMic').classList.add('esc');
+      rt.onresult = ev => { let tmp = ''; for(let k = ev.resultIndex; k < ev.results.length; k++){ if(ev.results[k].isFinal) fin += (fin ? '. ' : '') + ev.results[k][0].transcript.trim(); else tmp += ev.results[k][0].transcript; } $('tTxt').value = [base, fin, tmp.trim()].filter(Boolean).join('. '); };
+      rt.onerror = ev => { if(ev.error === 'not-allowed') alert('Para usar el micrófono, permitile el acceso a la página.'); };
+      rt.onend = () => { rt = null; $('tMic').textContent = $('tTxt').value.trim() ? '🎤 Agregar algo más' : '🎤 Contale todo a Flashy'; $('tMic').classList.remove('esc'); };
+      rt.start(); }catch(e){ rt = null; } }; } else $('tMic').style.display = 'none';
+$('tGo').onclick = async () => { const txt = $('tTxt').value.trim(); if(txt.length < 10){ $('tTxt').focus(); $('tMsg').textContent = 'Contale a Flashy lo que comprás, lo que cocinás en la semana y las viandas.'; return; }
+  $('tGo').disabled = true; $('tMsg').textContent = '👩‍🍳 Flashy está ordenando todo…';
+  try{ let r, j = {};
+    for(let k = 0; k < 2; k++){ try{ r = await fetch('/api/guia?accion=cocina-ordenar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({texto: txt})}); j = await r.json().catch(() => ({})); if(r.ok || r.status === 429 || r.status === 400) break; }catch(_){ r = null; } }
+    if(!r || !r.ok) throw new Error(r && r.status === 429 ? 'Ahora hay muchas consultas. Probá en un ratito 🙏' : (j.error || 'Se cortó la conexión 😕 Tocá de nuevo.'));
+    let nuevos = 0; [['hel', j.heladera], ['des', j.despensa]].forEach(([l, arr]) => (arr || []).forEach(o => { if(DES.some(d => norm(d.n) === norm(o.n))) return; DES.push({n: o.n, l, c: o.cada || DIAS_DEF[l], u: hoyD(), f: false}); nuevos++; })); guardarD(); pintarD();
+    if(j.diaCompra){ const k = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'].findIndex(d => norm(d) === norm(j.diaCompra)); if(k >= 0){ $('dDia').value = String(k); LS('diaCompra', String(k)); } }
+    if(j.viandas && j.viandas.dias && j.viandas.dias.some(Boolean)){ VI = {quien: j.viandas.quien || VI.quien, d: j.viandas.dias}; LS('viandas', VI); $('vQuien').value = VI.quien; document.querySelectorAll('[data-vd]').forEach(i => i.value = VI.d[+i.dataset.vd] || ''); }
+    if(j.menu && j.menu.some(d => d.almuerzo || d.cena)){ M7 = j.menu; LS('menu7', M7); pintarM7(); }
+    $('tMsg').innerHTML = '✅ ' + escD(j.resumen || 'Listo, ya ordené todo.') + (j.pregunta ? '<br>👩‍🍳 ' + escD(j.pregunta) : '') + '<br><small>Agregué ' + nuevos + ' cosas a tu heladera y despensa. Mirá abajo el menú y las viandas.</small>';
+    hablar((j.resumen || 'Listo, ya ordené todo.') + ' ' + (j.pregunta || ''));
+  }catch(er){ $('tMsg').textContent = er.message; } $('tGo').disabled = false; };
+// aviso de hoy al entrar: qué toca en el menú
+(function(){ if(!M7 || LS('avisoM') === hoyD()) return; const d = M7[(new Date().getDay() + 6) % 7]; if(!d || !(d.almuerzo || d.cena)) return; LS('avisoM', hoyD());
+  setTimeout(() => burbuja('📅 Hoy en tu menú: ' + [d.almuerzo && 'almuerzo, ' + d.almuerzo, d.cena && 'cena, ' + d.cena].filter(Boolean).join(' · ') + '. Si querés, te enseño a hacerlo.', 'f'), 300); })();
+if(location.hash === '#despensa') setTimeout(() => mostrar('sHel'), 100);
+
 // micrófono
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if(SR){ let rc = null;

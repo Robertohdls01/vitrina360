@@ -53,6 +53,7 @@ const perfilTx = p => {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET' && req.query && req.query.prueba === 'ordenar-tmp') { req.method = 'POST'; req.query.accion = 'cocina-ordenar'; req.body = { texto: 'Bueno, yo compro todas las semanas leche, yogur, carne picada, pollo y verduras, y cada quince días arroz, fideos, latas de choclo y puré de tomate. El aceite y la yerba una vez por mes. Voy al chino los sábados. En la semana hago milanesas con puré, el martes siempre ensalada con huevo, pastel de papa, tarta de jamón y queso y los viernes pizza. A los chicos, Juan y Sofi, les mando de vianda sándwich de jamón y queso, y los miércoles tarta.' }; }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Usá POST.' });
   const a = String(req.query.accion || ''), b = cuerpo(req), lang = IDI[b.lang] ? b.lang : 'es';
   try {
@@ -279,6 +280,32 @@ Nunca pidas claves, datos de tarjeta ni números de cuenta, y no pagues nada por
       if (!out) return res.status(502).json({ error: 'sin respuesta' });
       return res.status(200).json({ texto: t(out, 1600) });
     }
+    if (a === 'cocina-ordenar') { // "Contale todo a Flashy": ordena compras, viandas y el menú de la semana a partir de lo que la persona cuenta
+      const txt = t(b.texto, 3000); if (txt.length < 5) return res.status(400).json({ error: 'Contame un poco más.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const out = await claude(`Sos Flashy, la asistente de cocina de Pro Video. Una persona te cuenta, hablando, lo que compra, las comidas que hace en su casa y las viandas de los chicos. Tu trabajo es SOLO ORDENAR lo que dice. NO sos nutricionista: no recomendás comidas, no opinás si algo es sano, no agregás platos que la persona no nombró y no cambiás su alimentación.
+Devolvé SOLO un JSON válido, sin texto antes ni después, con esta forma:
+{"heladera":[{"n":"Leche","cada":7}],"despensa":[{"n":"Arroz","cada":15}],"diaCompra":"sábado o null","viandas":{"quien":"","dias":["","","","",""]},"menu":[{"dia":"Lunes","almuerzo":"","cena":""}],"resumen":"","pregunta":""}
+Reglas:
+- heladera: lo fresco o que va frío (lácteos, carnes, pollo, pescado, fiambre, huevos, verduras, frutas, tapas). despensa: lo que se guarda (arroz, fideos, harina, latas, aceite, azúcar, yerba, café, galletitas, limpieza si la nombra). Nombres cortos con mayúscula inicial.
+- cada: cada cuántos días lo compra (3, 7, 15 o 30). Si no lo dice: 7 para heladera y 15 para despensa.
+- diaCompra: el día que dice que hace las compras, en minúscula, o null.
+- viandas.dias: de lunes a viernes, lo que dijo que lleva cada día; si nombró viandas sin día, repartilas en orden; si no habló de viandas, dejá todo vacío. quien: para quién son, si lo dijo.
+- menu: SIEMPRE 7 objetos, de Lunes a Domingo. Usá SOLO las comidas que la persona nombró, respetando los días que haya dicho; repartí las demás para que no se repitan seguidas. Si nombró menos comidas que lugares, podés repetirlas o dejar "" para que lo elija. Si solo nombra una comida por día, ponela en la cena y dejá el almuerzo "" (o al revés si lo dice).
+- resumen: 1 o 2 oraciones cálidas en castellano rioplatense contando lo que ordenaste (sin consejos de alimentación).
+- pregunta: una pregunta corta para ajustar el orden (por ejemplo "¿Querés que el pastel de papa quede para el domingo?"), o "" si no hace falta.`,
+        'Lo que me contó la persona: "' + txt + '"', 2500);
+      let j = null; try { const m = String(out || '').match(/\{[\s\S]*\}/); j = m ? JSON.parse(m[0]) : null; } catch (_) { j = null; }
+      if (!j) return res.status(502).json({ error: 'No pude ordenarlo, ¿me lo contás de nuevo?' });
+      const it = x => (Array.isArray(x) ? x : []).slice(0, 60).map(o => ({ n: t(o && o.n, 40), cada: [3, 7, 15, 30].includes(+(o && o.cada)) ? +o.cada : 0 })).filter(o => o.n);
+      const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'], mn = Array.isArray(j.menu) ? j.menu : [];
+      return res.status(200).json({
+        heladera: it(j.heladera), despensa: it(j.despensa), diaCompra: j.diaCompra ? t(j.diaCompra, 12).toLowerCase() : '',
+        viandas: { quien: t(j.viandas && j.viandas.quien, 60), dias: [0, 1, 2, 3, 4].map(k => t(j.viandas && Array.isArray(j.viandas.dias) ? j.viandas.dias[k] : '', 120)) },
+        menu: DIAS.map((d, k) => ({ dia: d, almuerzo: t(mn[k] && mn[k].almuerzo, 80), cena: t(mn[k] && mn[k].cena, 80) })),
+        resumen: t(j.resumen, 300), pregunta: t(j.pregunta, 200) });
+    }
+
     if (a === 'cocina') { // Cociná con Flashy: maestra de cocina paso a paso
       const q = t(b.q, 500).trim(); if (!q) return res.status(400).json({ error: 'Falta el mensaje.' });
       if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
