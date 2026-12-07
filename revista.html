@@ -78,10 +78,23 @@ let B={},P=[],C=[],HOJAS=[],cur=0,CARRO={};
 const precioN=p=>{let s=String(p||'').replace(/[^\d.,]/g,'');if(!s)return 0;if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');return parseFloat(s)||0;};
 const fmt=n=>'$'+Math.round(n).toLocaleString('es-AR');
 // ---------- voz de Flashy ----------
-let voz=false,pend='';document.addEventListener('pointerdown',()=>{if(voz)return;voz=true;try{if(pend&&$('#globo').style.display==='block'){hablar(pend.replace(/👆.*$/u,''));}else{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}pend='';},{capture:true});
+let voz=false,pend='';document.addEventListener('pointerdown',()=>{if(voz)return;voz=true;try{if(pend){hablar(pend.replace(/👆.*$/u,''));const g=$('#globo');if(g&&g.firstChild&&g.firstChild.nodeType===3)g.firstChild.textContent=g.firstChild.textContent.replace(/ 👆.*$/u,'');}else{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}pend='';},{capture:true});
 let vozTT=null;function hablar(t){if(!('speechSynthesis' in window)||B.revMute)return;try{speechSynthesis.cancel();clearTimeout(vozTT);const go=()=>{const u=new SpeechSynthesisUtterance(String(t).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,''));u.lang='es-AR';const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)),FE=/x-sfb|x-esf|x-esc|x-eea|x-eec|google espa|female|mujer|femen|helena|laura|paulina|monica|mónica|sabina|elvira|dalia|lucia|lucía|camila|paloma|elena|valeria|ximena|sofia|sofía|marisol|luciana|maria|maría/i,MA=/x-esd|x-eed|x-eef|x-eee|\bmale\b|hombre|mascul|jorge|diego|pablo|juan|carlos|enrique|alvaro|álvaro|raul|raúl|tomas|tomás|andres|andrés|jose|josé|daniel|david|alex|felipe|antonio|miguel/i;const pt=v=>(FE.test(v.name)?6:0)-(MA.test(v.name)?12:0)+(/^es-(AR|419|US|MX)/i.test(v.lang)?2:0)+(/google|natural|online|neural/i.test(v.name)?1:0);const v=vs.slice().sort((a,b)=>pt(b)-pt(a))[0];if(v)u.voice=v;u.rate=1;u.pitch=(v&&MA.test(v.name))?1.5:1.2;u.onstart=()=>$('#fla').classList.add('habla');u.onend=u.onerror=()=>$('#fla').classList.remove('habla');speechSynthesis.speak(u);};if(speechSynthesis.speaking||speechSynthesis.pending)vozTT=setTimeout(go,120);else go();}catch(e){}}
 let gT=null,gAcc=null;function decir(t,ms,acc){const g=$('#globo');g.textContent=t;if(acc&&typeof acc[0]==='string')acc=[acc];gAcc=acc||null;if(acc){const d=document.createElement('div');d.className='gacc';acc.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.textContent=a[0];b.dataset.ga=a[1];if(i===0)b.className='pri';d.appendChild(b);});g.appendChild(d);}$('#fla').classList.remove('salta');void $('#fla').offsetWidth;$('#fla').classList.add('salta');g.style.display='block';clearTimeout(gT);gT=setTimeout(()=>g.style.display='none',ms||5200);
  if(!voz){pend=t;return;}hablar(t);}
+// ---------- saludo: Flashy se presenta como una vendedora ----------
+let NOMT='',CLIN='';try{CLIN=localStorage.getItem('rev-cli-nom')||'';}catch(e){}
+const ACC_INI=()=>[['🔍 Buscar algo','q'],['🔥 Ofertas','ofertas'],['📖 Mostrame la revista','tour']];
+function saludoRev(){const toca=voz?'':' 👆 Tocá la pantalla y te hablo 🔊';
+ if(CLIN)return decir(`¡Hola de nuevo, ${CLIN}! 😊 Qué bueno verte otra vez en la revista de ${NOMT}. ¿Qué querés llevar hoy? Decime qué buscás o pasá las hojas.`+toca,30000,ACC_INI());
+ decir(`¡Hola! ¿Cómo estás? Soy Flashy y hoy te atiendo yo en la revista de ${NOMT} 😊 ¿Cómo te llamás?`+toca,60000,[['✍️ Te digo mi nombre','nombre'],['Prefiero no decirlo','sinnom']]);}
+function pedirNombre(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const v=velo(`<h3>😊 ¿Cómo te llamás?</h3><input class="t" id="nQ" placeholder="Tu nombre" maxlength="20" autocomplete="given-name"><div class="acc"><button class="pri" id="nGo">Listo</button>${SR?'<button class="sec" id="nMic">🎙️ Decímelo hablando</button>':''}</div>`);
+ const ok=t=>{let n=String(t||'').trim();const m=n.match(/(?:me llamo|mi nombre es|soy)\s+([\p{L}]+)/iu);n=(m?m[1]:n.split(/\s+/)[0]||'').replace(/[^\p{L}]/gu,'').slice(0,20);if(!n)return;n=n[0].toUpperCase()+n.slice(1).toLowerCase();CLIN=n;try{localStorage.setItem('rev-cli-nom',n);}catch(e){}cerrarVelo();
+  decir(`¡Un gusto, ${n}! 🎉 ¿Qué querés llevar hoy? Decime qué buscás, mirá las ofertas o pasá las hojas, y te lo agrego al pedido.`,30000,ACC_INI());};
+ v.querySelector('#nGo').onclick=()=>ok(v.querySelector('#nQ').value);v.querySelector('#nQ').addEventListener('keydown',e=>{if(e.key==='Enter')ok(v.querySelector('#nQ').value);});
+ const m=v.querySelector('#nMic');if(m)m.onclick=()=>{const r=new SR();r.lang='es-AR';m.textContent='🎙️ Te escucho…';r.onresult=e=>ok(e.results[0][0].transcript);r.onend=()=>{m.textContent='🎙️ Decímelo hablando';};r.start();};
+ setTimeout(()=>v.querySelector('#nQ').focus(),100);}
 // ---------- cargar la tienda ----------
 async function cargar(){
  if(!SLUG){$('#libro').innerHTML='<div class="hoja tapa"><h2>Revista no encontrada</h2></div>';return;}
@@ -105,7 +118,7 @@ async function cargar(){
  if(B.season&&TEMP[B.season]){const fx=document.createElement('div');fx.id='fxEst';for(let i=0;i<14;i++){const s=document.createElement('span');s.textContent=TEMP[B.season][i%TEMP[B.season].length];s.style.left=Math.random()*100+'%';s.style.fontSize=(14+Math.random()*14)+'px';s.style.animationDuration=(9+Math.random()*9)+'s';s.style.animationDelay=(-Math.random()*15)+'s';fx.appendChild(s);}document.body.appendChild(fx);}
  try{CARRO=JSON.parse(localStorage.getItem('rev-'+SLUG)||'{}')||{};}catch(e){}
  armar();ir(0,0);pintaCarro();
- try{entrada();}catch(e){}setTimeout(()=>decir(`¡Hola! Bienvenido a la revista de ${nombre}. Deslizá para pasar las hojas, o decime qué buscás y te llevo.`+(voz?'':' 👆 Tocá la pantalla y te hablo 🔊'),9000),700);
+ try{entrada();}catch(e){}NOMT=nombre;setTimeout(saludoRev,700);
 }
 // ---------- armar las hojas (se adaptan al tamaño de la pantalla) ----------
 function porHoja(){const w=innerWidth,h=$('#libro').clientHeight-48;const cols=w>=1000?5:w>=700?4:w>=380?2:2;const rows=Math.max(3,Math.floor(h/(cols>2?210:140)));document.body.style.setProperty('--cols',cols);return cols*rows;}
@@ -240,6 +253,9 @@ function tourPaso(){if(!tourOn)return;const sig=cur+1;
  if(h&&h.tipo==='prods'){t=(h.pg===1?`Acá tenés ${h.tit}. `:`Más de ${h.tit}. `)+(e?`Mirá: ${e.name}${precioTxt(e)}.`:'');}
  decir(t||'Seguimos…',4200,['Parar','parar']);tourT=setTimeout(tourPaso,5200);}
 function flHacer(q){
+ if(q==='nombre'){pedirNombre();return;}
+ if(q==='sinnom'){decir('¡Dale, no hay problema! 😊 ¿Qué querés llevar hoy? Decime qué buscás o pasá las hojas.',30000,ACC_INI());return;}
+ if(q==='q'){$('#fla').onclick();return;}
  if(q==='parar'){tourParar('Listo, te dejo mirar tranquilo 😉');return;}
  if(q==='nada')return;
  if(q.startsWith('ver:')){clearTimeout(window.__vr);volverRincon();ver(q.slice(4));return;}
