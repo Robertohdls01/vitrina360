@@ -85,7 +85,7 @@ module.exports = async (req, res) => {
     }
     if (req.method === 'GET' && q.pases) return res.status(200).json({ pases: PASES(), diario: DIARIO(), datos: DATOS_PAGO });
     // ---- 🧩 Flashy Code: el cliente arma su página, la manda a revisar, Pro Video la prueba y la publica cuando paga ----
-    if (q.accion && /^web-/.test(q.accion) || (req.method === 'GET' && (q.webmia || q.web || q.webadmin || q.webprecios || q.webres))) {
+    if (q.accion && /^web-/.test(q.accion) || (req.method === 'GET' && (q.webmia || q.web || q.webadmin || q.webprecios || q.webres || q.webog || q.webimg))) {
       const W = 'mundial/webs/', b = req.method === 'POST' ? cuerpo(req) : q, H = x => crypto.createHash('sha256').update('web|' + x).digest('hex').slice(0, 20);
       const okId = x => /^W[A-Z0-9]{9}$/.test(String(x || '')), okSlug = x => /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(String(x || ''));
       const IDX = async () => (await leer(W + '_index.json')) || {}; const setIdx = async (id, d) => { const I = await IDX(); if (d) I[id] = d; else delete I[id]; await guardar(W + '_index.json', I); };
@@ -94,6 +94,22 @@ module.exports = async (req, res) => {
       const limpio = s => { const j = JSON.stringify(s || {}); if (j.length > 3500000) throw Object.assign(new Error('La página pesa demasiado: sacá algunas fotos.'), { st: 413 }); return JSON.parse(j); };
       try {
         if (req.method === 'GET' && q.webprecios) { const cf = (await leer(W + '_config.json')) || {}; res.setHeader('Cache-Control', 'public, s-maxage=300'); return res.status(200).json({ primera: cf.primera || CURSOS.web.ars, mant: cf.mant || CURSOS['web-mant'].ars, aviso: cf.aviso || '' }); }
+        if (req.method === 'GET' && (q.webog || q.webimg)) { // vista previa linda al compartir (WhatsApp, Facebook, Google) y fotos de la página como archivo
+          const slug = String(q.webog || q.webimg).toLowerCase(), m = okSlug(slug) && await leer(W + 'slug-' + slug + '.json'), w = m && m.id && await leer(W + m.id + '.json'), S = (w && w.publicada) || null;
+          if (q.webimg) {
+            const sv = S && ((q.k === 'logo' && S.logo) || (S.hero || {}).foto || ((S.secciones || []).map(x => (x.items || []).map(i => i.foto)).flat().find(Boolean)) || S.logo);
+            const mt = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(String(sv || ''));
+            if (!mt) { res.statusCode = 302; res.setHeader('Location', '/flashy/flashy-cara.jpg'); return res.end(); }
+            res.setHeader('Content-Type', mt[1]); res.setHeader('Cache-Control', 'public, s-maxage=3600, max-age=600'); return res.end(Buffer.from(mt[2], 'base64'));
+          }
+          const proto = req.headers['x-forwarded-proto'] || 'https', host = req.headers['x-forwarded-host'] || req.headers.host || 'www.vitrina360app.com.ar';
+          let html = ''; try { html = require('fs').readFileSync(require('path').join(process.cwd(), 'web.html'), 'utf8'); } catch (_) {} if (!/Cargando/.test(html)) try { html = await (await fetch(proto + '://' + host + '/web.html')).text(); } catch (_) {}
+          if (!html) { res.statusCode = 302; res.setHeader('Location', '/web.html?p=' + encodeURIComponent(slug)); return res.end(); }
+          const e = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+          if (S) { const ti = e(S.nombre || 'Mi página'), de = e(String((S.hero || {}).sub || S.eslogan || ((S.secciones || []).find(x => x.texto) || {}).texto || 'Mirá nuestros productos y escribinos por WhatsApp.').replace(/\s+/g, ' ').slice(0, 180)), u = 'https://www.vitrina360app.com.ar/w/' + slug, im = 'https://www.vitrina360app.com.ar/api/mundial?webimg=' + slug + '&v=' + (w.pagoHasta || 1);
+            html = html.replace('<title>Cargando…</title>', `<title>${ti}</title><meta name="description" content="${de}"><meta property="og:type" content="website"><meta property="og:title" content="${ti}"><meta property="og:description" content="${de}"><meta property="og:url" content="${u}"><meta property="og:image" content="${im}"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="${u}"><link rel="icon" href="https://www.vitrina360app.com.ar/api/mundial?webimg=${slug}&k=logo"><meta name="theme-color" content="${e((S.estilo || {}).color || '#2f8f83')}">`); }
+          res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, s-maxage=120'); return res.end(html);
+        }
         if (req.method === 'GET' && q.webres) { // reseñas públicas de una página
           const slug = String(q.webres).toLowerCase(); if (!okSlug(slug)) return res.status(200).json({ lista: [], prom: 0, n: 0 }); const mm = await leer(W + 'slug-' + slug + '.json'); const R = (mm && mm.id && await leer(W + mm.id + '-resenas.json')) || [];
           res.setHeader('Cache-Control', 'public, s-maxage=20'); return res.status(200).json({ lista: R.slice(-60).reverse().map(r => ({ n: r.n, e: r.e, t: r.t, f: r.f })), prom: R.length ? Math.round(R.reduce((a, r) => a + r.e, 0) / R.length * 10) / 10 : 0, n: R.length });
