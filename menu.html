@@ -811,6 +811,7 @@ window.BILLETERAS = {uala: ['🟣', 'Ualá', 'ar'], modo: ['🟢', 'MODO', 'ar']
           [[`➕ ${T('Sí, sumame', 'Yes, add', 'Sim, adiciona')} ${up.dn}`, () => { add(up.n, 1); talk(T(`¡Listo! Te sumé ${up.dn}.`, `Done! I added ${up.dn}.`, `Pronto! Adicionei ${up.dn}.`) + ' ' + otherQ(), [doneChip(), ...mainChips()]); }, true], [T('No, gracias', 'No, thanks', 'Não, obrigado'), () => talk(T('¡Dale! ', 'Sure! ', 'Tudo bem! ') + otherQ(), [doneChip(), ...mainChips()])], doneChip()], true), opts.querySelector('button.pri') && (opts.querySelector('button.pri').dataset.up = '1');
         return talk(ok + ' ' + otherQ(), [doneChip(), ...mainChips()]);
       }
+      if(!found.length && !NOIA && (/\bpara [a-zñ]/.test(n) || (/\b(y|e|and|mas|con)\b/.test(n) && n.split(/\s+/).length > 3))){ return charlaIA(text).then(ok => { if(!ok){ NOIA = true; try{ hear0(text); } finally { NOIA = false; } } }); }
       if(!found.length){
         const toksN = toks(text);
         const byName = CATS.filter(c => c.items.length && toks(c.n).some(w => w.length > 3 && toksN.includes(w)));
@@ -823,7 +824,7 @@ window.BILLETERAS = {uala: ['🟣', 'Ualá', 'ar'], modo: ['🟢', 'MODO', 'ar']
       }
       area.insertAdjacentHTML('afterbegin', ''); return charlaIA(text).then(ok => { if(!ok) talk(T(`Mmm, no encontré "${text}" en la carta 🤔. Probá decirlo de otra forma, o mirá la carta y tocá ➕.`, `Hmm, I couldn't find "${text}" on the menu 🤔. Try saying it another way, or check the menu and tap ➕.`, `Hmm, não encontrei "${text}" no cardápio 🤔. Tente dizer de outro jeito, ou veja o cardápio e toque ➕.`), mainChips()); });
     }
-    const HIST = [];
+    const HIST = []; let NOIA = false;
     async function charlaIA(text){
       const ped = Object.entries(order).map(([k, q]) => q + ' ' + k).join(', ');
       let j = null; try{ j = await api('/api/menu?accion=charla', {id: ID, texto: text, lang: LANG, nombre, grupo: GRUPO, cant: CANT, pedido: ped, hist: HIST.slice(-6)}); }catch(e){ return false; }
@@ -1169,7 +1170,8 @@ window.BILLETERAS = {uala: ['🟣', 'Ualá', 'ar'], modo: ['🟢', 'MODO', 'ar']
     function pregunta(){
       if(GRUPO && GRUPO !== 'solo'){ area.innerHTML = ''; talk.listen = !mute;
         if(CANT >= 3 && GRUPO !== 'familia' || CANT >= 5) return talk(T(`¡Genial, ${CANT} en la mesa! Para que la moza sepa de quién es cada cosa, decime qué quiere cada uno con su nombre. Por ejemplo: "Marco un café con leche, Juan un cortado y para mí una medialuna". Podés ir de a uno o de a varios. También cada uno puede escanear el QR y pedir desde su celular.`, `Great, ${CANT} at the table! Tell me what each person wants, with their name.`, `Ótimo, ${CANT} na mesa! Diga o que cada um quer, com o nome.`), CATS.filter(c => c.items.length).slice(0, 8).map(c => [c.n, () => verCat([c])]).concat([['📖 ' + T('Ver toda la carta', 'See the full menu', 'Ver o cardápio completo'), () => promos(true), true]]));
-        const tip = {pareja: T('¿Qué van a tomar los dos? Podés decirme todo junto, por ejemplo: "para mí un café y para mi señora un té".', 'What will you both have? You can say it all at once, like "a coffee for me and a tea for my wife".', 'O que vocês dois vão querer? Pode me dizer tudo junto: "para mim um café e para minha esposa um chá".'),
+        const e1 = (ALL[0] || {dn: 'un café'}).dn.toLowerCase(), e2 = ((ALL.find(i => i.ci !== (ALL[0] || {}).ci) || ALL[1] || {dn: 'una medialuna'}).dn).toLowerCase();
+        const tip = {pareja: T(`¿Qué van a pedir los dos? Podés decirme todo junto, por ejemplo: "para mí ${e1} y para mi señora ${e2}".`, 'What will you both have? You can say it all at once, like "a coffee for me and a tea for my wife".', 'O que vocês dois vão querer? Pode me dizer tudo junto: "para mim um café e para minha esposa um chá".'),
           familia: T('¡Qué lindo venir en familia! Contame qué quiere cada uno, por ejemplo: "para mí un café, para mi señora un té y para los chicos dos licuados". Yo lo anoto separado para que no haya confusiones. Y si hay chicos, tocá 🧸 Para los chicos: ¡los atiende un animalito!', 'How nice, a family outing! Tell me what each one wants, like "a coffee for me, a tea for my wife and two milkshakes for the kids". I\'ll note it separately.', 'Que bom vir em família! Me diga o que cada um quer: "para mim um café, para minha esposa um chá e para as crianças dois sucos".'),
           amigos: T('¡Buenísimo! Pueden decirme todo a mí, o cada uno escanea el QR de la mesa con su celular y pide lo suyo: todo llega junto a esta mesa y cada uno paga lo que pidió.', 'Great! You can tell me everything, or each of you can scan the table QR with your own phone and order: it all comes to this table and everyone pays for their own.', 'Ótimo! Podem me dizer tudo, ou cada um escaneia o QR da mesa no próprio celular e pede o seu: tudo chega junto e cada um paga o que pediu.')}[GRUPO];
         return talk(tip, (GRUPO === 'familia' && LANG === 'es' && M.chicos !== false ? [['🧸 Para los chicos', modoChicos, true]] : []).concat(CATS.filter(c => c.items.length).slice(0, 8).map(c => [c.n, () => verCat([c])]).concat([['📖 ' + T('Ver toda la carta', 'See the full menu', 'Ver o cardápio completo'), () => promos(true), true]]))); }
