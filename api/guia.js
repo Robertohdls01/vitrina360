@@ -53,7 +53,6 @@ const perfilTx = p => {
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method === 'GET' && req.query && req.query.prueba === 'ordenar-tmp') { req.method = 'POST'; req.query.accion = 'cocina-ordenar'; req.body = { texto: 'Bueno, yo compro todas las semanas leche, yogur, carne picada, pollo y verduras, y cada quince días arroz, fideos, latas de choclo y puré de tomate. El aceite y la yerba una vez por mes. Voy al chino los sábados. En la semana hago milanesas con puré, el martes siempre ensalada con huevo, pastel de papa, tarta de jamón y queso y los viernes pizza. A los chicos, Juan y Sofi, les mando de vianda sándwich de jamón y queso, y los miércoles tarta.' }; }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Usá POST.' });
   const a = String(req.query.accion || ''), b = cuerpo(req), lang = IDI[b.lang] ? b.lang : 'es';
   try {
