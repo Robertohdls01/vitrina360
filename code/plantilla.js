@@ -4,7 +4,7 @@
   var MOD = {
     tienda: {ico: '🛍️', t: 'Mi tienda', d: 'Mirá los productos en vitrinas 360° y pedí por WhatsApp.', p: '/', b: 'Ver la tienda'},
     revista: {x: 1, ico: '📖', t: 'Revista de ofertas', d: 'Las ofertas de la semana, página por página.', p: '/shoprevista', b: 'Ver la revista'},
-    menu: {ico: '☕', t: 'Menú y pedidos', d: 'Mirá la carta y pedí desde tu mesa o para llevar.', p: '/shopmenu', b: 'Ver el menú'},
+    menu: {x: 1, ico: '☕', t: 'Menú y pedidos', d: 'Mirá la carta y pedí desde tu mesa o para llevar.', p: '/shopmenu', b: 'Ver el menú'},
     resenas: {ico: '⭐', t: 'Dejanos tu reseña', d: 'Contanos cómo te fue: nos ayuda un montón.', p: '/parques', b: 'Dejar reseña'},
     presupuesto: {ico: '🛠️', t: 'Pedí tu presupuesto', d: 'Contanos qué necesitás y te respondemos rápido.', p: '/parques', b: 'Pedir presupuesto'},
     eventos: {ico: '💃', t: 'Eventos e invitaciones', d: 'Invitaciones virtuales y la app de tu evento.', p: '/fiestas', b: 'Ver eventos'},
