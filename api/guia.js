@@ -302,6 +302,13 @@ Respuestas cortas (hasta 6 oraciones), texto simple sin markdown; listas con gui
     if (a === 'code') { // 🧩 Flashy Code: arma y cambia la página web del cliente según lo que pide (hablando o escribiendo)
       const site = b.site && typeof b.site === 'object' ? b.site : {}, pedido = t(b.pedido, 800);
       if (!pedido) return res.status(400).json({ error: 'Contame qué querés en tu página.' });
+      const adm = String(process.env.MUNDIAL_ADMIN || ''), esPV = adm.length >= 12 && String(b.pv || '') === adm;
+      if (!esPV) { // límite de pedidos a Flashy por día (los botones y paneles no cuentan): cuida el gasto de IA de las páginas de prueba
+        const LIM = Math.max(5, Number(process.env.CODE_LIMITE || 40)), dia = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
+        const k = require('crypto').createHash('sha256').update('fc|' + ip).digest('hex').slice(0, 16), pth = 'guia/code-' + dia + '.json', U = (await leer(pth)) || {};
+        if ((U[k] || 0) >= LIM) return res.status(429).json({ error: 'Por hoy ya me pediste muchas cosas 😅 Mañana seguimos con todo. Mientras tanto podés seguir cambiando tu página con los botones de los paneles de los costados.' });
+        U[k] = (U[k] || 0) + 1; await guardar(pth, U);
+      }
       const s = JSON.stringify(site); if (s.length > 60000) return res.status(413).json({ error: 'La página es muy grande para cambiarla de una vez.' });
       const sys = `Sos Flashy, la asistente de Flashy Code (Pro Video JSRHG). Ayudás a una persona común (no sabe de computación) a armar SU página web hablándote. Hablás en castellano rioplatense, con voseo, cálida y breve.
 Recibís la página actual como JSON y el pedido (muchas veces dictado por voz: puede tener errores de transcripción, palabras mal escritas o sin puntuación; interpretá la intención más lógica). Devolvés SOLO un objeto JSON válido, sin texto antes ni después, así:
