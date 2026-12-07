@@ -35,7 +35,7 @@ const CURSOS = { curso: { titulo: 'Curso con Flashy · Creá tus videos con IA',
   'curso-moto': { titulo: 'Curso con Flashy · Motoescuela (Argentina)', ars: 3900, dias: 60, pag: '/aprende/moto' },
   'curso-bici': { titulo: 'Curso con Flashy · Biciescuela', ars: 2800, dias: 60, pag: '/aprende/bici' },
   mama: { titulo: 'Embarazo y Bebé con Flashy', ars: 9900, dias: 365, pag: '/mama' },
-  web: { titulo: 'Tu página web con Flashy Code', ars: 18700, dias: 30, pag: '/code' }, 'web-mant': { titulo: 'Mantenimiento de tu página (Flashy Code)', ars: 9900, dias: 30, pag: '/code' }, 'web-mant2': { titulo: 'Mantenimiento de tus 2 páginas (Flashy Code)', ars: 15000, dias: 30, pag: '/code' }, 'web-mant3': { titulo: 'Mantenimiento de tus 3 páginas (Flashy Code)', ars: 23900, dias: 30, pag: '/code' }, 'web-mant4': { titulo: 'Mantenimiento de tus 4 páginas (Flashy Code)', ars: 30000, dias: 30, pag: '/code' }, 'web-extra': { titulo: 'Página extra de tu plan (Flashy Code)', ars: 9900, dias: 30, pag: '/code' },
+  web: { titulo: 'Tu página web con Flashy Code', ars: 18700, dias: 30, pag: '/code' }, 'web-mant': { titulo: 'Mantenimiento de tu página (Flashy Code)', ars: 9900, dias: 30, pag: '/code' }, 'web-mant2': { titulo: 'Mantenimiento de tus 2 páginas (Flashy Code)', ars: 15000, dias: 30, pag: '/code' }, 'web-mant3': { titulo: 'Mantenimiento de tus 3 páginas (Flashy Code)', ars: 22500, dias: 30, pag: '/code' }, 'web-mant4': { titulo: 'Mantenimiento de tus 4 páginas (Flashy Code)', ars: 30000, dias: 30, pag: '/code' }, 'web-extra': { titulo: 'Página extra de tu plan (Flashy Code)', ars: 9100, dias: 30, pag: '/code' }, 'web-extra3': { titulo: 'Tercera página de tu plan (Flashy Code)', ars: 8100, dias: 30, pag: '/code' }, 'web-extra4': { titulo: 'Cuarta página de tu plan (Flashy Code)', ars: 4000, dias: 30, pag: '/code' },
   'curso-autopack': { titulo: 'ShopAutoescuela · Plan familiar (auto, moto y bici)', ars: 6500, dias: 60, pag: '/autoescuela', familia: true } };
 const PASES = () => { try { const j = JSON.parse(process.env.GUIA_PASES || ''); if (j && j['3']) return j; } catch (e) {} return { 3: { ars: 3000, usd: 3 }, 7: { ars: 5000, usd: 5 }, 30: { ars: 9000, usd: 9 } }; };
 
@@ -89,13 +89,14 @@ module.exports = async (req, res) => {
       const W = 'mundial/webs/', b = req.method === 'POST' ? cuerpo(req) : q, H = x => crypto.createHash('sha256').update('web|' + x).digest('hex').slice(0, 20);
       const okId = x => /^W[A-Z0-9]{9}$/.test(String(x || '')), okSlug = x => /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(String(x || ''));
       const IDX = async () => (await leer(W + '_index.json')) || {}; const setIdx = async (id, d) => { const I = await IDX(); if (d) I[id] = d; else delete I[id]; await guardar(W + '_index.json', I); };
-      const mia = async () => { if (!okId(b.id)) return null; const w = await leer(W + b.id + '.json'); return w && w.tokH === H(String(b.tok || '')) ? w : null; };
+      const mia = async () => { if (!okId(b.id)) return null; const w = await leer(W + b.id + '.json'); if (!w) return null; const h = H(String(b.tok || '')); if (w.tokH === h) return w; if (w.grupo) { const p = await leer(W + w.grupo + '.json'); if (p && p.tokH === h) return w; } return null; };
       const pub = w => ({ id: w.id, estado: w.estado, slug: w.slug || '', nota: w.nota || '', links: w.links || {}, pagoHasta: w.pagoHasta || 0, enviado: w.enviado || 0, contacto: w.contactoRev || '' });
+      const PRE = async () => { const cf = (await leer(W + '_config.json')) || {}, P = { primera: cf.primera || 18700, c2: cf.c2 || 27800, c3: cf.c3 || 35900, c4: cf.c4 || 39900, mant: cf.mant || 9900, mant2: cf.mant2 || 15000, mant3: cf.mant3 || 22500, mant4: cf.mant4 || 30000, aviso: cf.aviso || '' }; P.e2 = Math.max(1000, P.c2 - P.primera); P.e3 = Math.max(1000, P.c3 - P.c2); P.e4 = Math.max(1000, P.c4 - P.c3); return P; };
       const GRP = async w => { const p = w.grupo ? ((await leer(W + w.grupo + '.json')) || w) : w; const L = [p]; for (const h of (p.hijas || [])) { if (h === w.id) { L.push(w); continue; } const x = await leer(W + h + '.json'); if (x) L.push(x); } return L; };
-      const grpInfo = async w => { const L = await GRP(w); return { grupoP: L[0].id, grupo: L.map(x => ({ id: x.id, n: (x.site && x.site.nombre) || '', estado: x.estado, slug: x.slug || '', pagoHasta: x.pagoHasta || 0 })) }; };
+      const grpInfo = async w => { const L = await GRP(w), org = L[0].tokH === H(String(b.tok || '')), F = x => ({ id: x.id, n: (x.site && x.site.nombre) || '', estado: x.estado, slug: x.slug || '', pagoHasta: x.pagoHasta || 0, propia: x.tokH !== L[0].tokH }); return { grupoP: L[0].id, org, nplan: L.length, npub: L.filter(x => x.publicada).length, pos: L.findIndex(x => x.id === w.id) + 1, grupo: org ? L.map(F) : [F(w)] }; };
       const limpio = s => { const j = JSON.stringify(s || {}); if (j.length > 3500000) throw Object.assign(new Error('La página pesa demasiado: sacá algunas fotos.'), { st: 413 }); return JSON.parse(j); };
       try {
-        if (req.method === 'GET' && q.webprecios) { const cf = (await leer(W + '_config.json')) || {}; res.setHeader('Cache-Control', 'public, s-maxage=300'); return res.status(200).json({ primera: cf.primera || CURSOS.web.ars, mant: cf.mant || CURSOS['web-mant'].ars, mant2: cf.mant2 || CURSOS['web-mant2'].ars, mant3: cf.mant3 || CURSOS['web-mant3'].ars, mant4: cf.mant4 || CURSOS['web-mant4'].ars, extra: cf.extra || CURSOS['web-extra'].ars, aviso: cf.aviso || '' }); }
+        if (req.method === 'GET' && q.webprecios) { const cf = (await leer(W + '_config.json')) || {}; res.setHeader('Cache-Control', 'public, s-maxage=300'); return res.status(200).json(await PRE()); }
         if (req.method === 'GET' && (q.webog || q.webimg)) { // vista previa linda al compartir (WhatsApp, Facebook, Google) y fotos de la página como archivo
           const slug = String(q.webog || q.webimg).toLowerCase(), m = okSlug(slug) && await leer(W + 'slug-' + slug + '.json'), w = m && m.id && await leer(W + m.id + '.json'), S = (w && w.publicada) || null;
           if (q.webimg) {
@@ -163,11 +164,15 @@ module.exports = async (req, res) => {
           let w = await mia(); const nueva = !w;
           if (!w) { if (b.id) return res.status(403).json({ error: 'Esa página no es tuya.' }); const tok = String(b.tok || ''); if (tok.length < 16) return res.status(400).json({ error: 'Falta la clave del borrador.' });
             let pr = null; if (b.grupo) { pr = okId(b.grupo) && await leer(W + b.grupo + '.json'); if (!pr || pr.tokH !== H(tok) || pr.grupo) return res.status(403).json({ error: 'No pudimos sumar la página a tu plan.' }); if ((pr.hijas || []).length >= 3) return res.status(400).json({ error: 'Tu plan ya tiene 4 páginas, que es el máximo.' }); }
-            const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; w = { id: 'W' + Array.from(crypto.randomBytes(9), x => AL[x % AL.length]).join(''), tokH: H(tok), estado: 'borrador', creado: Date.now() };
+            const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', tm = String(b.tokMiembro || ''); w = { id: 'W' + Array.from(crypto.randomBytes(9), x => AL[x % AL.length]).join(''), tokH: H(pr && tm.length >= 16 ? tm : tok), estado: 'borrador', creado: Date.now() };
             if (pr) { w.grupo = pr.id; pr.hijas = (pr.hijas || []).concat(w.id); await guardar(W + pr.id + '.json', pr); } }
           w.site = limpio(b.site); w.act = Date.now(); if (w.estado === 'aprobada' || w.estado === 'publicada') w.cambios = true;
           await guardar(W + w.id + '.json', w);
           const I0 = await IDX(), d0 = I0[w.id]; if (!d0 || (d0.estado === 'borrador' && Date.now() - (d0.t || 0) > 90e3)) await setIdx(w.id, Object.assign(d0 || {}, { nombre: (w.site && w.site.nombre) || '', slug: w.slug || '', estado: d0 ? d0.estado : 'borrador', t: Date.now(), wa: w.contactoRev || '', pagoHasta: w.pagoHasta || 0 })); return res.status(200).json(Object.assign(pub(w), { nueva }, nueva && w.grupo ? await grpInfo(w) : {}));
+        }
+        if (q.accion === 'web-nuevolink') { // el que armó el plan le genera (o renueva) el link privado a un familiar
+          const w = await mia(); if (!w || !w.grupo) return res.status(403).json({ error: 'No autorizado.' }); const p = await leer(W + w.grupo + '.json'); if (!p || p.tokH !== H(String(b.tok || ''))) return res.status(403).json({ error: 'Solo quien armó el plan puede hacer esto.' });
+          const nt = crypto.randomBytes(16).toString('hex'); w.tokH = H(nt); await guardar(W + w.id + '.json', w); return res.status(200).json({ tok: nt });
         }
         if (q.accion === 'web-slug') { const w = await mia(); if (!w) return res.status(403).json({ error: 'Volvé a abrir tu página.' });
           const s = String(b.slug || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
@@ -190,19 +195,19 @@ module.exports = async (req, res) => {
           const cod = String(b.codigo || '').toUpperCase(); if (!okCod(cod)) return res.status(400).json({ error: 'Código inválido.' });
           const prueba = !!(process.env.CURSO_PRUEBA && cod === String(process.env.CURSO_PRUEBA).toUpperCase()); // código de prueba de Roberto
           const U = (await leer(W + '_usados.json')) || {}; if (U[cod] && !prueba) return res.status(409).json({ error: 'Ese código ya se usó.' });
-          let prod = prueba ? '' : null; if (!prueba) { const e = await estado(cod); if (!e || !e.r.activo || !['web', 'web-mant', 'web-mant2', 'web-mant3', 'web-mant4', 'web-extra'].includes(e.f.producto)) return res.status(402).json({ error: 'Todavía no vemos el pago de ese código. Si recién pagaste, esperá un minuto.' });
+          let prod = prueba ? '' : null; if (!prueba) { const e = await estado(cod); if (!e || !e.r.activo || !['web', 'web-mant', 'web-mant2', 'web-mant3', 'web-mant4', 'web-extra', 'web-extra3', 'web-extra4'].includes(e.f.producto)) return res.status(402).json({ error: 'Todavía no vemos el pago de ese código. Si recién pagaste, esperá un minuto.' });
             prod = e.f.producto; if (/^web-mant/.test(prod) && !w.publicada) return res.status(400).json({ error: 'Ese código es de mantenimiento: el primer pago es el de la página.' });
-            if (prod === 'web-extra' && !w.grupo) return res.status(400).json({ error: 'Ese código es para una página extra de tu plan.' });
+            if (/^web-extra/.test(prod) && !w.grupo) return res.status(400).json({ error: 'Ese código es para una página extra de tu plan.' });
             U[cod] = w.id; await guardar(W + '_usados.json', U); }
           const pon = async (x, hasta) => { x.pagoHasta = hasta; if (x.aprobada) { x.publicada = x.aprobada; x.estado = 'publicada'; } (x.pagos = x.pagos || []).push({ cod, t: Date.now(), via: 'mp', prod }); await guardar(W + x.id + '.json', x); await setIdx(x.id, { nombre: (x.publicada || x.site || {}).nombre || '', slug: x.slug, estado: x.estado, wa: x.contactoRev || '', t: Date.now(), pagoHasta: x.pagoHasta, grupo: x.grupo || (x.hijas && x.hijas.length ? x.id : '') }); };
           const L = await GRP(w), mas = d => Math.max(Date.now(), d || 0) + 30 * 864e5;
-          if (prod === 'web-extra') await pon(w, Math.max(mas(0), L[0].pagoHasta || 0));
+          if (/^web-extra/.test(prod)) await pon(w, Math.max(mas(0), L[0].pagoHasta || 0));
           else if (/^web-mant[234]$/.test(prod)) { const cupo = +prod.slice(-1), P = [w].concat(L.filter(x => x.id !== w.id && x.publicada)).slice(0, cupo), hasta = mas(Math.min.apply(null, P.map(x => x.pagoHasta || 0))); for (const x of P) await pon(x, Math.max(hasta, x.pagoHasta || 0)); }
           else await pon(w, mas(w.pagoHasta));
           return res.status(200).json(Object.assign(pub(w), await grpInfo(w)));
         }
         if (q.accion === 'web-admin') { if (!esAdmin(b.key)) return res.status(403).json({ error: 'Clave incorrecta.' });
-          if (b.que === 'precios') { const n = v => Math.round(Number(v) || 0); const cf = { primera: Math.min(500000, Math.max(1000, n(b.primera) || 18700)), mant: Math.min(200000, Math.max(1000, n(b.mant) || 9900)), mant2: Math.min(300000, Math.max(1000, n(b.mant2) || 15000)), mant3: Math.min(400000, Math.max(1000, n(b.mant3) || 23900)), mant4: Math.min(500000, Math.max(1000, n(b.mant4) || 30000)), extra: Math.min(300000, Math.max(1000, n(b.extra) || 9900)), aviso: String(b.aviso || '').trim().slice(0, 200) }; await guardar(W + '_config.json', cf); return res.status(200).json(cf); }
+          if (b.que === 'precios') { const n = v => Math.round(Number(v) || 0); const cf = { primera: Math.min(500000, Math.max(1000, n(b.primera) || 18700)), mant: Math.min(200000, Math.max(1000, n(b.mant) || 9900)), mant2: Math.min(300000, Math.max(1000, n(b.mant2) || 15000)), mant3: Math.min(400000, Math.max(1000, n(b.mant3) || 22500)), mant4: Math.min(500000, Math.max(1000, n(b.mant4) || 30000)), c2: Math.min(900000, Math.max(1000, n(b.c2) || 27800)), c3: Math.min(900000, Math.max(1000, n(b.c3) || 35900)), c4: Math.min(900000, Math.max(1000, n(b.c4) || 39900)), aviso: String(b.aviso || '').trim().slice(0, 200) }; await guardar(W + '_config.json', cf); return res.status(200).json(cf); }
           if (!okId(b.id)) return res.status(400).json({ error: 'Falta la página.' }); const w = await leer(W + b.id + '.json'); if (!w) return res.status(404).json({ error: 'No existe.' });
           const que = String(b.que || ''), I = await IDX(), d = I[w.id] || { nombre: (w.site && w.site.nombre) || '', slug: w.slug, wa: w.contactoRev || '' };
           if (que === 'links') { const L = {}; Object.entries(b.links && typeof b.links === 'object' ? b.links : {}).slice(0, 20).forEach(([k, v]) => { v = String(v || '').trim(); if (/^https:\/\/[^\s"<>]{4,300}$/.test(v)) L[String(k).slice(0, 20)] = v; }); w.links = L; }
@@ -395,7 +400,7 @@ module.exports = async (req, res) => {
       const codigo = nuevoCod(), f = { codigo, metodo, email, nombre, creado: new Date().toISOString() };
       if (guia) { f.producto = 'guia'; f.dias = dias; }
       const diario = b.producto === 'diario'; if (diario) f.producto = 'diario'; const serv = b.producto === 'servicios'; if (serv) f.producto = 'servicios';
-      let cur = CURSOS[b.producto]; if (cur && /^web/.test(b.producto)) { const cf = (await leer('mundial/webs/_config.json')) || {}; cur = Object.assign({}, cur, { ars: ({ web: cf.primera, 'web-mant': cf.mant, 'web-mant2': cf.mant2, 'web-mant3': cf.mant3, 'web-mant4': cf.mant4, 'web-extra': cf.extra })[b.producto] || cur.ars }); }
+      let cur = CURSOS[b.producto]; if (cur && /^web/.test(b.producto)) { const cf = (await leer('mundial/webs/_config.json')) || {}; cur = Object.assign({}, cur, { ars: ({ web: cf.primera, 'web-mant': cf.mant, 'web-mant2': cf.mant2, 'web-mant3': cf.mant3, 'web-mant4': cf.mant4, 'web-extra': cf.c2 && cf.primera && cf.c2 - cf.primera, 'web-extra3': cf.c3 && cf.c2 && cf.c3 - cf.c2, 'web-extra4': cf.c4 && cf.c3 && cf.c4 - cf.c3 })[b.producto] || cur.ars }); }
       if (cur) { f.producto = b.producto; f.dias = cur.dias; }
       if (cur && metodo === 'mp') {
         if (!process.env.MP_ACCESS_TOKEN) return res.status(503).json({ error: 'Mercado Pago todavía no está configurado. Pagá por transferencia y avisanos por WhatsApp.' });
