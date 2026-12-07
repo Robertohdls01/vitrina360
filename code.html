@@ -321,6 +321,8 @@ function controlar(){ const R = [], ok = (b, t) => R.push({ok: !!b, t}), K = S.c
   ok(!S.secciones.some(s => s.tipo === 'mapa') || (K.direccion || '').trim().length > 5, 'El mapa tiene la dirección cargada');
   ok(!S.secciones.some(s => s.tipo === 'galeria' && !(s.items || []).some(i => i.foto)), 'La galería tiene fotos');
   ok(!S.secciones.some(s => (s.items || []).some(i => !i.titulo && !i.foto)), 'No hay items vacíos');
+  ok(!S.secciones.some(s => s.tipo === 'horarios' && (s.items || []).some(i => !String(i.texto || '').trim())), 'Los horarios están completos');
+  ok(!S.secciones.some(s => s.tipo === 'precios' && (s.items || []).some(i => !String(i.precio || '').replace(/[$\s]/g, ''))), 'Los precios están completos');
   const txts = []; (function rec(o){ if(typeof o === 'string'){ if(!/^data:image/.test(o)) txts.push(o); } else if(o && typeof o === 'object') Object.values(o).forEach(rec); })(S);
   ok(!txts.some(t => /lorem|\[[^\]]*\]|xxx|contá acá tu historia|^servicio 1$|contá de qué se trata/i.test(t)), 'No quedan textos de ejemplo sin cambiar');
   ok(FC_CONTRASTE(S.estilo.texto, S.estilo.fondo) >= 4.5, 'Las letras se leen bien sobre el fondo');
