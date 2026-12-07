@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShopPlaya · la app de tu balneario con Flashy</title>
+<meta name="description" content="Un QR en cada carpa: piden reposeras, sombrilla y comida del parador desde la carpa, ven la bandera del guardavidas, el mar y el sol del día, y les llegan tus avisos.">
+<meta property="og:title" content="ShopPlaya · la app de tu balneario">
+<meta property="og:description" content="Piden desde la carpa y se lo llevás. Bandera del día, estado del mar y avisos para todas las carpas.">
+<meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<script src="/flashy/flashy.js?v=5"></script>
+<style>
+:root{--mar:#0e7fb8;--are:#f4d58d;--sol:#ff9f43}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#17324a;background:linear-gradient(180deg,#e6f6ff 0%,#f6fbff 45%,#fff8e8 100%) fixed;min-height:100vh}
+.w{max-width:680px;margin:0 auto;padding:0 16px 60px}
+.top{text-align:center;padding:22px 0 8px}.fav{width:110px;height:110px;margin:0 auto;cursor:pointer}
+h1{font-size:clamp(30px,8vw,44px);margin:10px 0 4px;font-weight:900}h1 i{font-style:normal;color:var(--mar)}
+.top p{color:#3e5a70;margin:4px 0}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}.tabs span{background:#fff;border:1.5px solid #cfe6f7;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.card{background:#fff;border:1.5px solid #d6eaf7;border-radius:18px;padding:16px;margin:12px 0}.card h2{margin:0 0 8px;font-size:20px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}.f div{background:#f3faff;border-radius:14px;padding:12px}.f b{display:block;margin:4px 0 2px}.f small{color:#4b6478}.f .e{font-size:26px}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:14px;padding:14px;font:800 16px system-ui;color:#fff;background:linear-gradient(90deg,var(--mar),#26b0d9);margin-top:10px;cursor:pointer}
+.btn.v{background:#25d366}.btn.b{background:#fff;color:var(--mar);border:1.5px solid #9fd0ec}
+.pr{font-size:30px;font-weight:900}.pr small{font-size:14px;color:#4b6478;font-weight:600}
+ol,ul{margin:6px 0;padding-left:22px;line-height:1.6}.nota{font-size:13px;color:#5d7486}
+footer{text-align:center;font-weight:900;color:var(--mar);margin-top:26px}
+@media(max-width:440px){.f{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="top">
+  <div class="fav" id="fav"></div>
+  <button type="button" id="oirFl" class="btn b" style="width:auto;display:inline-block;padding:8px 16px;margin:8px 0 0">🔊 Escuchar a Flashy</button>
+  <h1>La app de tu <i>balneario</i> 🏖</h1>
+  <p><b>ShopPlaya</b> con Flashy: un QR en cada carpa. Piden desde la reposera y se lo llevás.</p>
+  <div class="tabs"><span>⛱️ Balnearios</span><span>🏕️ Carpas y sombrillas</span><span>🍔 Paradores</span><span>🏄 Escuelas de surf</span></div>
+</div>
+
+<a class="btn" href="/menu?m=demobalneario&mesa=12" target="_blank" rel="noopener">👀 Probá la muestra como si estuvieras en la carpa 12</a>
+<a class="btn b" href="/menu?m=demobalneario&e=demo&caja=1" target="_blank" rel="noopener">🧾 Ver la caja del balneario (lo que ve el dueño)</a>
+
+<div class="card">
+  <h2>Qué hace</h2>
+  <div class="f">
+    <div><span class="e">🛎️</span><b>Pedidos desde la carpa</b><small>Reposera, sombrilla, toallón, comida y bebida: lo pide hablando o tocando, y llega a tu caja con el número de carpa.</small></div>
+    <div><span class="e">🚩</span><b>Bandera del día</b><small>Vos la ponés cada mañana desde la caja y la ven todas las carpas, con el aviso del guardavidas.</small></div>
+    <div><span class="e">🌊</span><b>El mar y el sol de hoy</b><small>Temperatura, viento, índice UV, temperatura del agua, olas y a qué hora baja el sol.</small></div>
+    <div><span class="e">📢</span><b>Avisos a todas las carpas</b><small>"Hoy clase de surf gratis a las 17" o "Happy hour en el parador": lo ven al abrir el QR.</small></div>
+    <div><span class="e">🧴</span><b>Recordatorio de protector</b><small>Flashy les avisa cada 2 horas que se pongan protector y tomen agua.</small></div>
+    <div><span class="e">🧒</span><b>Chicos que no se pierden</b><small>Acceso a la pulserita QR de ShopVida y a primeros auxilios paso a paso.</small></div>
+    <div><span class="e">🌎</span><b>Habla 8 idiomas</b><small>Turistas de Brasil, Uruguay o Europa piden en su idioma y vos lo recibís en castellano.</small></div>
+    <div><span class="e">💰</span><b>Cierre de caja</b><small>Todo lo vendido del día, por producto y por forma de pago. Cobro con Mercado Pago si querés.</small></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Cómo funciona</h2>
+  <ol>
+    <li>Nos pasás tu carta y tus alquileres (o una foto) y armamos todo.</li>
+    <li>Te damos los cartelitos con QR numerados para cada carpa o sombrilla.</li>
+    <li>El cliente escanea, Flashy lo saluda por su carpa y pide.</li>
+    <li>El pedido suena en tu caja; el carpero lo lleva.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>Precio</h2>
+  <div class="pr">$35.000 <small>por mes · hasta 100 carpas</small></div>
+  <p style="margin:4px 0 8px;font-weight:700;color:#0e6a99">Menos de lo que cobrás por una sola carpa un solo día, y todo el balneario pide más.</p>
+  <ul>
+    <li>Más de 100 carpas o sombrillas: <b>$40.000 por mes</b>.</li>
+    <li>Cartelitos QR para cada carpa (sticker o plastificado): se cobran aparte, a precio de costo.</li>
+    <li>Pagás por mes y cancelás cuando quieras.</li>
+  </ul>
+  <a class="btn v" href="https://wa.me/5492235814437?text=%C2%A1Hola%20Pro%20Video!%20Tengo%20un%20balneario%20y%20quiero%20saber%20m%C3%A1s%20de%20ShopPlaya." target="_blank" rel="noopener">💬 Quiero ShopPlaya para mi balneario</a>
+</div>
+
+<a class="btn b" href="/boliche">🌅 ¿Tenés un after o parador con música? Mirá ShopAfter</a>
+<footer>⚡ Pro Video JSRHG</footer>
+</div>
+<script>if(window.FLASHY_HTML) document.getElementById('fav').innerHTML = FLASHY_HTML({redonda: 1});
+(function(){ var t = '¡Hola! Soy Flashy. Con ShopPlaya cada carpa tiene su QR: piden reposeras, sombrilla o algo del parador sin levantarse, ven la bandera del guardavidas y el estado del mar, y les llegan tus avisos. Tocá la muestra y probalo como si estuvieras en la carpa doce.';
+  function hab(){ if(window.FLASHY_DECIR) FLASHY_DECIR(t, 'es'); }
+  document.getElementById('oirFl').onclick = hab; document.getElementById('fav').onclick = hab; })();</script>
+<script src="/pv-ref.js" defer></script>
+</body>
+</html>

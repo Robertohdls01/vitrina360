@@ -98,6 +98,8 @@ async function traducir(menu, prev, solo) {
 
 // ---- Cuenta del local: 7 días de prueba, después abono mensual por Mercado Pago (o cobro a mano desde Mis pruebas) ----
 const PRECIO = () => parseInt(process.env.SHOPMENU_PRECIO, 10) || 28700;
+// ShopPlaya (balnearios): $35.000 hasta 100 carpas o sombrillas, $40.000 si tiene más
+const precioDe = f => f.precio || (f.menu && ['carpa', 'sombrilla'].includes(f.menu.lugar) ? (Number(f.menu.mesas) > 100 ? 40000 : 35000) : PRECIO());
 // Oferta del primer día: si se suscribe dentro de las 24 h de crear el menú, el primer mes sale PRECIO_PROMO; desde el 2.º mes pasa solo al precio normal.
 const PROMO = () => parseInt(process.env.SHOPMENU_PRECIO_PROMO, 10) || 18700;
 const promoVigente = f => !f.precio && !f.mpSus && f.creado && Date.now() - Date.parse(f.creado) < 864e5;
@@ -119,11 +121,11 @@ async function cuenta(id, f) {
     f.promoCheck = new Date().toISOString(); cambio = true;
     try { const pre = await mp('GET', '/preapproval/' + encodeURIComponent(f.mpSus));
       const cobros = pre && pre.summarized ? Number(pre.summarized.charged_quantity || 0) : 0;
-      if (pre && pre.status === 'authorized' && cobros >= 1) { await mp('PUT', '/preapproval/' + encodeURIComponent(f.mpSus), { auto_recurring: { transaction_amount: f.precio || PRECIO(), currency_id: 'ARS' } }); f.promo1 = false; f.promoPasado = new Date().toISOString(); }
+      if (pre && pre.status === 'authorized' && cobros >= 1) { await mp('PUT', '/preapproval/' + encodeURIComponent(f.mpSus), { auto_recurring: { transaction_amount: precioDe(f), currency_id: 'ARS' } }); f.promo1 = false; f.promoPasado = new Date().toISOString(); }
     } catch (e) { console.error('shopmenu promo', e.status || '', e.message); }
   }
   if (cambio) { try { await guardarObj('menus/' + id + '.json', f); } catch (e) {} }
-  const pr = f.precio || PRECIO();
+  const pr = precioDe(f);
   if (hasta > ahora) return { estado: 'activo', hasta: new Date(hasta).toISOString(), mp: !!f.mpSus, precio: pr };
   if (ahora < finPrueba) return Object.assign({ estado: 'prueba', dias: Math.ceil((finPrueba - ahora) / 864e5), precio: pr }, promoVigente(f) ? { promo: PROMO(), promoHasta: new Date(Date.parse(f.creado) + 864e5).toISOString() } : {});
   return { estado: 'vencido', precio: pr, mpEstado: f.mpEstado || '' };
@@ -378,6 +380,20 @@ module.exports = async (req, res) => {
       return res.status(200).send(JSON.stringify({ name: nom + ' · Pedí acá', short_name: nom.slice(0, 14), id: '/menu?m=' + id + '&app=1', start_url: '/menu?m=' + id + '&app=1', scope: '/menu', display: 'standalone', orientation: 'portrait', background_color: '#faf8ff', theme_color: '#7c3aed', lang: 'es',
         icons: [{ src: '/api/menu?icono=' + id, sizes: 'any', type: 'image/svg+xml', purpose: 'any' }, { src: '/icons/menu-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: '/icons/menu-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: '/icons/menu-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }));
     }
+    // ---- 🏖 ShopPlaya: bandera del guardavidas y aviso del día (lo pone el balneario desde la caja, lo ven todas las carpas) ----
+    if (req.method === 'GET' && q.id && q.playa) {
+      if (!okId(q.id)) return res.status(400).json({ error: 'Menú inválido.' });
+      const p = (await leerObj0('menus/' + q.id + '-playa.json')) || {}, hoy = p.t && new Date(p.t - 3 * 3600e3).toISOString().slice(0, 10) === new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+      res.setHeader('Cache-Control', 'public, s-maxage=30');
+      return res.status(200).json(hoy ? { bandera: p.bandera || '', nota: p.nota || '', t: p.t } : { bandera: q.id === BAL ? 'verde' : '', nota: '', t: 0 });
+    }
+    if (req.method === 'POST' && q.accion === 'playa') {
+      const b = cuerpo(req); if (!okId(b.id)) return res.status(400).json({ error: 'Menú inválido.' });
+      const f = await leerObj('menus/' + b.id + '.json'); if (!f || hash(String(b.clave || '')) !== f.clave) return res.status(403).json({ error: 'La clave no es correcta.' });
+      const band = ['verde', 'amarilla', 'roja', 'sin'].includes(b.bandera) ? b.bandera : '';
+      await guardarObj0('menus/' + b.id + '-playa.json', { bandera: band, nota: String(b.nota || '').trim().slice(0, 140), t: Date.now() });
+      return res.status(200).json({ ok: true });
+    }
     if (req.method === 'GET' && q.id && q.caja) {
       if (!okId(q.id)) return res.status(400).json({ error: 'Menú inválido.' });
       const f = await leerObj('menus/' + q.id + '.json');
@@ -429,7 +445,7 @@ module.exports = async (req, res) => {
       const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host);
       try {
         const pre = await mp('POST', '/preapproval', { reason: 'ShopMenu · ' + (f.menu.nombre || 'Menú QR'), external_reference: 'menu:' + b.id, payer_email: email, back_url: origin + '/menu?pagado=1', status: 'pending',
-          auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: conPromo ? PROMO() : (f.precio || PRECIO()), currency_id: 'ARS' } });
+          auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: conPromo ? PROMO() : (precioDe(f)), currency_id: 'ARS' } });
         f.mpSus = pre.id; f.promo1 = conPromo; f.mpEmail = email; f.mpCheck = ''; await guardarObj('menus/' + b.id + '.json', f);
         return res.status(200).json({ url: pre.init_point });
       } catch (e) {
