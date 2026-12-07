@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Receta casera · ShopCocina</title>
+<meta name="theme-color" content="#f08a3c">
+<meta property="og:title" content="Una receta casera para vos 👩‍🍳">
+<meta property="og:description" content="Comprala una vez y Flashy te la dice paso a paso.">
+<meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<script src="/flashy/flashy.js?v=5"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2b2b2b;background:#fffaf4;min-height:100vh}
+.w{max-width:540px;margin:0 auto;padding:14px 14px 60px}h1{margin:8px 0 2px;font-size:26px}.aut{color:#8a6a4a;margin:0 0 8px;font-weight:700}
+.foto{width:100%;border-radius:18px;display:block;aspect-ratio:4/3;object-fit:cover;background:#f6e9dc}
+.card{background:#fff;border:2px solid #f3dfcc;border-radius:18px;padding:14px;margin:10px 0}.card h3{margin:0 0 6px;font-size:18px}
+.chip{display:inline-block;background:#fdf0e3;border-radius:999px;padding:5px 11px;margin:3px 3px 0 0;font:700 13px system-ui}
+.pre{font:900 34px system-ui;color:#c55f12;margin:4px 0}.nota{color:#777;font-size:14px;margin:4px 0}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;margin:8px 0 0;font:800 16px system-ui;color:#fff;background:#009ee3;cursor:pointer;text-align:center;text-decoration:none}.btn.b{background:#fff;color:#8a4a12;border:2px solid #f0c9a3}.btn.n{background:#f08a3c}.btn:disabled{opacity:.6}
+ul,ol{padding-left:22px;margin:6px 0}li{margin:6px 0;line-height:1.45}ol li.on{background:#fff2d9;border-radius:8px;padding:4px 6px;margin-left:-6px}
+.bloq{filter:blur(4px);user-select:none;color:#999}
+.carga{text-align:center;padding:60px 10px;color:#888}footer{text-align:center;color:#888;font-weight:700;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="carga">👩‍🍳 Cargando la receta…</div></div>
+<script>
+const $ = id => document.getElementById(id), esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const QS = new URLSearchParams(location.search), ID = (location.pathname.split('/')[2] || QS.get('id') || '').toUpperCase(), plata = n => '$' + Math.round(n).toLocaleString('es-AR');
+const LS = (k, v) => { try{ if(v === undefined) return JSON.parse(localStorage.getItem('receta-' + k) || 'null'); localStorage.setItem('receta-' + k, JSON.stringify(v)); }catch(e){ return null; } };
+const hablar = t => { if(window.FLASHY_DECIR) FLASHY_DECIR(t, 'es'); };
+let R = null, PASO = -1;
+if(QS.get('k')) LS(ID, QS.get('k'));
+async function cargar(){ const k = LS(ID);
+  if(k){ const r = await fetch('/api/mpcobro?accion=recVer&id=' + ID + '&k=' + k); const j = await r.json().catch(() => ({})); if(r.ok){ R = j; return completa(); } if(r.status === 402) return previa(j.error); }
+  previa(); }
+async function previa(espera){ try{ const r = await fetch('/api/mundial?receta=' + ID); const j = await r.json(); if(!r.ok) throw new Error(j.error);
+  const d = await fetch('/api/mpcobro?accion=recDisponible&id=' + ID).then(x => x.json()).catch(() => ({}));
+  let h = (j.foto ? '<img class="foto" src="' + j.foto + '" alt="">' : '') + '<h1>' + esc(j.titulo) + '</h1><p class="aut">👩‍🍳 Receta de ' + esc(j.autora || 'una cocinera casera') + '</p>' + (j.desc ? '<p>' + esc(j.desc) + '</p>' : '') +
+    '<div>' + (j.porciones ? '<span class="chip">🍽️ ' + esc(j.porciones) + ' porciones</span>' : '') + (j.tiempo ? '<span class="chip">⏱️ ' + esc(j.tiempo) + '</span>' : '') + '<span class="chip">🥚 ' + j.nIng + ' ingredientes</span><span class="chip">👣 ' + j.nPasos + ' pasos</span></div>';
+  h += '<div class="card"><h3>🥚 Ingredientes</h3><ul>' + j.muestra.map(x => '<li>' + esc(x) + '</li>').join('') + Array.from({length: Math.min(3, j.nIng - j.muestra.length)}, () => '<li class="bloq">ingrediente secreto de la casa</li>').join('') + '</ul><p class="nota">🔒 Comprala para ver todo y que Flashy te la diga paso a paso.</p></div>';
+  h += '<div class="card" style="text-align:center"><div class="pre">' + plata(j.precio) + '</div><p class="nota">Pagás una sola vez y la receta te queda guardada en este celular.</p>' +
+    (espera ? '<p style="color:#a35b12;font-weight:700">⏳ ' + esc(espera) + '</p><button class="btn n" type="button" id="ya">✅ Ya pagué</button>' : '') +
+    (d.ok ? '<button class="btn" type="button" id="comp">💳 Comprar con Mercado Pago</button>' : '<p class="nota">La cocinera todavía está preparando el cobro. Volvé en un ratito.</p>') + '<p class="nota" id="msg"></p></div>';
+  h += '<footer>ShopCocina · ⚡ Pro Video JSRHG</footer>'; $('app').innerHTML = h;
+  if($('ya')) $('ya').onclick = () => { $('app').innerHTML = '<div class="carga">⏳ Fijándonos el pago…</div>'; cargar(); };
+  if($('comp')) $('comp').onclick = async () => { $('comp').disabled = true; $('msg').textContent = '⏳ Abriendo Mercado Pago…';
+    try{ const r = await fetch('/api/mpcobro?accion=recPagar', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: ID})}); const k = await r.json(); if(!r.ok) throw new Error(k.error); LS(ID, k.k); location.href = k.url; }
+    catch(e){ $('msg').textContent = e.message; $('comp').disabled = false; } };
+  }catch(e){ $('app').innerHTML = '<div class="carga">😕 ' + esc(e.message || 'No encontramos la receta.') + '</div>'; } }
+function completa(){ let h = (R.foto ? '<img class="foto" src="' + R.foto + '" alt="">' : '') + '<h1>' + esc(R.titulo) + '</h1><p class="aut">👩‍🍳 Receta de ' + esc(R.autora || '') + ' · ✅ ya es tuya</p>' + (R.desc ? '<p>' + esc(R.desc) + '</p>' : '') +
+    '<div>' + (R.porciones ? '<span class="chip">🍽️ ' + esc(R.porciones) + ' porciones</span>' : '') + (R.tiempo ? '<span class="chip">⏱️ ' + esc(R.tiempo) + '</span>' : '') + '</div>';
+  h += '<div class="card"><h3>🥚 Ingredientes</h3><ul>' + R.ingredientes.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><button class="btn b" type="button" id="oirIng">🔊 Que Flashy me los lea</button></div>';
+  h += '<div class="card"><h3>👩‍🍳 Paso a paso</h3><ol id="pasos">' + R.pasos.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol><button class="btn n" type="button" id="sig">▶️ Empezar a cocinar con Flashy</button><button class="btn b" type="button" id="rep" hidden>🔁 Repetir este paso</button></div>';
+  h += '<a class="btn b" href="/cocina">🍝 Ver más recetas en ShopCocina</a><footer>ShopCocina · ⚡ Pro Video JSRHG</footer>'; $('app').innerHTML = h;
+  $('oirIng').onclick = () => hablar('Para ' + R.titulo + ' necesitás: ' + R.ingredientes.join('. ') + '.');
+  const decir = () => { document.querySelectorAll('#pasos li').forEach((l, i) => l.classList.toggle('on', i === PASO)); const l = document.querySelectorAll('#pasos li')[PASO]; l && l.scrollIntoView({behavior: 'smooth', block: 'center'}); hablar('Paso ' + (PASO + 1) + '. ' + R.pasos[PASO]); };
+  $('sig').onclick = () => { if(PASO >= R.pasos.length - 1){ PASO = -1; document.querySelectorAll('#pasos li').forEach(l => l.classList.remove('on')); $('sig').textContent = '▶️ Empezar a cocinar con Flashy'; $('rep').hidden = true; hablar('¡Listo! Que lo disfruten.'); return; }
+    PASO++; decir(); $('rep').hidden = false; $('sig').textContent = PASO === R.pasos.length - 1 ? '🎉 Terminé' : '⏭️ Siguiente paso'; };
+  $('rep').onclick = decir;
+  if(QS.get('pago') === 'ok') setTimeout(() => hablar('¡Gracias por tu compra! La receta ya es tuya. Cuando quieras, tocá empezar a cocinar y te la digo paso a paso.'), 500); }
+if(!/^R[A-Z0-9]{9}$/.test(ID)) $('app').innerHTML = '<div class="carga">Falta el link de la receta.</div>'; else cargar();
+</script>
+</body>
+</html>

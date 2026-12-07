@@ -83,6 +83,43 @@ module.exports = async (req, res) => {
       } catch (e) { return res.status(502).json({ error: 'No pude traer el dólar ahora.' }); }
     }
     if (req.method === 'GET' && q.pases) return res.status(200).json({ pases: PASES(), diario: DIARIO(), datos: DATOS_PAGO });
+    // ---- 🍰 ShopCocina: la cocinera vende SUS recetas (link + QR; Mercado Pago reparte solo y Pro Video cobra su comisión) ----
+    if (q.accion === 'cocinera') { // activa su cocina vendedora (hace falta el acceso de ShopCocina)
+      const b = cuerpo(req), cod = String(b.codigo || '').toUpperCase();
+      let ok = !!(process.env.CURSO_PRUEBA && cod === String(process.env.CURSO_PRUEBA).toUpperCase());
+      if (!ok) { if (!okCod(cod)) return res.status(400).json({ error: 'Código inválido.' }); const e = await estado(cod); ok = !!(e && e.r.activo && e.f.producto === 'cocina'); }
+      if (!ok) return res.status(403).json({ error: 'Para vender tus recetas necesitás el acceso de ShopCocina.' });
+      const cid = crypto.createHash('sha256').update('cocinera|' + cod).digest('hex').slice(0, 16), clave = crypto.randomBytes(16).toString('hex');
+      const prev = (await leer('mundial/cocineras/' + cid + '.json')) || { cid, alta: Date.now(), recetas: [] };
+      prev.claveH = crypto.createHash('sha256').update('clave|' + clave).digest('hex'); prev.nombre = String(b.nombre || prev.nombre || '').trim().slice(0, 40);
+      await guardar('mundial/cocineras/' + cid + '.json', prev); return res.status(200).json({ cid, clave, nombre: prev.nombre });
+    }
+    const cocineraOk = async b => { const cid = String(b.cid || ''); if (!/^[a-f0-9]{16}$/.test(cid)) return null; const c = await leer('mundial/cocineras/' + cid + '.json');
+      return c && c.claveH === crypto.createHash('sha256').update('clave|' + String(b.clave || '')).digest('hex') ? c : null; };
+    if (q.accion === 'receta-guardar' || q.accion === 'receta-borrar' || q.accion === 'mis-recetas' || q.accion === 'receta-ver-mia') {
+      const b = req.method === 'POST' ? cuerpo(req) : q, c = await cocineraOk(b); if (!c) return res.status(403).json({ error: 'Volvé a activar tu cocina vendedora.' });
+      const t = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+      if (q.accion === 'mis-recetas') { const L = []; for (const id of (c.recetas || [])) { const r = await leer('mundial/recetas/' + id + '.json'); if (!r) continue; const v = (await leer('mundial/recetas/' + id + '-ventas.json')) || { p: {} };
+          const ok = Object.values(v.p || {}).filter(x => x.pagado); L.push({ id, titulo: r.titulo, precio: r.precio, foto: r.foto, ventas: ok.length, cobrado: ok.reduce((a, x) => a + (x.neto || 0), 0) }); }
+        const pct = Date.now() - c.alta < 90 * 864e5 ? 5 : 10; return res.status(200).json({ nombre: c.nombre, recetas: L, comision: pct, hasta: c.alta + 90 * 864e5 }); }
+      let id = String(b.id || '').toUpperCase(); if (id && !(c.recetas || []).includes(id)) return res.status(403).json({ error: 'Esa receta no es tuya.' });
+      if (q.accion === 'receta-ver-mia') { const r = id && await leer('mundial/recetas/' + id + '.json'); if (!r) return res.status(404).json({ error: 'No encontramos la receta.' }); return res.status(200).json(r); }
+      if (q.accion === 'receta-borrar') { c.recetas = (c.recetas || []).filter(x => x !== id); await guardar('mundial/cocineras/' + c.cid + '.json', c); const r = await leer('mundial/recetas/' + id + '.json'); if (r) { r.borrada = true; await guardar('mundial/recetas/' + id + '.json', r); } return res.status(200).json({ ok: true }); }
+      const precio = Math.round(Number(b.precio) || 0), foto = String(b.foto || ''), lst = (v, n, m) => (Array.isArray(v) ? v : String(v || '').split('\n')).map(x => t(x, m)).filter(Boolean).slice(0, n);
+      if (t(b.titulo, 60).length < 3) return res.status(400).json({ error: 'Poné el nombre de la receta.' });
+      if (precio < 500 || precio > 200000) return res.status(400).json({ error: 'El precio tiene que ser entre $500 y $200.000.' });
+      if (foto && (!/^data:image\/jpeg;base64,/.test(foto) || foto.length > 450000)) return res.status(400).json({ error: 'La foto es muy grande, probá con otra.' });
+      const ing = lst(b.ingredientes, 40, 90), pas = lst(b.pasos, 30, 400); if (ing.length < 2 || pas.length < 2) return res.status(400).json({ error: 'Poné al menos 2 ingredientes y 2 pasos.' });
+      if (!id) { if ((c.recetas || []).length >= 30) return res.status(429).json({ error: 'Llegaste a 30 recetas.' }); const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; id = 'R' + Array.from(crypto.randomBytes(9), x => AL[x % AL.length]).join(''); c.recetas = (c.recetas || []).concat(id); await guardar('mundial/cocineras/' + c.cid + '.json', c); }
+      const prev = (await leer('mundial/recetas/' + id + '.json')) || {};
+      await guardar('mundial/recetas/' + id + '.json', { id, cid: c.cid, autora: c.nombre, titulo: t(b.titulo, 60), desc: t(b.desc, 300), porciones: t(b.porciones, 20), tiempo: t(b.tiempo, 20), foto: foto || prev.foto || '', ingredientes: ing, pasos: pas, precio, creada: prev.creada || Date.now(), act: Date.now() });
+      return res.status(200).json({ id });
+    }
+    if (req.method === 'GET' && q.receta) { // vista previa pública (sin ingredientes ni pasos)
+      const id = String(q.receta).toUpperCase(); if (!/^R[A-Z0-9]{9}$/.test(id)) return res.status(400).json({ error: 'Link inválido.' });
+      const r = await leer('mundial/recetas/' + id + '.json'); if (!r || r.borrada) return res.status(404).json({ error: 'Esta receta ya no está a la venta.' });
+      return res.status(200).json({ id, titulo: r.titulo, desc: r.desc, autora: r.autora, porciones: r.porciones, tiempo: r.tiempo, foto: r.foto, precio: r.precio, nIng: r.ingredientes.length, nPasos: r.pasos.length, muestra: r.ingredientes.slice(0, 2) });
+    }
     // ---- 👨‍👩‍👧 Seguimiento para la familia (embarazo y bebé): la mamá comparte, los abuelos lo instalan como app ----
     if (req.method === 'GET' && (q.seg || q.segman || q.segicono)) {
       const id = String(q.seg || q.segman || q.segicono).toUpperCase().trim(); if (!/^S[A-Z0-9]{9}$/.test(id)) return res.status(400).json({ error: 'Link inválido.' });

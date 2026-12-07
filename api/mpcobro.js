@@ -68,12 +68,12 @@ module.exports = async (req, res) => {
       const st = /^[a-f0-9]{32}$/.test(String(q.state)) ? await leer('mpcobro', 's/' + q.state + '.json') : null;
       if (!st || Date.now() - st.t > 30 * 60e3) { res.writeHead(302, { Location: '/panel?mp=error' }); return res.end(); }
       await borrar('mpcobro', 's/' + q.state + '.json');
-      const vuelta = st.menu ? (st.volver || '/menu?m=' + st.menu) : '/panel', sep = vuelta.includes('?') ? '&' : '?';
-      try { const j = await mpToken({ grant_type: 'authorization_code', code: String(q.code), redirect_uri: REDIR }); await guardarConexion(st.menu ? 'm-' + st.menu : st.uid, j); }
+      const vuelta = st.menu ? (st.volver || '/menu?m=' + st.menu) : st.rec ? '/cocina?vender=1' : '/panel', sep = vuelta.includes('?') ? '&' : '?';
+      try { const j = await mpToken({ grant_type: 'authorization_code', code: String(q.code), redirect_uri: REDIR }); await guardarConexion(st.menu ? 'm-' + st.menu : st.rec ? 'c-' + st.rec : st.uid, j); }
       catch (e) { console.error('mpcobro conectar', e.message); res.writeHead(302, { Location: vuelta + sep + 'mp=error&mpe=' + encodeURIComponent(String(e.message).slice(0, 120)) }); return res.end(); }
       res.writeHead(302, { Location: vuelta + sep + 'mp=ok' }); return res.end();
     }
-    if (req.method === 'GET' && q.error) { console.error('mpcobro error MP', q.error, q.error_description || ''); let vuelta = '/panel'; try { if (/^[a-f0-9]{32}$/.test(String(q.state || ''))) { const st = await leer('mpcobro', 's/' + q.state + '.json'); if (st && st.menu) vuelta = st.volver || '/menu?m=' + st.menu; } } catch (e) {} const sep = vuelta.includes('?') ? '&' : '?'; res.writeHead(302, { Location: vuelta + sep + 'mp=error&mpe=' + encodeURIComponent(String(q.error_description || q.error).slice(0, 120)) }); return res.end(); }
+    if (req.method === 'GET' && q.error) { console.error('mpcobro error MP', q.error, q.error_description || ''); let vuelta = '/panel'; try { if (/^[a-f0-9]{32}$/.test(String(q.state || ''))) { const st = await leer('mpcobro', 's/' + q.state + '.json'); if (st && st.menu) vuelta = st.volver || '/menu?m=' + st.menu; if (st && st.rec) vuelta = '/cocina?vender=1'; } } catch (e) {} const sep = vuelta.includes('?') ? '&' : '?'; res.writeHead(302, { Location: vuelta + sep + 'mp=error&mpe=' + encodeURIComponent(String(q.error_description || q.error).slice(0, 120)) }); return res.end(); }
 
     // ---- ¿esta tienda cobra con Mercado Pago automático? (lo pregunta la tienda pública) ----
     if (req.method === 'GET' && a === 'disponible') {
@@ -95,6 +95,51 @@ module.exports = async (req, res) => {
       return res.status(200).json({ url });
     }
 
+
+    // ================= ShopCocina: la cocinera vende sus recetas; Mercado Pago le deposita a ella y le descuenta la comisión de Pro Video =================
+    const cocinera = async b => { const cid = String(b.cid || ''); if (!/^[a-f0-9]{16}$/.test(cid)) return null; const c = await leer('pedidos', 'mundial/cocineras/' + cid + '.json');
+      return c && c.claveH === crypto.createHash('sha256').update('clave|' + String(b.clave || '')).digest('hex') ? c : null; };
+    if (a === 'recConectar' || a === 'recEstado' || a === 'recDesconectar') {
+      const b = req.method === 'POST' ? cuerpo(req) : q, c = await cocinera(b); if (!c) return res.status(403).json({ error: 'Volvé a activar tu cocina vendedora.' });
+      if (a === 'recEstado') { const t = await leer('mpcobro', 't/c-' + c.cid + '.json'); return res.status(200).json({ conectado: !!t, disponible: !!(CID() && CSEC()) }); }
+      if (a === 'recDesconectar') { await borrar('mpcobro', 't/c-' + c.cid + '.json'); return res.status(200).json({ ok: true }); }
+      if (!CID() || !CSEC()) return res.status(503).json({ error: 'El cobro con Mercado Pago todavía no está activado.' });
+      const state = crypto.randomBytes(16).toString('hex');
+      await guardar('mpcobro', 's/' + state + '.json', { rec: c.cid, volver: '/cocina?vender=1', t: Date.now() });
+      return res.status(200).json({ url: 'https://auth.mercadopago.com/authorization?client_id=' + encodeURIComponent(CID()) + '&response_type=code&platform_id=mp&state=' + state + '&redirect_uri=' + encodeURIComponent(REDIR) });
+    }
+    if (a === 'recPagar' || a === 'recVer') {
+      const b = req.method === 'POST' ? cuerpo(req) : q, id = String(b.id || '').toUpperCase(); if (!/^R[A-Z0-9]{9}$/.test(id)) return res.status(400).json({ error: 'Link inválido.' });
+      const r = await leer('pedidos', 'mundial/recetas/' + id + '.json'); if (!r || (r.borrada && a === 'recPagar')) return res.status(404).json({ error: 'Esta receta ya no está a la venta.' });
+      const tok = await tokenDe('c-' + r.cid), VP = 'mundial/recetas/' + id + '-ventas.json';
+      if (a === 'recPagar') {
+        if (!tok) return res.status(409).json({ error: 'La cocinera todavía no conectó su Mercado Pago.' });
+        const c = (await leer('pedidos', 'mundial/cocineras/' + r.cid + '.json')) || {}, pct = Date.now() - (c.alta || 0) < 90 * 864e5 ? 0.05 : 0.10, fee = Math.round(r.precio * pct * 100) / 100, k = crypto.randomBytes(10).toString('hex');
+        const V = (await leer('pedidos', VP)) || { p: {} }; V.p[k] = { creado: Date.now(), precio: r.precio, fee };
+        Object.keys(V.p).forEach(x => { if (!V.p[x].pagado && Date.now() - V.p[x].creado > 7 * 864e5) delete V.p[x]; }); await guardar('pedidos', VP, V);
+        const back = host + '/r/' + id + '?k=' + k;
+        const p = await fetch('https://api.mercadopago.com/checkout/preferences', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({
+          items: [{ id, title: ('Receta: ' + r.titulo).slice(0, 60), quantity: 1, unit_price: r.precio, currency_id: 'ARS' }], marketplace_fee: fee,
+          external_reference: 'rec:' + id + ':' + k, back_urls: { success: back + '&pago=ok', pending: back + '&pago=pendiente', failure: back + '&pago=error' }, auto_return: 'approved', statement_descriptor: 'SHOPCOCINA' }) });
+        const j = await p.json().catch(() => ({}));
+        if (!p.ok || !j.init_point) { console.error('mpcobro recPagar', p.status, JSON.stringify(j).slice(0, 300)); return res.status(502).json({ error: 'Mercado Pago no respondió. Probá de nuevo en un ratito.' }); }
+        return res.status(200).json({ url: j.init_point, k });
+      }
+      const k = String(b.k || ''); if (!/^[a-f0-9]{20}$/.test(k)) return res.status(400).json({ error: 'Compra inválida.' });
+      const V = (await leer('pedidos', VP)) || { p: {} }, x = V.p[k]; if (!x) return res.status(404).json({ error: 'No encontramos tu compra.' });
+      if (!x.pagado && tok) { // Mercado Pago confirma el pago
+        const s = await fetch('https://api.mercadopago.com/v1/payments/search?external_reference=' + encodeURIComponent('rec:' + id + ':' + k) + '&status=approved', { headers: { Authorization: 'Bearer ' + tok } });
+        const sj = await s.json().catch(() => ({})), pay = (sj.results || []).find(y => y.status === 'approved' && Math.abs(Number(y.transaction_amount) - x.precio) < 1);
+        if (pay) { x.pagado = Date.now(); x.mp = pay.id; x.neto = Math.round((x.precio - x.fee) * 100) / 100; await guardar('pedidos', VP, V); }
+      }
+      if (!x.pagado) return res.status(402).json({ error: 'Todavía no se acreditó el pago. Si recién pagaste, esperá un minuto y tocá "Ya pagué".' });
+      return res.status(200).json({ titulo: r.titulo, autora: r.autora, porciones: r.porciones, tiempo: r.tiempo, foto: r.foto, desc: r.desc, ingredientes: r.ingredientes, pasos: r.pasos });
+    }
+    if (req.method === 'GET' && a === 'recDisponible') {
+      const id = String(q.id || '').toUpperCase(); if (!/^R[A-Z0-9]{9}$/.test(id)) return res.status(200).json({ ok: false });
+      const r = await leer('pedidos', 'mundial/recetas/' + id + '.json'); const t = r && await leer('mpcobro', 't/c-' + r.cid + '.json');
+      return res.status(200).json({ ok: !!t });
+    }
 
     // ================= ShopMenu: cada café conecta SU Mercado Pago y la mesa paga el total exacto =================
     if (a === 'menuConectar' || a === 'menuEstado' || a === 'menuDesconectar') {

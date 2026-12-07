@@ -24,7 +24,7 @@ h1{margin:10px 0 4px;font-size:clamp(28px,7vw,38px);font-weight:900}
 h1 em{font-style:normal;color:var(--na)}
 .top p{margin:0;color:#555}
 .mic2.esc{animation:lat 1s infinite}.mic.esc{background:#ffe3cc!important;animation:lat 1s infinite}@keyframes lat{50%{transform:scale(1.12)}}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:18px 0 12px}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:18px 0 12px}
 .tabs button{border:2px solid var(--neg);background:#fff;border-radius:14px;padding:8px 2px;font:800 12px system-ui;cursor:pointer}
 .tabs button b{display:block;font-size:22px}
 .tabs button.on{background:var(--na);color:#fff}
@@ -59,6 +59,7 @@ h1 em{font-style:normal;color:var(--na)}
 .pr{font-size:32px;font-weight:900}.pr small{font-size:14px;color:#555;font-weight:600}
 .caja input{width:100%;border:2px solid var(--neg);border-radius:12px;padding:10px;font:16px system-ui;margin:6px 0}
 .btn{display:block;width:100%;border:2px solid var(--neg);border-radius:14px;padding:12px;font:800 15px system-ui;background:var(--na);color:#fff;cursor:pointer;text-align:center;text-decoration:none;margin-top:6px}
+#sVen input:not([type=file]){width:100%;box-sizing:border-box;padding:10px;border:2px solid #ddd;border-radius:12px;font:600 15px system-ui;margin:4px 0}#sVen input[type=file]{margin:4px 0}
 .btn.v{background:#25d366}.btn.b{background:#fff;color:#222}
 .cod{font:900 24px ui-monospace,monospace;letter-spacing:.12em;background:var(--naS);border:2px dashed var(--na);border-radius:12px;padding:8px;text-align:center}
 .timer{position:fixed;right:14px;bottom:14px;z-index:5;background:var(--na);color:#fff;border:2px solid var(--neg);border-radius:16px;padding:10px 14px;font:900 20px ui-monospace,monospace;display:none;cursor:pointer}
@@ -80,6 +81,7 @@ footer{text-align:center;font-weight:900;color:var(--na);margin-top:24px}
   <button type="button" data-s="sRec"><b>🍝</b>Recetas</button>
   <button type="button" data-s="sPas"><b>🧁</b>Pastelería</button>
   <button type="button" data-s="sHel" id="tabHel"><b>🧊</b>Mi cocina</button>
+  <button type="button" data-s="sVen"><b>💰</b>Vendé</button>
   <button type="button" data-s="sAcc"><b>🔓</b>Acceso</button>
 </div>
 
@@ -140,6 +142,27 @@ footer{text-align:center;font-weight:900;color:var(--na);margin-top:24px}
     <button class="btn" type="button" id="helGo">👩‍🍳 ¿Qué cocino?</button></div>
 </div>
 
+<div class="sec" id="sVen">
+  <div class="card2" style="border-color:#2e9e5b;background:#f4fbf6"><b style="font-size:18px">💰 Vendé tus recetas</b>
+    <p style="margin:6px 0;color:#555">¿Tenés recetas caseras que te salen riquísimas? Publicalas con tu link y tu QR. Cada vez que alguien la compra, Mercado Pago te deposita la plata directo a vos.</p>
+    <p style="margin:6px 0;font-size:13.5px;color:#666">Comisión de Pro Video: <b>5% los primeros 3 meses</b>, después 10%. Se descuenta sola en cada venta: vos no tenés que pagar nada aparte.</p>
+    <div id="vSinAcc" hidden><p style="margin:6px 0">🔓 Para vender necesitás el acceso de ShopCocina.</p><button class="btn" type="button" onclick="mostrar('sAcc')">Ver el acceso</button></div>
+    <div id="vAct" hidden><input id="vNom" maxlength="40" placeholder="Tu nombre de cocinera (ej: Las tortas de Ana)"><button class="btn" type="button" id="vActGo">👩‍🍳 Activar mi cocina vendedora</button></div>
+    <div id="vOk" hidden><p style="margin:6px 0">👩‍🍳 <b id="veQuien"></b> · comisión actual <b id="vPct"></b></p><div id="vMp"></div></div>
+    <p class="nota" id="vMsg" style="margin:6px 0;color:#a33"></p>
+  </div>
+  <div class="card2" id="vForm" hidden><b style="font-size:17px" id="vFTit">➕ Nueva receta a la venta</b>
+    <input id="rTit" maxlength="60" placeholder="Nombre de la receta (ej: Torta de ricota de la abuela)">
+    <textarea id="rDesc" rows="2" maxlength="300" placeholder="Contá por qué es especial (ej: la receta familiar que nunca falla, sin balanza)"></textarea>
+    <div style="display:flex;gap:6px"><input id="rPor" maxlength="20" placeholder="Porciones (ej: 8)"><input id="rTie" maxlength="20" placeholder="Tiempo (ej: 1 hora)"></div>
+    <label style="display:block;margin:6px 0 2px;font-weight:700">📷 Foto del plato</label><input type="file" id="rFoto" accept="image/*"><img id="rPrev" alt="" style="display:none;width:100%;border-radius:12px;margin:6px 0">
+    <label style="display:block;margin:6px 0 2px;font-weight:700">🥚 Ingredientes (uno por renglón)</label><textarea id="rIng" rows="5" placeholder="250 g de ricota&#10;3 huevos&#10;1 taza de azúcar"></textarea>
+    <label style="display:block;margin:6px 0 2px;font-weight:700">👩‍🍳 Pasos (uno por renglón)</label><textarea id="rPas" rows="6" placeholder="Prendé el horno a 180 grados.&#10;Batí los huevos con el azúcar…"></textarea>
+    <label style="display:block;margin:6px 0 2px;font-weight:700">💲 Precio de la receta</label><input id="rPre" type="number" min="500" step="100" placeholder="Ej: 2500"><p class="nota" id="rCuenta" style="margin:2px 0;color:#666"></p>
+    <button class="btn" type="button" id="rGo">💾 Publicar mi receta</button><button class="btn b" type="button" id="rCan" hidden>Cancelar edición</button><p class="nota" id="rMsg" style="margin:6px 0"></p>
+  </div>
+  <div class="card2" id="vLista" hidden><b style="font-size:17px">📋 Mis recetas a la venta</b><div id="vRecs"></div></div>
+</div>
 <div class="sec" id="sAcc">
   <div class="caja" id="caja">
     <b>🔓 Flashy sin límite</b>
@@ -397,6 +420,44 @@ verCod(); cupoTxt(); if(COD && !ACT) verificar(COD, true);
 const QS = new URLSearchParams(location.search), qc = QS.get('codigo');
 if(qc && QS.get('pagado')){ mostrar('sAcc'); $('aMsg').textContent = '⏳ Confirmando tu pago…'; let n = 0; const rev = async () => { await verificar(qc, true); if(ACT){ mostrar('sChat'); burbuja('¡Ya tenés el acceso completo! 🎉 ¿Qué cocinamos?', 'f'); } else if(++n < 10) setTimeout(rev, 4000); else $('aMsg').textContent = 'Tu pago todavía no se acreditó. Volvé en un rato con tu código: ' + qc; }; rev(); }
 else if(qc) verificar(qc);
+// ---------- 💰 Vendé tus recetas ----------
+let VEN = LS('ven'), VR = [], VPCT = 5, VEDIT = '', RFOTO = '';
+const plata = n => '$' + Math.round(n).toLocaleString('es-AR');
+const qrSvg = u => new Promise(ok => { const hacer = () => { try{ const q = qrcode(0, 'M'); q.addData(u); q.make(); ok(q.createSvgTag({cellSize: 4, margin: 1, scalable: true})); }catch(_){ ok(''); } };
+  if(window.qrcode) return hacer(); const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; s.onload = hacer; s.onerror = () => ok(''); document.head.appendChild(s); });
+async function apiV(url, b){ const r = await fetch(url, b ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)} : {}); const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.error || 'No se pudo. Probá de nuevo.'); return j; }
+async function pintarVen(){ $('vMsg').textContent = ''; $('vSinAcc').hidden = !!ACT; $('vAct').hidden = !ACT || !!VEN; $('vOk').hidden = $('vForm').hidden = $('vLista').hidden = !(ACT && VEN); if(!ACT || !VEN) return;
+  try{ const j = await apiV('/api/mundial?accion=mis-recetas&cid=' + VEN.cid + '&clave=' + VEN.clave); VR = j.recetas || []; VPCT = j.comision; $('veQuien').textContent = j.nombre || 'Mi cocina'; $('vPct').textContent = j.comision + '%' + (j.comision === 5 ? ' (hasta el ' + new Date(j.hasta).toLocaleDateString('es-AR', {day: 'numeric', month: 'long'}) + ')' : '');
+    const e = await apiV('/api/mpcobro?accion=recEstado&cid=' + VEN.cid + '&clave=' + VEN.clave).catch(() => ({}));
+    $('vMp').innerHTML = e.conectado ? '<p style="margin:6px 0;color:#2e7d4f;font-weight:800">✅ Mercado Pago conectado: las ventas te llegan directo.</p>' : '<p style="margin:6px 0">Paso 1: conectá tu Mercado Pago (una sola vez) para cobrar.</p><button class="btn" type="button" id="vMpGo" style="background:#009ee3">🔗 Conectar mi Mercado Pago</button>';
+    if($('vMpGo')) $('vMpGo').onclick = async () => { try{ const k = await apiV('/api/mpcobro?accion=recConectar', {cid: VEN.cid, clave: VEN.clave}); location.href = k.url; }catch(er){ $('vMsg').textContent = er.message; } };
+    const tot = VR.reduce((a, x) => a + x.cobrado, 0), nv = VR.reduce((a, x) => a + x.ventas, 0);
+    let h = VR.length ? '<p style="margin:6px 0">🧾 Vendiste <b>' + nv + '</b> receta' + (nv === 1 ? '' : 's') + ' · te llegaron <b>' + plata(tot) + '</b></p>' : '<p style="margin:6px 0;color:#777">Todavía no publicaste recetas. ¡Cargá la primera arriba!</p>';
+    for(const x of VR){ const u = 'https://www.vitrina360app.com.ar/r/' + x.id, svg = await qrSvg(u);
+      h += '<div class="card2" style="margin:8px 0"><div style="display:flex;gap:10px;align-items:center">' + (x.foto ? '<img src="' + x.foto + '" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px">' : '') + '<div style="flex:1"><b>' + escD(x.titulo) + '</b><br><small>' + plata(x.precio) + ' · ' + x.ventas + ' venta' + (x.ventas === 1 ? '' : 's') + '</small></div><div style="width:78px">' + svg + '</div></div>' +
+        '<p style="margin:6px 0;font-size:13px;word-break:break-all">' + u + '</p><a class="btn v" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('👩‍🍳 ¡Mi receta de ' + x.titulo + '! Comprala acá y Flashy te la va diciendo paso a paso 👉 ' + u) + '">💬 Compartir por WhatsApp</a>' +
+        '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn b" type="button" data-vq="' + x.id + '">⬇️ Bajar QR</button><button class="btn b" type="button" data-ve="' + x.id + '">✏️ Editar</button><button class="btn b" type="button" data-vb="' + x.id + '">🗑️</button></div></div>'; }
+    $('vRecs').innerHTML = h; cuentaV(); }catch(er){ if(/activar/i.test(er.message)){ VEN = null; LS('ven', null); pintarVen(); } else $('vMsg').textContent = er.message; } }
+function cuentaV(){ const p = +$('rPre').value || 0; $('rCuenta').textContent = p >= 500 ? 'Por cada venta te llegan ' + plata(p * (1 - VPCT / 100)) + ' (comisión ' + VPCT + '%: ' + plata(p * VPCT / 100) + ').' : ''; }
+$('rPre').oninput = cuentaV;
+$('vActGo').onclick = async () => { const n = $('vNom').value.trim(); if(n.length < 2){ $('vNom').focus(); return; } try{ const j = await apiV('/api/mundial?accion=cocinera', {codigo: COD, nombre: n}); VEN = {cid: j.cid, clave: j.clave}; LS('ven', VEN); hablar('¡Listo! Ya tenés tu cocina vendedora. Ahora conectá tu Mercado Pago y cargá tu primera receta.'); pintarVen(); }catch(er){ $('vMsg').textContent = er.message; } };
+$('rFoto').onchange = () => { const f = $('rFoto').files[0]; if(!f) return; const i = new Image(); i.onload = () => { const s = Math.min(1, 900 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = i.width * s; c.height = i.height * s; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+  let q = .82; RFOTO = c.toDataURL('image/jpeg', q); while(RFOTO.length > 440000 && q > .4){ q -= .1; RFOTO = c.toDataURL('image/jpeg', q); } $('rPrev').src = RFOTO; $('rPrev').style.display = 'block'; URL.revokeObjectURL(i.src); }; i.src = URL.createObjectURL(f); };
+function limpiarR(){ ['rTit', 'rDesc', 'rPor', 'rTie', 'rIng', 'rPas', 'rPre'].forEach(i => $(i).value = ''); $('rFoto').value = ''; RFOTO = ''; VEDIT = ''; $('rPrev').style.display = 'none'; $('rCan').hidden = true; $('vFTit').textContent = '➕ Nueva receta a la venta'; $('rGo').textContent = '💾 Publicar mi receta'; cuentaV(); }
+$('rCan').onclick = limpiarR;
+$('rGo').onclick = async () => { $('rGo').disabled = true; $('rMsg').textContent = '⏳ Guardando…';
+  try{ const j = await apiV('/api/mundial?accion=receta-guardar', {cid: VEN.cid, clave: VEN.clave, id: VEDIT, titulo: $('rTit').value, desc: $('rDesc').value, porciones: $('rPor').value, tiempo: $('rTie').value, foto: RFOTO, ingredientes: $('rIng').value, pasos: $('rPas').value, precio: +$('rPre').value});
+    $('rMsg').textContent = '✅ ¡Publicada! Ya podés compartir el link y el QR.'; hablar('¡Tu receta ya está a la venta!'); limpiarR(); await pintarVen(); $('vLista').scrollIntoView({behavior: 'smooth'}); }catch(er){ $('rMsg').textContent = er.message; } $('rGo').disabled = false; };
+$('vRecs').onclick = async e => { const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.vq){ const svg = await qrSvg('https://www.vitrina360app.com.ar/r/' + b.dataset.vq), x = VR.find(y => y.id === b.dataset.vq), i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = 900; c.height = 1100; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 900, 1100); g.drawImage(i, 100, 120, 700, 700);
+      g.fillStyle = '#222'; g.textAlign = 'center'; g.font = '800 46px system-ui'; g.fillText(x.titulo.slice(0, 32), 450, 80); g.font = '700 38px system-ui'; g.fillText('Escaneá y comprá la receta · ' + plata(x.precio), 450, 900); g.fillStyle = '#888'; g.font = '30px system-ui'; g.fillText('Flashy te la dice paso a paso 👩‍🍳', 450, 960); g.fillText('Pro Video JSRHG', 450, 1040);
+      const a = document.createElement('a'); a.download = 'QR-' + x.titulo.replace(/\W+/g, '-') + '.png'; a.href = c.toDataURL('image/png'); a.click(); }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); return; }
+  if(b.dataset.vb){ if(!confirm('¿Sacar esta receta de la venta? Los que ya la compraron la siguen viendo.')) return; try{ await apiV('/api/mundial?accion=receta-borrar', {cid: VEN.cid, clave: VEN.clave, id: b.dataset.vb}); pintarVen(); }catch(er){ alert(er.message); } return; }
+  if(b.dataset.ve){ try{ const id = b.dataset.ve, r = await apiV('/api/mundial?accion=receta-ver-mia&cid=' + VEN.cid + '&clave=' + VEN.clave + '&id=' + id);
+    $('rTit').value = r.titulo; $('rDesc').value = r.desc || ''; $('rPor').value = r.porciones || ''; $('rTie').value = r.tiempo || ''; $('rIng').value = r.ingredientes.join('\n'); $('rPas').value = r.pasos.join('\n'); $('rPre').value = r.precio; if(r.foto){ $('rPrev').src = r.foto; $('rPrev').style.display = 'block'; }
+    VEDIT = id; $('rCan').hidden = false; $('vFTit').textContent = '✏️ Editando: ' + r.titulo; $('rGo').textContent = '💾 Guardar cambios'; cuentaV(); $('vForm').scrollIntoView({behavior: 'smooth'}); }catch(er){ alert(er.message); } } };
+document.querySelector('[data-s="sVen"]').addEventListener('click', pintarVen);
+if(QS.get('vender')){ mostrar('sVen'); pintarVen(); if(QS.get('mp') === 'ok') setTimeout(() => hablar('¡Listo! Tu Mercado Pago quedó conectado. Ya podés vender tus recetas.'), 600); if(QS.get('mp') === 'error') $('vMsg').textContent = 'No se pudo conectar Mercado Pago. Probá de nuevo.'; }
 burbuja('¡Hola! Soy Flashy, tu maestra de cocina 👩‍🍳 Decime qué querés cocinar y para cuántos, y lo hacemos juntos, paso a paso. Yo te espero en cada paso.', 'f');
 </script>
 <script src="/pv-ref.js" defer></script>
