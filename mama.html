@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Embarazo y Bebé con Flashy · Pro Video JSRHG</title>
+<meta name="description" content="Flashy te acompaña en el embarazo y el primer año del bebé: semana a semana, tu cuaderno, controles, vacunas, alimentación y señales de alarma, con información oficial.">
+<meta name="theme-color" content="#f7eef6">
+<script src="/flashy/flashy.js?v=5"></script>
+<style>
+:root{--ros:#e48bb5;--ros2:#fbeff5;--lil:#b9a7e6;--lil2:#f3effc;--men:#8fd3c1;--txt:#3b2f3a;--sua:#8a7a88}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:linear-gradient(180deg,#fdf6fa,#f6f3fd 60%,#f4fbf8)}
+.w{max-width:560px;margin:0 auto;padding:12px 14px 90px}
+.top{text-align:center}.fav{width:104px;height:104px;margin:8px auto 4px;cursor:pointer}
+h1{margin:4px 0 2px;font-size:26px}h1 em{font-style:normal;color:#c86f9b}.sub{margin:0;color:var(--sua)}
+.alarma{display:block;width:100%;margin:12px 0 4px;border:2px solid #f2a6a6;background:#fff4f4;color:#a33;border-radius:14px;padding:11px;font:800 15px system-ui;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0}
+.tabs button{border:2px solid #e8dcea;background:#fff;border-radius:14px;padding:8px 2px;font:800 12px system-ui;color:var(--txt);cursor:pointer}.tabs button b{display:block;font-size:21px}
+.tabs button.on{background:var(--ros2);border-color:var(--ros)}
+.sec{display:none}.sec.on{display:block}
+.card{background:#fff;border:2px solid #efe4ef;border-radius:18px;padding:14px;margin:10px 0}
+.card h3{margin:0 0 6px;font-size:18px}.nota{color:var(--sua);font-size:14px;margin:4px 0}
+.big{font:900 30px system-ui;margin:2px 0;color:#b5577f}.chip{display:inline-block;background:var(--lil2);border-radius:999px;padding:4px 10px;margin:3px 3px 0 0;font:700 13px system-ui}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;margin:8px 0 0;font:800 16px system-ui;color:#fff;background:linear-gradient(90deg,#e48bb5,#b9a7e6);cursor:pointer;text-align:center;text-decoration:none}
+.btn.b{background:#fff;color:#a2648c;border:2px solid #e6c9da}.btn.v{background:#5bbf96}
+input,select,textarea{width:100%;padding:11px;border:2px solid #eadfea;border-radius:12px;font:600 15px system-ui;margin:5px 0;background:#fff;color:var(--txt)}
+label{font-weight:800;font-size:14px}
+.emo{display:flex;gap:6px;justify-content:space-between;margin:6px 0}.emo button{flex:1;font-size:26px;border:2px solid #eee;background:#fff;border-radius:12px;padding:6px 0;cursor:pointer}.emo button.on{border-color:var(--ros);background:var(--ros2)}
+.ch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ch button{border:2px solid #e8dcea;background:#fff;border-radius:999px;padding:6px 11px;font:700 13px system-ui;cursor:pointer;color:var(--txt)}.ch button.on{background:var(--lil2);border-color:var(--lil)}
+.it{display:flex;gap:8px;align-items:flex-start;padding:9px;border:1.5px solid #f0e6ef;border-radius:12px;margin:6px 0;background:#fffcfe}.it.hoy{border-color:var(--ros);background:#fff3f8}.it.ok{opacity:.6}
+.it .tx{flex:1}.it b{display:block}.it small{color:var(--sua)}.it input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;flex:none}
+.it button{border:1.5px solid #e6d6e3;background:#fff;border-radius:10px;padding:6px 8px;font:700 13px system-ui;cursor:pointer}
+.msgs{height:340px;overflow:auto;padding:8px;background:#fffafd;border:2px solid #f0e4ee;border-radius:16px}
+.m{max-width:85%;padding:9px 12px;border-radius:14px;margin:6px 0;white-space:pre-wrap;line-height:1.35}.m.f{background:var(--lil2)}.m.u{background:var(--ros2);margin-left:auto}
+.in{display:flex;gap:6px;margin-top:8px}.in input{margin:0}.in button{border:0;border-radius:12px;padding:0 14px;font:800 15px system-ui;background:var(--ros);color:#fff;cursor:pointer}.in .mic{background:#fff;color:#333;border:2px solid #eadfea}
+.mic.esc{animation:lat 1s infinite;background:#ffe9f2!important}@keyframes lat{50%{transform:scale(1.1)}}
+.modal{position:fixed;inset:0;background:rgba(60,30,50,.45);display:grid;place-items:center;padding:16px;z-index:9999}.modal>div{background:#fff;border-radius:20px;padding:16px;max-width:420px;width:100%;max-height:88vh;overflow:auto}
+.modal li{margin:6px 0}footer{text-align:center;color:var(--sua);margin-top:24px;font-weight:700}
+@media print{.tabs,.alarma,.top,.noprint,footer,#sHoy,#sCon,#sCom,#sFla,#sAcc{display:none!important}#sCua{display:block!important}body{background:#fff}.card{border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="top">
+  <div class="fav" id="fav"></div>
+  <h1>Embarazo y Bebé con <em>Flashy</em></h1>
+  <p class="sub">Te acompaño los 9 meses y el primer año de tu bebé: semana a semana, tu cuaderno, controles, vacunas y comidas.</p>
+</div>
+<button class="alarma" type="button" id="bAl">🚨 ¿Cuándo ir a la guardia?</button>
+
+<div class="tabs" id="tabs">
+  <button type="button" class="on" data-s="sHoy"><b>🌸</b>Hoy</button>
+  <button type="button" data-s="sCua"><b>📒</b>Cuaderno</button>
+  <button type="button" data-s="sCon"><b>🗓️</b>Controles</button>
+  <button type="button" data-s="sCom"><b>🍎</b>Comidas</button>
+  <button type="button" data-s="sFla"><b>💬</b>Flashy</button>
+</div>
+
+<!-- HOY -->
+<div class="sec on" id="sHoy">
+  <div class="card" id="setup" hidden>
+    <h3>¡Hola! Contame en qué etapa estás 💗</h3>
+    <button class="btn" type="button" id="stEmb">🤰 Estoy embarazada</button>
+    <button class="btn b" type="button" id="stBeb">👶 Mi bebé ya nació</button>
+    <div id="fEmb" hidden>
+      <p class="nota">Con una de estas dos fechas calculo tu semana y la fecha probable de parto.</p>
+      <label>Primer día de tu última menstruación</label><input type="date" id="iFum">
+      <label>…o la fecha probable de parto que te dio tu médico</label><input type="date" id="iFpp">
+      <label>Tu nombre (opcional)</label><input id="iNomM" maxlength="40" placeholder="Ej: Caro">
+      <button class="btn" type="button" id="gEmb">Empezar 💗</button>
+    </div>
+    <div id="fBeb" hidden>
+      <label>¿Cómo se llama tu bebé?</label><input id="iNomB" maxlength="40" placeholder="Ej: Martina">
+      <label>Fecha de nacimiento</label><input type="date" id="iNac">
+      <button class="btn" type="button" id="gBeb">Empezar 💗</button>
+    </div>
+  </div>
+  <div id="hoy"></div>
+</div>
+
+<!-- CUADERNO -->
+<div class="sec" id="sCua">
+  <div class="card noprint">
+    <h3>📒 Anotar hoy</h3>
+    <p class="nota" id="cuaPreg">¿Cómo te sentís hoy?</p>
+    <div class="emo" id="cEmo">😄 🙂 😐 😔 😣</div>
+    <div class="ch" id="cSin"></div>
+    <div id="cExtra"></div>
+    <div style="display:flex;gap:6px;align-items:center"><textarea id="cNota" rows="2" placeholder="Algo que quieras recordar de hoy…"></textarea><button type="button" class="btn b mic" id="cMic" style="width:auto;margin:0;padding:10px 12px">🎤</button></div>
+    <button class="btn" type="button" id="cGuar">💾 Guardar en mi cuaderno</button>
+    <p class="nota" id="cMsg"></p>
+  </div>
+  <div class="card noprint" id="hitosCard" hidden>
+    <h3>⭐ Primeras veces</h3><p class="nota">Tocá cuando pase y queda guardado con la fecha.</p>
+    <div class="ch" id="hitos"></div>
+  </div>
+  <div class="card"><h3 id="cuaTit">📒 Mi cuaderno</h3><div id="cuaLista"></div>
+    <button class="btn b noprint" type="button" id="cPrint">🖨️ Imprimir o guardar en PDF</button></div>
+</div>
+
+<!-- CONTROLES -->
+<div class="sec" id="sCon">
+  <div class="card"><h3 id="conTit">🗓️ Controles y estudios</h3><p class="nota" id="conNota"></p><div id="conLista"></div></div>
+  <div class="card"><h3>💉 Vacunas</h3><p class="nota">Son gratuitas en hospitales y centros de salud y no necesitan orden médica. El calendario puede cambiar: confirmalo siempre en el vacunatorio.</p><div id="vacLista"></div></div>
+  <div class="card"><h3>📅 Mis turnos</h3><p class="nota">Anotá tus turnos y agregalos al calendario del celular para que te avise.</p>
+    <input type="date" id="tFec"><input type="time" id="tHora" value="09:00"><input id="tQue" maxlength="60" placeholder="¿Qué es? Ej: control con la obstetra, ecografía, pediatra">
+    <button class="btn" type="button" id="tAdd">➕ Agregar turno</button><div id="tLista"></div></div>
+</div>
+
+<!-- COMIDAS -->
+<div class="sec" id="sCom"><div id="comidas"></div></div>
+
+<!-- FLASHY -->
+<div class="sec" id="sFla">
+  <div class="msgs" id="msgs"></div>
+  <div class="in"><input id="txt" maxlength="500" placeholder="Preguntale a Flashy…" enterkeyhint="send"><button type="button" class="mic" id="mic">🎤</button><button type="button" id="env">Enviar</button></div>
+  <p class="nota" id="cupo"></p>
+  <p class="nota" style="font-size:12px">Flashy te acompaña con información general de fuentes oficiales. No reemplaza a tu obstetra ni a tu pediatra.</p>
+</div>
+
+<!-- ACCESO -->
+<div class="sec" id="sAcc">
+  <div class="card" id="caja">
+    <h3>🔓 Flashy sin límite</h3>
+    <div class="big">$9.900 <small style="font-size:15px;color:var(--sua)">pago único · 12 meses</small></div>
+    <p class="nota">Gratis tenés todo el seguimiento, el cuaderno, los controles y las vacunas, más 5 preguntas por día a Flashy. Con el acceso, Flashy te acompaña sin límite durante un año.</p>
+    <div id="p1"><input id="nom" placeholder="Tu nombre" maxlength="60"><button class="btn" type="button" id="mpGo">💳 Pagar con Mercado Pago</button><button class="btn b" type="button" id="go">Prefiero transferencia</button></div>
+    <div id="p2" hidden><p>Tu código (guardalo):</p><div class="big" id="cod"></div><p class="nota">Escribinos por WhatsApp con tu código, te pasamos los datos y te lo activamos.</p><a class="btn v" id="wa" target="_blank" rel="noopener">💬 Pedir los datos por WhatsApp</a></div>
+    <p style="margin:14px 0 0"><b>¿Ya tenés código?</b></p><input id="ya" maxlength="12" placeholder="Ej: ABCD1234" style="text-transform:uppercase"><button class="btn b" type="button" id="yaGo">Entrar</button>
+    <p class="nota" id="aMsg"></p>
+  </div>
+  <div class="card"><button class="btn b" type="button" id="reset">🔄 Cambiar de etapa o fechas</button></div>
+</div>
+
+<p class="nota" style="text-align:center;margin-top:14px"><a href="#" id="irAcc">🔓 Acceso sin límite</a> · <a href="https://wa.me/5492235814437?text=Hola%2C%20tengo%20un%20problema%20t%C3%A9cnico%20con%20Embarazo%20y%20Beb%C3%A9" target="_blank" rel="noopener">Avisar un problema técnico</a></p>
+<footer>⚡ Pro Video JSRHG</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id), WA = '5492235814437', DIA = 864e5;
+const LS = (k, v) => { try{ if(v === undefined) return JSON.parse(localStorage.getItem('mama-' + k) || 'null'); localStorage.setItem('mama-' + k, JSON.stringify(v)); }catch(e){ return null; } };
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const hoy0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const fecha = t => new Date(t).toLocaleDateString('es-AR', {day: 'numeric', month: 'long'});
+const fISO = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const pISO = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+const hablar = t => { if(window.FLASHY_DECIR) FLASHY_DECIR(t, 'es'); };
+let P = LS('perfil'); // {etapa:'emb'|'beb', fum, nomM, nomB, nac}
+let ACT = LS('act') === true, COD = LS('cod');
+
+// ---------- datos (información general de fuentes oficiales) ----------
+const FRUTA = {4: 'una semilla de amapola', 5: 'una semilla de sésamo', 6: 'una lenteja', 7: 'un arándano', 8: 'una frambuesa', 9: 'una cereza', 10: 'una frutilla', 11: 'un higo', 12: 'un limón chico', 13: 'un limón', 14: 'un durazno chico', 15: 'una manzana', 16: 'una palta', 17: 'una granada', 18: 'un morrón', 19: 'un tomate grande', 20: 'una banana', 21: 'una zanahoria', 22: 'un zapallito largo', 23: 'un pomelo', 24: 'un choclo', 25: 'una coliflor chica', 26: 'una lechuga', 27: 'un brócoli grande', 28: 'una berenjena', 29: 'un zapallo chico', 30: 'un repollo', 31: 'un coco', 32: 'un ananá chico', 33: 'un ananá', 34: 'un melón chico', 35: 'un melón', 36: 'una papaya', 37: 'un atado de acelga', 38: 'un puerro grande', 39: 'una sandía chica', 40: 'una sandía'};
+const SEM = [
+ [4, 8, 'Está todo empezando: se forma el corazón y el bebé crece muy rápido. Pedí turno para tu primer control lo antes posible.'],
+ [9, 13, 'Las náuseas y el cansancio son muy comunes en esta etapa. Descansá cuando puedas y comé de a poco, más seguido.'],
+ [14, 17, 'Empieza el segundo trimestre: para muchas mamás es la etapa más tranquila. El bebé ya mueve brazos y piernas.'],
+ [18, 22, 'Muchas mamás sienten los primeros movimientos, como burbujitas o mariposas. Es la época de la ecografía del segundo trimestre.'],
+ [23, 27, 'El bebé escucha tu voz: hablarle y cantarle es hermoso para los dos. Los movimientos se sienten cada vez más.'],
+ [28, 32, 'Empieza el tercer trimestre. Prestá atención a los movimientos del bebé todos los días: si notás que se mueve menos, consultá.'],
+ [33, 36, 'El bebé gana peso y se prepara para nacer. Es buen momento para preparar el bolso para la maternidad.'],
+ [37, 42, 'Desde la semana 37 el embarazo se considera a término. Un embarazo normal dura entre 37 y 41 semanas: tu bebé puede nacer cualquier día.']];
+const CONTROLES = [
+ [4, 12, 'Primer control', 'Ante la primera sospecha de embarazo, consultá lo antes posible para empezar los cuidados y controles.'],
+ [4, 40, 'Al menos 5 controles en todo el embarazo', 'Aunque todo vaya bien. En cada control te pesan, te miden la panza, te toman la presión y escuchan los latidos del bebé.'],
+ [4, 14, 'Control odontológico', 'Recomendado en el primer trimestre. Avisale al odontólogo que estás embarazada.'],
+ [6, 14, 'Análisis del primer trimestre', 'Sangre y orina, para detectar a tiempo infecciones o enfermedades. Tu médico te los pide.'],
+ [11, 14, 'Ecografía del primer trimestre', 'Tu médico te dirá el momento exacto.'],
+ [20, 24, 'Ecografía del segundo trimestre', 'Para ver cómo se desarrolla el bebé.'],
+ [24, 28, 'Análisis del segundo trimestre', 'Los que te indique tu médico.'],
+ [30, 37, 'Ecografía y controles del tercer trimestre', 'Te los indica tu médico.'],
+ [35, 37, 'Cultivo de estreptococo (EGB)', 'Se hace hacia el final del embarazo; tu médico te dirá cuándo.'],
+ [34, 37, 'Bolso para la maternidad listo', 'Documentos, carnet perinatal, ropita para el bebé y para vos.']];
+const VAC_E = [[0, 'Antigripal', 'Una dosis en cualquier trimestre del embarazo.'], [20, 'Triple bacteriana acelular (dTpa)', 'Una dosis en cada embarazo, desde la semana 20. Protege al bebé contra la tos convulsa.'], [32, 'Virus sincicial respiratorio (VSR)', 'Una dosis entre la semana 32 y la 36,6, en la temporada de circulación del virus. Protege al bebé contra la bronquiolitis.']];
+const VAC_B = [[0, 'Hepatitis B (en las primeras 12 horas) y BCG (antes de salir de la maternidad)'], [2, 'Quíntuple, IPV (polio), Neumococo conjugada y Rotavirus'], [3, 'Meningococo'], [4, 'Quíntuple, IPV, Neumococo conjugada y Rotavirus'], [5, 'Meningococo'], [6, 'Quíntuple e IPV (y antigripal desde los 6 meses, en temporada)'], [12, 'Triple viral, Hepatitis A y Neumococo conjugada (refuerzo)'], [15, 'Meningococo y Varicela'], [16, 'Entre los 15 y 18 meses: Triple viral (2ª dosis) y Quíntuple (refuerzo)'], [18, 'Fiebre amarilla (solo si viven en zonas de riesgo)']];
+const MES = [
+ 'Los primeros días: piel con piel, mucho pecho a demanda y descanso. Hacé el primer control con el pediatra en los primeros días.',
+ 'Tu bebé duerme mucho y se despierta para comer. Siempre a dormir boca arriba, en su cuna.',
+ 'Puede aparecer la primera sonrisa. A los 2 meses tocan varias vacunas.',
+ 'Empieza a sostener mejor la cabeza y a seguirte con la mirada.',
+ 'Se ríe, balbucea y descubre sus manos. A los 4 meses vuelven las vacunas.',
+ 'Muchos bebés empiezan a darse vuelta: nunca lo dejes solo en una cama o cambiador.',
+ '¡Llegan las primeras comidas! Desde los 6 meses, de a poco, sin dejar la teta.',
+ 'Muchos empiezan a sentarse. Ojo con lo que tiene a su alcance: todo va a la boca.',
+ 'Puede empezar a gatear o arrastrarse. Es buen momento para cuidar enchufes, escaleras y objetos chicos.',
+ 'Hace "chau" con la mano, busca lo que escondés y se para agarrado.',
+ 'Prueba texturas nuevas y come cada vez más parecido a la familia.',
+ 'Puede decir sus primeras palabras y dar pasitos agarrado de los muebles.',
+ '¡Primer año! A los 12 meses tocan vacunas. Cada bebé tiene su ritmo: tu pediatra te acompaña.'];
+const ALARMA_E = ['Fiebre', 'Pérdida de sangre o de líquido por la vagina', 'Dolor de cabeza que no se va, mareos o visión borrosa', 'Panza dura y dolorida', 'Dolor de estómago o falta de aire', 'Hinchazón en las piernas, las manos o la cara', 'Notás que el bebé se mueve menos o no se mueve', 'Cualquier otro síntoma que te preocupe'];
+const ALARMA_B = ['Fiebre de más de 38 °C (si tiene menos de 3 meses, consultá con urgencia aunque parezca estar bien)', 'Respira con dificultad o se le marcan las costillas', 'Está decaído, muy dormido o le cuesta despertarse', 'No quiere comer o vomita todo', 'Diarrea que no para o con sangre', 'Llora todo el tiempo y no lo podés calmar', 'Cambia el color de la piel (muy pálido, azulado o muy amarillo)'];
+const SIN_E = ['Náuseas', 'Cansancio', 'Acidez', 'Dolor de espalda', 'Hinchazón', 'Antojos', 'Me cuesta dormir', 'Me siento sensible'];
+const SIN_B = ['Durmió bien', 'Durmió poco', 'Mamó bien', 'Mamó poco', 'Muchos pañales', 'Cólicos', 'Está mocoso', 'Muy tranquilo'];
+const HITOS = ['😊 Primera sonrisa', '💪 Sostiene la cabeza', '🔄 Se dio vuelta', '🦷 Primer diente', '🪑 Se sienta solo', '🥣 Primera comida', '🐾 Gatea', '🧍 Se para agarrado', '👣 Primeros pasos', '🗣️ Primera palabra'];
+
+// ---------- cálculo de la etapa ----------
+function estado(){
+  if(!P) return null;
+  if(P.etapa === 'emb'){ const dias = Math.floor((hoy0() - P.fum) / DIA), sem = Math.floor(dias / 7), d = dias % 7, fpp = P.fum + 280 * DIA;
+    return {emb: true, dias, sem, d, fpp, falta: Math.ceil((fpp - hoy0()) / DIA), tri: sem < 14 ? 1 : sem < 28 ? 2 : 3}; }
+  const dias = Math.floor((hoy0() - P.nac) / DIA), n = new Date(P.nac), h = new Date(hoy0());
+  let meses = (h.getFullYear() - n.getFullYear()) * 12 + h.getMonth() - n.getMonth(); if(h.getDate() < n.getDate()) meses--;
+  return {emb: false, dias, meses: Math.max(0, meses)};
+}
+const ctxIA = () => { const e = estado(); if(!e) return ''; return e.emb ? 'Embarazada de ' + e.sem + ' semanas y ' + e.d + ' días (trimestre ' + e.tri + ').' : 'Mamá de ' + (P.nomB || 'un bebé') + ', de ' + (e.meses < 1 ? e.dias + ' días' : e.meses + ' meses') + '.'; };
+
+// ---------- HOY ----------
+function pintarHoy(){
+  const e = estado(); $('setup').hidden = !!e; if(!e){ $('hoy').innerHTML = ''; return; }
+  let h = '';
+  if(e.emb){
+    const sw = Math.max(4, Math.min(40, e.sem)), txt = (SEM.find(s => sw >= s[0] && sw <= s[1]) || SEM[SEM.length - 1])[2];
+    h += '<div class="card"><p class="nota">' + (P.nomM ? '¡Hola, ' + esc(P.nomM) + '! ' : '') + 'Hoy estás de</p><div class="big">' + e.sem + ' semanas' + (e.d ? ' y ' + e.d + ' día' + (e.d > 1 ? 's' : '') : '') + '</div>' +
+      '<span class="chip">Trimestre ' + e.tri + '</span><span class="chip">Fecha probable: ' + fecha(e.fpp) + '</span>' + (e.falta > 0 ? '<span class="chip">Faltan ' + e.falta + ' días</span>' : '<span class="chip">¡Ya llegó la fecha! 💗</span>') +
+      (FRUTA[sw] ? '<p style="margin:10px 0 4px">👶 Tu bebé es más o menos del tamaño de <b>' + FRUTA[sw] + '</b>.</p>' : '') + '<p style="margin:4px 0">' + txt + '</p>' +
+      '<button class="btn b" type="button" id="oirSem">🔊 Que Flashy me lo cuente</button></div>';
+    const prox = CONTROLES.filter(c => e.sem >= c[0] - 1 && e.sem <= c[1] && !(LS('hecho') || {})['c' + c[2]]).slice(0, 3), vac = VAC_E.filter(v => e.sem >= v[0] && !(LS('hecho') || {})['v' + v[1]] && (v[0] !== 32 || e.sem <= 37));
+    if(prox.length || vac.length) h += '<div class="card"><h3>📌 Para tener en cuenta ahora</h3>' + prox.map(c => '<div class="it"><span class="tx"><b>' + c[2] + '</b><small>' + c[3] + '</small></span></div>').join('') + vac.map(v => '<div class="it"><span class="tx"><b>💉 ' + v[1] + '</b><small>' + v[2] + '</small></span></div>').join('') + '</div>';
+    h += '<div class="card"><button class="btn b" type="button" id="yaNacio">👶 ¡Ya nació mi bebé!</button></div>';
+  } else {
+    const m = Math.min(12, e.meses), edad = e.meses < 1 ? e.dias + ' día' + (e.dias === 1 ? '' : 's') : e.meses + ' mes' + (e.meses > 1 ? 'es' : '');
+    h += '<div class="card"><p class="nota">' + esc(P.nomB || 'Tu bebé') + ' tiene</p><div class="big">' + edad + '</div><p style="margin:8px 0 4px">' + MES[m] + '</p><button class="btn b" type="button" id="oirSem">🔊 Que Flashy me lo cuente</button></div>';
+    const vb = VAC_B.filter(v => !(LS('hecho') || {})['b' + v[0]]).filter(v => v[0] <= e.meses + 1).slice(0, 2);
+    if(vb.length) h += '<div class="card"><h3>💉 Próximas vacunas</h3>' + vb.map(v => '<div class="it' + (v[0] <= e.meses ? ' hoy' : '') + '"><span class="tx"><b>' + (v[0] ? v[0] + ' meses' : 'Al nacer') + ' · ' + fecha(addMeses(P.nac, v[0])) + '</b><small>' + v[1] + '</small></span></div>').join('') + '</div>';
+    h += '<div class="card"><h3>😴 Sueño seguro</h3><p class="nota">Siempre <b>boca arriba</b>, en su cuna, en la habitación de los papás. Colchón firme, sin almohadas ni nada que le cubra la cabeza, y sin humo de tabaco cerca.</p></div>';
+  }
+  h += '<div class="card"><h3>' + (e.emb ? '¿Cómo amaneciste hoy?' : '¿Cómo están hoy?') + '</h3><p class="nota">Anotalo en tu cuaderno: queda todo guardado.</p><button class="btn" type="button" id="aCua">📒 Anotar cómo estamos hoy</button></div>';
+  $('hoy').innerHTML = h;
+  $('oirSem').onclick = () => hablar(($('hoy').querySelector('.card').innerText || '').replace('🔊 Que Flashy me lo cuente', ''));
+  $('aCua').onclick = () => mostrar('sCua');
+  if($('yaNacio')) $('yaNacio').onclick = () => { $('setup').hidden = false; $('fBeb').hidden = false; $('fEmb').hidden = true; $('setup').scrollIntoView({behavior: 'smooth'}); };
+}
+function addMeses(t, m){ const d = new Date(t); d.setMonth(d.getMonth() + m); return d.getTime(); }
+
+// ---------- configuración ----------
+$('stEmb').onclick = () => { $('fEmb').hidden = false; $('fBeb').hidden = true; };
+$('stBeb').onclick = () => { $('fBeb').hidden = false; $('fEmb').hidden = true; };
+$('gEmb').onclick = () => { let fum = $('iFum').value ? pISO($('iFum').value) : ($('iFpp').value ? pISO($('iFpp').value) - 280 * DIA : 0);
+  if(!fum){ alert('Poné una de las dos fechas.'); return; } if(fum > hoy0() || hoy0() - fum > 44 * 7 * DIA){ alert('Revisá la fecha: no me da un embarazo en curso.'); return; }
+  P = {etapa: 'emb', fum, nomM: $('iNomM').value.trim()}; LS('perfil', P); todo(); hablar('¡Qué lindo! Ya calculé tu semana. Te voy a acompañar todo el embarazo.'); };
+$('gBeb').onclick = () => { if(!$('iNac').value){ alert('Poné la fecha de nacimiento.'); return; } const nac = pISO($('iNac').value); if(nac > hoy0()){ alert('Revisá la fecha.'); return; }
+  P = Object.assign({}, P || {}, {etapa: 'beb', nac, nomB: $('iNomB').value.trim()}); LS('perfil', P); todo(); hablar('¡Bienvenido al mundo, ' + (P.nomB || 'bebé') + '! Ahora te acompaño en su primer año.'); };
+$('reset').onclick = () => { if(!confirm('¿Querés cambiar la etapa o las fechas? Tu cuaderno no se borra.')) return; P = null; LS('perfil', null); todo(); mostrar('sHoy'); };
+
+// ---------- cuaderno ----------
+let cEmo = '', cSin = [];
+function pintarCuaForm(){ const e = estado(), emb = !e || e.emb;
+  $('cuaPreg').textContent = emb ? '¿Cómo te sentís hoy?' : '¿Cómo están hoy vos y tu bebé?';
+  $('cSin').innerHTML = (emb ? SIN_E : SIN_B).map(s => '<button type="button"' + (cSin.includes(s) ? ' class="on"' : '') + '>' + s + '</button>').join('');
+  $('cExtra').innerHTML = emb ? '<label>Peso de hoy (opcional, si te lo pidió tu médico)</label><input id="cPeso" inputmode="decimal" placeholder="kg">' + (e && e.sem >= 20 ? '<label>Movimientos del bebé que sentiste hoy</label><select id="cMov"><option value="">—</option><option>Muchos</option><option>Como siempre</option><option>Pocos</option></select>' : '')
+    : '<label>Tomas o mamaderas de hoy (aprox.)</label><input id="cTomas" inputmode="numeric" placeholder="Ej: 8"><label>Pañales de hoy (aprox.)</label><input id="cPan" inputmode="numeric" placeholder="Ej: 6">';
+  $('hitosCard').hidden = emb; const H = LS('hitos') || {};
+  $('hitos').innerHTML = HITOS.map(t => '<button type="button"' + (H[t] ? ' class="on"' : '') + ' data-h="' + t + '">' + t + (H[t] ? ' · ' + fecha(H[t]) : '') + '</button>').join('');
+}
+$('cEmo').innerHTML = '😄 🙂 😐 😔 😣'.split(' ').map(x => '<button type="button">' + x + '</button>').join('');
+$('cEmo').onclick = e => { const b = e.target.closest('button'); if(!b) return; cEmo = b.textContent; [...$('cEmo').children].forEach(x => x.classList.toggle('on', x === b)); };
+$('cSin').onclick = e => { const b = e.target.closest('button'); if(!b) return; const s = b.textContent; cSin = cSin.includes(s) ? cSin.filter(x => x !== s) : cSin.concat(s); b.classList.toggle('on'); };
+$('hitos').onclick = e => { const b = e.target.closest('[data-h]'); if(!b) return; const H = LS('hitos') || {}; if(H[b.dataset.h]){ if(!confirm('¿Borrar esta fecha?')) return; delete H[b.dataset.h]; } else { H[b.dataset.h] = hoy0(); hablar('¡Qué emoción! Lo anoté en tu cuaderno.'); } LS('hitos', H); pintarCuaForm(); pintarCua(); };
+$('cGuar').onclick = () => { const e = estado(), C = LS('cuaderno') || [], v = id => ($(id) && $(id).value || '').trim();
+  const r = {t: Date.now(), d: hoy0(), emo: cEmo, sin: cSin, nota: $('cNota').value.trim(), peso: v('cPeso'), mov: v('cMov'), tomas: v('cTomas'), pan: v('cPan'), et: e ? (e.emb ? 'Semana ' + e.sem : (e.meses < 1 ? e.dias + ' días' : e.meses + ' meses')) : ''};
+  if(!r.emo && !r.sin.length && !r.nota && !r.peso && !r.mov && !r.tomas && !r.pan){ $('cMsg').textContent = 'Elegí cómo te sentís o escribí algo.'; return; }
+  const i = C.findIndex(x => x.d === r.d); if(i >= 0) C[i] = r; else C.unshift(r); LS('cuaderno', C);
+  cEmo = ''; cSin = []; $('cNota').value = ''; [...$('cEmo').children].forEach(x => x.classList.remove('on')); pintarCuaForm(); pintarCua();
+  $('cMsg').textContent = '✅ Guardado en tu cuaderno.'; const mal = r.emo === '😔' || r.emo === '😣';
+  hablar(mal ? 'Gracias por contarme. Si te sentís mal o algo te preocupa, consultá con tu equipo de salud. Y si querés, charlamos un ratito.' : '¡Qué bueno! Ya quedó guardado en tu cuaderno.'); };
+function pintarCua(){ const C = LS('cuaderno') || [], H = LS('hitos') || {}, T = LS('turnos') || [], e = estado();
+  $('cuaTit').textContent = '📒 ' + (e && !e.emb ? 'El cuaderno de ' + (P.nomB || 'mi bebé') : 'Mi cuaderno del embarazo') + (P && P.nomM ? ' · ' + P.nomM : '');
+  const hit = Object.entries(H).sort((a, b) => a[1] - b[1]);
+  $('cuaLista').innerHTML = (hit.length ? '<p><b>⭐ Primeras veces:</b><br>' + hit.map(([t, d]) => esc(t) + ' — ' + fecha(d)).join('<br>') + '</p>' : '') +
+    (C.length ? C.map(r => '<div class="it"><span class="tx"><b>' + fecha(r.d) + (r.et ? ' · ' + esc(r.et) : '') + ' ' + (r.emo || '') + '</b><small>' + [r.sin && r.sin.join(', '), r.peso && 'Peso: ' + esc(r.peso) + ' kg', r.mov && 'Movimientos: ' + esc(r.mov), r.tomas && 'Tomas: ' + esc(r.tomas), r.pan && 'Pañales: ' + esc(r.pan)].filter(Boolean).join(' · ') + '</small>' + (r.nota ? '<div>' + esc(r.nota) + '</div>' : '') + '</span></div>').join('') : '<p class="nota">Todavía no anotaste nada. Cada día que anotes queda acá, como un cuaderno.</p>'); }
+$('cPrint').onclick = () => window.print();
+
+// ---------- controles, vacunas y turnos ----------
+function pintarCon(){ const e = estado(), H = LS('hecho') || {}; if(!e){ $('conLista').innerHTML = '<p class="nota">Primero contame en qué etapa estás (pestaña Hoy).</p>'; $('vacLista').innerHTML = ''; return; }
+  const fila = (k, tit, txt, cuando, actual) => '<div class="it' + (H[k] ? ' ok' : actual ? ' hoy' : '') + '"><input type="checkbox" data-k="' + esc(k) + '"' + (H[k] ? ' checked' : '') + '><span class="tx"><b>' + tit + '</b><small>' + cuando + ' · ' + txt + '</small></span></div>';
+  if(e.emb){ $('conTit').textContent = '🗓️ Controles y estudios del embarazo'; $('conNota').textContent = 'Tildá lo que ya hiciste. Lo marcado en rosa es lo que corresponde ahora. Tu médico te dirá las fechas exactas.';
+    $('conLista').innerHTML = CONTROLES.map(c => fila('c' + c[2], c[2], c[3], 'Semanas ' + c[0] + ' a ' + c[1], e.sem >= c[0] && e.sem <= c[1])).join('');
+    $('vacLista').innerHTML = VAC_E.map(v => fila('v' + v[1], v[1], v[2], v[0] ? 'Desde la semana ' + v[0] : 'Cualquier trimestre', e.sem >= v[0] && (v[0] !== 32 || e.sem <= 37))).join('');
+  } else { $('conTit').textContent = '🗓️ Controles con el pediatra'; $('conNota').textContent = 'El primer año los controles son seguidos: tu pediatra te dirá cada cuánto. Anotalos en "Mis turnos" para que el celular te avise.'; $('conLista').innerHTML = '';
+    $('vacLista').innerHTML = VAC_B.map(v => fila('b' + v[0], (v[0] ? (v[0] === 16 ? '15 a 18 meses' : v[0] + ' meses') : 'Al nacer') + ' · ' + fecha(addMeses(P.nac, v[0])), v[1], 'Fecha aproximada', v[0] <= e.meses && v[0] >= e.meses - 1)).join(''); }
+}
+document.addEventListener('change', ev => { const k = ev.target.dataset && ev.target.dataset.k; if(!k) return; const H = LS('hecho') || {}; if(ev.target.checked) H[k] = hoy0(); else delete H[k]; LS('hecho', H); pintarCon(); pintarHoy(); });
+function ics(t, txt, min){ const d = new Date(t), f = x => x.getFullYear() + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0') + 'T' + String(x.getHours()).padStart(2, '0') + String(x.getMinutes()).padStart(2, '0') + '00', fin = new Date(t + (min || 60) * 6e4);
+  const s = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pro Video JSRHG//Flashy Mama//ES', 'BEGIN:VEVENT', 'UID:flashy-mama-' + t + '@vitrina360app.com.ar', 'DTSTART:' + f(d), 'DTEND:' + f(fin), 'SUMMARY:' + txt.replace(/[,;\n]/g, ' '), 'DESCRIPTION:Recordatorio de Flashy', 'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:Mañana: ' + txt.replace(/[,;\n]/g, ' '), 'END:VALARM', 'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + txt.replace(/[,;\n]/g, ' '), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], {type: 'text/calendar'})); a.download = 'turno-flashy.ics'; document.body.appendChild(a); a.click(); a.remove(); }
+function pintarTur(){ const T = (LS('turnos') || []).sort((a, b) => a.t - b.t);
+  $('tLista').innerHTML = T.map((x, i) => '<div class="it' + (x.t < Date.now() ? ' ok' : '') + '"><span class="tx"><b>' + new Date(x.t).toLocaleString('es-AR', {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) + '</b><small>' + esc(x.q) + '</small></span><button type="button" data-cal="' + i + '">🔔</button><button type="button" data-del="' + i + '">🗑️</button></div>').join(''); }
+$('tAdd').onclick = () => { if(!$('tFec').value || !$('tQue').value.trim()){ alert('Poné la fecha y qué es.'); return; } const [hh, mm] = ($('tHora').value || '09:00').split(':').map(Number), t = pISO($('tFec').value) + (hh * 60 + mm) * 6e4, q = $('tQue').value.trim();
+  const T = LS('turnos') || []; T.push({t, q}); LS('turnos', T); $('tQue').value = ''; pintarTur(); if(confirm('¿Lo agregamos al calendario del celular para que te avise un día antes?')) ics(t, '🩺 ' + q); };
+$('tLista').onclick = e => { const b = e.target.closest('button'); if(!b) return; const T = (LS('turnos') || []).sort((a, c) => a.t - c.t);
+  if(b.dataset.cal !== undefined){ const x = T[+b.dataset.cal]; ics(x.t, '🩺 ' + x.q); } else if(b.dataset.del !== undefined){ T.splice(+b.dataset.del, 1); LS('turnos', T); pintarTur(); } };
+
+// ---------- comidas ----------
+function pintarCom(){ const e = estado(), emb = !e || e.emb; let h = '';
+  if(emb) h = '<div class="card"><h3>🍎 Comer bien en el embarazo</h3><ul><li>Comida <b>variada y completa</b>: verduras y frutas, cereales, carnes, lácteos y legumbres.</li><li>Son especialmente importantes los alimentos con <b>hierro y calcio</b>.</li><li>El <b>ácido fólico y el hierro</b> los indica tu médico: no tomes suplementos ni remedios por tu cuenta.</li><li>Evitá pasar muchas horas sin comer; si tenés náuseas, de a poco y más seguido.</li><li>Tomá agua segura.</li><li><b>Nada de alcohol</b> durante el embarazo.</li></ul></div>' +
+    '<div class="card"><h3>🧼 Para cuidarte de infecciones</h3><ul><li>Carnes <b>bien cocidas</b>, nunca crudas ni jugosas.</li><li><b>Lavá bien</b> frutas y verduras.</li><li>Lácteos y quesos <b>pasteurizados</b>.</li><li>Lavate las manos antes de cocinar y después de tocar carne cruda o tierra.</li></ul><p class="nota">Tu equipo de salud te va a dar las indicaciones para tu caso.</p></div>';
+  else { const m = e.meses;
+    h = '<div class="card' + (m < 6 ? '" style="border-color:#e48bb5' : '') + '"><h3>🤱 De 0 a 6 meses</h3><ul><li><b>Solo teta</b>, a libre demanda: tu leche es todo lo que necesita, ni siquiera agua.</li><li>No le des té, agua, jugos ni miel.</li><li>Si no podés amamantar, tu pediatra te indica la leche adecuada.</li></ul></div>' +
+      '<div class="card' + (m >= 6 && m < 12 ? '" style="border-color:#e48bb5' : '') + '"><h3>🥣 Desde los 6 meses</h3><ul><li>Empiezan las <b>primeras comidas</b>, sin dejar la teta.</li><li>Al principio, <b>una comida por día</b> (almuerzo o cena) y de a poco.</li><li><b>Papillas y purés</b> de todos los colores; verduras <b>cocidas</b>.</li><li>Antes del año: sin miel, y sin sal ni azúcar agregadas.</li><li>Nada de fiambres, salchichas ni embutidos.</li><li>No uses la comida como premio ni castigo.</li></ul></div>' +
+      '<div class="card' + (m >= 12 ? '" style="border-color:#e48bb5' : '') + '"><h3>🍽️ Después del año</h3><ul><li>Come cada vez más <b>como la familia</b>, en trocitos y adaptado.</li><li>La lactancia puede seguir <b>hasta los 2 años o más</b>.</li><li>Agua segura en vez de jugos o gaseosas.</li></ul></div>' +
+      '<div class="card"><h3>👩‍🍳 Ideas de papillas</h3><p class="nota">Pedile a Flashy ideas fáciles según la edad de tu bebé.</p><button class="btn" type="button" id="papi">💬 Pedirle ideas a Flashy</button></div>'; }
+  h += '<p class="nota" style="text-align:center">Información general basada en guías del Ministerio de Salud y de la Sociedad Argentina de Pediatría. Siempre seguí las indicaciones de tu médico.</p>';
+  $('comidas').innerHTML = h; if($('papi')) $('papi').onclick = () => { mostrar('sFla'); enviar('Dame 3 ideas fáciles de papillas o comidas para mi bebé de ' + estado().meses + ' meses.'); };
+}
+
+// ---------- chat con Flashy ----------
+let HIST = [], ocupado = false; const uso = () => { const u = LS('uso') || {}; return u.d === hoy0() ? u.n : 0; };
+const cupo = () => $('cupo').textContent = ACT ? '✅ Flashy sin límite.' : 'Te quedan ' + Math.max(0, 5 - uso()) + ' preguntas gratis hoy.';
+function burbuja(t, q){ const d = document.createElement('div'); d.className = 'm ' + q; d.textContent = t; $('msgs').appendChild(d); $('msgs').scrollTop = 1e9; return d; }
+async function enviar(q){ q = String(q || '').trim(); if(!q || ocupado) return; if(!ACT && uso() >= 5){ burbuja('Por hoy usaste tus 5 preguntas gratis. Con el acceso sin límite te acompaño todo lo que necesites 💗', 'f'); return; }
+  ocupado = true; burbuja(q, 'u'); $('txt').value = ''; const B = burbuja('💗 Flashy está pensando…', 'f');
+  try{ let r, j = {};
+    for(let k = 0; k < 2; k++){ try{ r = await fetch('/api/guia?accion=mama', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({q, hist: HIST, ctx: ctxIA()})}); j = await r.json().catch(() => ({})); if(r.ok && j.texto) break; if(r.status === 429) break; }catch(_){ r = null; } if(!k) B.textContent = '💗 Un segundito…'; }
+    if(!r || !r.ok || !j.texto) throw new Error(r && r.status === 429 ? 'Ahora hay muchas consultas. Probá en un ratito 🙏' : 'Se cortó la conexión 😕 Probá de nuevo.');
+    B.textContent = j.texto; HIST.push({r: 'u', t: q}, {r: 'f', t: j.texto}); HIST = HIST.slice(-10); const u = LS('uso') || {}; LS('uso', {d: hoy0(), n: (u.d === hoy0() ? u.n : 0) + 1}); cupo(); hablar(j.texto);
+  }catch(er){ B.textContent = er.message; } finally{ ocupado = false; $('msgs').scrollTop = 1e9; } }
+$('env').onclick = () => enviar($('txt').value); $('txt').onkeydown = e => { if(e.key === 'Enter') enviar($('txt').value); };
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function micEn(btn, inp, alFin){ if(!SR){ btn.style.display = 'none'; return; } let r = null;
+  btn.onclick = () => { if(r){ try{ r.stop(); }catch(_){} return; } try{ speechSynthesis.cancel(); r = new SR(); r.lang = 'es-AR'; r.interimResults = true; const base = inp.value.trim(); let fin = '';
+    btn.classList.add('esc'); r.onresult = ev => { let tmp = ''; for(let k = ev.resultIndex; k < ev.results.length; k++){ if(ev.results[k].isFinal) fin += ev.results[k][0].transcript; else tmp += ev.results[k][0].transcript; } inp.value = [base, (fin + tmp).trim()].filter(Boolean).join(' '); };
+    r.onerror = ev => { if(ev.error === 'not-allowed') alert('Permitile el micrófono a la página para hablar.'); };
+    r.onend = () => { r = null; btn.classList.remove('esc'); if(alFin) alFin(); }; r.start(); }catch(e){ r = null; } }; }
+micEn($('mic'), $('txt'), () => { const t = $('txt').value.trim(); if(t) setTimeout(() => { if($('txt').value.trim() === t) enviar(t); }, 900); });
+micEn($('cMic'), $('cNota'));
+
+// ---------- señales de alarma ----------
+$('bAl').onclick = () => { const e = estado(), bebe = e && !e.emb, L = bebe ? ALARMA_B : ALARMA_E; const d = document.createElement('div'); d.className = 'modal';
+  d.innerHTML = '<div><h3 style="margin:0 0 6px;color:#a33">🚨 ' + (bebe ? 'Llevá al bebé a la guardia o consultá ya si:' : 'Consultá ya a tu médico o andá a la guardia si tenés:') + '</h3><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul><p><b>Emergencias: 107 o 911.</b></p><p class="nota">Ante la duda, siempre consultá. Flashy no reemplaza a tu médico.</p><a class="btn" href="tel:107" style="background:#d9534f">📞 Llamar al 107</a><button class="btn b" type="button">Cerrar</button></div>';
+  d.onclick = ev => { if(ev.target === d || ev.target.textContent === 'Cerrar') d.remove(); }; document.body.appendChild(d); hablar((bebe ? 'Consultá ya si ' : 'Consultá ya si tenés ') + L.slice(0, 4).join(', ') + '. Emergencias: ciento siete.'); };
+
+// ---------- pestañas ----------
+function mostrar(id){ document.querySelectorAll('.sec').forEach(s => s.classList.toggle('on', s.id === id)); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.s === id)); scrollTo({top: 0, behavior: 'smooth'}); }
+$('tabs').onclick = e => { const b = e.target.closest('button'); if(b) mostrar(b.dataset.s); };
+$('irAcc').onclick = e => { e.preventDefault(); mostrar('sAcc'); };
+
+// ---------- acceso (pago automático con Mercado Pago o transferencia) ----------
+function verCod(){ if(!COD) return; $('p1').hidden = true; $('p2').hidden = false; $('cod').textContent = COD; $('ya').value = COD; $('wa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('¡Hola Pro Video! Quiero Embarazo y Bebé con Flashy ($9.900). Mi código es: ' + COD + '. ¿Me pasás los datos para pagar?'); }
+async function suscribir(metodo, btn){ const n = $('nom').value.trim(); if(n.length < 2){ $('nom').focus(); $('aMsg').textContent = 'Escribí tu nombre.'; return; } btn.disabled = true;
+  try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({producto: 'mama', metodo, nombre: n})}); const j = await r.json().catch(() => ({}));
+    if(metodo === 'mp'){ if(!r.ok || !j.url) throw new Error(j.error || 'No pudimos abrir Mercado Pago. Probá con transferencia.'); LS('cod', j.codigo); location.href = j.url; return; }
+    if(!r.ok || !j.codigo) throw new Error(j.error || 'No pudimos generar tu código.'); COD = j.codigo; LS('cod', COD); verCod();
+  }catch(er){ $('aMsg').textContent = er.message; } btn.disabled = false; }
+$('mpGo').onclick = () => suscribir('mp', $('mpGo')); $('go').onclick = () => suscribir('transf', $('go'));
+async function verificar(c, silencio){ c = String(c || '').trim().toUpperCase(); if(c.length < 6){ if(!silencio) $('aMsg').textContent = 'Escribí el código completo.'; return; }
+  try{ const r = await fetch('/api/mundial?codigo=' + encodeURIComponent(c)); const j = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(j.error || 'No encontramos ese código.'); if(j.producto && j.producto !== '*' && j.producto !== 'mama') throw new Error('Ese código no es de Embarazo y Bebé.');
+    if(!j.activo){ if(!silencio) $('aMsg').textContent = '⏳ Todavía no está activado. Cuando se acredite el pago se activa solo.'; return; }
+    ACT = true; LS('act', true); COD = c; LS('cod', c); $('aMsg').textContent = '✅ ¡Activado! Flashy te acompaña sin límite.'; $('p1').hidden = true; cupo();
+  }catch(er){ if(!silencio) $('aMsg').textContent = er.message; } }
+$('yaGo').onclick = () => verificar($('ya').value);
+
+// ---------- arranque ----------
+function todo(){ pintarHoy(); pintarCuaForm(); pintarCua(); pintarCon(); pintarTur(); pintarCom(); cupo(); }
+if(window.FLASHY_HTML) $('fav').innerHTML = FLASHY_HTML({redonda: 1});
+$('fav').onclick = () => hablar('¡Hola! Soy Flashy. Te acompaño en el embarazo y en el primer año de tu bebé. Contame cómo estás.');
+todo(); verCod(); if(COD && !ACT) verificar(COD, true);
+const QS = new URLSearchParams(location.search), qc = QS.get('codigo');
+if(qc && QS.get('pagado')){ mostrar('sAcc'); $('aMsg').textContent = '⏳ Confirmando tu pago…'; let n = 0; const rev = async () => { await verificar(qc, true); if(ACT){ mostrar('sFla'); burbuja('¡Ya tenés Flashy sin límite! 💗 Estoy acá para lo que necesites.', 'f'); } else if(++n < 10) setTimeout(rev, 4000); else $('aMsg').textContent = 'Tu pago todavía no se acreditó. Volvé en un rato con tu código: ' + qc; }; rev(); }
+else if(qc) verificar(qc);
+burbuja((P ? '¡Hola de nuevo! ' : '¡Hola! ') + 'Soy Flashy 💗 Preguntame lo que quieras del embarazo o de tu bebé. Te respondo con información de fuentes oficiales, y ante cualquier duda de salud, siempre consultá a tu médico.', 'f');
+try{ if(window.FLASHY_BIENVENIDA) FLASHY_BIENVENIDA('mama', P ? '¡Hola de nuevo! ' + ($('hoy').querySelector('.card') ? $('hoy').querySelector('.card').innerText.replace('🔊 Que Flashy me lo cuente', '') : '') : '¡Hola! Soy Flashy. Te voy a acompañar en el embarazo y en el primer año de tu bebé. Contame en qué etapa estás y empezamos.', 'Te acompaño en el embarazo y el primer año de tu bebé.'); }catch(e){}
+</script>
+<script src="/pv-ref.js" defer></script>
+</body>
+</html>

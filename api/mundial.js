@@ -34,6 +34,7 @@ const CURSOS = { curso: { titulo: 'Curso con Flashy · Creá tus videos con IA',
   'curso-manejo': { titulo: 'Curso con Flashy · Autoescuela (Argentina)', ars: 4900, dias: 60, pag: '/aprende/manejo' },
   'curso-moto': { titulo: 'Curso con Flashy · Motoescuela (Argentina)', ars: 3900, dias: 60, pag: '/aprende/moto' },
   'curso-bici': { titulo: 'Curso con Flashy · Biciescuela', ars: 2800, dias: 60, pag: '/aprende/bici' },
+  mama: { titulo: 'Embarazo y Bebé con Flashy', ars: 9900, dias: 365, pag: '/mama' },
   'curso-autopack': { titulo: 'ShopAutoescuela · Plan familiar (auto, moto y bici)', ars: 6500, dias: 60, pag: '/autoescuela', familia: true } };
 const PASES = () => { try { const j = JSON.parse(process.env.GUIA_PASES || ''); if (j && j['3']) return j; } catch (e) {} return { 3: { ars: 3000, usd: 3 }, 7: { ars: 5000, usd: 5 }, 30: { ars: 9000, usd: 9 } }; };
 

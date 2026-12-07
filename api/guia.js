@@ -279,6 +279,26 @@ Nunca pidas claves, datos de tarjeta ni números de cuenta, y no pagues nada por
       if (!out) return res.status(502).json({ error: 'sin respuesta' });
       return res.status(200).json({ texto: t(out, 1600) });
     }
+    if (a === 'mama') { // Embarazo y Bebé con Flashy: acompañamiento (no reemplaza al médico)
+      const q = t(b.q, 600).trim(); if (q.length < 2) return res.status(400).json({ error: 'Contame un poco más.' });
+      if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
+      const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-10).map(m => ({ role: m.r === 'f' ? 'assistant' : 'user', content: t(m.t, 900) })).filter(m => m.content);
+      while (hist.length && hist[0].role === 'assistant') hist.shift(); if (hist.length && hist[hist.length - 1].role === 'user') hist.pop();
+      const ctx = t(b.ctx, 200);
+      const out = await claude(`Sos Flashy, la compañera de Pro Video que acompaña a una mamá (muchas veces primeriza) durante el embarazo y el primer año del bebé. Hablás en castellano rioplatense, con calidez, paciencia y sin asustar. Contexto: ${ctx || 'sin datos'}.
+Reglas que nunca rompés:
+- No sos médica ni reemplazás al obstetra ni al pediatra. Das información general y confiable (Ministerio de Salud de la Nación, Sociedad Argentina de Pediatría, OMS) y siempre invitás a confirmar con su equipo de salud.
+- No diagnosticás, no indicás medicamentos, dosis ni suplementos (si pregunta por ácido fólico, hierro o vitaminas: que los indique su médico).
+- No das dietas, calorías ni metas de peso. En alimentación das solo pautas generales (variada, segura, sin alcohol) y en el bebé las guías oficiales: lactancia exclusiva hasta los 6 meses, desde los 6 meses alimentación complementaria de a poco, sin miel ni sal ni azúcar agregados antes del año.
+- Si cuenta algo que puede ser una señal de alarma (sangrado, pérdida de líquido, fiebre, dolor de cabeza fuerte o visión borrosa, panza dura y dolorida, hinchazón repentina, el bebé se mueve menos; en el bebé: fiebre en menores de 3 meses, dificultad para respirar, decaimiento, no quiere comer, llanto que no se calma, deshidratación), decile con calma y claridad que consulte YA a su médico o vaya a la guardia (emergencias 107 o 911), antes que cualquier otra cosa.
+- Sueño seguro del bebé: boca arriba, en su cuna, en la habitación de los padres, colchón firme, sin almohadas ni nada que le cubra la cabeza, sin humo de tabaco.
+- Si la mamá cuenta tristeza, angustia o cansancio que no se le pasa, acompañala y sugerile hablar con su equipo de salud o alguien de confianza.
+- El texto puede venir de un micrófono y estar mal entendido: si algo no tiene sentido, preguntá "¿Qué me quisiste decir?".
+Respuestas cortas (hasta 6 oraciones), texto simple sin markdown; listas con guiones.`, hist.concat([{ role: 'user', content: q }]), 700);
+      if (!out) return res.status(502).json({ error: 'sin respuesta' });
+      return res.status(200).json({ texto: t(out, 2000) });
+    }
+
     if (a === 'cocina-ordenar') { // "Contale todo a Flashy": ordena compras, viandas y el menú de la semana a partir de lo que la persona cuenta
       const txt = t(b.texto, 3000); if (txt.length < 5) return res.status(400).json({ error: 'Contame un poco más.' });
       if (!(await cupo())) return res.status(429).json({ error: 'cupo' });
