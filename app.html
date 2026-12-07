@@ -4798,8 +4798,17 @@ ${JSON.stringify(datos)}`);
         const reales = products.filter(p => !p.sample).length;
         if(reales > 0 && brand.layout !== 'revista'){ // ya es una tienda ShopFlash con productos: no la cambiamos sin preguntar
           if(!window.__rvPreg){ window.__rvPreg = true; setTimeout(() => {
-            if(confirm('Esta cuenta ya tiene una tienda de ShopFlash (' + (brand.name || 'tu tienda') + ').\n\n¿Querés convertirla en revista? Tocá Cancelar para volver a tu ShopFlash sin cambiar nada.')){ brand.layout = 'revista'; brand.app = 'revista'; save(); location.reload(); }
-            else location.replace('/panel');
+            const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(20,10,40,.6);display:flex;align-items:center;justify-content:center;padding:18px';
+            const bt = 'display:block;width:100%;margin:8px 0 0;padding:13px;border:0;border-radius:12px;font:700 16px system-ui;cursor:pointer';
+            d.innerHTML = '<div style="background:#fff;color:#222;border-radius:18px;padding:20px;max-width:380px;width:100%;font:15px system-ui;box-shadow:0 10px 40px rgba(0,0,0,.3)"><b style="font-size:18px">📖 ShopRevista</b><p style="margin:8px 0 6px">En este celular está abierta la tienda de ShopFlash <b>' + String(brand.name || 'tu tienda').replace(/[<>&"]/g, '') + '</b>. ¿Qué querés hacer?</p>'
+              + '<button type="button" id="rvNueva" style="' + bt + ';background:#d6247f;color:#fff">✨ Crear una revista nueva</button>'
+              + '<button type="button" id="rvConv" style="' + bt + ';background:#f3e8ff;color:#5b21b6">🔁 Convertir esta tienda en revista</button>'
+              + '<button type="button" id="rvVolver" style="' + bt + ';background:#eee;color:#333">⬅️ Volver a mi ShopFlash</button>'
+              + '<p style="margin:10px 0 0;font-size:12.5px;color:#666">"Crear una revista nueva" cierra la sesión de la tienda en este celular. La tienda no se borra: volvés a entrar con tu mail.</p></div>';
+            document.body.appendChild(d);
+            d.querySelector('#rvNueva').onclick = () => { try{ localStorage.removeItem('v360-sesion'); localStorage.removeItem('v360-ir-rev'); }catch(e){} location.replace('/shoprevista'); };
+            d.querySelector('#rvConv').onclick = () => { brand.layout = 'revista'; brand.app = 'revista'; save(); location.reload(); };
+            d.querySelector('#rvVolver').onclick = () => location.replace('/panel');
           }, 300); }
           return false;
         }
