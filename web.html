@@ -6,7 +6,7 @@
 <title>Cargando…</title>
 <script src="/flashy/flashy.js?v=5"></script>
 <script src="/code/munecos.js?v=1"></script>
-<script src="/code/plantilla.js?v=8"></script>
+<script src="/code/plantilla.js?v=9"></script>
 <style>body{margin:0;font-family:system-ui,sans-serif}.carga{text-align:center;padding:80px 20px;color:#667}</style>
 </head>
 <body>
@@ -38,6 +38,7 @@
       bw.onclick = function(){ var yo = HIST.filter(function(x){ return x.r === 'u'; }).map(function(x){ return x.t; }).slice(-3).join(' / '); bw.href = W + '?text=' + encodeURIComponent('¡Hola ' + (S.nombre || '') + '! Te escribo desde tu página.' + (yo ? ' Consulté por: ' + yo : '')); cuenta('wa'); }; c.appendChild(bw); }
     document.getElementById('fcGo').onclick = enviar; document.getElementById('fcIn').onkeydown = function(e){ if(e.key === 'Enter') enviar(); }; document.getElementById('fcX').onclick = function(){ c.remove(); };
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition; document.getElementById('fcMic').onclick = function(){ if(!SR) return; var r = new SR(); r.lang = LANG === 'en' ? 'en-US' : LANG === 'pt' ? 'pt-BR' : 'es-AR'; r.onresult = function(e){ document.getElementById('fcIn').value = e.results[0][0].transcript; enviar(); }; try{ r.start(); }catch(_){} }; }
+  if(location.pathname.replace(/\/$/, '') === '/vidriera'){ slug = 'vidriera'; fetch('/code/vidriera.json?v=2').then(function(r){ return r.json(); }).then(function(j){ S = j; LINKS = {}; mostrar(); }).catch(function(){ document.querySelector('.carga').textContent = 'No se pudo cargar. Probá de nuevo.'; }); return; }
   if(!/^[a-z0-9-]{3,40}$/.test(slug)){ document.querySelector('.carga').textContent = 'Página no encontrada.'; return; }
   fetch('/api/mundial?web=' + encodeURIComponent(slug)).then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }); }).then(function(x){
     if(!x.ok){ document.title = x.j.nombre || 'Página'; document.querySelector('.carga').innerHTML = '😕 ' + esc(x.j.error || 'Página no encontrada.') + '<br><br><a href="/code">Creá tu página con Flashy Code</a>'; return; }

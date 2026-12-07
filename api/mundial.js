@@ -146,6 +146,7 @@ module.exports = async (req, res) => {
           const I = await IDX(); return res.status(200).json({ lista: Object.entries(I).map(([id, d]) => Object.assign({ id }, d)).sort((x, y) => (y.t || 0) - (x.t || 0)) }); }
         if (q.accion === 'web-chat') { // el asistente de la página publicada atiende a los clientes de ese negocio
           let w = null, base = null; if (b.id && b.tok) { w = await mia(); base = w && w.site; } // vista previa del dueño en el editor
+          else if (b.slug === 'vidriera') { try { base = JSON.parse(require('fs').readFileSync(require('path').join(process.cwd(), 'code', 'vidriera.json'), 'utf8')); } catch (_) {} }
           else { const slug = String(b.slug || '').toLowerCase(), mm = okSlug(slug) && await leer(W + 'slug-' + slug + '.json'); w = mm && await leer(W + mm.id + '.json'); if (w && w.publicada && (w.pagoHasta || 0) + 7 * 864e5 >= Date.now()) base = w.publicada; }
           if (!base) return res.status(404).json({ error: 'Página no disponible.' });
           const preg = String(b.pregunta || '').trim().slice(0, 400); if (!preg) return res.status(400).json({ error: 'Escribí tu pregunta.' });
