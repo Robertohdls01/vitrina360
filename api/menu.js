@@ -453,6 +453,37 @@ module.exports = async (req, res) => {
         return res.status(502).json({ error: (e.status === 400 || e.status === 422 ? 'Mercado Pago rechazó el pedido: revisá que el mail sea el de tu cuenta de Mercado Pago.' : 'No se pudo conectar con Mercado Pago. Probá en un rato.') + ' [' + (e.status || 'error') + ': ' + String(e.message || '').slice(0, 120) + ']' });
       }
     }
+    if (req.method === 'POST' && q.accion === 'charla') { // lo que la mesa no entendió por reglas: lo interpreta la IA con la carta
+      const b = cuerpo(req) || {};
+      if (!okId(b.id)) return res.status(400).json({ error: 'Menú inválido.' });
+      const f = await leerObj('menus/' + b.id + '.json');
+      if (!f || !f.menu) return res.status(404).json({ error: 'No encontramos este menú.' });
+      if ((await cuenta(b.id, f)).estado === 'vencido') return res.status(402).json({ error: 'Este menú está en pausa.' });
+      const m = f.menu, lang = IDI[b.lang] ? b.lang : 'es', txt = t(b.texto, 300); if (!txt) return res.status(400).json({ error: 'Falta el texto.' });
+      const carta = (m.cats || []).map(c => '## ' + c.n + '\n' + (c.items || []).map(i => '- ' + i.n + (i.p ? ' | ' + i.p : '') + (i.d ? ' | ' + String(i.d).slice(0, 90) : '')).join('\n')).join('\n').slice(0, 9000);
+      const gr = { solo: 'vino solo', pareja: 'vino con su pareja', familia: 'vino en familia', amigos: 'vino con amigos' }[b.grupo] || '';
+      const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-6).map(h => (h.q === 'c' ? 'Cliente: ' : 'Moza: ') + t(h.t, 200)).join('\n');
+      const out = await IA(`Sos ${t(m.asistente, 20) || 'Lola'}, la moza virtual de "${t(m.nombre, 60)}". Atendés a un cliente que pide desde su mesa con el celular. Respondés en ${IDI[lang]}, cálida, simple y breve (máximo 2 oraciones cortas, sin emojis de más).
+${b.nombre ? 'El cliente se llama ' + t(b.nombre, 30) + '. ' : ''}${gr ? 'El cliente ' + gr + (b.cant ? ' (' + Math.min(60, +b.cant || 0) + ' en la mesa)' : '') + '. ' : ''}
+CARTA (nombre exacto | precio | descripción):
+${carta}
+
+Ya tiene en el pedido: ${t(b.pedido, 400) || 'nada todavía'}.
+${hist ? 'Lo último que se dijeron:\n' + hist + '\n' : ''}El cliente acaba de decir: "${txt}"
+
+Qué hacer:
+- Si pide cosas que están en la carta (aunque las diga distinto o con errores), agregalas con el nombre EXACTO de la carta y la cantidad. Si dice para quién es cada cosa ("para mí", "para mi señora", "para Juan", "para los chicos"), ponelo en "para" ("yo", "señora", "chicos" o el nombre).
+- Si pide algo general (algo dulce, algo salado, algo para tomar, qué me recomendás, algo liviano), recomendale 2 o 3 cosas concretas de la carta con su precio y poné en "mostrar" la sección donde están. No agregues nada hasta que elija.
+- Si dice que no entiende, que está perdido o pregunta cómo funciona: explicale simple que te diga lo que quiere (por ejemplo "un café con leche y una medialuna") o que toque "Ver la carta" y el botón + de cada cosa.
+- Si pregunta algo que no sabés (si se puede cambiar algo, alergias, horarios), decile que le podés preguntar a la caja tocando "Llamar a la moza".
+- Nunca inventes productos, precios ni promociones que no estén en la carta. Los precios decilos tal cual figuran (no los pases a dólares).
+Contestá SOLO con un JSON, sin texto antes ni después:
+{"decir":"lo que le decís","agregar":[{"n":"nombre exacto de la carta","q":1,"para":"yo"}],"mostrar":["nombre exacto de la sección"]}`, 600);
+      let j = null; try { j = JSON.parse((out.match(/\{[\s\S]*\}/) || [''])[0]); } catch (e) { }
+      if (!j || !j.decir) return res.status(502).json({ error: 'No pude pensar la respuesta.' });
+      const nombres = new Set([].concat(...(m.cats || []).map(c => (c.items || []).map(i => i.n)))), secs = new Set((m.cats || []).map(c => c.n));
+      return res.status(200).json({ decir: t(j.decir, 400), agregar: (Array.isArray(j.agregar) ? j.agregar : []).filter(a => a && nombres.has(a.n)).slice(0, 12).map(a => ({ n: a.n, q: Math.max(1, Math.min(20, parseInt(a.q, 10) || 1)), para: t(a.para, 30) })), mostrar: (Array.isArray(j.mostrar) ? j.mostrar : []).filter(x => secs.has(x)).slice(0, 3) });
+    }
     if (req.method === 'POST' && (q.accion === 'pedido' || q.accion === 'aviso')) {
       const b = cuerpo(req);
       if (!okId(b.id)) return res.status(400).json({ error: 'Menú inválido.' });
