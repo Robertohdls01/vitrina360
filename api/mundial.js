@@ -113,10 +113,11 @@ module.exports = async (req, res) => {
           if (q.config) return res.status(200).json((await leer(W + '_config.json')) || {});
           const I = await IDX(); return res.status(200).json({ lista: Object.entries(I).map(([id, d]) => Object.assign({ id }, d)).sort((x, y) => (y.t || 0) - (x.t || 0)) }); }
         if (q.accion === 'web-chat') { // el asistente de la página publicada atiende a los clientes de ese negocio
-          const slug = String(b.slug || '').toLowerCase(), mm = okSlug(slug) && await leer(W + 'slug-' + slug + '.json'), w = mm && await leer(W + mm.id + '.json');
-          if (!w || !w.publicada || (w.pagoHasta || 0) + 7 * 864e5 < Date.now()) return res.status(404).json({ error: 'Página no disponible.' });
+          let w = null, base = null; if (b.id && b.tok) { w = await mia(); base = w && w.site; } // vista previa del dueño en el editor
+          else { const slug = String(b.slug || '').toLowerCase(), mm = okSlug(slug) && await leer(W + 'slug-' + slug + '.json'); w = mm && await leer(W + mm.id + '.json'); if (w && w.publicada && (w.pagoHasta || 0) + 7 * 864e5 >= Date.now()) base = w.publicada; }
+          if (!base) return res.status(404).json({ error: 'Página no disponible.' });
           const preg = String(b.pregunta || '').trim().slice(0, 400); if (!preg) return res.status(400).json({ error: 'Escribí tu pregunta.' });
-          const S = JSON.parse(JSON.stringify(w.publicada)); delete S.trad; S.logo = ''; if (S.hero) S.hero.foto = ''; (S.secciones || []).forEach(s => (s.items || []).forEach(x => { x.foto = ''; }));
+          const S = JSON.parse(JSON.stringify(base)); delete S.trad; delete S.popup; S.logo = ''; if (S.hero) S.hero.foto = ''; (S.secciones || []).forEach(s => (s.items || []).forEach(x => { x.foto = ''; }));
           const A = S.asistente || {}, quien = A.tipo === 'flashman' ? 'Flashman' : A.tipo === 'flashy' || !A.tipo ? 'Flashy' : (A.nombre || 'el asistente');
           const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-6).map(x => ({ role: x.r === 'a' ? 'assistant' : 'user', content: String(x.t || '').slice(0, 400) })).filter(x => x.content);
           while (hist.length && hist[0].role === 'assistant') hist.shift(); if (hist.length && hist[hist.length - 1].role === 'user') hist.pop();

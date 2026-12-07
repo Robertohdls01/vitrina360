@@ -14,16 +14,14 @@
 (function(){
   var slug = (location.pathname.split('/')[2] || new URLSearchParams(location.search).get('p') || '').toLowerCase(), S = null, LINKS = {}, LANG = 'es', HIST = [];
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
-  function mostrar(){ var html = FC_PLANTILLA(S, {lang: LANG, links: LINKS}), d = new DOMParser().parseFromString(html, 'text/html');
+  function mostrar(){ window.FC_CUENTA = cuenta; var html = FC_PLANTILLA(S, {lang: LANG, links: LINKS, chat: {slug: slug}}), d = new DOMParser().parseFromString(html, 'text/html');
     document.title = d.title; document.documentElement.lang = LANG; document.head.querySelectorAll('style[data-fc],meta[name=description]').forEach(function(x){ x.remove(); });
     d.head.querySelectorAll('style,meta[name=description]').forEach(function(x){ var n = document.importNode(x, true); if(n.tagName === 'STYLE') n.setAttribute('data-fc', '1'); document.head.appendChild(n); });
-    document.body.innerHTML = d.body.innerHTML; enganchar(); }
+    document.body.innerHTML = d.body.innerHTML; var sc = d.body.querySelector('script'); if(sc){ var n = document.createElement('script'); n.textContent = sc.textContent; document.body.appendChild(n); } enganchar(); }
   function enganchar(){ document.querySelectorAll('[data-lang]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); LANG = a.dataset.lang; mostrar(); }; });
     document.querySelectorAll('a[href*="wa.me"]').forEach(function(a){ a.addEventListener('click', function(){ cuenta('wa'); }); });
     document.querySelectorAll('a[href="#"]').forEach(function(a){ a.onclick = function(e){ e.preventDefault(); }; });
-    var av = document.getElementById('fcAv'), gl = document.getElementById('fcGl'); if(!av) return;
-    setTimeout(function(){ if(gl) gl.style.display = 'none'; }, 9000);
-    av.onclick = function(){ abrirChat(); }; if(gl) gl.onclick = function(){ abrirChat(); }; }
+  }
   function cuenta(tipo){ try{ var k = 'fcv-' + slug + '-' + tipo; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); }catch(_){} try{ navigator.sendBeacon('/api/mundial?accion=web-visita', new Blob([JSON.stringify({slug: slug, tipo: tipo})], {type: 'application/json'})); }catch(_){} }
   function hablar(t){ if(window.FLASHY_DECIR) FLASHY_DECIR(t, LANG === 'es' ? 'es' : LANG); }
   function abrirChat(){ var c = document.getElementById('fcChat'); if(c){ c.remove(); return; } var col = (S.estilo && S.estilo.color) || '#2f8f83';
