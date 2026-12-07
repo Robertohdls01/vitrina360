@@ -85,7 +85,7 @@ module.exports = async (req, res) => {
     }
     if (req.method === 'GET' && q.pases) return res.status(200).json({ pases: PASES(), diario: DIARIO(), datos: DATOS_PAGO });
     // ---- 🧩 Flashy Code: el cliente arma su página, la manda a revisar, Pro Video la prueba y la publica cuando paga ----
-    if (q.accion && /^web-/.test(q.accion) || (req.method === 'GET' && (q.webmia || q.web || q.webadmin))) {
+    if (q.accion && /^web-/.test(q.accion) || (req.method === 'GET' && (q.webmia || q.web || q.webadmin || q.webprecios))) {
       const W = 'mundial/webs/', b = req.method === 'POST' ? cuerpo(req) : q, H = x => crypto.createHash('sha256').update('web|' + x).digest('hex').slice(0, 20);
       const okId = x => /^W[A-Z0-9]{9}$/.test(String(x || '')), okSlug = x => /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(String(x || ''));
       const IDX = async () => (await leer(W + '_index.json')) || {}; const setIdx = async (id, d) => { const I = await IDX(); if (d) I[id] = d; else delete I[id]; await guardar(W + '_index.json', I); };
@@ -93,6 +93,13 @@ module.exports = async (req, res) => {
       const pub = w => ({ id: w.id, estado: w.estado, slug: w.slug || '', nota: w.nota || '', links: w.links || {}, pagoHasta: w.pagoHasta || 0, enviado: w.enviado || 0, contacto: w.contactoRev || '' });
       const limpio = s => { const j = JSON.stringify(s || {}); if (j.length > 3500000) throw Object.assign(new Error('La página pesa demasiado: sacá algunas fotos.'), { st: 413 }); return JSON.parse(j); };
       try {
+        if (req.method === 'GET' && q.webprecios) { const cf = (await leer(W + '_config.json')) || {}; res.setHeader('Cache-Control', 'public, s-maxage=300'); return res.status(200).json({ primera: cf.primera || CURSOS.web.ars, mant: cf.mant || CURSOS['web-mant'].ars, aviso: cf.aviso || '' }); }
+        if (q.accion === 'web-visita') { // cuenta visitas y toques de WhatsApp de cada página publicada
+          const slug = String(b.slug || '').toLowerCase(), tipo = ['v', 'wa', 'chat'].includes(b.tipo) ? b.tipo : 'v'; if (!okSlug(slug)) return res.status(200).json({ ok: false });
+          const mm = await leer(W + 'slug-' + slug + '.json'); if (!mm || !mm.id) return res.status(200).json({ ok: false });
+          const st = (await leer(W + mm.id + '-stats.json')) || {}, dia = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); st[dia] = st[dia] || {}; st[dia][tipo] = (st[dia][tipo] || 0) + 1;
+          Object.keys(st).sort().slice(0, -120).forEach(k => delete st[k]); await guardar(W + mm.id + '-stats.json', st); return res.status(200).json({ ok: true });
+        }
         if (req.method === 'GET' && q.web) { // página pública
           const slug = String(q.web).toLowerCase(); if (!okSlug(slug)) return res.status(404).json({ error: 'Página no encontrada.' });
           const m = await leer(W + 'slug-' + slug + '.json'); const w = m && await leer(W + m.id + '.json');
@@ -100,9 +107,10 @@ module.exports = async (req, res) => {
           if ((w.pagoHasta || 0) + 7 * 864e5 < Date.now()) return res.status(402).json({ error: 'Esta página está en pausa.', nombre: w.publicada.nombre || '' });
           res.setHeader('Cache-Control', 'public, s-maxage=60'); return res.status(200).json({ site: w.publicada, links: w.links || {}, slug });
         }
-        if (req.method === 'GET' && q.webmia) { b.id = q.webmia; const w = await mia(); if (!w) return res.status(404).json({ error: 'No encontramos tu página.' }); return res.status(200).json(Object.assign(pub(w), { site: w.site })); }
+        if (req.method === 'GET' && q.webmia) { b.id = q.webmia; const w = await mia(); if (!w) return res.status(404).json({ error: 'No encontramos tu página.' }); return res.status(200).json(Object.assign(pub(w), { site: w.site, stats: (await leer(W + w.id + '-stats.json')) || {} })); }
         if (req.method === 'GET' && q.webadmin) { if (!esAdmin(q.webadmin)) return res.status(403).json({ error: 'Clave incorrecta.' });
-          if (q.id) { const w = await leer(W + String(q.id) + '.json'); if (!w) return res.status(404).json({ error: 'No existe.' }); return res.status(200).json(Object.assign(pub(w), { site: w.site, publicada: !!w.publicada })); }
+          if (q.id) { const w = await leer(W + String(q.id) + '.json'); if (!w) return res.status(404).json({ error: 'No existe.' }); return res.status(200).json(Object.assign(pub(w), { site: w.site, publicada: !!w.publicada, stats: (await leer(W + w.id + '-stats.json')) || {} })); }
+          if (q.config) return res.status(200).json((await leer(W + '_config.json')) || {});
           const I = await IDX(); return res.status(200).json({ lista: Object.entries(I).map(([id, d]) => Object.assign({ id }, d)).sort((x, y) => (y.t || 0) - (x.t || 0)) }); }
         if (q.accion === 'web-chat') { // el asistente de la página publicada atiende a los clientes de ese negocio
           const slug = String(b.slug || '').toLowerCase(), mm = okSlug(slug) && await leer(W + 'slug-' + slug + '.json'), w = mm && await leer(W + mm.id + '.json');
@@ -112,7 +120,7 @@ module.exports = async (req, res) => {
           const A = S.asistente || {}, quien = A.tipo === 'flashman' ? 'Flashman' : A.tipo === 'flashy' || !A.tipo ? 'Flashy' : (A.nombre || 'el asistente');
           const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-6).map(x => ({ role: x.r === 'a' ? 'assistant' : 'user', content: String(x.t || '').slice(0, 400) })).filter(x => x.content);
           while (hist.length && hist[0].role === 'assistant') hist.shift(); if (hist.length && hist[hist.length - 1].role === 'user') hist.pop();
-          const sys = 'Sos ' + quien + ', el asistente virtual de la página web de "' + (S.nombre || 'este negocio') + '". Atendés a los clientes con calidez, en el idioma en que te escriben (si es castellano, rioplatense con voseo), en 1 a 3 frases cortas y sin markdown. Respondé SOLO con la información de esta página; si no está, decí que no lo sabés y sugerí escribir por WhatsApp' + (S.contacto && S.contacto.whatsapp ? ' (' + S.contacto.whatsapp + ')' : '') + '. No inventes precios, horarios ni datos. Información de la página: ' + JSON.stringify(S).slice(0, 20000);
+          const sys = 'Sos ' + quien + ', el asistente virtual de la página web de "' + (S.nombre || 'este negocio') + '". Atendés a los clientes con calidez, en el idioma en que te escriben (si es castellano, rioplatense con voseo), en 1 a 3 frases cortas y sin markdown. Tu objetivo es ayudar a que el cliente compre o contrate: preguntá qué necesita, recomendá los productos o servicios de la página que le sirvan (con su precio si figura) y, cuando esté decidido, invitalo a tocar el botón "Pedir por WhatsApp" para mandarle el pedido al negocio. Respondé SOLO con la información de esta página; si no está, decí que no lo sabés y sugerí escribir por WhatsApp' + (S.contacto && S.contacto.whatsapp ? ' (' + S.contacto.whatsapp + ')' : '') + '. No inventes precios, horarios, stock ni datos. Información de la página: ' + JSON.stringify(S).slice(0, 20000);
           const K = process.env.ANTHROPIC_API_KEY; if (!K) return res.status(503).json({ error: 'El asistente no está disponible ahora.' });
           const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': K, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify({ model: process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', max_tokens: 500, thinking: { type: 'disabled' }, system: sys, messages: hist.concat([{ role: 'user', content: preg }]) }) });
           const j = await r.json().catch(() => ({})), txt = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('').replace(/[*#_`]/g, '').trim();
@@ -155,6 +163,7 @@ module.exports = async (req, res) => {
           return res.status(200).json(pub(w));
         }
         if (q.accion === 'web-admin') { if (!esAdmin(b.key)) return res.status(403).json({ error: 'Clave incorrecta.' });
+          if (b.que === 'precios') { const n = v => Math.round(Number(v) || 0); const cf = { primera: Math.min(500000, Math.max(1000, n(b.primera) || 18700)), mant: Math.min(200000, Math.max(1000, n(b.mant) || 9900)), aviso: String(b.aviso || '').trim().slice(0, 200) }; await guardar(W + '_config.json', cf); return res.status(200).json(cf); }
           if (!okId(b.id)) return res.status(400).json({ error: 'Falta la página.' }); const w = await leer(W + b.id + '.json'); if (!w) return res.status(404).json({ error: 'No existe.' });
           const que = String(b.que || ''), I = await IDX(), d = I[w.id] || { nombre: (w.site && w.site.nombre) || '', slug: w.slug, wa: w.contactoRev || '' };
           if (que === 'links') { const L = {}; Object.entries(b.links && typeof b.links === 'object' ? b.links : {}).slice(0, 20).forEach(([k, v]) => { v = String(v || '').trim(); if (/^https:\/\/[^\s"<>]{4,300}$/.test(v)) L[String(k).slice(0, 20)] = v; }); w.links = L; }
@@ -346,7 +355,8 @@ module.exports = async (req, res) => {
       const codigo = nuevoCod(), f = { codigo, metodo, email, nombre, creado: new Date().toISOString() };
       if (guia) { f.producto = 'guia'; f.dias = dias; }
       const diario = b.producto === 'diario'; if (diario) f.producto = 'diario'; const serv = b.producto === 'servicios'; if (serv) f.producto = 'servicios';
-      const cur = CURSOS[b.producto]; if (cur) { f.producto = b.producto; f.dias = cur.dias; }
+      let cur = CURSOS[b.producto]; if (cur && /^web/.test(b.producto)) { const cf = (await leer('mundial/webs/_config.json')) || {}; cur = Object.assign({}, cur, { ars: b.producto === 'web' ? (cf.primera || cur.ars) : (cf.mant || cur.ars) }); }
+      if (cur) { f.producto = b.producto; f.dias = cur.dias; }
       if (cur && metodo === 'mp') {
         if (!process.env.MP_ACCESS_TOKEN) return res.status(503).json({ error: 'Mercado Pago todavía no está configurado. Pagá por transferencia y avisanos por WhatsApp.' });
         const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host), vuelta = origin + cur.pag + '?pagado=1&codigo=' + codigo;
