@@ -23,6 +23,7 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;c
 h1{margin:10px 0 4px;font-size:clamp(28px,7vw,38px);font-weight:900}
 h1 em{font-style:normal;color:var(--na)}
 .top p{margin:0;color:#555}
+.mic.esc{background:#ffe3cc!important;animation:lat 1s infinite}@keyframes lat{50%{transform:scale(1.12)}}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:18px 0 12px}
 .tabs button{border:2px solid var(--neg);background:#fff;border-radius:14px;padding:8px 2px;font:800 12px system-ui;cursor:pointer}
 .tabs button b{display:block;font-size:22px}
@@ -102,8 +103,9 @@ footer{text-align:center;font-weight:900;color:var(--na);margin-top:24px}
 
 <div class="sec" id="sHel">
   <div class="card2"><b>🧊 ¿Qué tengo en la heladera?</b>
-    <p class="nota" style="margin:4px 0">Escribí lo que tenés y Flashy te dice qué podés cocinar con eso, sin salir a comprar.</p>
-    <textarea id="hel" rows="3" placeholder="Ej: 3 huevos, media cebolla, arroz, un zapallito, queso"></textarea>
+    <p class="nota" style="margin:4px 0">Tocá el micrófono y decí lo que tenés (o escribilo). Flashy te dice qué podés cocinar con eso, sin salir a comprar.</p>
+    <button class="btn" type="button" id="helMic" style="background:#fff;color:#d9762f;border:3px solid #f08a3c;font-size:18px;padding:14px">🎤 Tocá y decí lo que tenés</button>
+    <textarea id="hel" rows="3" placeholder="Ej: tengo huevos, media cebolla, arroz, un zapallito y queso"></textarea>
     <button class="btn" type="button" id="helGo">👩‍🍳 ¿Qué cocino?</button></div>
   <div class="card2"><b>📅 Menú de la semana + lista de compras</b>
     <p class="nota" style="margin:4px 0">Flashy te arma el almuerzo y la cena de lunes a domingo, y la lista de compras para ir al súper una sola vez.</p>
@@ -224,7 +226,26 @@ $('certGo').onclick = async () => { const n = $('certNom').value.trim(); if(n.le
 certPintar();
 // micrófono
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if(SR){ $('mic').onclick = () => { try{ speechSynthesis.cancel(); const r = new SR(); r.lang = 'es-AR'; $('mic').textContent = '👂'; r.onresult = ev => enviar(ev.results[0][0].transcript); r.onend = () => $('mic').textContent = '🎤'; r.start(); }catch(e){} }; } else $('mic').style.display = 'none';
+if(SR){ let rc = null;
+  $('mic').onclick = () => { if(rc){ try{ rc.stop(); }catch(_){} return; }
+    try{ speechSynthesis.cancel(); rc = new SR(); rc.lang = 'es-AR'; rc.interimResults = true; let fin = '';
+      $('mic').textContent = '👂'; $('mic').classList.add('esc'); $('txt').value = ''; $('txt').placeholder = 'Te escucho…';
+      rc.onresult = ev => { let tmp = ''; for(let k = ev.resultIndex; k < ev.results.length; k++){ if(ev.results[k].isFinal) fin += ev.results[k][0].transcript; else tmp += ev.results[k][0].transcript; } $('txt').value = (fin + tmp).trim(); };
+      rc.onerror = ev => { if(ev.error === 'not-allowed') alert('Para hablarle a Flashy, permitile el micrófono a la página.'); };
+      rc.onend = () => { rc = null; $('mic').textContent = '🎤'; $('mic').classList.remove('esc'); $('txt').placeholder = 'Ej: quiero hacer milanesas al horno';
+        const t = $('txt').value.trim(); if(t) setTimeout(() => { if($('txt').value.trim() === t) enviar(t); }, 900); };
+      rc.start(); }catch(e){ rc = null; } }; } else $('mic').style.display = 'none';
+// micrófono de la heladera: lo que decís aparece escrito en el cuadro
+if(SR){ let rec = null;
+  $('helMic').onclick = () => { if(rec){ try{ rec.stop(); }catch(_){} return; }
+    try{ speechSynthesis.cancel(); rec = new SR(); rec.lang = 'es-AR'; rec.interimResults = true; rec.continuous = true;
+      const base = $('hel').value.trim(); let fin = '';
+      $('helMic').textContent = '👂 Te escucho… decí lo que tenés (tocá para terminar)'; $('helMic').style.background = '#fff3e8';
+      rec.onresult = ev => { let tmp = ''; for(let k = ev.resultIndex; k < ev.results.length; k++){ const t = ev.results[k][0].transcript; if(ev.results[k].isFinal) fin += (fin ? ', ' : '') + t.trim(); else tmp += t; }
+        $('hel').value = [base, fin, tmp.trim()].filter(Boolean).join(', '); };
+      rec.onerror = ev => { if(ev.error === 'not-allowed') alert('Para usar el micrófono, permitile el acceso a la página.'); };
+      rec.onend = () => { rec = null; $('helMic').textContent = $('hel').value.trim() ? '🎤 Agregar algo más' : '🎤 Tocá y decí lo que tenés'; $('helMic').style.background = '#fff'; };
+      rec.start(); }catch(e){ rec = null; } }; } else $('helMic').style.display = 'none';
 // acceso con código
 $('mpGo').onclick = async () => { const n = $('nom').value.trim(); if(n.length < 2){ $('nom').focus(); $('aMsg').textContent = 'Escribí tu nombre.'; return; } $('mpGo').disabled = true; $('aMsg').textContent = 'Abriendo Mercado Pago…';
   try{ const r = await fetch('/api/mundial?accion=suscribir', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({producto: 'cocina', metodo: 'mp', nombre: n})}); const j = await r.json().catch(() => ({}));
