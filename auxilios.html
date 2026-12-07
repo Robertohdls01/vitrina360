@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Primeros auxilios con Flashy · ShopVida</title>
+<meta name="theme-color" content="#d93636">
+<meta property="og:title" content="Primeros auxilios: RCP y atragantamiento 🆘">
+<meta property="og:description" content="Flashy te dice paso a paso qué hacer. Puede salvar una vida.">
+<meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<script src="/flashy/flashy.js?v=5"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#222;background:#fff7f6;min-height:100vh}
+.w{max-width:560px;margin:0 auto;padding:12px 14px 60px}h1{font-size:25px;margin:6px 0 2px;text-align:center}.sub{text-align:center;color:#666;margin:0 0 10px}
+.llamar{display:flex;gap:8px;position:sticky;top:0;z-index:5;background:#fff7f6;padding:6px 0}.llamar a{flex:1;display:block;text-align:center;text-decoration:none;color:#fff;background:#d93636;border-radius:14px;padding:12px 4px;font:900 17px system-ui}.llamar a.az{background:#2b5fb8}
+.op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid #f2cfcb;background:#fff;border-radius:16px;padding:12px;margin:8px 0;cursor:pointer;font:800 17px system-ui;color:#222}.op span{font-size:34px}.op small{display:block;font:500 13.5px system-ui;color:#777}
+.paso{background:#fff;border:3px solid #d93636;border-radius:20px;padding:18px;margin:10px 0;min-height:220px}.paso .n{font:800 14px system-ui;color:#d93636}.paso .t{font:800 23px/1.3 system-ui;margin:8px 0}.paso .d{font-size:16.5px;line-height:1.45;color:#444}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;margin:8px 0 0;font:800 17px system-ui;color:#fff;background:#d93636;cursor:pointer;text-align:center;text-decoration:none}.btn.b{background:#fff;color:#a52a2a;border:2px solid #f0b9b3}
+.fila{display:flex;gap:8px}.fila .btn{flex:1}
+.ritmo{text-align:center;margin:12px 0}.cor{width:120px;height:120px;border-radius:50%;background:#d93636;margin:8px auto;display:flex;align-items:center;justify-content:center;color:#fff;font:900 42px system-ui;transition:transform .08s}
+.cor.go{transform:scale(1.15);background:#ff4d4d}.nota{color:#777;font-size:13.5px;margin:6px 0}
+.aviso{background:#fff;border:2px dashed #f0b9b3;border-radius:14px;padding:10px 12px;margin:14px 0;font-size:14px;color:#555}
+footer{text-align:center;color:#888;font-weight:700;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="llamar"><a href="tel:107">📞 107 Emergencias</a><a class="az" href="tel:911">📞 911</a></div>
+  <div id="app"></div>
+  <div class="aviso">⚠️ Esta guía te ayuda en el momento, pero <b>no reemplaza un curso</b>. Siempre llamá primero al 107 o al 911, o pedile a otra persona que llame. Hacer un curso de RCP (Cruz Roja Argentina, Fundación Cardiológica, bomberos y hospitales los dan) es lo mejor que podés hacer por tu familia.<br><small>Fuentes: Ministerio de Salud de la Nación y Cruz Roja Argentina.</small></div>
+  <footer>ShopVida · ⚡ Pro Video JSRHG</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id), hablar = t => { if(window.FLASHY_DECIR) FLASHY_DECIR(t, 'es'); };
+const G = {
+  rcp: {ico: '❤️', tit: 'No responde y no respira (adulto)', sub: 'RCP solo con las manos', pasos: [
+    ['¿Es seguro acercarte?', 'Fijate que no haya fuego, cables eléctricos, gas o tránsito. Si es peligroso, no te acerques y llamá al 107.'],
+    ['Fijate si responde', 'Movelo suave de los hombros y preguntale fuerte: "¿Me escuchás?". Si no responde, no respira, o respira con dificultad o boquea, seguí.'],
+    ['Llamá al 107 o al 911', 'O pedile a alguien que llame y que busque un desfibrilador (DEA) si hay cerca. Poné el teléfono en altavoz al lado tuyo.'],
+    ['Poné las manos', 'Arrodillate al lado del pecho. El talón de una mano en el centro del pecho, sobre el hueso del medio. La otra mano arriba, con los dedos entrelazados y levantados.'],
+    ['Brazos derechos', 'Brazos estirados, sin doblar los codos, y los hombros justo arriba de las manos. Usá el peso de tu cuerpo.'],
+    ['¡Apretá fuerte y rápido!', 'Hundí el pecho unos 5 a 6 centímetros, de 100 a 120 veces por minuto. Dejá que el pecho suba del todo entre cada apretón, sin sacar las manos. Seguí el ritmo de Flashy.', 'ritmo'],
+    ['No pares', 'Seguí hasta que llegue la ambulancia. Si hay un DEA, prendelo y hacé lo que te dice. Si la persona se despierta y respira, ponela de costado (posición de seguridad).']]},
+  rcpn: {ico: '🧒', tit: 'Un chico o un bebé no responde', sub: 'RCP en niños y bebés', pasos: [
+    ['Fijate si responde', 'Hablale fuerte y tocalo. En un bebé, tocale la planta del pie. Si no responde y no respira o boquea, seguí.'],
+    ['Pedí ayuda', 'Gritá para que alguien llame al 107. Si estás solo, hacé 2 minutos de RCP y después llamá.'],
+    ['Abrí la vía aérea', 'Boca arriba sobre algo firme. Una mano en la frente, inclinale la cabeza un poquito para atrás.'],
+    ['2 respiraciones (si sabés)', 'En un bebé, tapá con tu boca su boca y su nariz. En un chico, tapale la nariz y soplá en la boca. Soplá 1 segundo, mirando que el pecho suba.'],
+    ['30 compresiones', 'Bebé (menor de 1 año): con 2 dedos en el centro del pecho. Chico: con el talón de una mano. Hundí un tercio del pecho, rápido, a más de 100 por minuto. Seguí el ritmo de Flashy.', 'ritmo'],
+    ['Repetí', '30 compresiones y 2 respiraciones, una y otra vez, hasta que llegue la ayuda o el chico reaccione. Si no sabés dar respiraciones, hacé solo compresiones sin parar.']]},
+  atra: {ico: '🍖', tit: 'Se atraganta (adulto o chico)', sub: 'No puede hablar, toser ni respirar', pasos: [
+    ['¿Puede toser?', 'Si tose fuerte o habla, el aire pasa: animalo a que siga tosiendo y no le pegues. Si NO puede hablar, toser ni respirar, se agarra el cuello o se pone morado, actuá YA.'],
+    ['Pedí que llamen al 107', 'Gritá para que alguien llame. Vos empezá a ayudar enseguida.'],
+    ['5 golpes en la espalda', 'Inclinalo hacia adelante y dale 5 golpes fuertes con el talón de la mano, entre los omóplatos.'],
+    ['5 compresiones en la panza', 'Abrazalo desde atrás, por debajo de los brazos. Puño cerrado cuatro dedos arriba del ombligo, la otra mano encima. Apretá fuerte hacia adentro y hacia arriba, 5 veces.'],
+    ['Repetí hasta que salga', '5 golpes en la espalda y 5 compresiones en la panza, una y otra vez, hasta que salga el objeto.'],
+    ['Si se desmaya', 'Acostalo boca arriba en el piso, que llamen al 107, y empezá la RCP. Si ves el objeto en la boca, sacalo; no metas los dedos a ciegas.']]},
+  atrb: {ico: '👶', tit: 'Se atraganta un bebé', sub: 'Menor de 1 año', pasos: [
+    ['¿Llora o tose?', 'Si llora o tose, el aire pasa: dejá que tosa solo. No le des agua ni le metas los dedos. Si NO puede llorar, toser ni respirar, actuá YA.'],
+    ['Pedí que llamen al 107', 'Gritá para que alguien llame. Vos empezá enseguida.'],
+    ['Boca abajo sobre tu brazo', 'Ponelo boca abajo sobre tu antebrazo, con la cabeza más baja que el cuerpo. Sostenele la mandíbula con tu mano, sin tapar la boca. Apoyá tu brazo en tu pierna.'],
+    ['5 golpes en la espalda', 'Con el talón de la otra mano, dale 5 golpes firmes entre los omóplatos.'],
+    ['Dalo vuelta: 5 compresiones', 'Ponelo boca arriba sobre tu otro brazo, con la cabeza más baja. Con 2 dedos en el centro del pecho, apenas abajo de la línea de las tetillas, apretá 5 veces.'],
+    ['Repetí hasta que salga', '5 golpes en la espalda y 5 en el pecho, una y otra vez. Si deja de responder, empezá la RCP de bebé y que llamen al 107.']]},
+  emb: {ico: '🤰', tit: 'Se atraganta una embarazada', sub: 'O una persona con mucha panza', pasos: [
+    ['¿Puede toser?', 'Si tose o habla, animala a seguir tosiendo. Si no puede hablar, toser ni respirar, actuá YA y que llamen al 107.'],
+    ['Abrazala desde atrás', 'Pasá los brazos por debajo de sus axilas.'],
+    ['Las manos en el pecho, no en la panza', 'Poné el puño en el centro del pecho, sobre el hueso del medio, y la otra mano encima. NO aprietes la panza.'],
+    ['Apretá hacia atrás', 'Apretá fuerte hacia atrás, de a una vez, hasta que salga el objeto.'],
+    ['Si se desmaya', 'Acostala boca arriba, que llamen al 107 y empezá la RCP.']]},
+  solo: {ico: '🙋', tit: 'Me atraganto y estoy solo', sub: 'Qué hacer con vos mismo', pasos: [
+    ['Llamá al 107', 'Si podés, marcá el 107 o el 911 aunque no puedas hablar: dejá la llamada abierta.'],
+    ['Tosé fuerte', 'Si te entra algo de aire, tosé lo más fuerte que puedas.'],
+    ['Usá una silla', 'Parate detrás de una silla firme. Inclinate hasta que la panza, entre el ombligo y el pecho, quede apoyada en el respaldo.'],
+    ['Empujá fuerte', 'Tirate con fuerza contra el respaldo, varias veces, hasta que salga.']]},
+  lado: {ico: '🛌', tit: 'Respira pero no se despierta', sub: 'Posición de seguridad (de costado)', pasos: [
+    ['Llamá al 107', 'Si respira pero no responde, llamá al 107 o al 911.'],
+    ['Ponelo de costado', 'Acostalo de costado, con la pierna de arriba doblada para que no se dé vuelta.'],
+    ['La cabeza un poco para atrás', 'Así la lengua no tapa el aire y si vomita no se ahoga.'],
+    ['Quedate al lado', 'Fijate todo el tiempo que siga respirando. Si deja de respirar, ponelo boca arriba y empezá la RCP.']]}
+};
+let K = '', P = 0, AC = null, TM = null, CNT = 0;
+function menu(){ parar(); $('app').innerHTML = '<h1>🆘 Primeros auxilios</h1><p class="sub">Tocá lo que está pasando y Flashy te dice qué hacer, paso a paso.</p>' +
+  Object.entries(G).map(([k, g]) => '<button class="op" type="button" data-k="' + k + '"><span>' + g.ico + '</span><div>' + g.tit + '<small>' + g.sub + '</small></div></button>').join('');
+  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { K = b.dataset.k; P = 0; paso(); }); }
+function paso(){ parar(); const g = G[K], s = g.pasos[P], ult = P === g.pasos.length - 1;
+  $('app').innerHTML = '<button class="btn b" type="button" id="vol">⬅️ Elegir otra situación</button><div class="paso"><div class="n">' + g.ico + ' ' + g.tit + ' · Paso ' + (P + 1) + ' de ' + g.pasos.length + '</div><div class="t">' + s[0] + '</div><div class="d">' + s[1] + '</div>' +
+    (s[2] === 'ritmo' ? '<div class="ritmo"><div class="cor" id="cor">❤️</div><button class="btn" type="button" id="rit">🔊 Seguir el ritmo de Flashy</button><p class="nota">Apretá cada vez que late el corazón (110 por minuto). Flashy cuenta hasta 30.</p></div>' : '') + '</div>' +
+    '<div class="fila"><button class="btn b" type="button" id="ant"' + (P ? '' : ' disabled style="opacity:.4"') + '>⬅️ Atrás</button><button class="btn b" type="button" id="rep">🔁 Repetir</button></div><button class="btn" type="button" id="sig">' + (ult ? '✅ Volver al inicio' : 'Siguiente paso ➡️') + '</button>';
+  $('vol').onclick = menu; $('rep').onclick = () => hablar(s[0] + '. ' + s[1]); $('ant').onclick = () => { if(P){ P--; paso(); } };
+  $('sig').onclick = () => { if(ult) return menu(); P++; paso(); }; if($('rit')) $('rit').onclick = () => TM ? parar() : ritmo();
+  hablar('Paso ' + (P + 1) + '. ' + s[0] + '. ' + s[1]); window.scrollTo({top: 0, behavior: 'smooth'}); }
+function ritmo(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); }catch(_){}
+  try{ speechSynthesis.cancel(); }catch(_){} CNT = 0; $('rit').textContent = '⏸️ Parar el ritmo';
+  TM = setInterval(() => { CNT = CNT % 30 + 1; const c = $('cor'); if(!c) return parar(); c.textContent = CNT; c.classList.add('go'); setTimeout(() => c.classList.remove('go'), 120);
+    if(AC){ const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = CNT === 30 ? 1200 : 880; g.gain.setValueAtTime(.35, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .09); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .1); }
+    if(navigator.vibrate) navigator.vibrate(40); }, 545); }
+function parar(){ if(TM){ clearInterval(TM); TM = null; } if($('rit')) $('rit').textContent = '🔊 Seguir el ritmo de Flashy'; if($('cor')) $('cor').textContent = '❤️'; }
+const q = new URLSearchParams(location.search).get('g'); if(q && G[q]){ K = q; P = 0; paso(); } else menu();
+</script>
+</body>
+</html>

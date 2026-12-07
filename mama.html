@@ -381,7 +381,7 @@ micEn($('cMic'), $('cNota'));
 
 // ---------- señales de alarma ----------
 $('bAl').onclick = () => { const e = estado(), bebe = e && !e.emb, L = bebe ? ALARMA_B : ALARMA_E; const d = document.createElement('div'); d.className = 'modal';
-  d.innerHTML = '<div><h3 style="margin:0 0 6px;color:#a33">🚨 ' + (bebe ? 'Llevá al bebé a la guardia o consultá ya si:' : 'Consultá ya a tu médico o andá a la guardia si tenés:') + '</h3><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul><p><b>Emergencias: 107 o 911.</b></p><p class="nota">Ante la duda, siempre consultá. Flashy no reemplaza a tu médico.</p><a class="btn" href="tel:107" style="background:#d9534f">📞 Llamar al 107</a><button class="btn b" type="button">Cerrar</button></div>';
+  d.innerHTML = '<div><h3 style="margin:0 0 6px;color:#a33">🚨 ' + (bebe ? 'Llevá al bebé a la guardia o consultá ya si:' : 'Consultá ya a tu médico o andá a la guardia si tenés:') + '</h3><ul>' + L.map(x => '<li>' + x + '</li>').join('') + '</ul><p><b>Emergencias: 107 o 911.</b></p><p class="nota">Ante la duda, siempre consultá. Flashy no reemplaza a tu médico.</p><a class="btn" href="tel:107" style="background:#d9534f">📞 Llamar al 107</a>' + (bebe ? '<a class="btn b" href="/auxilios?g=atrb">👶 Se atraganta: qué hacer paso a paso</a><a class="btn b" href="/auxilios?g=rcpn">🆘 No responde: RCP de bebé</a>' : '') + '<button class="btn b" type="button">Cerrar</button></div>';
   d.onclick = ev => { if(ev.target === d || ev.target.textContent === 'Cerrar') d.remove(); }; document.body.appendChild(d); hablar((bebe ? 'Consultá ya si ' : 'Consultá ya si tenés ') + L.slice(0, 4).join(', ') + '. Emergencias: ciento siete.'); };
 
 // ---------- pestañas ----------

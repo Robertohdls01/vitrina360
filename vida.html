@@ -62,7 +62,7 @@ function verFicha(f) {
   if (f.remedios) h += `<div class="dato"><small>Toma estos remedios</small><b>${esc(f.remedios)}</b></div>`;
   if (f.indicaciones) h += `<div class="dato"><small>Qué hacer</small><b>${esc(f.indicaciones)}</b></div>`;
   if (f.medico || f.obra) h += `<p>${f.medico ? '🩺 Médico: <b>' + esc(f.medico) + '</b>' + (f.medicoTel ? ` · <a href="tel:${esc(tel(f.medicoTel))}">${esc(f.medicoTel)}</a>` : '') + '<br>' : ''}${f.obra ? '🏥 Obra social: <b>' + esc(f.obra) + '</b>' : ''}</p>`;
-  h += `</div><div class="card"><h2>🚨 Emergencias</h2><a class="btn rojo" href="tel:107">📞 107 · Emergencias médicas</a><a class="btn rojo" href="tel:911">📞 911</a><p class="note">Números de Argentina. Si estás en otro país, llamá al número de emergencias local.</p></div>` + PIE;
+  h += `</div><div class="card"><h2>🚨 Emergencias</h2><a class="btn rojo" href="tel:107">📞 107 · Emergencias médicas</a><a class="btn rojo" href="tel:911">📞 911</a><a class="btn alt" href="/auxilios">🆘 ¿Qué hago mientras llega la ambulancia? (RCP, atragantamiento)</a><p class="note">Números de Argentina. Si estás en otro país, llamá al número de emergencias local.</p></div>` + PIE;
   $('#app').innerHTML = h;
   document.querySelectorAll('[data-wa]').forEach(b => b.onclick = e => { e.preventDefault(); const go = u => location.href = wa(b.dataset.wa) + '?text=' + encodeURIComponent('Hola, escaneé el QR de emergencia' + (f.nombre ? ' de ' + f.nombre : '') + ' y necesita ayuda.' + (u ? '\n📍 Está acá: ' + u : ''));
     if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => go('https://maps.google.com/?q=' + p.coords.latitude.toFixed(5) + ',' + p.coords.longitude.toFixed(5)), () => go(''), {timeout: 6000}); else go(''); });
@@ -73,6 +73,7 @@ let D = {tipo: 'adulto', contactos: [{n: '', rel: '', tel: ''}], mostrarSalud: t
 function form(editando) {
   const nene = D.tipo === 'nene', c = D.contactos && D.contactos.length ? D.contactos : [{n: '', rel: '', tel: ''}];
   $('#app').innerHTML = `<h1>🚑 ${editando ? 'Tu QR de emergencia' : 'Creá tu QR de emergencia'}</h1>
+    <a class="btn alt" href="/auxilios" style="display:block;text-align:center;margin:6px 0">🆘 Primeros auxilios con Flashy: RCP y atragantamiento, paso a paso</a>
     <p class="note">Lo pegás en el celular, la billetera, el casco o la mochila. Si te pasa algo, quien lo escanea ve tus datos importantes y llama a tu familia. Lo podés cambiar cuando quieras sin reimprimir.</p>
     ${editando ? `<div class="ok">✅ Guardá este link para editarlo después (no lo compartas):<br><code>${esc(location.origin + '/vida/' + CODE + '?k=' + K)}</code><br><a class="btn alt" href="/vida/${CODE}" target="_blank">👀 Ver lo que ve quien lo escanea</a> <button class="btn" id="imp">🖨 Imprimir los stickers</button></div>` : ''}
     <div class="card"><div class="tabs" style="flex-wrap:wrap"><button data-t="adulto" class="${D.tipo === 'adulto' ? 'on' : ''}">👤 Para mí</button><button data-t="nene" class="${nene ? 'on' : ''}">🧒 Un chico/a</button><button data-t="cuidado" class="${D.tipo === 'cuidado' ? 'on' : ''}">🧭 Alguien que se puede perder</button></div>
