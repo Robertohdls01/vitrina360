@@ -119,6 +119,17 @@
   let ses = null;
   try{ ses = JSON.parse(localStorage.getItem(SKEY) || 'null'); }catch(e){}
   const keep = s => { ses = s; try{ s ? localStorage.setItem(SKEY, JSON.stringify(s)) : localStorage.removeItem(SKEY); }catch(e){} };
+  // ShopRevista en un celular que tiene abierta otra cuenta (por ejemplo la tienda ShopFlash de prueba): preguntar antes de entrar
+  if(window.MODO_REV && ses){ let ok = false; try{ ok = sessionStorage.getItem('v360-rv-ok') === '1'; }catch(e){}
+    if(!ok){ const cuenta = String((ses.user && ses.user.email) || ses.email || '').replace(/[<>&"]/g, '');
+      const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(20,10,40,.65);display:flex;align-items:center;justify-content:center;padding:18px';
+      const bt = 'display:block;width:100%;margin:8px 0 0;padding:14px;border:0;border-radius:12px;font:700 16px system-ui;cursor:pointer';
+      d.innerHTML = '<div style="background:#fff;color:#222;border-radius:18px;padding:20px;max-width:380px;width:100%;font:15px system-ui"><b style="font-size:19px">📖 ShopRevista</b><p style="margin:8px 0 4px">En este celular ya hay una cuenta abierta' + (cuenta ? ' (<b>' + cuenta + '</b>)' : '') + '.</p>'
+        + '<button type="button" id="rvN" style="' + bt + ';background:#d6247f;color:#fff">✨ Crear una revista nueva</button>'
+        + '<button type="button" id="rvC" style="' + bt + ';background:#eee;color:#333">Entrar con esa cuenta</button>'
+        + '<p style="margin:10px 0 0;font-size:12.5px;color:#666">"Crear una revista nueva" cierra esa cuenta solo en este celular; no se borra nada.</p></div>';
+      const pon = () => { document.body.appendChild(d); d.querySelector('#rvN').onclick = () => { try{ localStorage.removeItem(SKEY); localStorage.removeItem('v360-ir-rev'); sessionStorage.setItem('v360-rv-ok', '1'); }catch(e){} location.replace('/shoprevista'); }; d.querySelector('#rvC').onclick = () => { try{ sessionStorage.setItem('v360-rv-ok', '1'); }catch(e){} d.remove(); }; };
+      if(document.body) pon(); else document.addEventListener('DOMContentLoaded', pon); } }
   let hashErr = '';
   if(location.hash.length > 1){
     const h = new URLSearchParams(location.hash.slice(1));
