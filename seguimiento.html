@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cómo va el bebé · Flashy</title>
+<meta name="theme-color" content="#e48bb5">
+<meta property="og:title" content="Seguí cómo va el bebé 💗">
+<meta property="og:description" content="Cuántos días faltan, cómo está la mamá, la votación de nombres y la lista de regalos.">
+<meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<script src="/flashy/flashy.js?v=5"></script>
+<style>
+:root{--ros:#e48bb5;--ros2:#fbeff5;--lil:#b9a7e6;--lil2:#f3effc;--txt:#3b2f3a;--sua:#8a7a88}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:linear-gradient(180deg,#fdf6fa,#f6f3fd 60%,#f4fbf8);min-height:100vh}
+.w{max-width:540px;margin:0 auto;padding:14px 14px 60px}.top{text-align:center}.fav{width:96px;height:96px;margin:6px auto}
+h1{margin:4px 0;font-size:25px}.sub{color:var(--sua);margin:0}
+.card{background:#fff;border:2px solid #efe4ef;border-radius:18px;padding:14px;margin:10px 0}.card h3{margin:0 0 6px;font-size:18px}.nota{color:var(--sua);font-size:14px;margin:4px 0}
+.big{font:900 32px system-ui;color:#b5577f;margin:2px 0}.chip{display:inline-block;background:var(--lil2);border-radius:999px;padding:4px 10px;margin:3px 3px 0 0;font:700 13px system-ui}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;margin:8px 0 0;font:800 16px system-ui;color:#fff;background:linear-gradient(90deg,#e48bb5,#b9a7e6);cursor:pointer;text-align:center;text-decoration:none}.btn.b{background:#fff;color:#a2648c;border:2px solid #e6c9da}
+input{width:100%;padding:11px;border:2px solid #eadfea;border-radius:12px;font:600 15px system-ui;margin:5px 0}
+.it{display:flex;gap:8px;align-items:center;padding:9px;border:1.5px solid #f0e6ef;border-radius:12px;margin:6px 0;background:#fffcfe}.it .tx{flex:1}.it b{display:block}.it small{color:var(--sua)}.it.tomado{opacity:.75;background:#f7f4f7}
+.it button{border:1.5px solid #e6c9da;background:#fff;border-radius:10px;padding:7px 9px;font:800 13px system-ui;color:#a2648c;cursor:pointer;white-space:nowrap}
+.bar{height:10px;border-radius:9px;background:#f3e8f1;margin-top:4px}.bar div{height:10px;border-radius:9px;background:linear-gradient(90deg,#e48bb5,#b9a7e6)}
+.carga{text-align:center;padding:60px 10px;color:var(--sua)}footer{text-align:center;color:var(--sua);font-weight:700;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="carga">💗 Cargando…</div></div>
+<script>
+const $ = id => document.getElementById(id), DIA = 864e5, esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const ID = (location.pathname.split('/')[2] || new URLSearchParams(location.search).get('id') || '').toUpperCase();
+const LS = (k, v) => { try{ if(v === undefined) return JSON.parse(localStorage.getItem('nieto-' + k) || 'null'); localStorage.setItem('nieto-' + k, JSON.stringify(v)); }catch(e){ return null; } };
+const hoy0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }, fecha = t => new Date(t).toLocaleDateString('es-AR', {day: 'numeric', month: 'long'});
+const hablar = t => { if(window.FLASHY_DECIR) FLASHY_DECIR(t, 'es'); };
+const FRUTA = {4: 'una semilla de amapola', 5: 'una semilla de sésamo', 6: 'una lenteja', 7: 'un arándano', 8: 'una frambuesa', 9: 'una cereza', 10: 'una frutilla', 11: 'un higo', 12: 'un limón chico', 13: 'un limón', 14: 'un durazno chico', 15: 'una manzana', 16: 'una palta', 17: 'una granada', 18: 'un morrón', 19: 'un tomate grande', 20: 'una banana', 21: 'una zanahoria', 22: 'un zapallito largo', 23: 'un pomelo', 24: 'un choclo', 25: 'una coliflor chica', 26: 'una lechuga', 27: 'un brócoli grande', 28: 'una berenjena', 29: 'un zapallo chico', 30: 'un repollo', 31: 'un coco', 32: 'un ananá chico', 33: 'un ananá', 34: 'un melón chico', 35: 'un melón', 36: 'una papaya', 37: 'un atado de acelga', 38: 'un puerro grande', 39: 'una sandía chica', 40: 'una sandía'};
+const ROLES = ['Abuela', 'Abuelo', 'Bisabuela', 'Bisabuelo', 'Tía', 'Tío', 'Madrina', 'Padrino', 'Prima', 'Primo', 'Hermana', 'Hermano', 'Papá', 'Amiga', 'Amigo'];
+let YO = LS('yo'); const nomYo = () => YO ? YO.rol + (YO.nom ? ' ' + YO.nom : '') : '';
+let S = null, quien = nomYo(), tok = LS('tok'); if(!tok){ tok = Math.random().toString(36).slice(2) + Date.now().toString(36); LS('tok', tok); }
+let MIS = LS('mis') || []; // regalos que anoté yo (para poder liberarlos)
+async function cargar(){ try{ const r = await fetch('/api/mundial?seg=' + encodeURIComponent(ID)); const j = await r.json(); if(!r.ok) throw new Error(j.error || 'No encontramos este seguimiento.'); S = j; pintar(); if(!YO) quienSos(); }
+  catch(e){ $('app').innerHTML = '<div class="carga">😕 ' + esc(e.message) + '</div>'; } }
+function pintar(){ const emb = S.etapa !== 'beb'; let h = '<div class="top"><div class="fav" id="fav"></div><h1>' + esc(S.titulo) + '</h1><p class="sub">' + (emb ? 'Seguí cómo va el embarazo' + (S.mama ? ' de ' + esc(S.mama) : '') : 'Seguí cómo crece ' + esc(S.bebe || 'el bebé')) + ' 💗</p></div>';
+  if(YO) h += '<p class="sub" style="text-align:center;margin:6px 0">👋 ¡Hola, <b>' + esc(nomYo()) + '</b>! <a href="#" id="cambiarYo" style="color:#a2648c;font-size:13px">No soy yo</a></p>';
+  h += '<button class="btn b" type="button" id="inst">📲 Instalar el iconito en mi celular</button>';
+  if(emb && S.fum){ const dias = Math.floor((hoy0() - S.fum) / DIA), sem = Math.floor(dias / 7), d = dias % 7, fpp = S.fpp || (S.fum + 280 * DIA), falta = Math.ceil((fpp - hoy0()) / DIA), sw = Math.max(4, Math.min(40, sem));
+    h += '<div class="card"><p class="nota">Hoy ' + (S.mama ? esc(S.mama) + ' está' : 'está') + ' de</p><div class="big">' + sem + ' semanas' + (d ? ' y ' + d + ' día' + (d > 1 ? 's' : '') : '') + '</div>' + (falta > 0 ? '<span class="chip">⏳ Faltan ' + falta + ' días</span>' : '<span class="chip">¡Ya puede nacer en cualquier momento! 💗</span>') + '<span class="chip">📅 Fecha probable' + (S.fpp ? ' (la dio el médico)' : '') + ': ' + fecha(fpp) + '</span>' +
+      (FRUTA[sw] ? '<p style="margin:10px 0 0">👶 El bebé es más o menos del tamaño de <b>' + FRUTA[sw] + '</b>.</p>' : '') + '</div>'; }
+  if(!emb && S.nac){ const n = new Date(S.nac), x = new Date(hoy0()); let m = (x.getFullYear() - n.getFullYear()) * 12 + x.getMonth() - n.getMonth(); if(x.getDate() < n.getDate()) m--; const dias = Math.floor((hoy0() - S.nac) / DIA);
+    h += '<div class="card"><p class="nota">' + esc(S.bebe || 'El bebé') + ' tiene</p><div class="big">' + (m < 1 ? dias + ' día' + (dias === 1 ? '' : 's') : m + ' mes' + (m > 1 ? 'es' : '')) + '</div><span class="chip">🎂 Nació el ' + fecha(S.nac) + '</span></div>'; }
+  const TU = (S.turnos || []).filter(x => x.t > Date.now() - 6 * 36e5); if(TU.length){ const A = S.acomp || {};
+    h += '<div class="card"><h3>🩺 Próximos controles</h3><p class="nota">Si querés acompañarla, tocá "Yo la acompaño".</p>' + TU.map(x => { const v = A[String(x.t)] || [], yoVoy = YO && v.includes(nomYo());
+      return '<div class="it"><span class="tx"><b>' + new Date(x.t).toLocaleString('es-AR', {weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}) + '</b><small>' + esc(x.q) + (v.length ? ' · 🤝 La acompaña: ' + v.map(esc).join(', ') : '') + '</small></span><button type="button" data-ac="' + x.t + '"' + (yoVoy ? ' data-q="1">No puedo ir' : '>🤝 Yo la acompaño') + '</button></div>'; }).join('') + '</div>'; }
+  if(S.animo && S.animo.emo) h += '<div class="card"><h3>' + (emb ? 'Cómo se siente la mamá' : 'Cómo están hoy') + '</h3><div style="font-size:42px">' + esc(S.animo.emo) + '</div><p class="nota">Lo anotó el ' + fecha(S.animo.d) + '</p></div>';
+  if(S.msg) h += '<div class="card"><h3>💌 Un mensaje para la familia</h3><p>' + esc(S.msg) + '</p></div>';
+  const hit = Object.entries(S.hitos || {}).sort((a, b) => a[1] - b[1]); if(hit.length) h += '<div class="card"><h3>⭐ Primeras veces</h3>' + hit.map(([t, d]) => '<div class="it"><span class="tx"><b>' + esc(t) + '</b><small>' + fecha(d) + '</small></span></div>').join('') + '</div>';
+  if(S.huellita) h += '<div class="card" id="hueC"><h3>👣 Su primera huellita</h3><p class="nota">Cargando…</p></div>';
+  if((S.nombres || []).length){ const V = S.votos || {}, tot = Object.values(V).reduce((a, b) => a + b, 0), yo = LS('voto');
+    h += '<div class="card"><h3>🗳️ ¿Cómo le ponemos?</h3><p class="nota">' + (yo ? 'Ya votaste por <b>' + esc(yo) + '</b>. ¡Gracias!' : 'Tocá tu favorito: cada uno vota una vez.') + '</p>' + S.nombres.map(n => { const c = V[n] || 0, p = tot ? Math.round(c * 100 / tot) : 0;
+      return '<div class="it"><span class="tx"><b>' + esc(n) + '</b><div class="bar"><div style="width:' + p + '%"></div></div><small>' + c + ' voto' + (c === 1 ? '' : 's') + '</small></span>' + (yo ? '' : '<button type="button" data-vot="' + esc(n) + '">💗 Votar</button>') + '</div>'; }).join('') +
+      ((S.propuestas || []).length ? '<p class="nota"><b>Propuestas de la familia:</b> ' + S.propuestas.map(x => esc(x.n) + (x.quien ? ' (' + esc(x.quien) + ')' : '')).join(', ') + '</p>' : '') +
+      (S.proponer ? '<input id="pNom" maxlength="30" placeholder="¿Proponés otro nombre?"><button class="btn b" type="button" id="pGo">✨ Proponer nombre</button>' : '') + '</div>'; }
+  if((S.lista || []).length || (S.regalos || []).length){ const R = S.regalos || [], tomado = n => R.find(x => x.n.toLowerCase() === n.toLowerCase());
+    h += '<div class="card"><h3>🎁 Lista de regalos</h3><p class="nota">Anotate en lo que vas a regalar, así no se repite. El primero que se anota, se lo queda.</p>' +
+      (S.lista || []).map(n => { const t = tomado(n); return '<div class="it' + (t ? ' tomado' : '') + '"><span class="tx"><b>' + esc(n) + '</b>' + (t ? '<small>✅ Lo regala: ' + esc(t.quien) + '</small>' : '<small>Disponible</small>') + '</span>' + (t ? (MIS.includes(t.n) ? '<button type="button" data-lib="' + esc(t.n) + '">Liberar</button>' : '') : '<button type="button" data-reg="' + esc(n) + '">🎁 Yo le regalo esto</button>') + '</div>'; }).join('') +
+      R.filter(x => x.extra).map(x => '<div class="it tomado"><span class="tx"><b>' + esc(x.n) + ' ✨</b><small>Lo regala: ' + esc(x.quien) + '</small></span>' + (MIS.includes(x.n) ? '<button type="button" data-lib="' + esc(x.n) + '">Liberar</button>' : '') + '</div>').join('') +
+      '<input id="otro" maxlength="40" placeholder="¿Le regalás otra cosa? Ej: perfumes, un álbum de fotos"><button class="btn b" type="button" id="otroGo">➕ Agregar mi regalo</button></div>'; }
+  const FA = S.familia || []; if(FA.length) h += '<div class="card"><h3>👨‍👩‍👧 La familia que acompaña (' + FA.length + ')</h3>' + FA.map(x => '<span class="chip">' + esc(x.rol + (x.nom ? ' ' + x.nom : '')) + '</span>').join('') + '</div>';
+  h += '<p class="nota" style="text-align:center">Se actualiza solo cada vez que la mamá anota algo.</p><footer>⚡ Pro Video JSRHG</footer>';
+  $('app').innerHTML = h; if(window.FLASHY_HTML) $('fav').innerHTML = FLASHY_HTML({redonda: 1});
+  $('fav').onclick = () => hablar((YO ? '¡Hola, ' + nomYo() + '! ' : '') + (emb ? 'Soy Flashy. Acá vas a seguir el embarazo día a día: cuántos días faltan y cómo está la mamá.' : 'Hola, soy Flashy. Acá vas a ver cómo crece ' + (S.bebe || 'el bebé') + '.'));
+  $('inst').onclick = instalar; if(S.huellita) huellita();
+  if($('cambiarYo')) $('cambiarYo').onclick = e => { e.preventDefault(); quienSos(true); };
+  document.querySelectorAll('[data-ac]').forEach(b => b.onclick = async () => { if(!YO){ quienSos(); return; } try{ await post({id: ID, t: +b.dataset.ac, quien: nomYo(), quitar: !!b.dataset.q}, 'seg-acomp'); if(!b.dataset.q) hablar('¡Qué lindo, ' + nomYo() + '! La mamá ya sabe que la acompañás.'); cargar(); }catch(e){ alert(e.message); } });
+  document.querySelectorAll('[data-vot]').forEach(b => b.onclick = () => votar(b.dataset.vot));
+  document.querySelectorAll('[data-reg]').forEach(b => b.onclick = () => regalo(b.dataset.reg));
+  document.querySelectorAll('[data-lib]').forEach(b => b.onclick = () => regalo(b.dataset.lib, true));
+  if($('otroGo')) $('otroGo').onclick = () => { const v = $('otro').value.trim(); if(v.length < 2){ $('otro').focus(); return; } regalo(v); };
+  if($('pGo')) $('pGo').onclick = async () => { const n = $('pNom').value.trim(); if(n.length < 2) return; await post({id: ID, proponer: true, nombre: n, quien}, 'seg-voto'); cargar(); };
+}
+function quienSos(cambiar){ if($('qs')) return; const d = document.createElement('div'); d.id = 'qs';
+  d.style.cssText = 'position:fixed;inset:0;background:rgba(60,40,60,.45);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50';
+  d.innerHTML = '<div class="card" style="max-width:460px;width:100%;max-height:92vh;overflow:auto"><h3>💗 ¿Quién sos en la familia?</h3><p class="nota">Así Flashy sabe con quién habla y todos ven quién regala qué.</p><div id="qsR">' + ROLES.map(r => '<span class="chip" style="cursor:pointer;font-size:15px;padding:8px 12px" data-r="' + r + '">' + r + '</span>').join('') + '</div><input id="qsO" maxlength="24" placeholder="¿Otro? Ej: vecina, cuñado"><input id="qsN" maxlength="30" placeholder="Tu nombre (ej: Carlos)"><button class="btn" type="button" id="qsG">✅ Listo</button>' + (cambiar ? '<button class="btn b" type="button" id="qsX">Cancelar</button>' : '') + '</div>';
+  document.body.appendChild(d); let rol = cambiar && YO ? YO.rol : ''; if(cambiar && YO){ $('qsN').value = YO.nom || ''; }
+  const marcar = () => d.querySelectorAll('[data-r]').forEach(c => { c.style.background = c.dataset.r === rol ? '#e48bb5' : ''; c.style.color = c.dataset.r === rol ? '#fff' : ''; }); marcar();
+  $('qsR').onclick = e => { const c = e.target.closest('[data-r]'); if(!c) return; rol = c.dataset.r; $('qsO').value = ''; marcar(); };
+  $('qsO').oninput = () => { rol = $('qsO').value.trim(); marcar(); };
+  if($('qsX')) $('qsX').onclick = () => d.remove();
+  $('qsG').onclick = async () => { rol = rol.charAt(0).toUpperCase() + rol.slice(1); if(rol.length < 2){ $('qsO').focus(); $('qsO').placeholder = 'Tocá una opción o escribí quién sos'; return; }
+    YO = {rol, nom: $('qsN').value.trim()}; LS('yo', YO); quien = nomYo(); d.remove();
+    try{ await post({id: ID, rol: YO.rol, nom: YO.nom, tok}, 'seg-miembro'); }catch(_){}
+    hablar('¡Hola, ' + nomYo() + '! Qué lindo que nos acompañes. Acá vas a ver todo cómo va.'); cargar(); }; }
+async function post(b, acc){ const r = await fetch('/api/mundial?accion=' + acc, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)}); const j = await r.json().catch(() => ({})); if(!r.ok) throw new Error(j.error || 'No se pudo. Probá de nuevo.'); return j; }
+async function votar(n){ try{ await post({id: ID, nombre: n}, 'seg-voto'); LS('voto', n); hablar('¡Gracias por votar, ' + (nomYo() || 'familia') + '!'); cargar(); }catch(e){ alert(e.message); } }
+async function regalo(n, liberar){ if(!liberar && !YO){ quienSos(); return; }
+  try{ await post({id: ID, item: n, quien, tok, liberar: !!liberar}, 'seg-regalo'); MIS = liberar ? MIS.filter(x => x !== n) : MIS.concat(n); LS('mis', MIS); if(!liberar) hablar('¡Anotado, ' + nomYo() + '! Ya todos saben que ' + n + ' lo regalás vos.'); cargar(); }catch(e){ alert(e.message); cargar(); } }
+async function huellita(){ try{ const r = await fetch('/api/mundial?huellita=' + S.huellita); const j = await r.json(); if(!r.ok) throw 0;
+  $('hueC').innerHTML = '<h3>👣 Su primera huellita</h3><img src="' + j.img + '" alt="Huellita" style="width:100%;border-radius:14px">' + (j.audio ? '<p class="nota">🎙️ Su primer llanto:</p><audio controls src="' + j.audio + '" style="width:100%"></audio>' : '') +
+    '<p class="nota">✍️ Ya firmaron ' + (j.firmas || []).length + ' familiares.</p><a class="btn" href="/huellita?id=' + S.huellita + '">✍️ Dejarle mi firma</a>'; }catch(_){ $('hueC').remove(); } }
+let evInst = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); evInst = e; });
+function instalar(){ if(evInst){ evInst.prompt(); evInst = null; return; } const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(ios ? 'En iPhone: tocá el botón Compartir (el cuadradito con la flecha) y elegí "Agregar a inicio".' : 'Tocá los tres puntitos ⋮ de arriba a la derecha y elegí "Agregar a la pantalla principal" o "Instalar app".'); }
+if(!/^S[A-Z0-9]{9}$/.test(ID)) $('app').innerHTML = '<div class="carga">Falta el link del seguimiento.</div>';
+else { const l = document.createElement('link'); l.rel = 'manifest'; l.href = '/api/mundial?segman=' + ID; document.head.appendChild(l); if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {}); cargar(); setInterval(() => { if(document.visibilityState === 'visible') cargar(); }, 120000); }
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi primera huellita 👣</title>
+<meta name="theme-color" content="#e48bb5">
+<meta property="og:title" content="¡Llegó! Mirá su primera huellita 👣">
+<meta property="og:description" content="Escuchá su primer llanto y dejale tu firma en la tarjeta.">
+<meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<script src="/flashy/flashy.js?v=5"></script>
+<style>
+:root{--sua:#8a7a88;--txt:#3b2f3a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:linear-gradient(180deg,#fdf6fa,#f6f3fd 60%,#f4fbf8);min-height:100vh}
+.w{max-width:540px;margin:0 auto;padding:14px 14px 60px}h1{text-align:center;margin:8px 0;font-size:25px}.sub{text-align:center;color:var(--sua);margin:0 0 8px}
+.card{background:#fff;border:2px solid #efe4ef;border-radius:18px;padding:14px;margin:10px 0}.card h3{margin:0 0 6px;font-size:18px}.nota{color:var(--sua);font-size:14px;margin:4px 0}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;margin:8px 0 0;font:800 16px system-ui;color:#fff;background:linear-gradient(90deg,#e48bb5,#b9a7e6);cursor:pointer;text-align:center;text-decoration:none}.btn.b{background:#fff;color:#a2648c;border:2px solid #e6c9da}.btn:disabled{opacity:.6}
+input{width:100%;padding:11px;border:2px solid #eadfea;border-radius:12px;font:600 15px system-ui;margin:5px 0}
+#pad{width:100%;height:170px;border:2px dashed #e6c9da;border-radius:14px;background:#fffcfe;touch-action:none;display:block}
+.fi{display:flex;gap:10px;align-items:center;border-bottom:1px solid #f3e8f1;padding:8px 0}.fi img{width:110px;height:46px;object-fit:contain;background:#fffcfe;border-radius:8px}.fi b{display:block}.fi small{color:var(--sua)}
+.carga{text-align:center;padding:60px 10px;color:var(--sua)}footer{text-align:center;color:var(--sua);font-weight:700;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="carga">👣 Cargando…</div></div>
+<script>
+const $ = id => document.getElementById(id), esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const ID = (new URLSearchParams(location.search).get('id') || '').toUpperCase(), hablar = t => { if(window.FLASHY_DECIR) FLASHY_DECIR(t, 'es'); };
+let H = null, yo = null; try{ yo = JSON.parse(localStorage.getItem('nieto-yo') || 'null'); }catch(_){}
+const firmado = () => { try{ return localStorage.getItem('huellita-firmo-' + ID) === '1'; }catch(_){ return false; } };
+async function cargar(){ try{ const r = await fetch('/api/mundial?huellita=' + encodeURIComponent(ID)); const j = await r.json(); if(!r.ok) throw new Error(j.error || 'No encontramos esta huellita.'); H = j; pintar(); }
+  catch(e){ $('app').innerHTML = '<div class="carga">😕 ' + esc(e.message) + '</div>'; } }
+function pintar(){ const F = H.firmas || [], nb = H.nombre || 'el bebé';
+  let h = '<h1>👣 ¡Llegó ' + esc(nb) + '!</h1><p class="sub">Su primera huellita, para toda la familia 💗</p>';
+  h += '<div class="card"><img src="' + H.img + '" alt="Tarjeta de la huellita" style="width:100%;border-radius:14px">' + (H.audio ? '<p class="nota">🎙️ Su primer llanto:</p><audio controls src="' + H.audio + '" style="width:100%"></audio>' : '') + '</div>';
+  h += '<div class="card"><h3>✍️ Dejale tu firma</h3>' + (firmado() ? '<p class="nota">✅ ¡Ya firmaste! Gracias por acompañar 💗</p>' :
+    '<p class="nota">Firmá con el dedo. Tu firma queda guardada para siempre en su tarjeta.</p><input id="fNom" maxlength="40" placeholder="Quién sos (ej: Abuela Marta, Tío Juan)" value="' + esc(yo ? yo.rol + (yo.nom ? ' ' + yo.nom : '') : '') + '"><input id="fMsg" maxlength="120" placeholder="Un mensajito (opcional): ¡Bienvenido al mundo!"><canvas id="pad"></canvas><button class="btn b" type="button" id="fBor">🧽 Borrar y firmar de nuevo</button><button class="btn" type="button" id="fGo">💗 Firmar su tarjeta</button><p class="nota" id="fR"></p>') + '</div>';
+  h += '<div class="card"><h3>💌 Ya firmaron (' + F.length + ')</h3>' + (F.length ? F.map(x => '<div class="fi"><img src="' + x.firma + '" alt="firma"><span><b>' + esc(x.nombre) + '</b><small>' + esc(x.msg || '') + '</small></span></div>').join('') : '<p class="nota">¡Sé el primero en firmar!</p>') +
+    '<button class="btn" type="button" id="dTar">⬇️ Descargar la tarjeta con todas las firmas</button></div>';
+  h += '<a class="btn b" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('👣 ¡Llegó ' + nb + '! Mirá su primera huellita, escuchá su primer llanto y dejale tu firma 💗 ' + location.href) + '">💬 Compartir con la familia</a>';
+  h += '<footer>⚡ Pro Video JSRHG</footer>';
+  $('app').innerHTML = h; $('dTar').onclick = descargar; if($('pad')) firma();
+}
+function firma(){ const c = $('pad'), r = c.getBoundingClientRect(), k = 2; c.width = r.width * k; c.height = r.height * k; const x = c.getContext('2d'); x.scale(k, k); x.lineWidth = 3; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#5a3a55';
+  let dib = false, hay = false; const pos = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  c.onpointerdown = e => { dib = true; hay = true; c.setPointerCapture(e.pointerId); const [a, b] = pos(e); x.beginPath(); x.moveTo(a, b); };
+  c.onpointermove = e => { if(!dib) return; const [a, b] = pos(e); x.lineTo(a, b); x.stroke(); }; c.onpointerup = c.onpointercancel = () => dib = false;
+  $('fBor').onclick = () => { x.clearRect(0, 0, c.width, c.height); hay = false; };
+  $('fGo').onclick = async () => { const nom = $('fNom').value.trim(); if(nom.length < 2){ $('fR').textContent = 'Escribí quién sos.'; $('fNom').focus(); return; } if(!hay){ $('fR').textContent = 'Firmá con el dedo en el recuadro.'; return; }
+    const o = document.createElement('canvas'); o.width = 360; o.height = 150; o.getContext('2d').drawImage(c, 0, 0, 360, 150);
+    $('fGo').disabled = true; $('fR').textContent = '⏳ Guardando tu firma…';
+    try{ const r = await fetch('/api/mundial?accion=huellita-firma', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: ID, nombre: nom, msg: $('fMsg').value.trim(), firma: o.toDataURL('image/png')})}); const j = await r.json().catch(() => ({}));
+      if(!r.ok) throw new Error(j.error || 'No se pudo guardar.'); try{ localStorage.setItem('huellita-firmo-' + ID, '1'); }catch(_){} hablar('¡Gracias, ' + nom + '! Tu firma ya quedó en su tarjeta.'); cargar(); }
+    catch(e){ $('fR').textContent = e.message; $('fGo').disabled = false; } }; }
+function img(src){ return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; }); }
+async function descargar(){ const F = H.firmas || [], base = await img(H.img), W = 1080, cols = 3, fh = 170, filas = Math.ceil(F.length / cols), alto = Math.round(base.height * W / base.width), c = document.createElement('canvas');
+  c.width = W; c.height = alto + (F.length ? 110 + filas * fh + 40 : 0); const x = c.getContext('2d'); x.fillStyle = '#fffaf7'; x.fillRect(0, 0, W, c.height); x.drawImage(base, 0, 0, W, alto);
+  if(F.length){ x.fillStyle = '#b5577f'; x.font = '700 44px system-ui'; x.textAlign = 'center'; x.fillText('Firmas de la familia 💗', W / 2, alto + 70);
+    for(let i = 0; i < F.length; i++){ const cx = (i % cols) * (W / cols), cy = alto + 100 + Math.floor(i / cols) * fh; try{ const f = await img(F[i].firma); x.drawImage(f, cx + 30, cy, W / cols - 60, 100); }catch(_){}
+      x.fillStyle = '#3b2f3a'; x.font = '700 26px system-ui'; x.fillText(F[i].nombre.slice(0, 22), cx + W / cols / 2, cy + 130); if(F[i].msg){ x.fillStyle = '#8a7a88'; x.font = '22px system-ui'; x.fillText(F[i].msg.slice(0, 30), cx + W / cols / 2, cy + 158); } } }
+  const a = document.createElement('a'); a.download = 'huellita-' + (H.nombre || 'bebe').replace(/\W+/g, '-') + '.png'; a.href = c.toDataURL('image/png'); a.click(); }
+if(!/^H[A-Z0-9]{9}$/.test(ID)) $('app').innerHTML = '<div class="carga">Falta el link de la huellita.</div>'; else cargar();
+</script>
+</body>
+</html>

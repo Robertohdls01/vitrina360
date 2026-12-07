@@ -36,7 +36,7 @@ label{font-weight:800;font-size:14px}
 .mic.esc{animation:lat 1s infinite;background:#ffe9f2!important}@keyframes lat{50%{transform:scale(1.1)}}
 .modal{position:fixed;inset:0;background:rgba(60,30,50,.45);display:grid;place-items:center;padding:16px;z-index:9999}.modal>div{background:#fff;border-radius:20px;padding:16px;max-width:420px;width:100%;max-height:88vh;overflow:auto}
 .modal li{margin:6px 0}footer{text-align:center;color:var(--sua);margin-top:24px;font-weight:700}
-@media print{.tabs,.alarma,.top,.noprint,footer,#sHoy,#sCon,#sCom,#sFla,#sAcc{display:none!important}#sCua{display:block!important}body{background:#fff}.card{border-color:#ccc}}
+@media print{.tabs,.alarma,.top,.noprint,footer,#sHoy,#sCon,#sCom,#sFla,#sAcc,#sHue,#sFam{display:none!important}#sCua{display:block!important}body{background:#fff}.card{border-color:#ccc}}
 </style>
 </head>
 <body>
@@ -100,15 +100,66 @@ label{font-weight:800;font-size:14px}
 
 <!-- CONTROLES -->
 <div class="sec" id="sCon">
+  <div class="card" id="fppCard"><h3>👶 Fecha probable de parto</h3><p class="nota">Cuando el médico o la ecografía te den la fecha, cargala acá: se usa en toda la app y la ve la familia.</p><input type="date" id="fppMed"><button class="btn" type="button" id="fppGo">💾 Guardar la fecha del médico</button><p class="nota" id="fppR"></p></div>
   <div class="card"><h3 id="conTit">🗓️ Controles y estudios</h3><p class="nota" id="conNota"></p><div id="conLista"></div></div>
   <div class="card"><h3>💉 Vacunas</h3><p class="nota">Son gratuitas en hospitales y centros de salud y no necesitan orden médica. El calendario puede cambiar: confirmalo siempre en el vacunatorio.</p><div id="vacLista"></div></div>
   <div class="card"><h3>📅 Mis turnos</h3><p class="nota">Anotá tus turnos y agregalos al calendario del celular para que te avise.</p>
-    <input type="date" id="tFec"><input type="time" id="tHora" value="09:00"><input id="tQue" maxlength="60" placeholder="¿Qué es? Ej: control con la obstetra, ecografía, pediatra">
+    <input type="date" id="tFec"><input type="time" id="tHora" value="09:00"><input id="tQue" maxlength="60" placeholder="¿Qué es? Ej: control con la obstetra, ecografía, pediatra"><label style="display:block;margin:4px 0"><input type="checkbox" id="tFam" style="width:auto" checked> Que lo vea la familia (por si alguien me quiere acompañar)</label>
     <button class="btn" type="button" id="tAdd">➕ Agregar turno</button><div id="tLista"></div></div>
 </div>
 
 <!-- COMIDAS -->
 <div class="sec" id="sCom"><div id="comidas"></div></div>
+
+<!-- HUELLITA -->
+<div class="sec" id="sHue">
+  <div class="card"><h3>👣 Mi primera huellita</h3>
+    <p class="nota">Sacale una foto al piecito y a la manito con buena luz, de cerca y sobre una sábana lisa. Flashy la convierte en huellita estilo tinta, como la del hospital.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label>🦶 Piecito</label><input type="file" accept="image/*" capture="environment" id="hPie"><canvas id="cvPie" width="10" height="10" style="width:100%;border-radius:12px;background:#fff"></canvas></div>
+      <div><label>✋ Manito</label><input type="file" accept="image/*" capture="environment" id="hMano"><canvas id="cvMano" width="10" height="10" style="width:100%;border-radius:12px;background:#fff"></canvas></div>
+    </div>
+    <label>Color de la tinta</label><div class="ch" id="hCol"></div>
+    <label>Intensidad de la huellita</label><input type="range" id="hInt" min="2" max="14" value="7">
+  </div>
+  <div class="card"><h3>📝 Los datos</h3>
+    <input id="hNom" maxlength="40" placeholder="Nombre del bebé"><input type="date" id="hFec"><input type="time" id="hHora">
+    <div style="display:flex;gap:6px"><input id="hPeso" maxlength="10" placeholder="Peso (ej: 3,250 kg)"><input id="hMed" maxlength="10" placeholder="Medida (ej: 50 cm)"></div>
+    <input id="hLug" maxlength="60" placeholder="Lugar (ej: Mar del Plata)"><input id="hPap" maxlength="80" placeholder="Papás (ej: Caro y Juan)">
+  </div>
+  <div class="card"><h3>🎙️ Su primer llanto</h3><p class="nota">Grabalo con el micrófono (hasta 15 segundos) o subí un audio que ya tengas.</p>
+    <button class="btn b" type="button" id="hRec">🎙️ Grabar el llanto</button><input type="file" accept="audio/*" id="hAud"><audio id="hPlay" controls style="width:100%;margin-top:6px" hidden></audio>
+  </div>
+  <div class="card"><h3>💗 Tu tarjeta</h3><canvas id="cvCard" width="1080" height="1350" style="width:100%;border-radius:14px;border:1px solid #eee"></canvas>
+    <button class="btn" type="button" id="hDesc">⬇️ Descargar la tarjeta</button>
+    <button class="btn v" type="button" id="hPub">📣 Mandar el anuncio a todos (WhatsApp)</button>
+    <p class="nota" id="hMsg">El anuncio es un link: al abrirlo, la familia ve la tarjeta, escucha el primer llanto y deja su firma digital alrededor de las huellitas.</p>
+    <div id="hLink"></div>
+  </div>
+</div>
+
+<!-- FAMILIA -->
+<div class="sec" id="sFam">
+  <div class="card"><h3>👨‍👩‍👧 Seguimiento para la familia</h3>
+    <p class="nota">Mandale un link a los abuelos y a los más cercanos: lo instalan como un iconito en el celular y ven cómo va todo. Se actualiza solo cada vez que anotás algo. Vos elegís qué se comparte.</p>
+    <label>Nombre del iconito</label><input id="fTit" maxlength="40" placeholder="Ej: Cómo va mi nietito">
+    <label><input type="checkbox" id="fAnimo" style="width:auto" checked> Compartir cómo me siento cada día (solo la carita)</label>
+    <label>Un mensaje para la familia (opcional)</label><textarea id="fMsg" rows="2" maxlength="200" placeholder="Ej: ¡Ya se mueve muchísimo! Gracias por acompañarnos 💗"></textarea>
+  </div>
+  <div class="card"><h3>🗳️ Votación de nombres</h3>
+    <p class="nota">Poné las opciones separadas por coma y la familia vota desde su iconito.</p>
+    <input id="fNombres" maxlength="200" placeholder="Ej: Martina, Emma, Olivia, Mía">
+    <label><input type="checkbox" id="fProp" style="width:auto"> Que la familia también pueda proponer nombres</label>
+    <div id="fVotos"></div>
+  </div>
+  <div class="card"><h3>🎁 Lista de regalos</h3>
+    <p class="nota">Poné lo que necesitás. Cada familiar se anota en lo que va a regalar, así no se repiten. Ellos también pueden sumar sus propios regalos.</p>
+    <div class="ch" id="fSug"></div>
+    <textarea id="fLista" rows="2" maxlength="600" placeholder="Ej: huevito, cuna, cochecito, bañera, pañales"></textarea>
+    <div id="fReg"></div>
+  </div>
+  <div class="card"><button class="btn" type="button" id="fGo">📲 Crear el link para la familia</button><p class="nota" id="fMsgR"></p><div id="fLink"></div></div>
+</div>
 
 <!-- FLASHY -->
 <div class="sec" id="sFla">
@@ -195,7 +246,7 @@ const HITOS = ['😊 Primera sonrisa', '💪 Sostiene la cabeza', '🔄 Se dio v
 // ---------- cálculo de la etapa ----------
 function estado(){
   if(!P) return null;
-  if(P.etapa === 'emb'){ const dias = Math.floor((hoy0() - P.fum) / DIA), sem = Math.floor(dias / 7), d = dias % 7, fpp = P.fum + 280 * DIA;
+  if(P.etapa === 'emb'){ const dias = Math.floor((hoy0() - P.fum) / DIA), sem = Math.floor(dias / 7), d = dias % 7, fpp = P.fppMed || (P.fum + 280 * DIA);
     return {emb: true, dias, sem, d, fpp, falta: Math.ceil((fpp - hoy0()) / DIA), tri: sem < 14 ? 1 : sem < 28 ? 2 : 3}; }
   const dias = Math.floor((hoy0() - P.nac) / DIA), n = new Date(P.nac), h = new Date(hoy0());
   let meses = (h.getFullYear() - n.getFullYear()) * 12 + h.getMonth() - n.getMonth(); if(h.getDate() < n.getDate()) meses--;
@@ -223,10 +274,12 @@ function pintarHoy(){
     if(vb.length) h += '<div class="card"><h3>💉 Próximas vacunas</h3>' + vb.map(v => '<div class="it' + (v[0] <= e.meses ? ' hoy' : '') + '"><span class="tx"><b>' + (v[0] ? v[0] + ' meses' : 'Al nacer') + ' · ' + fecha(addMeses(P.nac, v[0])) + '</b><small>' + v[1] + '</small></span></div>').join('') + '</div>';
     h += '<div class="card"><h3>😴 Sueño seguro</h3><p class="nota">Siempre <b>boca arriba</b>, en su cuna, en la habitación de los papás. Colchón firme, sin almohadas ni nada que le cubra la cabeza, y sin humo de tabaco cerca.</p></div>';
   }
+  h += '<div class="card"><h3>👨‍👩‍👧 Para la familia</h3><p class="nota">Los abuelos y los más cercanos se instalan un iconito y siguen ' + (e.emb ? 'el embarazo: cuántos días faltan, cómo te sentís y la votación de nombres.' : 'cómo crece: su edad, las primeras veces y la huellita.') + '</p><button class="btn" type="button" id="irFam">👨‍👩‍👧 Compartir con la familia</button></div>';
+  h += '<div class="card"><h3>👣 Mi primera huellita</h3><p class="nota">' + (e.emb ? 'Cuando nazca: la huellita del piecito y la manito, su primer llanto y el anuncio para mandar a todos, con la firma de la familia.' : 'La huellita del piecito y la manito, su primer llanto y el anuncio para mandar a todos, con la firma de la familia.') + '</p><button class="btn" type="button" id="irHue">👣 Armar la tarjeta</button></div>';
   h += '<div class="card"><h3>' + (e.emb ? '¿Cómo amaneciste hoy?' : '¿Cómo están hoy?') + '</h3><p class="nota">Anotalo en tu cuaderno: queda todo guardado.</p><button class="btn" type="button" id="aCua">📒 Anotar cómo estamos hoy</button></div>';
   $('hoy').innerHTML = h;
   $('oirSem').onclick = () => hablar(($('hoy').querySelector('.card').innerText || '').replace('🔊 Que Flashy me lo cuente', ''));
-  $('aCua').onclick = () => mostrar('sCua');
+  $('aCua').onclick = () => mostrar('sCua'); $('irHue').onclick = () => mostrar('sHue'); $('irFam').onclick = () => mostrar('sFam');
   if($('yaNacio')) $('yaNacio').onclick = () => { $('setup').hidden = false; $('fBeb').hidden = false; $('fEmb').hidden = true; $('setup').scrollIntoView({behavior: 'smooth'}); };
 }
 function addMeses(t, m){ const d = new Date(t); d.setMonth(d.getMonth() + m); return d.getTime(); }
@@ -238,7 +291,7 @@ $('gEmb').onclick = () => { let fum = $('iFum').value ? pISO($('iFum').value) : 
   if(!fum){ alert('Poné una de las dos fechas.'); return; } if(fum > hoy0() || hoy0() - fum > 44 * 7 * DIA){ alert('Revisá la fecha: no me da un embarazo en curso.'); return; }
   P = {etapa: 'emb', fum, nomM: $('iNomM').value.trim()}; LS('perfil', P); todo(); hablar('¡Qué lindo! Ya calculé tu semana. Te voy a acompañar todo el embarazo.'); };
 $('gBeb').onclick = () => { if(!$('iNac').value){ alert('Poné la fecha de nacimiento.'); return; } const nac = pISO($('iNac').value); if(nac > hoy0()){ alert('Revisá la fecha.'); return; }
-  P = Object.assign({}, P || {}, {etapa: 'beb', nac, nomB: $('iNomB').value.trim()}); LS('perfil', P); todo(); hablar('¡Bienvenido al mundo, ' + (P.nomB || 'bebé') + '! Ahora te acompaño en su primer año.'); };
+  P = Object.assign({}, P || {}, {etapa: 'beb', nac, nomB: $('iNomB').value.trim()}); LS('perfil', P); todo(); if(LS('famId')) syncFam(true); hablar('¡Bienvenido al mundo, ' + (P.nomB || 'bebé') + '! Ahora te acompaño en su primer año.'); };
 $('reset').onclick = () => { if(!confirm('¿Querés cambiar la etapa o las fechas? Tu cuaderno no se borra.')) return; P = null; LS('perfil', null); todo(); mostrar('sHoy'); };
 
 // ---------- cuaderno ----------
@@ -254,13 +307,13 @@ function pintarCuaForm(){ const e = estado(), emb = !e || e.emb;
 $('cEmo').innerHTML = '😄 🙂 😐 😔 😣'.split(' ').map(x => '<button type="button">' + x + '</button>').join('');
 $('cEmo').onclick = e => { const b = e.target.closest('button'); if(!b) return; cEmo = b.textContent; [...$('cEmo').children].forEach(x => x.classList.toggle('on', x === b)); };
 $('cSin').onclick = e => { const b = e.target.closest('button'); if(!b) return; const s = b.textContent; cSin = cSin.includes(s) ? cSin.filter(x => x !== s) : cSin.concat(s); b.classList.toggle('on'); };
-$('hitos').onclick = e => { const b = e.target.closest('[data-h]'); if(!b) return; const H = LS('hitos') || {}; if(H[b.dataset.h]){ if(!confirm('¿Borrar esta fecha?')) return; delete H[b.dataset.h]; } else { H[b.dataset.h] = hoy0(); hablar('¡Qué emoción! Lo anoté en tu cuaderno.'); } LS('hitos', H); pintarCuaForm(); pintarCua(); };
+$('hitos').onclick = e => { const b = e.target.closest('[data-h]'); if(!b) return; const H = LS('hitos') || {}; if(H[b.dataset.h]){ if(!confirm('¿Borrar esta fecha?')) return; delete H[b.dataset.h]; } else { H[b.dataset.h] = hoy0(); hablar('¡Qué emoción! Lo anoté en tu cuaderno.'); } LS('hitos', H); pintarCuaForm(); pintarCua(); if(LS('famId')) syncFam(true); };
 $('cGuar').onclick = () => { const e = estado(), C = LS('cuaderno') || [], v = id => ($(id) && $(id).value || '').trim();
   const r = {t: Date.now(), d: hoy0(), emo: cEmo, sin: cSin, nota: $('cNota').value.trim(), peso: v('cPeso'), mov: v('cMov'), tomas: v('cTomas'), pan: v('cPan'), et: e ? (e.emb ? 'Semana ' + e.sem : (e.meses < 1 ? e.dias + ' días' : e.meses + ' meses')) : ''};
   if(!r.emo && !r.sin.length && !r.nota && !r.peso && !r.mov && !r.tomas && !r.pan){ $('cMsg').textContent = 'Elegí cómo te sentís o escribí algo.'; return; }
   const i = C.findIndex(x => x.d === r.d); if(i >= 0) C[i] = r; else C.unshift(r); LS('cuaderno', C);
   cEmo = ''; cSin = []; $('cNota').value = ''; [...$('cEmo').children].forEach(x => x.classList.remove('on')); pintarCuaForm(); pintarCua();
-  $('cMsg').textContent = '✅ Guardado en tu cuaderno.'; const mal = r.emo === '😔' || r.emo === '😣';
+  $('cMsg').textContent = '✅ Guardado en tu cuaderno.'; if(LS('famId')) syncFam(true); const mal = r.emo === '😔' || r.emo === '😣';
   hablar(mal ? 'Gracias por contarme. Si te sentís mal o algo te preocupa, consultá con tu equipo de salud. Y si querés, charlamos un ratito.' : '¡Qué bueno! Ya quedó guardado en tu cuaderno.'); };
 function pintarCua(){ const C = LS('cuaderno') || [], H = LS('hitos') || {}, T = LS('turnos') || [], e = estado();
   $('cuaTit').textContent = '📒 ' + (e && !e.emb ? 'El cuaderno de ' + (P.nomB || 'mi bebé') : 'Mi cuaderno del embarazo') + (P && P.nomM ? ' · ' + P.nomM : '');
@@ -284,10 +337,13 @@ function ics(t, txt, min){ const d = new Date(t), f = x => x.getFullYear() + Str
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], {type: 'text/calendar'})); a.download = 'turno-flashy.ics'; document.body.appendChild(a); a.click(); a.remove(); }
 function pintarTur(){ const T = (LS('turnos') || []).sort((a, b) => a.t - b.t);
   $('tLista').innerHTML = T.map((x, i) => '<div class="it' + (x.t < Date.now() ? ' ok' : '') + '"><span class="tx"><b>' + new Date(x.t).toLocaleString('es-AR', {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) + '</b><small>' + esc(x.q) + '</small></span><button type="button" data-cal="' + i + '">🔔</button><button type="button" data-del="' + i + '">🗑️</button></div>').join(''); }
+function pintarFpp(){ const c = $('fppCard'); if(!c) return; c.style.display = P && P.etapa === 'emb' ? '' : 'none'; if(P && P.fppMed){ $('fppMed').value = new Date(P.fppMed).toISOString().slice(0, 10); $('fppR').textContent = '✅ Fecha del médico: ' + new Date(P.fppMed).toLocaleDateString('es-AR', {day: 'numeric', month: 'long', year: 'numeric'}); } }
+$('fppGo').onclick = () => { if(!P || !$('fppMed').value){ $('fppR').textContent = 'Elegí la fecha.'; return; } P.fppMed = pISO($('fppMed').value); LS('perfil', P); todo(); if(LS('famId')) syncFam(true); hablar('¡Listo! Ya guardé la fecha probable que te dio el médico.'); };
+pintarFpp();
 $('tAdd').onclick = () => { if(!$('tFec').value || !$('tQue').value.trim()){ alert('Poné la fecha y qué es.'); return; } const [hh, mm] = ($('tHora').value || '09:00').split(':').map(Number), t = pISO($('tFec').value) + (hh * 60 + mm) * 6e4, q = $('tQue').value.trim();
-  const T = LS('turnos') || []; T.push({t, q}); LS('turnos', T); $('tQue').value = ''; pintarTur(); if(confirm('¿Lo agregamos al calendario del celular para que te avise un día antes?')) ics(t, '🩺 ' + q); };
+  const T = LS('turnos') || []; T.push({t, q, fam: $('tFam').checked}); LS('turnos', T); if(LS('famId')) syncFam(true); $('tQue').value = ''; pintarTur(); if(confirm('¿Lo agregamos al calendario del celular para que te avise un día antes?')) ics(t, '🩺 ' + q); };
 $('tLista').onclick = e => { const b = e.target.closest('button'); if(!b) return; const T = (LS('turnos') || []).sort((a, c) => a.t - c.t);
-  if(b.dataset.cal !== undefined){ const x = T[+b.dataset.cal]; ics(x.t, '🩺 ' + x.q); } else if(b.dataset.del !== undefined){ T.splice(+b.dataset.del, 1); LS('turnos', T); pintarTur(); } };
+  if(b.dataset.cal !== undefined){ const x = T[+b.dataset.cal]; ics(x.t, '🩺 ' + x.q); } else if(b.dataset.del !== undefined){ T.splice(+b.dataset.del, 1); LS('turnos', T); pintarTur(); if(LS('famId')) syncFam(true); } };
 
 // ---------- comidas ----------
 function pintarCom(){ const e = estado(), emb = !e || e.emb; let h = '';
@@ -349,8 +405,102 @@ async function verificar(c, silencio){ c = String(c || '').trim().toUpperCase();
   }catch(er){ if(!silencio) $('aMsg').textContent = er.message; } }
 $('yaGo').onclick = () => verificar($('ya').value);
 
+// ---------- 👣 Mi primera huellita ----------
+const TINTAS = [['Rosa', '#d9558f', '#fdeef5'], ['Celeste', '#3f8fd1', '#eef6fd'], ['Lila', '#8a6bd1', '#f3effc'], ['Verde', '#3fa37e', '#eefaf5'], ['Negro', '#2b2b2b', '#f7f5f2']];
+let HU = LS('huella') || {tinta: 0, int: 7}, FOTO = {pie: null, mano: null};
+const cargarImg = src => new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = src; });
+function tinta(img, cv){ // convierte la foto en huellita estilo tinta (líneas y pliegues en el color elegido)
+  const M = 560, k = Math.min(1, M / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k);
+  cv.width = w; cv.height = h; const g = cv.getContext('2d', {willReadFrequently: true});
+  g.filter = 'grayscale(1) contrast(1.2)'; g.drawImage(img, 0, 0, w, h); g.filter = 'none'; const base = g.getImageData(0, 0, w, h);
+  g.filter = 'grayscale(1) blur(' + Math.max(4, Math.round(w / 45)) + 'px)'; g.drawImage(img, 0, 0, w, h); g.filter = 'none'; const prom = g.getImageData(0, 0, w, h);
+  const [, col] = TINTAS[HU.tinta], r = parseInt(col.slice(1, 3), 16), gg = parseInt(col.slice(3, 5), 16), bb = parseInt(col.slice(5, 7), 16), sens = (HU.int || 7) / 100, out = g.createImageData(w, h);
+  for(let p = 0; p < base.data.length; p += 4){ const v = base.data[p], m = prom.data[p], dif = (m - v) / 255; let a = Math.max(0, Math.min(1, (dif - sens * 0.35) / (sens + 0.02)));
+    out.data[p] = r; out.data[p + 1] = gg; out.data[p + 2] = bb; out.data[p + 3] = Math.round(a * 235); }
+  g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; tmp.getContext('2d').putImageData(out, 0, 0); g.drawImage(tmp, 0, 0);
+  return cv.toDataURL('image/jpeg', 0.88);
+}
+async function rehacer(){ for(const p of ['pie', 'mano']){ const src = FOTO[p] || HU[p + 'Foto']; if(!src) continue; try{ const im = await cargarImg(src); HU[p] = tinta(im, $(p === 'pie' ? 'cvPie' : 'cvMano')); }catch(_){} } guardarHU(); tarjeta(); }
+function guardarHU(){ try{ LS('huella', HU); }catch(e){ try{ const c = Object.assign({}, HU); delete c.pieFoto; delete c.manoFoto; LS('huella', c); }catch(_){} } }
+async function leerFoto(file, p){ if(!file) return; const url = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(file); });
+  const im = await cargarImg(url), c = document.createElement('canvas'), k = Math.min(1, 900 / Math.max(im.width, im.height)); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  FOTO[p] = c.toDataURL('image/jpeg', 0.85); HU[p + 'Foto'] = FOTO[p]; await rehacer(); hablar(p === 'pie' ? '¡Qué piecito más chiquito!' : '¡Qué manito hermosa!'); }
+$('hPie').onchange = e => leerFoto(e.target.files[0], 'pie'); $('hMano').onchange = e => leerFoto(e.target.files[0], 'mano');
+$('hCol').innerHTML = TINTAS.map((t, i) => '<button type="button" data-t="' + i + '"' + (HU.tinta === i ? ' class="on"' : '') + '><span style="color:' + t[1] + '">●</span> ' + t[0] + '</button>').join('');
+$('hCol').onclick = e => { const b = e.target.closest('[data-t]'); if(!b) return; HU.tinta = +b.dataset.t; [...$('hCol').children].forEach(x => x.classList.toggle('on', x === b)); rehacer(); };
+$('hInt').value = HU.int || 7; $('hInt').onchange = () => { HU.int = +$('hInt').value; rehacer(); };
+['hNom', 'hFec', 'hHora', 'hPeso', 'hMed', 'hLug', 'hPap'].forEach(id => { $(id).value = HU[id] || ''; $(id).oninput = () => { HU[id] = $(id).value; guardarHU(); tarjeta(); }; });
+if(!HU.hNom && P && P.nomB) $('hNom').value = HU.hNom = P.nomB; if(!HU.hFec && P && P.nac) $('hFec').value = HU.hFec = fISO(P.nac);
+function lineas(g, txt, x, y, maxW, lh){ const pal = String(txt).split(' '); let l = ''; for(const w of pal){ const t = l ? l + ' ' + w : w; if(g.measureText(t).width > maxW && l){ g.fillText(l, x, y); y += lh; l = w; } else l = t; } if(l) g.fillText(l, x, y); return y + lh; }
+async function tarjeta(){ const cv = $('cvCard'), g = cv.getContext('2d'), [, col, fondo] = TINTAS[HU.tinta], W = 1080, H = 1350;
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, fondo); gr.addColorStop(1, '#ffffff'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.strokeStyle = col; g.globalAlpha = .35; g.lineWidth = 6; g.setLineDash([2, 14]); g.lineCap = 'round'; g.strokeRect(40, 40, W - 80, H - 80); g.setLineDash([]); g.globalAlpha = 1;
+  g.textAlign = 'center'; g.fillStyle = col; g.font = '700 46px Georgia, serif'; g.fillText('Mi primera huellita', W / 2, 140);
+  g.fillStyle = '#3b2f3a'; g.font = '900 84px system-ui, sans-serif'; g.fillText(HU.hNom || 'Nombre del bebé', W / 2, 245);
+  const caja = async (src, x, ph) => { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x, 300, 440, 560, 28); g.fill();
+    if(src){ const im = await cargarImg(src), k = Math.min(400 / im.width, 520 / im.height), w = im.width * k, h = im.height * k; g.drawImage(im, x + 220 - w / 2, 580 - h / 2, w, h); }
+    else { g.fillStyle = '#c9bfc8'; g.font = '700 30px system-ui'; g.fillText(ph, x + 220, 590); } };
+  await caja(HU.pie, 80, '🦶 Foto del piecito'); await caja(HU.mano, 560, '✋ Foto de la manito');
+  g.fillStyle = '#3b2f3a'; g.font = '700 40px system-ui, sans-serif'; let y = 950;
+  const f = HU.hFec ? new Date(pISO(HU.hFec)).toLocaleDateString('es-AR', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
+  [[f && '📅 ' + f, HU.hHora && '⏰ ' + HU.hHora + ' h'], [HU.hPeso && '⚖️ ' + HU.hPeso, HU.hMed && '📏 ' + HU.hMed], [HU.hLug && '📍 ' + HU.hLug], [HU.hPap && '💗 Papás: ' + HU.hPap]].forEach(r => { const t = r.filter(Boolean).join('   ·   '); if(t){ y = lineas(g, t, W / 2, y, 920, 56); } });
+  g.fillStyle = col; g.font = 'italic 600 38px Georgia, serif'; g.fillText('¡Bienvenido/a al mundo!', W / 2, Math.max(y + 30, 1200));
+  g.fillStyle = '#9a8c98'; g.font = '700 24px system-ui'; g.fillText('⚡ Pro Video JSRHG', W / 2, 1290);
+}
+$('hDesc').onclick = async () => { await tarjeta(); const a = document.createElement('a'); a.href = $('cvCard').toDataURL('image/png'); a.download = 'mi-primera-huellita-' + (HU.hNom || 'bebe').replace(/\W+/g, '-') + '.png'; document.body.appendChild(a); a.click(); a.remove(); };
+// primer llanto
+let grab = null;
+function verAudio(){ if(HU.audio){ $('hPlay').src = HU.audio; $('hPlay').hidden = false; } }
+$('hRec').onclick = async () => { if(grab){ grab.stop(); return; } if(!navigator.mediaDevices || !window.MediaRecorder){ alert('Este celular no deja grabar desde la página. Grabalo con el grabador del celular y subilo con el botón de abajo.'); return; }
+  try{ const st = await navigator.mediaDevices.getUserMedia({audio: true}), ch = []; grab = new MediaRecorder(st); grab.ondataavailable = e => ch.push(e.data);
+    grab.onstop = () => { st.getTracks().forEach(t => t.stop()); const bl = new Blob(ch, {type: grab.mimeType || 'audio/webm'}); grab = null; $('hRec').textContent = '🎙️ Grabar de nuevo'; $('hRec').classList.remove('esc');
+      const fr = new FileReader(); fr.onload = () => { if(fr.result.length > 880000){ alert('Quedó muy largo. Grabá hasta 15 segundos.'); return; } HU.audio = fr.result; guardarHU(); verAudio(); }; fr.readAsDataURL(bl); };
+    grab.start(); $('hRec').textContent = '⏹️ Terminar (máx. 15 s)'; $('hRec').classList.add('esc'); setTimeout(() => { if(grab && grab.state === 'recording') grab.stop(); }, 15000);
+  }catch(e){ alert('Para grabar, permitile el micrófono a la página.'); grab = null; } };
+$('hAud').onchange = e => { const f = e.target.files[0]; if(!f) return; if(f.size > 650000){ alert('El audio es muy largo. Recortalo a unos 15 segundos.'); return; } const fr = new FileReader(); fr.onload = () => { HU.audio = fr.result; guardarHU(); verAudio(); }; fr.readAsDataURL(f); };
+// anuncio para mandar a todos (link con la tarjeta, el llanto y el libro de firmas)
+$('hPub').onclick = async () => { if(!HU.pie && !HU.mano){ alert('Primero sacale la foto al piecito o a la manito.'); return; } if(!ACT || !COD){ $('hMsg').innerHTML = '🔓 Para mandar el anuncio con el link necesitás el acceso. <a href="#" onclick="mostrar(\'sAcc\');return false">Activalo acá</a>. La tarjeta la podés descargar igual.'; return; }
+  $('hPub').disabled = true; $('hMsg').textContent = '⏳ Preparando el anuncio…'; await tarjeta();
+  try{ const r = await fetch('/api/mundial?accion=huellita', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({codigo: COD, id: LS('huellaId') || '', nombre: HU.hNom || '', datos: {fecha: HU.hFec ? new Date(pISO(HU.hFec)).toLocaleDateString('es-AR', {day: 'numeric', month: 'long', year: 'numeric'}) : '', hora: HU.hHora || '', peso: HU.hPeso || '', medida: HU.hMed || '', lugar: HU.hLug || '', papas: HU.hPap || ''}, img: $('cvCard').toDataURL('image/jpeg', 0.86), audio: HU.audio || ''})});
+    const j = await r.json().catch(() => ({})); if(!r.ok || !j.id) throw new Error(j.error || 'No pudimos publicar el anuncio. Probá de nuevo.');
+    LS('huellaId', j.id); if(LS('famId')) syncFam(true); const url = 'https://www.vitrina360app.com.ar/huellita?id=' + j.id, txt = '👣 ¡Nació ' + (HU.hNom || 'nuestro bebé') + '! Mirá su primera huellita, escuchá su primer llanto y dejale tu firma 💗 ' + url;
+    $('hMsg').textContent = '✅ ¡Listo! Mandalo a toda la familia:'; $('hLink').innerHTML = '<a class="btn v" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(txt) + '">💬 Mandar por WhatsApp</a><a class="btn b" href="' + url + '" target="_blank" rel="noopener">👀 Ver el anuncio y las firmas</a><p class="nota" style="word-break:break-all">' + url + '</p>';
+    hablar('¡Listo! Ya podés mandar el anuncio a toda la familia.');
+  }catch(er){ $('hMsg').textContent = er.message; } $('hPub').disabled = false; };
+verAudio(); (async () => { if(HU.pieFoto || HU.manoFoto) await rehacer(); else tarjeta(); })();
+if(LS('huellaId')) $('hLink').innerHTML = '<a class="btn b" href="/huellita?id=' + LS('huellaId') + '" target="_blank" rel="noopener">👀 Ver mi anuncio y las firmas</a>';
+// ---------- 👨‍👩‍👧 seguimiento para la familia ----------
+let FAM = LS('fam') || {tit: '', animo: true, msg: '', nombres: '', prop: false, lista: ''};
+const SUG_REG = ['Huevito', 'Cuna', 'Cochecito', 'Bañera', 'Cambiador', 'Pañales', 'Ropita', 'Bolso maternal', 'Mochila portabebé', 'Monitor de bebé', 'Toallones', 'Sábanas de cuna'];
+[['fTit', 'tit'], ['fMsg', 'msg'], ['fNombres', 'nombres'], ['fLista', 'lista']].forEach(([i, k]) => { $(i).value = FAM[k] || ''; $(i).oninput = () => { FAM[k] = $(i).value; LS('fam', FAM); }; });
+$('fSug').innerHTML = SUG_REG.map(x => '<button type="button">+ ' + x + '</button>').join('');
+$('fSug').onclick = e => { const b = e.target.closest('button'); if(!b) return; const n = b.textContent.replace('+ ', ''), L = String($('fLista').value || '').split(',').map(x => x.trim()).filter(Boolean); if(!L.includes(n)) L.push(n); $('fLista').value = L.join(', '); FAM.lista = $('fLista').value; LS('fam', FAM); };
+$('fAnimo').checked = FAM.animo !== false; $('fAnimo').onchange = () => { FAM.animo = $('fAnimo').checked; LS('fam', FAM); };
+$('fProp').checked = !!FAM.prop; $('fProp').onchange = () => { FAM.prop = $('fProp').checked; LS('fam', FAM); };
+function datosFam(){ const C = LS('cuaderno') || [], u = C[0], HUx = LS('huella') || {};
+  return {titulo: FAM.tit || '', mama: P && P.nomM || '', bebe: (P && P.nomB) || HUx.hNom || '', etapa: P && P.etapa || 'emb', fum: P && P.fum || 0, nac: P && P.nac || 0,
+    fpp: P && P.fppMed || 0, turnos: (LS('turnos') || []).filter(x => x.fam !== false && x.t > Date.now() - 864e5).sort((a, b) => a.t - b.t).slice(0, 12).map(x => ({t: x.t, q: x.q})),
+    animo: FAM.animo !== false && u && u.emo ? {emo: u.emo, txt: '', d: u.d} : null, msg: FAM.msg || '', hitos: LS('hitos') || {}, huellita: LS('huellaId') || '',
+    nombres: String(FAM.nombres || '').split(/,|\n/).map(x => x.trim()).filter(Boolean).slice(0, 8), proponer: !!FAM.prop, lista: String(FAM.lista || '').split(/,|\n/).map(x => x.trim()).filter(Boolean).slice(0, 40)}; }
+async function syncFam(silencio){ if(!ACT || !COD || !P) return false;
+  try{ const r = await fetch('/api/mundial?accion=seguimiento', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({codigo: COD, id: LS('famId') || '', datos: datosFam()})}); const j = await r.json().catch(() => ({}));
+    if(!r.ok || !j.id) throw new Error(j.error || 'No pudimos actualizar el seguimiento.'); LS('famId', j.id); return j.id; }catch(e){ if(!silencio) $('fMsgR').textContent = e.message; return false; } }
+function linkFam(id){ const url = 'https://www.vitrina360app.com.ar/nieto/' + id, e = estado(),
+    txt = (e && !e.emb ? '👶 ¡Seguí cómo crece ' + (P.nomB || 'nuestro bebé') + '!' : '🤰 ¡Seguí cómo va el embarazo' + (P && P.nomM ? ' de ' + P.nomM : '') + '!') + ' Entrá, instalate el iconito en el celular y vas a ver cuántos días faltan, cómo estamos y mucho más 💗 ' + url;
+  $('fLink').innerHTML = '<a class="btn v" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(txt) + '">💬 Mandar a la familia por WhatsApp</a><a class="btn b" target="_blank" rel="noopener" href="' + url + '">👀 Ver lo que ve la familia</a><p class="nota" style="word-break:break-all">' + url + '</p>'; }
+async function votosFam(){ const id = LS('famId'); if(!id) return; try{ const r = await fetch('/api/mundial?seg=' + id); const j = await r.json(); const V = j.votos || {}, tot = Object.values(V).reduce((a, b) => a + b, 0);
+  $('fVotos').innerHTML = (j.nombres || []).length ? '<p><b>Así va la votación (' + tot + ' voto' + (tot === 1 ? '' : 's') + '):</b></p>' + (j.nombres || []).map(n => { const c = V[n] || 0, p = tot ? Math.round(c * 100 / tot) : 0; return '<div style="margin:4px 0"><b>' + esc(n) + '</b> · ' + c + '<div style="height:8px;border-radius:9px;background:#f3e8f1"><div style="height:8px;border-radius:9px;width:' + p + '%;background:linear-gradient(90deg,#e48bb5,#b9a7e6)"></div></div></div>'; }).join('') +
+    ((j.propuestas || []).length ? '<p><b>Nombres que propuso la familia:</b> ' + j.propuestas.map(x => esc(x.n) + (x.quien ? ' (' + esc(x.quien) + ')' : '')).join(', ') + '</p>' : '') : '';
+  const AC = j.acomp || {}; const acs = Object.entries(AC).filter(([t, v]) => v.length && +t > Date.now() - 864e5); $('fLink').querySelector('.acp') && $('fLink').querySelector('.acp').remove(); if(acs.length) $('fLink').insertAdjacentHTML('beforeend', '<p class="nota acp"><b>🤝 Te acompañan:</b> ' + acs.map(([t, v]) => new Date(+t).toLocaleDateString('es-AR', {day: 'numeric', month: 'short'}) + ': ' + v.map(esc).join(', ')).join(' · ') + '</p>');
+  const FA = j.familia || []; $('fLink').querySelector('.fam') && $('fLink').querySelector('.fam').remove(); if(FA.length) $('fLink').insertAdjacentHTML('beforeend', '<p class="nota fam"><b>👨‍👩‍👧 Ya se sumaron (' + FA.length + '):</b> ' + FA.map(x => esc(x.rol + (x.nom ? ' ' + x.nom : ''))).join(', ') + '</p>');
+  const R = j.regalos || []; $('fReg').innerHTML = R.length ? '<p><b>🎁 Ya se anotaron (' + R.length + '):</b></p>' + R.map(x => '<div class="it"><span class="tx"><b>' + esc(x.n) + (x.extra ? ' ✨' : '') + '</b><small>Lo regala: ' + esc(x.quien) + '</small></span></div>').join('') : ''; }catch(_){} }
+$('fGo').onclick = async () => { if(!P){ $('fMsgR').textContent = 'Primero contame en qué etapa estás (pestaña Hoy).'; return; }
+  if(!ACT || !COD){ $('fMsgR').innerHTML = '🔓 Para compartir con la familia necesitás el acceso. <a href="#" onclick="mostrar(\'sAcc\');return false">Activalo acá</a>.'; return; }
+  $('fGo').disabled = true; $('fMsgR').textContent = '⏳ Preparando…'; const id = await syncFam(); $('fGo').disabled = false;
+  if(id){ $('fMsgR').textContent = '✅ ¡Listo! Mandaselo a la familia. Cada vez que anotes algo, se actualiza solo.'; $('fGo').textContent = '🔄 Actualizar ahora'; linkFam(id); votosFam(); hablar('¡Listo! Ya podés mandarle el link a la familia.'); } };
+if(LS('famId')){ $('fGo').textContent = '🔄 Actualizar ahora'; linkFam(LS('famId')); votosFam(); }
 // ---------- arranque ----------
-function todo(){ pintarHoy(); pintarCuaForm(); pintarCua(); pintarCon(); pintarTur(); pintarCom(); cupo(); }
+function todo(){ pintarHoy(); pintarCuaForm(); pintarCua(); pintarCon(); pintarTur(); pintarFpp(); pintarCom(); cupo(); }
 if(window.FLASHY_HTML) $('fav').innerHTML = FLASHY_HTML({redonda: 1});
 $('fav').onclick = () => hablar('¡Hola! Soy Flashy. Te acompaño en el embarazo y en el primer año de tu bebé. Contame cómo estás.');
 todo(); verCod(); if(COD && !ACT) verificar(COD, true);

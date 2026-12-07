@@ -83,6 +83,104 @@ module.exports = async (req, res) => {
       } catch (e) { return res.status(502).json({ error: 'No pude traer el dólar ahora.' }); }
     }
     if (req.method === 'GET' && q.pases) return res.status(200).json({ pases: PASES(), diario: DIARIO(), datos: DATOS_PAGO });
+    // ---- 👨‍👩‍👧 Seguimiento para la familia (embarazo y bebé): la mamá comparte, los abuelos lo instalan como app ----
+    if (req.method === 'GET' && (q.seg || q.segman || q.segicono)) {
+      const id = String(q.seg || q.segman || q.segicono).toUpperCase().trim(); if (!/^S[A-Z0-9]{9}$/.test(id)) return res.status(400).json({ error: 'Link inválido.' });
+      const s = await leer('mundial/seguimiento/' + id + '.json'); if (!s) return res.status(404).json({ error: 'No encontramos este seguimiento.' });
+      const tit = s.titulo || ('El bebé de ' + (s.mama || 'la familia'));
+      if (q.segicono) { const e = x => String(x).replace(/[<>&"]/g, ''); res.setHeader('Content-Type', 'image/svg+xml'); res.setHeader('Cache-Control', 'public, max-age=86400');
+        return res.status(200).send('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdeef5"/><stop offset="1" stop-color="#e6ddfa"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><text x="256" y="300" text-anchor="middle" font-size="230">' + (s.etapa === 'beb' ? '👶' : '🤰') + '</text><text x="256" y="430" text-anchor="middle" font-family="Arial" font-weight="700" font-size="54" fill="#b5577f">' + e((s.bebe || s.mama || 'Bebé').slice(0, 12)) + '</text></svg>'); }
+      if (q.segman) { res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=3600');
+        return res.status(200).send(JSON.stringify({ name: tit, short_name: tit.slice(0, 14), id: '/nieto/' + id + '?app=1', start_url: '/nieto/' + id + '?app=1', scope: '/nieto/' + id, display: 'standalone', orientation: 'portrait', background_color: '#fdf6fa', theme_color: '#e48bb5', lang: 'es',
+          icons: [{ src: '/api/mundial?segicono=' + id, sizes: 'any', type: 'image/svg+xml', purpose: 'any' }, { src: '/icons/fiesta-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: '/icons/fiesta-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }] })); }
+      const v = (await leer('mundial/seguimiento/' + id + '-votos.json')) || {}; const { duenio, ...pub } = s; return res.status(200).json(Object.assign(pub, { titulo: tit, votos: v.votos || {}, propuestas: (v.prop || []).slice(-30), regalos: ((await leer('mundial/seguimiento/' + id + '-regalos.json')) || []).map(({ tok, ...x }) => x), familia: ((await leer('mundial/seguimiento/' + id + '-familia.json')) || []).map(({ tok, ...x }) => x), acomp: (await leer('mundial/seguimiento/' + id + '-acomp.json')) || {} }));
+    }
+    if (q.accion === 'seg-miembro') { // "¿Quién sos en la familia?": cada uno se presenta una vez (abuela, tío, padrino…)
+      const b = cuerpo(req), id = String(b.id || '').toUpperCase(); if (!/^S[A-Z0-9]{9}$/.test(id)) return res.status(400).json({ error: 'Link inválido.' });
+      if (!(await leer('mundial/seguimiento/' + id + '.json'))) return res.status(404).json({ error: 'No encontramos este seguimiento.' });
+      const rol = String(b.rol || '').trim().slice(0, 24), nom = String(b.nom || '').trim().slice(0, 30), tok = String(b.tok || '').slice(0, 40);
+      if (rol.length < 2 || tok.length < 8) return res.status(400).json({ error: 'Contanos quién sos en la familia.' });
+      const h = crypto.createHash('sha256').update('miembro|' + tok).digest('hex').slice(0, 16), F = (await leer('mundial/seguimiento/' + id + '-familia.json')) || [];
+      const k = F.findIndex(x => x.tok === h); if (k >= 0) Object.assign(F[k], { rol, nom }); else { if (F.length >= 60) return res.status(429).json({ error: 'Ya se sumó toda la familia 💗' }); F.push({ rol, nom, t: Date.now(), tok: h }); }
+      await guardar('mundial/seguimiento/' + id + '-familia.json', F); return res.status(200).json({ familia: F.map(({ tok, ...x }) => x) });
+    }
+    if (q.accion === 'seg-acomp') { // "Yo te acompaño" a un control
+      const b = cuerpo(req), id = String(b.id || '').toUpperCase(); if (!/^S[A-Z0-9]{9}$/.test(id)) return res.status(400).json({ error: 'Link inválido.' });
+      if (!(await leer('mundial/seguimiento/' + id + '.json'))) return res.status(404).json({ error: 'No encontramos este seguimiento.' });
+      const tt = String(Number(b.t) || ''), quien = String(b.quien || '').trim().slice(0, 40); if (!tt || quien.length < 2) return res.status(400).json({ error: 'Falta quién acompaña.' });
+      const A = (await leer('mundial/seguimiento/' + id + '-acomp.json')) || {}; A[tt] = A[tt] || []; const k = A[tt].indexOf(quien);
+      if (b.quitar) { if (k >= 0) A[tt].splice(k, 1); } else if (k < 0 && A[tt].length < 10) A[tt].push(quien);
+      Object.keys(A).forEach(x => { if (+x < Date.now() - 30 * 864e5) delete A[x]; });
+      await guardar('mundial/seguimiento/' + id + '-acomp.json', A); return res.status(200).json({ acomp: A });
+    }
+    if (q.accion === 'seg-regalo') { // lista de regalos: la familia se anota ("yo le regalo esto"), agrega lo suyo o libera lo que había anotado
+      const b = cuerpo(req), id = String(b.id || '').toUpperCase(); if (!/^S[A-Z0-9]{9}$/.test(id)) return res.status(400).json({ error: 'Link inválido.' });
+      const s = await leer('mundial/seguimiento/' + id + '.json'); if (!s) return res.status(404).json({ error: 'No encontramos este seguimiento.' });
+      const R = (await leer('mundial/seguimiento/' + id + '-regalos.json')) || [], it = String(b.item || '').trim().slice(0, 40), quien = String(b.quien || '').trim().slice(0, 30), tok = String(b.tok || '').slice(0, 40);
+      const h = x => crypto.createHash('sha256').update('regalo|' + x).digest('hex').slice(0, 16);
+      if (b.liberar) { const k = R.findIndex(x => x.n === it); if (k < 0 || R[k].tok !== h(tok)) return res.status(403).json({ error: 'Solo lo puede liberar quien lo anotó.' }); R.splice(k, 1); }
+      else { if (it.length < 2 || quien.length < 2 || tok.length < 8) return res.status(400).json({ error: 'Escribí tu nombre y el regalo.' });
+        if (R.some(x => x.n.toLowerCase() === it.toLowerCase())) return res.status(409).json({ error: '¡Uy! Ese regalo ya lo anotó otra persona.' }); if (R.length >= 80) return res.status(429).json({ error: 'La lista está llena 💗' });
+        R.push({ n: it, quien, extra: !(s.lista || []).includes(it), t: Date.now(), tok: h(tok) }); }
+      await guardar('mundial/seguimiento/' + id + '-regalos.json', R); return res.status(200).json({ regalos: R.map(({ tok, ...x }) => x) });
+    }
+    if (q.accion === 'seg-voto') { // la familia vota un nombre (o propone uno, si la mamá lo permite)
+      const b = cuerpo(req), id = String(b.id || '').toUpperCase(); if (!/^S[A-Z0-9]{9}$/.test(id)) return res.status(400).json({ error: 'Link inválido.' });
+      const s = await leer('mundial/seguimiento/' + id + '.json'); if (!s) return res.status(404).json({ error: 'No encontramos este seguimiento.' });
+      const v = (await leer('mundial/seguimiento/' + id + '-votos.json')) || { votos: {}, prop: [] }; v.votos = v.votos || {}; v.prop = v.prop || [];
+      const n = String(b.nombre || '').trim().slice(0, 30), quien = String(b.quien || '').trim().slice(0, 30);
+      if (b.proponer) { if (!s.proponer) return res.status(403).json({ error: 'La mamá no habilitó proponer nombres.' }); if (n.length < 2) return res.status(400).json({ error: 'Escribí el nombre.' }); if (v.prop.length >= 60) return res.status(429).json({ error: 'Ya hay muchas propuestas 💗' }); v.prop.push({ n, quien, t: Date.now() }); }
+      else { if (!(s.nombres || []).includes(n)) return res.status(400).json({ error: 'Ese nombre no está en la votación.' }); v.votos[n] = (v.votos[n] || 0) + 1; }
+      await guardar('mundial/seguimiento/' + id + '-votos.json', v); return res.status(200).json({ votos: v.votos, propuestas: v.prop.slice(-30) });
+    }
+    if (q.accion === 'seguimiento') { // la mamá crea o actualiza lo que ve la familia (hace falta el acceso de Embarazo y Bebé)
+      const b = cuerpo(req), cod = String(b.codigo || '').toUpperCase();
+      let ok = !!(process.env.CURSO_PRUEBA && cod === String(process.env.CURSO_PRUEBA).toUpperCase());
+      if (!ok) { if (!okCod(cod)) return res.status(400).json({ error: 'Código inválido.' }); const e = await estado(cod); ok = !!(e && e.r.activo && e.f.producto === 'mama'); }
+      if (!ok) return res.status(403).json({ error: 'Para compartir con la familia necesitás el acceso de Embarazo y Bebé.' });
+      const due = crypto.createHash('sha256').update('seguimiento|' + cod).digest('hex').slice(0, 16), d = b.datos || {}, t = (v, n) => String(v == null ? '' : v).slice(0, n);
+      let id = String(b.id || '').toUpperCase();
+      if (id) { const prev = /^S[A-Z0-9]{9}$/.test(id) ? await leer('mundial/seguimiento/' + id + '.json') : null; if (!prev || prev.duenio !== due) id = ''; }
+      if (!id) { const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; id = 'S' + Array.from(crypto.randomBytes(9), x => AL[x % AL.length]).join(''); }
+      const num = v => Number.isFinite(+v) && +v > 0 ? +v : 0, hit = {}; Object.entries(d.hitos && typeof d.hitos === 'object' ? d.hitos : {}).slice(0, 20).forEach(([k, v]) => { if (num(v)) hit[t(k, 40)] = num(v); });
+      await guardar('mundial/seguimiento/' + id + '.json', { id, duenio: due, titulo: t(d.titulo, 40), mama: t(d.mama, 40), bebe: t(d.bebe, 40), etapa: d.etapa === 'beb' ? 'beb' : 'emb', fum: num(d.fum), nac: num(d.nac),
+        fpp: num(d.fpp), turnos: (Array.isArray(d.turnos) ? d.turnos : []).filter(x => x && num(x.t)).slice(0, 12).map(x => ({ t: num(x.t), q: t(x.q, 60) })),
+        animo: d.animo && d.animo.emo ? { emo: t(d.animo.emo, 4), txt: t(d.animo.txt, 140), d: num(d.animo.d) } : null, msg: t(d.msg, 200), hitos: hit, huellita: /^H[A-Z0-9]{9}$/.test(String(d.huellita || '')) ? d.huellita : '', nombres: (Array.isArray(d.nombres) ? d.nombres : []).map(x => t(x, 30).trim()).filter(Boolean).slice(0, 8), lista: (Array.isArray(d.lista) ? d.lista : []).map(x => t(x, 40).trim()).filter(Boolean).slice(0, 40), proponer: !!d.proponer, actualizado: Date.now() });
+      return res.status(200).json({ id });
+    }
+    // ---- 👣 Mi primera huellita: anuncio del nacimiento con libro de firmas ----
+    if (req.method === 'GET' && q.huellita) {
+      const id = String(q.huellita || '').toUpperCase().trim(); if (!/^H[A-Z0-9]{9}$/.test(id)) return res.status(400).json({ error: 'Link inválido.' });
+      const h = await leer('mundial/huellitas/' + id + '.json'); if (!h) return res.status(404).json({ error: 'No encontramos esta huellita.' });
+      const f = (await leer('mundial/huellitas/' + id + '-firmas.json')) || [];
+      return res.status(200).json({ id, nombre: h.nombre, datos: h.datos, img: h.img, audio: h.audio || '', firmas: f });
+    }
+    if (q.accion === 'huellita') { // la mamá publica (o actualiza) su tarjeta: hace falta el acceso de Embarazo y Bebé
+      const b = cuerpo(req), cod = String(b.codigo || '').toUpperCase();
+      let ok = !!(process.env.CURSO_PRUEBA && cod === String(process.env.CURSO_PRUEBA).toUpperCase());
+      if (!ok) { if (!okCod(cod)) return res.status(400).json({ error: 'Código inválido.' }); const e = await estado(cod); ok = !!(e && e.r.activo && (e.f.producto === 'mama')); }
+      if (!ok) return res.status(403).json({ error: 'Para mandar el anuncio necesitás el acceso de Embarazo y Bebé.' });
+      const img = String(b.img || ''), audio = String(b.audio || '');
+      if (!/^data:image\/(png|jpeg);base64,/.test(img) || img.length > 1500000) return res.status(400).json({ error: 'La imagen de la tarjeta no es válida.' });
+      if (audio && (!/^data:audio\/[a-z0-9.+-]+(;codecs=[^;,]+)?;base64,/i.test(audio) || audio.length > 900000)) return res.status(400).json({ error: 'El audio es muy largo: grabá hasta 15 segundos.' });
+      const firma = crypto.createHash('sha256').update('huellita|' + cod).digest('hex').slice(0, 16);
+      let id = String(b.id || '').toUpperCase();
+      if (id) { const prev = /^H[A-Z0-9]{9}$/.test(id) ? await leer('mundial/huellitas/' + id + '.json') : null; if (!prev || prev.duenio !== firma) id = ''; }
+      if (!id) { const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; id = 'H' + Array.from(crypto.randomBytes(9), x => AL[x % AL.length]).join(''); }
+      const d = b.datos || {}, t = (v, n) => String(v == null ? '' : v).slice(0, n);
+      await guardar('mundial/huellitas/' + id + '.json', { id, duenio: firma, nombre: t(b.nombre, 40), datos: { fecha: t(d.fecha, 30), hora: t(d.hora, 10), peso: t(d.peso, 12), medida: t(d.medida, 12), lugar: t(d.lugar, 60), papas: t(d.papas, 80) }, img, audio, creado: new Date().toISOString() });
+      return res.status(200).json({ id });
+    }
+    if (q.accion === 'huellita-firma') { // un familiar firma el anuncio
+      const b = cuerpo(req), id = String(b.id || '').toUpperCase(); if (!/^H[A-Z0-9]{9}$/.test(id)) return res.status(400).json({ error: 'Link inválido.' });
+      if (!(await leer('mundial/huellitas/' + id + '.json'))) return res.status(404).json({ error: 'No encontramos esta huellita.' });
+      const img = String(b.firma || ''); if (!/^data:image\/png;base64,/.test(img) || img.length > 90000) return res.status(400).json({ error: 'Hacé tu firma de nuevo, un poco más chica.' });
+      const nom = String(b.nombre || '').trim().slice(0, 40); if (nom.length < 2) return res.status(400).json({ error: 'Escribí tu nombre.' });
+      const f = (await leer('mundial/huellitas/' + id + '-firmas.json')) || []; if (f.length >= 80) return res.status(429).json({ error: 'Ya se llenó el libro de firmas 💗' });
+      f.push({ nombre: nom, msg: String(b.msg || '').trim().slice(0, 120), firma: img, t: new Date().toISOString() });
+      await guardar('mundial/huellitas/' + id + '-firmas.json', f);
+      return res.status(200).json({ ok: true, firmas: f.length });
+    }
     if (req.method === 'GET' && q.cert) { // verificación pública de un certificado de finalización
       const id = String(q.cert || '').toUpperCase().trim(); if (!/^PV-[A-Z0-9]{8}$/.test(id)) return res.status(400).json({ error: 'Código de certificado inválido.' });
       const c = await leer('mundial/cert/' + id + '.json'); if (!c) return res.status(404).json({ error: 'No encontramos ese certificado.' });
