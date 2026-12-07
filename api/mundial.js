@@ -85,7 +85,7 @@ module.exports = async (req, res) => {
     }
     if (req.method === 'GET' && q.pases) return res.status(200).json({ pases: PASES(), diario: DIARIO(), datos: DATOS_PAGO });
     // ---- 🧩 Flashy Code: el cliente arma su página, la manda a revisar, Pro Video la prueba y la publica cuando paga ----
-    if (q.accion && /^web-/.test(q.accion) || (req.method === 'GET' && (q.webmia || q.web || q.webadmin || q.webprecios))) {
+    if (q.accion && /^web-/.test(q.accion) || (req.method === 'GET' && (q.webmia || q.web || q.webadmin || q.webprecios || q.webres))) {
       const W = 'mundial/webs/', b = req.method === 'POST' ? cuerpo(req) : q, H = x => crypto.createHash('sha256').update('web|' + x).digest('hex').slice(0, 20);
       const okId = x => /^W[A-Z0-9]{9}$/.test(String(x || '')), okSlug = x => /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(String(x || ''));
       const IDX = async () => (await leer(W + '_index.json')) || {}; const setIdx = async (id, d) => { const I = await IDX(); if (d) I[id] = d; else delete I[id]; await guardar(W + '_index.json', I); };
@@ -94,6 +94,19 @@ module.exports = async (req, res) => {
       const limpio = s => { const j = JSON.stringify(s || {}); if (j.length > 3500000) throw Object.assign(new Error('La página pesa demasiado: sacá algunas fotos.'), { st: 413 }); return JSON.parse(j); };
       try {
         if (req.method === 'GET' && q.webprecios) { const cf = (await leer(W + '_config.json')) || {}; res.setHeader('Cache-Control', 'public, s-maxage=300'); return res.status(200).json({ primera: cf.primera || CURSOS.web.ars, mant: cf.mant || CURSOS['web-mant'].ars, aviso: cf.aviso || '' }); }
+        if (req.method === 'GET' && q.webres) { // reseñas públicas de una página
+          const slug = String(q.webres).toLowerCase(); if (!okSlug(slug)) return res.status(200).json({ lista: [], prom: 0, n: 0 }); const mm = await leer(W + 'slug-' + slug + '.json'); const R = (mm && mm.id && await leer(W + mm.id + '-resenas.json')) || [];
+          res.setHeader('Cache-Control', 'public, s-maxage=20'); return res.status(200).json({ lista: R.slice(-60).reverse().map(r => ({ n: r.n, e: r.e, t: r.t, f: r.f })), prom: R.length ? Math.round(R.reduce((a, r) => a + r.e, 0) / R.length * 10) / 10 : 0, n: R.length });
+        }
+        if (q.accion === 'web-resena') { // un cliente deja su reseña (estrellas + comentario)
+          const slug = String(b.slug || '').toLowerCase(), e = Math.round(Number(b.e)), n = String(b.n || '').replace(/\s+/g, ' ').trim().slice(0, 40), t = String(b.t || '').trim().slice(0, 400);
+          if (!okSlug(slug) || !(e >= 1 && e <= 5) || !n) return res.status(400).json({ error: 'Poné tu nombre y las estrellas.' });
+          const mm = await leer(W + 'slug-' + slug + '.json'); if (!mm || !mm.id) return res.status(404).json({ error: 'Página no encontrada.' });
+          const ip = H('ip|' + String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() + '|' + mm.id), R = (await leer(W + mm.id + '-resenas.json')) || [];
+          if (R.some(r => r.ip === ip && Date.now() - r.f < 12 * 3600e3)) return res.status(429).json({ error: 'Ya dejaste tu reseña hace un rato. ¡Gracias!' });
+          R.push({ n, e, t, f: Date.now(), ip }); await guardar(W + mm.id + '-resenas.json', R.slice(-500)); return res.status(200).json({ ok: true });
+        }
+        if (q.accion === 'web-resena-borrar') { const w = await mia(); if (!w) return res.status(403).json({ error: 'No autorizado.' }); const R = ((await leer(W + w.id + '-resenas.json')) || []).filter(r => r.f !== Number(b.f)); await guardar(W + w.id + '-resenas.json', R); return res.status(200).json({ ok: true, resenas: R.slice(-60).reverse().map(r => ({ n: r.n, e: r.e, t: r.t, f: r.f })) }); }
         if (q.accion === 'web-visita') { // cuenta visitas y toques de WhatsApp de cada página publicada
           const slug = String(b.slug || '').toLowerCase(), tipo = ['v', 'wa', 'chat'].includes(b.tipo) ? b.tipo : 'v'; if (!okSlug(slug)) return res.status(200).json({ ok: false });
           const mm = await leer(W + 'slug-' + slug + '.json'); if (!mm || !mm.id) return res.status(200).json({ ok: false });
@@ -107,7 +120,7 @@ module.exports = async (req, res) => {
           if ((w.pagoHasta || 0) + 7 * 864e5 < Date.now()) return res.status(402).json({ error: 'Esta página está en pausa.', nombre: w.publicada.nombre || '' });
           res.setHeader('Cache-Control', 'public, s-maxage=60'); return res.status(200).json({ site: w.publicada, links: w.links || {}, slug });
         }
-        if (req.method === 'GET' && q.webmia) { b.id = q.webmia; const w = await mia(); if (!w) return res.status(404).json({ error: 'No encontramos tu página.' }); return res.status(200).json(Object.assign(pub(w), { site: w.site, stats: (await leer(W + w.id + '-stats.json')) || {} })); }
+        if (req.method === 'GET' && q.webmia) { b.id = q.webmia; const w = await mia(); if (!w) return res.status(404).json({ error: 'No encontramos tu página.' }); return res.status(200).json(Object.assign(pub(w), { site: w.site, stats: (await leer(W + w.id + '-stats.json')) || {}, resenas: ((await leer(W + w.id + '-resenas.json')) || []).slice(-60).reverse().map(r => ({ n: r.n, e: r.e, t: r.t, f: r.f })) })); }
         if (req.method === 'GET' && q.webadmin) { if (!esAdmin(q.webadmin)) return res.status(403).json({ error: 'Clave incorrecta.' });
           if (q.id) { const w = await leer(W + String(q.id) + '.json'); if (!w) return res.status(404).json({ error: 'No existe.' }); return res.status(200).json(Object.assign(pub(w), { site: w.site, publicada: !!w.publicada, stats: (await leer(W + w.id + '-stats.json')) || {} })); }
           if (q.config) return res.status(200).json((await leer(W + '_config.json')) || {});
