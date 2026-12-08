@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flashy Cuentos Infantiles · Un cuento para cada noche</title>
+<meta name="description" content="Flashy le cuenta un cuento a tu hijo cada noche, con voz pausada, ruiditos y sonidos para dormir. Y te inventa cuentos con los nombres de mamá, papá, la abuela y la mascota.">
+<meta property="og:title" content="Flashy Cuentos Infantiles">
+<meta property="og:description" content="Un cuento para cada noche, contado por Flashy. Y cuentos inventados con los nombres de tu familia.">
+<meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<meta name="theme-color" content="#1d2547">
+<script src="/flashy/flashy.js"></script>
+<style>
+:root{--noche:#1d2547;--noche2:#2b3566;--lav:#c9c4f0;--luna:#ffe9a8;--menta:#a8e6cf;--rosa:#f6c1d9;--tx:#eef0ff;--sub:#b8bde0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:#1a2142 radial-gradient(ellipse 120% 700px at top,#34407a 0%,var(--noche) 60%,#1a2142 100%) no-repeat;min-height:100vh}
+.w{max-width:680px;margin:0 auto;padding:0 16px 50px}
+.top{text-align:center;padding:22px 0 6px;position:relative}
+.fav{width:112px;height:112px;margin:0 auto}
+.fav .flashyv{border-color:var(--lav);box-shadow:0 0 0 6px rgba(201,196,240,.15),0 10px 30px rgba(0,0,0,.4)}
+.logo{font-size:clamp(28px,7.5vw,40px);font-weight:900;margin:10px 0 0;letter-spacing:-.5px}.logo i{font-style:normal;color:var(--luna)}
+.logo small{display:block;font-size:15px;font-weight:700;color:var(--lav);letter-spacing:0;margin-top:2px}
+.top p{margin:8px 0;color:var(--sub);line-height:1.45}
+.est{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.est i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.6;animation:tw 3s infinite ease-in-out}
+@keyframes tw{50%{opacity:.1}}
+h2{margin:26px 0 10px;font-size:20px}
+h2 small{font-weight:600;color:var(--sub);font-size:13px;margin-left:6px}
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.n{aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:var(--sub);cursor:default;position:relative;padding:0}
+.n span{font-size:18px;line-height:1}
+.n.ok{background:linear-gradient(160deg,#3c4a8c,#2b3566);border-color:var(--lav);color:#fff;cursor:pointer}
+.n.ok:active{transform:scale(.95)}
+.n.hoy{border-color:var(--luna);box-shadow:0 0 0 3px rgba(255,233,168,.25)}
+.n.hoy::after{content:"hoy";position:absolute;top:-8px;background:var(--luna);color:#3a3000;border-radius:999px;font-size:10px;padding:1px 6px}
+.n .vis{position:absolute;bottom:3px;right:5px;font-size:11px}
+.libros{display:grid;gap:10px}
+.lib{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);border-radius:18px;padding:10px;cursor:pointer;color:inherit;text-align:left;font:inherit;width:100%}
+.lib .tapa{width:78px;height:58px;border-radius:10px;overflow:hidden;flex:none}
+.lib .tapa svg{width:100%;height:100%;display:block}
+.lib b{display:block;font-size:16px}.lib small{color:var(--sub);font-size:13px}
+.lib .pl{margin-left:auto;font-size:24px;flex:none}
+.inv{background:linear-gradient(160deg,rgba(246,193,217,.18),rgba(201,196,240,.12));border:1.5px solid var(--rosa);border-radius:20px;padding:16px}
+.inv h3{margin:0 0 4px;font-size:19px}.inv p{margin:0 0 12px;color:var(--sub);font-size:14px}
+label{display:block;font-size:13px;font-weight:700;color:var(--lav);margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:16px}
+input::placeholder{color:#8f95c0}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:7px 11px;font:700 14px system-ui;cursor:pointer}
+.chips button.on{background:var(--luna);color:#3a3000;border-color:var(--luna)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:14px;font:900 17px system-ui;cursor:pointer;margin-top:14px;background:var(--luna);color:#2d2600}
+.btn.sec{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.25);font-weight:800;font-size:15px}
+.btn:disabled{opacity:.6}
+.msg{margin-top:10px;font-size:14px;color:var(--rosa);min-height:1em}
+.mio{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.06);border-radius:14px;padding:8px 10px;margin-top:8px}
+.mio b{flex:1;font-size:15px}
+.mio button{border:0;border-radius:10px;padding:7px 9px;background:rgba(255,255,255,.12);color:#fff;font:700 13px system-ui;cursor:pointer}
+.grandes{display:block;margin-top:24px;background:#0d1024;border:1.5px dashed #59608f;border-radius:18px;padding:14px;color:var(--sub);text-decoration:none}
+.grandes b{color:#fff}
+.como{background:rgba(255,255,255,.05);border-radius:16px;padding:12px 14px;margin-top:22px;color:var(--sub);font-size:14px;line-height:1.55}
+.como b{color:#fff}
+footer{text-align:center;font-weight:900;color:var(--lav);margin-top:28px;letter-spacing:.3px}
+
+/* ---- reproductor ---- */
+#rep{position:fixed;inset:0;z-index:50;background:#141a35;display:none;flex-direction:column}
+#rep.on{display:flex}
+.rtop{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px}
+.rtop b{flex:1;font-size:15px;color:var(--lav);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:12px;min-width:42px;height:42px;font-size:18px;cursor:pointer;padding:0 10px;font-weight:800}
+.ib.on{background:var(--luna);color:#2d2600}
+.esc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 14px}
+.esc svg{width:100%;max-width:560px;max-height:100%;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.txt{padding:12px 20px 6px;text-align:center;font-size:clamp(19px,4.8vw,24px);line-height:1.5;min-height:7.5em;max-width:640px;margin:0 auto;font-weight:600}
+.txt .w{display:inline;padding:0;margin:0;max-width:none;transition:color .2s}
+.txt .w.lei{color:var(--luna)}
+.pg{text-align:center;color:#8f95c0;font-size:13px;margin-bottom:4px}
+.ctl{display:flex;justify-content:center;gap:10px;padding:8px 12px calc(16px + env(safe-area-inset-bottom))}
+.ctl .ib{height:54px;min-width:54px;font-size:22px;border-radius:18px}
+.ctl .ib.big{min-width:76px;background:var(--luna);color:#2d2600}
+.mini{position:absolute;right:14px;top:calc(60px + env(safe-area-inset-top));width:58px;height:58px}
+#sueno{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#59608f;transition:background 3s}
+#sueno.on{display:flex}
+#sueno .lu{font-size:70px;animation:resp 6s infinite ease-in-out}
+@keyframes resp{50%{opacity:.35;transform:scale(.94)}}
+#sueno p{margin:12px 0 4px;font-size:18px}
+#sueno small{font-size:13px}
+#sueno button{margin-top:26px;background:transparent;border:1px solid #333a66;color:#59608f;border-radius:999px;padding:9px 16px;font:700 14px system-ui}
+.tim{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.tim button{margin:0!important}
+.tim button.on{border-color:var(--luna)!important;color:var(--luna)!important}
+/* escenas */
+.tw{animation:tw 2.6s infinite ease-in-out}
+.fl{animation:flo 4s infinite ease-in-out}
+@keyframes flo{50%{transform:translateY(-6px)}}
+.ll{animation:llu .8s infinite linear}
+@keyframes llu{to{transform:translateY(40px)}}
+.ola{animation:ola 5s infinite ease-in-out}
+@keyframes ola{50%{transform:translateX(-18px)}}
+.haz{animation:haz 4s infinite ease-in-out;transform-origin:200px 92px}
+@keyframes haz{0%,100%{opacity:.15}50%{opacity:.45}}
+.fuego{animation:fue .25s infinite alternate}
+@keyframes fue{to{transform:scaleY(.7)}}
+@media print{body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="top">
+  <div class="est" id="est"></div>
+  <div class="fav" id="fav"></div>
+  <div class="logo">Flashy <i>Cuentos</i><small>Cuentos infantiles para cada noche 🌙</small></div>
+  <p>Flashy le cuenta un cuento a tu hijo con voz suave, ruiditos y sonidos para dormir.<br>Y si querés, <b>te inventa uno con los nombres de tu familia</b>.</p>
+</div>
+
+<h2>🌙 Un cuento por noche <small id="cuenta"></small></h2>
+<div class="cal" id="cal"></div>
+
+<h2>📚 Los cuentos</h2>
+<div class="libros" id="libros"></div>
+
+<h2>✨ Inventame un cuento</h2>
+<div class="inv">
+  <h3>Un cuento con tu familia adentro</h3>
+  <p>Escribí los nombres y Flashy inventa un cuento nuevo para esta noche. Solo nombres: nada de fotos ni datos.</p>
+  <label for="fNene">¿Cómo se llama el protagonista?</label>
+  <input id="fNene" maxlength="30" placeholder="Ej: Valentín" autocomplete="off">
+  <div class="fila">
+    <div><label for="fMama">Mamá</label><input id="fMama" maxlength="30" placeholder="Nombre (opcional)" autocomplete="off"></div>
+    <div><label for="fPapa">Papá</label><input id="fPapa" maxlength="30" placeholder="Nombre (opcional)" autocomplete="off"></div>
+    <div><label for="fAbu">Abuela o abuelo</label><input id="fAbu" maxlength="30" placeholder="Ej: abuela Rosa" autocomplete="off"></div>
+    <div><label for="fMasc">Mascota</label><input id="fMasc" maxlength="30" placeholder="Ej: Toby, el perro" autocomplete="off"></div>
+  </div>
+  <label for="fOtro">Hermanos, primos o amigos</label>
+  <input id="fOtro" maxlength="30" placeholder="Ej: Sofi" autocomplete="off">
+  <label>¿De qué querés el cuento?</label>
+  <div class="chips" id="temas"></div>
+  <input id="fTema" maxlength="60" placeholder="U otra cosa: los dinosaurios, el circo…" style="margin-top:8px" autocomplete="off">
+  <label>¿Querés que deje una enseñanza? (opcional)</label>
+  <div class="chips" id="ens"></div>
+  <button class="btn" id="bInv">✨ Inventar el cuento</button>
+  <div class="msg" id="mInv"></div>
+  <div id="mios"></div>
+</div>
+
+<a class="grandes" href="#" onclick="alert('Flashy Relatos para grandes: suspenso, misterio, historias reales y relatos para dormir. ¡Muy pronto!');return false">🌑 <b>Flashy Relatos para grandes</b> · suspenso, misterio, historias reales y relatos para dormir. <i>Muy pronto</i></a>
+
+<div class="como">
+  <b>Cómo se usa:</b> elegí la noche o el cuento, tocá ▶ y dejá el celular al lado. Flashy lee despacito y pasa las páginas sola.
+  Al terminar, la pantalla se oscurece y queda un sonido suave de fondo que se apaga solo. 🔊 Subí un poco el volumen.
+</div>
+<footer>⚡ Pro Video JSRHG</footer>
+</div>
+
+<!-- reproductor -->
+<div id="rep" role="dialog" aria-label="Cuento">
+  <div class="rtop">
+    <button class="ib" id="rCerrar" aria-label="Cerrar">✕</button>
+    <b id="rTit"></b>
+    <button class="ib" id="rVel" title="Velocidad de la voz">🐢</button>
+    <button class="ib on" id="rSon" title="Sonidos de fondo">🔊</button>
+  </div>
+  <div class="esc" id="rEsc"></div>
+  <div class="pg" id="rPg"></div>
+  <div class="txt" id="rTxt"></div>
+  <div class="ctl">
+    <button class="ib" id="rAnt" aria-label="Página anterior">⏮</button>
+    <button class="ib big" id="rPlay" aria-label="Pausa">⏸</button>
+    <button class="ib" id="rSig" aria-label="Página siguiente">⏭</button>
+  </div>
+  <div class="mini" id="rFla"></div>
+</div>
+<div id="sueno">
+  <div class="lu">🌙</div>
+  <p>Buenas noches…</p>
+  <small id="sTx">El sonido se apaga solo.</small>
+  <div class="tim" id="sTim"></div>
+  <button id="sDesp">Tocar para volver</button>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function ls(k, v){ try{ if(v === undefined){ return JSON.parse(localStorage.getItem(k) || 'null'); } localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
+
+/* ================= CUENTOS ================= */
+var CUENTOS = [
+ { id:'tino1', noche:1, titulo:'Tino y la estrellita perdida', sub:'Tino y las Supermascotas', escena:'espacio', ambiente:'noche', pags:[
+  ['Había una vez un chico llamado Tino, que tenía cuatro amigos muy especiales: las Supermascotas.', 'ninguno'],
+  ['Un perro valiente con antiparras, un conejo saltarín, un águila que volaba altísimo y un tiburón que nadaba más rápido que nadie.', 'estrella'],
+  ['Una noche, mientras miraban el cielo, Tino vio algo raro: una estrellita pequeña lloraba solita, lejos de todas las demás.', 'ninguno'],
+  ['—¡Amigos, vamos a la aventura! —dijo Tino, y levantó la mano bien alto.', 'campana'],
+  ['Subieron a su nave y despegaron despacito, entre nubes de algodón y planetas de colores.', 'viento'],
+  ['El águila miraba por la ventana: —¡Allá está! Se quedó jugando y no encontró el camino a casa.', 'ninguno'],
+  ['El conejo tuvo una idea: —Hagamos un caminito de luz para que pueda volver.', 'ninguno'],
+  ['El perro encendió su linterna, el tiburón hizo burbujas brillantes, y todos juntos dibujaron un camino en el cielo.', 'burbuja'],
+  ['La estrellita siguió el caminito y llegó junto a su familia de estrellas, que la abrazó con mucha luz.', 'estrella'],
+  ['Tino y las Supermascotas volvieron a casa bostezando. Esa noche, la estrellita brilló más fuerte que nunca, justo sobre la ventana de Tino. Buenas noches, amigos.', 'campana'] ]},
+ { id:'faro', noche:2, titulo:'El faro que no podía dormir', sub:'Un cuento junto al mar', escena:'mar', ambiente:'mar', pags:[
+  ['Al lado del mar, en una ciudad con mucha playa, vivía un faro alto, de rayas rojas y blancas.', 'ninguno'],
+  ['Todas las noches, el faro prendía su luz para que los barquitos encontraran el camino al puerto.', 'olas'],
+  ['Pero el faro tenía un secreto: nunca, nunca podía dormir.', 'ninguno'],
+  ['—¿Y si me duermo y un barquito se pierde? —se preocupaba, mirando el mar oscuro.', 'ninguno'],
+  ['Una gaviota llamada Mora se posó en su ventana. —Faro, ¿por qué estás tan cansado?', 'viento'],
+  ['—Porque cuido a todos, y nadie me cuida a mí —dijo el faro, bajito.', 'ninguno'],
+  ['Mora llamó a sus amigos: el lobo marino, los cangrejos y hasta la luna. —Esta noche te cuidamos nosotros.', 'estrella'],
+  ['La luna prendió su luz grande y plateada sobre el agua, y los barquitos llegaron tranquilos al puerto.', 'olas'],
+  ['El faro cerró sus ojitos de vidrio y escuchó las olas: shhh… shhh… shhh…', 'olas'],
+  ['Y por primera vez, el faro durmió toda la noche, soñando con barquitos y gaviotas. Buenas noches, faro. Y buenas noches a vos también.', 'campana'] ]},
+ { id:'lola', noche:3, titulo:'Lola y la canción de la lluvia', sub:'Para perderle el miedo a la lluvia', escena:'lluvia', ambiente:'lluvia', pags:[
+  ['En un jardín lleno de flores vivía Lola, una tortuga chiquita con un caparazón verde como una hoja.', 'ninguno'],
+  ['A Lola le encantaba el sol, las frutillas y pasear despacito entre las plantas.', 'ninguno'],
+  ['Pero cuando el cielo se ponía gris, Lola se escondía: le daba miedo la lluvia.', 'viento'],
+  ['Una tarde empezaron a caer gotas: plic, plic, plic. Lola metió la cabeza en su caparazón.', 'ninguno'],
+  ['—¿Por qué te escondés? —le preguntó un caracol—. La lluvia es amiga del jardín.', 'ninguno'],
+  ['Lola asomó un ojito. Vio que las flores levantaban sus hojas, contentas, para tomar agua.', 'burbuja'],
+  ['Vio a los pajaritos bañándose en los charcos, y a las ranas cantando una canción.', 'ninguno'],
+  ['Una gota cayó sobre su caparazón: plic. ¡Hacía cosquillas! Lola se rió por primera vez bajo la lluvia.', 'campana'],
+  ['Cuando paró de llover, salió un arcoíris enorme, con todos los colores.', 'estrella'],
+  ['Esa noche, Lola se durmió escuchando la lluvia, que ya no le daba miedo: ahora era su canción de cuna. Buenas noches, Lola.', 'ninguno'] ]}
+];
+function normal(c){ return { id:c.id, noche:c.noche, titulo:c.titulo, sub:c.sub, escena:c.escena, ambiente:c.ambiente, pags:c.pags.map(function(p){ return Array.isArray(p) ? { texto:p[0], sonido:p[1] } : p; }) }; }
+CUENTOS = CUENTOS.map(normal);
+
+/* ================= ESCENAS (dibujos suaves en SVG) ================= */
+function estrellas(n, seed){
+  var s = '', x = seed || 7;
+  for(var i = 0; i < n; i++){ x = (x * 9301 + 49297) % 233280; var a = x / 233280; x = (x * 9301 + 49297) % 233280; var b = x / 233280;
+    s += '<circle class="tw" cx="' + (a * 400).toFixed(0) + '" cy="' + (b * 150).toFixed(0) + '" r="' + (1 + (i % 3) * .6) + '" fill="#fff" style="animation-delay:' + (i % 7) * .37 + 's"/>'; }
+  return s;
+}
+function escena(tipo){
+  var cielo = '<defs><linearGradient id="g' + tipo + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2250"/><stop offset="1" stop-color="#3a4688"/></linearGradient></defs><rect width="400" height="280" fill="url(#g' + tipo + ')"/>';
+  var luna = '<g class="fl"><circle cx="330" cy="60" r="30" fill="#ffe9a8"/><circle cx="342" cy="52" r="26" fill="#2a3470" opacity=".0"/><circle cx="320" cy="55" r="3" fill="#e8cf86"/><circle cx="338" cy="72" r="4" fill="#e8cf86"/></g>';
+  var d = '';
+  if(tipo === 'espacio'){
+    d = estrellas(40, 3) + '<circle cx="70" cy="70" r="18" fill="#a8e6cf"/><ellipse cx="70" cy="70" rx="30" ry="6" fill="none" stroke="#c9c4f0" stroke-width="3"/><circle cx="340" cy="210" r="26" fill="#f6c1d9"/>' +
+      '<g class="fl"><g transform="translate(185 85) rotate(18)"><path d="M0 120 Q-10 60 20 0 Q50 60 40 120 Z" fill="#eef0ff"/><circle cx="20" cy="50" r="12" fill="#7fb3ff" stroke="#3a4688" stroke-width="4"/><path d="M0 100 L-18 130 L4 120 Z M40 100 L58 130 L36 120 Z" fill="#6a8cff"/>' +
+      '<g class="fuego" style="transform-origin:20px 122px"><path d="M6 122 Q20 165 34 122 Z" fill="#ffb86b"/><path d="M12 122 Q20 148 28 122 Z" fill="#ffe9a8"/></g>' +
+      '<path d="M30 80 l14 -6 l0 16 z" fill="#4a7bff"/><circle cx="39" cy="82" r="3" fill="#fff"/></g></g>' +
+      '<g class="tw"><path d="M300 150 l5 12 l13 1 l-10 8 l3 13 l-11 -7 l-11 7 l3 -13 l-10 -8 l13 -1 z" fill="#ffe9a8"/></g>';
+  } else if(tipo === 'mar'){
+    d = estrellas(30, 11) + luna +
+      '<polygon class="haz" points="200,92 0,60 0,130" fill="#ffe9a8"/>' +
+      '<path d="M178 230 L186 100 L214 100 L222 230 Z" fill="#f3f3f7"/><path d="M181 190 L219 190 L217 165 L183 165 Z M184 140 L216 140 L215 118 L185 118 Z" fill="#e88a9a"/>' +
+      '<rect x="182" y="82" width="36" height="20" rx="4" fill="#ffe9a8"/><path d="M178 82 L200 62 L222 82 Z" fill="#e88a9a"/>' +
+      '<path d="M150 232 Q200 214 250 232 Z" fill="#6b5a8a"/>' +
+      '<g class="ola"><path d="M-40 236 Q0 222 40 236 T120 236 T200 236 T280 236 T360 236 T440 236 V280 H-40 Z" fill="#4f6bb8"/></g>' +
+      '<g class="ola" style="animation-delay:-2s"><path d="M-40 252 Q0 240 40 252 T120 252 T200 252 T280 252 T360 252 T440 252 V280 H-40 Z" fill="#3c5496"/></g>' +
+      '<path d="M90 120 q8 -8 16 0 q8 -8 16 0" fill="none" stroke="#eef0ff" stroke-width="3" class="fl"/><g class="fl" style="animation-delay:-1s"><path d="M300 232 l26 0 l-6 10 l-16 0 z" fill="#f6c1d9"/><path d="M312 232 v-22 l12 18 z" fill="#eef0ff"/></g>';
+  } else if(tipo === 'lluvia'){
+    var ll = ''; for(var i = 0; i < 34; i++){ ll += '<line class="ll" x1="' + (i * 12 + 4) + '" y1="' + ((i * 37) % 160 - 40) + '" x2="' + (i * 12 + 1) + '" y2="' + ((i * 37) % 160 - 28) + '" stroke="#a9c4ff" stroke-width="2" opacity=".55" style="animation-delay:-' + (i % 5) * .16 + 's"/>'; }
+    d = '<rect width="400" height="280" fill="#2d3a6e"/>' + ll + '<ellipse cx="200" cy="262" rx="230" ry="40" fill="#3f7d64"/>' +
+      '<g transform="translate(70 200)"><path d="M0 40 V0" stroke="#5aa07f" stroke-width="4"/><circle cy="-6" r="11" fill="#f6c1d9"/><circle cy="-6" r="4" fill="#ffe9a8"/></g>' +
+      '<g transform="translate(330 195)"><path d="M0 45 V0" stroke="#5aa07f" stroke-width="4"/><circle cy="-6" r="12" fill="#c9c4f0"/><circle cy="-6" r="4" fill="#ffe9a8"/></g>' +
+      '<g class="fl"><path d="M150 140 Q200 90 250 140 Z" fill="#7ccf9f"/><path d="M200 140 V150" stroke="#4a8a6a" stroke-width="3"/></g>' +
+      '<g transform="translate(200 214)"><ellipse rx="44" ry="28" fill="#5fb88a"/><path d="M-30 -8 L-14 -20 L4 -20 L18 -8 L4 6 L-14 6 Z M8 -20 L26 -14 L32 0" fill="none" stroke="#3f8a64" stroke-width="3"/>' +
+      '<circle cx="54" cy="4" r="13" fill="#9fdcb8"/><circle cx="58" cy="0" r="2.6" fill="#1d2547"/><path d="M52 9 q5 4 10 0" stroke="#1d2547" stroke-width="2" fill="none"/>' +
+      '<ellipse cx="-30" cy="24" rx="9" ry="6" fill="#9fdcb8"/><ellipse cx="26" cy="24" rx="9" ry="6" fill="#9fdcb8"/></g>' +
+      '<ellipse cx="110" cy="262" rx="28" ry="5" fill="#6d8fd6" opacity=".6"/>';
+  } else if(tipo === 'bosque'){
+    d = estrellas(26, 5) + luna;
+    for(var j = 0; j < 7; j++){ var x = j * 62 + 10, h = 110 + (j % 3) * 22; d += '<polygon points="' + x + ',240 ' + (x + 30) + ',' + (240 - h) + ' ' + (x + 60) + ',240" fill="' + (j % 2 ? '#2f6b55' : '#3a7d63') + '"/>'; }
+    d += '<rect y="236" width="400" height="44" fill="#2a5546"/><g class="fl"><circle cx="210" cy="150" r="16" fill="#8a7bb8"/><circle cx="204" cy="147" r="5" fill="#ffe9a8"/><circle cx="216" cy="147" r="5" fill="#ffe9a8"/><circle cx="204" cy="147" r="2" fill="#1d2547"/><circle cx="216" cy="147" r="2" fill="#1d2547"/></g>';
+  } else if(tipo === 'casa'){
+    d = estrellas(30, 9) + luna + '<rect y="230" width="400" height="50" fill="#2f5a4c"/><rect x="130" y="140" width="140" height="95" fill="#c9c4f0"/><polygon points="120,145 200,85 280,145" fill="#e88a9a"/>' +
+      '<rect x="150" y="165" width="34" height="30" rx="4" fill="#ffe9a8" class="tw" style="animation-duration:5s"/><rect x="216" y="165" width="34" height="30" rx="4" fill="#ffe9a8"/><rect x="186" y="195" width="28" height="40" rx="3" fill="#7a6aa8"/>';
+  } else {
+    d = estrellas(50, 13) + '<g class="fl"><circle cx="200" cy="130" r="62" fill="#ffe9a8"/><circle cx="178" cy="118" r="5" fill="#6b5a3a"/><circle cx="222" cy="118" r="5" fill="#6b5a3a"/><path d="M180 145 q20 16 40 0" stroke="#6b5a3a" stroke-width="4" fill="none"/><circle cx="168" cy="140" r="7" fill="#f6c1d9" opacity=".7"/><circle cx="232" cy="140" r="7" fill="#f6c1d9" opacity=".7"/></g><path d="M0 250 Q100 220 200 245 T400 240 V280 H0 Z" fill="#2f5a4c"/>';
+  }
+  return '<svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dibujo del cuento">' + cielo + d + '</svg>';
+}
+
+/* ================= SONIDO (todo generado, sin archivos) ================= */
+var AC = null, MASTER = null, AMB = null, SON_ON = ls('fc-son') !== false;
+function ac(){
+  if(!AC){ var C = window.AudioContext || window.webkitAudioContext; if(!C) return null; AC = new C(); MASTER = AC.createGain(); MASTER.gain.value = .55; MASTER.connect(AC.destination); }
+  if(AC.state === 'suspended'){ try{ AC.resume(); }catch(e){} }
+  return AC;
+}
+function ruido(color){
+  var a = ac(), n = a.sampleRate * 3, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0), last = 0;
+  for(var i = 0; i < n; i++){ var w = Math.random() * 2 - 1; if(color === 'blanco'){ d[i] = w * .5; } else { last = (last + .02 * w) / 1.02; d[i] = last * 3.2; } }
+  var s = a.createBufferSource(); s.buffer = b; s.loop = true; return s;
+}
+function filtro(tipo, f, q){ var x = AC.createBiquadFilter(); x.type = tipo; x.frequency.value = f; if(q) x.Q.value = q; return x; }
+function ambiente(tipo){
+  pararAmb(0.6);
+  if(!SON_ON || !ac()) return;
+  var a = AC, g = a.createGain(), meta = .22, nodos = [], iv = null;
+  g.gain.value = 0; g.connect(MASTER);
+  if(tipo === 'lluvia'){
+    var r = ruido('blanco'), hp = filtro('highpass', 900), lp = filtro('lowpass', 5200); r.connect(hp); hp.connect(lp); lp.connect(g); r.start(); nodos.push(r); meta = .16;
+    var r2 = ruido('marron'), lp2 = filtro('lowpass', 500); r2.connect(lp2); lp2.connect(g); r2.start(); nodos.push(r2);
+  } else if(tipo === 'mar'){
+    var m = ruido('marron'), l = filtro('lowpass', 800), o = a.createGain(); o.gain.value = .55; m.connect(l); l.connect(o); o.connect(g); m.start(); nodos.push(m);
+    var lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = .09; lg.gain.value = .45; lfo.connect(lg); lg.connect(o.gain); lfo.start(); nodos.push(lfo); meta = .3;
+  } else if(tipo === 'espacio'){
+    [110, 164.8, 220].forEach(function(f, i){ var s = a.createOscillator(), sg = a.createGain(); s.type = 'sine'; s.frequency.value = f; sg.gain.value = .05 - i * .012; s.connect(sg); sg.connect(g); s.start(); nodos.push(s); });
+    var e = ruido('marron'), el = filtro('lowpass', 300), eg = a.createGain(); eg.gain.value = .25; e.connect(el); el.connect(eg); eg.connect(g); e.start(); nodos.push(e); meta = .35;
+  } else {
+    var n2 = ruido('marron'), nl = filtro('lowpass', 420), ng = a.createGain(); ng.gain.value = .35; n2.connect(nl); nl.connect(ng); ng.connect(g); n2.start(); nodos.push(n2); meta = .2;
+    iv = setInterval(function(){ if(!AC || !SON_ON) return; grillo(g, tipo === 'bosque' ? 3600 : 4300); }, 1700);
+  }
+  g.gain.linearRampToValueAtTime(meta, a.currentTime + 3);
+  AMB = { g:g, nodos:nodos, iv:iv, meta:meta };
+}
+function grillo(dest, f){
+  var a = AC, t = a.currentTime;
+  for(var k = 0; k < 3; k++){ var o = a.createOscillator(), gg = a.createGain(); o.frequency.value = f + Math.random() * 120; gg.gain.setValueAtTime(0, t + k * .09); gg.gain.linearRampToValueAtTime(.025, t + k * .09 + .015); gg.gain.linearRampToValueAtTime(0, t + k * .09 + .06); o.connect(gg); gg.connect(dest); o.start(t + k * .09); o.stop(t + k * .09 + .08); }
+}
+function pararAmb(seg){
+  if(!AMB || !AC) { AMB = null; return; }
+  var x = AMB; AMB = null; clearInterval(x.iv);
+  var t = AC.currentTime; try{ x.g.gain.cancelScheduledValues(t); x.g.gain.setValueAtTime(x.g.gain.value, t); x.g.gain.linearRampToValueAtTime(0, t + (seg || .5)); }catch(e){}
+  setTimeout(function(){ x.nodos.forEach(function(n){ try{ n.stop(); }catch(e){} }); try{ x.g.disconnect(); }catch(e){} }, (seg || .5) * 1000 + 200);
+}
+function tono(f, ini, dur, vol, tipo, fFin){
+  var a = AC, o = a.createOscillator(), g = a.createGain(), t = a.currentTime + ini;
+  o.type = tipo || 'sine'; o.frequency.setValueAtTime(f, t); if(fFin) o.frequency.exponentialRampToValueAtTime(fFin, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  o.connect(g); g.connect(MASTER); o.start(t); o.stop(t + dur + .05);
+}
+function soplo(dur, f1, f2, vol){
+  var a = AC, r = ruido('blanco'), bp = filtro('bandpass', f1, 1.2), g = a.createGain(), t = a.currentTime;
+  bp.frequency.setValueAtTime(f1, t); bp.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .4); g.gain.linearRampToValueAtTime(0, t + dur);
+  r.connect(bp); bp.connect(g); g.connect(MASTER); r.start(t); r.stop(t + dur + .1);
+}
+function efecto(s){
+  if(!SON_ON || !s || s === 'ninguno' || !ac()) return;
+  if(s === 'campana'){ tono(1318, 0, 1.6, .12); tono(1976, 0, 1.2, .05); tono(1568, .18, 1.4, .08); }
+  else if(s === 'estrella'){ [1568, 2093, 2637, 3136].forEach(function(f, i){ tono(f, i * .11, .5, .06); }); }
+  else if(s === 'buho'){ tono(390, 0, .45, .12, 'sine', 330); tono(390, .55, .6, .12, 'sine', 320); }
+  else if(s === 'burbuja'){ [0, .18, .33].forEach(function(t, i){ tono(260 + i * 90, t, .16, .1, 'sine', 900 + i * 200); }); }
+  else if(s === 'olas'){ soplo(2.4, 300, 900, .18); }
+  else if(s === 'viento'){ soplo(2.6, 400, 1400, .1); }
+}
+
+/* ================= VOZ ================= */
+var VEL = ls('fc-vel') || 'lenta';
+function hablar(texto, alTerminar){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  if(!('speechSynthesis' in window)){ setTimeout(alTerminar, Math.max(3000, texto.length * 70)); return; }
+  var u = new SpeechSynthesisUtterance(texto.replace(/—/g, ', ').replace(/…/g, '...'));
+  u.lang = 'es-AR'; u.rate = VEL === 'lenta' ? .8 : .95; u.pitch = 1.08; u.volume = 1; u.__suave = true;
+  var v = window.FLASHY_VOZ && window.FLASHY_VOZ('es'); if(v){ u.voice = v; u.lang = v.lang; }
+  var hecho = false, fin = function(){ if(hecho) return; hecho = true; clearTimeout(seguro); alTerminar && alTerminar(); };
+  var seguro = setTimeout(fin, 4000 + texto.length * 140); // por si el celular no avisa que terminó
+  u.onend = fin; u.onerror = function(ev){ if(ev && (ev.error === 'interrupted' || ev.error === 'canceled')) { hecho = true; clearTimeout(seguro); return; } fin(); };
+  u.onboundary = function(ev){ if(ev.name && ev.name !== 'word') return; marcar(ev.charIndex); };
+  speechSynthesis.speak(u);
+}
+try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){}; }catch(e){}
+
+/* ================= REPRODUCTOR ================= */
+var CUR = null, PAG = 0, PLAY = false, TOK = 0, PALS = [];
+function abrir(c){
+  CUR = c; PAG = 0; ac();
+  $('rTit').textContent = c.titulo;
+  $('rEsc').innerHTML = escena(c.escena);
+  $('rep').classList.add('on'); document.body.style.overflow = 'hidden';
+  if(!$('rFla').innerHTML && window.FLASHY_HTML) $('rFla').innerHTML = FLASHY_HTML({ redonda:true });
+  ambiente(c.ambiente);
+  PLAY = true; pintarPlay();
+  setTimeout(function(){ mostrar(0, true); }, 700);
+}
+function pintarTexto(t){
+  PALS = []; var html = '', re = /\S+/g, m;
+  while((m = re.exec(t))){ PALS.push(m.index); html += '<span class="w" data-i="' + m.index + '">' + esc(m[0]) + '</span> '; }
+  $('rTxt').innerHTML = html;
+}
+function marcar(ci){ var ws = $('rTxt').querySelectorAll('.w'); for(var i = 0; i < ws.length; i++){ if(+ws[i].getAttribute('data-i') <= ci) ws[i].classList.add('lei'); } }
+function mostrar(i, leer){
+  if(!CUR) return; PAG = Math.max(0, Math.min(CUR.pags.length - 1, i));
+  var p = CUR.pags[PAG], tok = ++TOK;
+  pintarTexto(p.texto);
+  $('rPg').textContent = 'Página ' + (PAG + 1) + ' de ' + CUR.pags.length;
+  if(PAG === Math.floor(CUR.pags.length / 2) && CUR.escena2) $('rEsc').innerHTML = escena(CUR.escena2);
+  if(!leer || !PLAY) return;
+  efecto(p.sonido);
+  setTimeout(function(){
+    if(tok !== TOK || !PLAY) return;
+    hablar(p.texto, function(){
+      if(tok !== TOK || !PLAY) return;
+      $('rTxt').querySelectorAll('.w').forEach(function(w){ w.classList.add('lei'); });
+      setTimeout(function(){
+        if(tok !== TOK || !PLAY) return;
+        if(PAG < CUR.pags.length - 1){ pasarHoja(); mostrar(PAG + 1, true); }
+        else terminar();
+      }, 1400);
+    });
+  }, p.sonido && p.sonido !== 'ninguno' ? 900 : 300);
+}
+function pasarHoja(){ if(SON_ON && AC){ tono(2093, 0, .35, .035); } }
+function pintarPlay(){ $('rPlay').textContent = PLAY ? '⏸' : '▶'; }
+function pausa(){ PLAY = !PLAY; pintarPlay(); TOK++; try{ speechSynthesis.cancel(); }catch(e){} if(PLAY) mostrar(PAG, true); }
+function cerrar(){ TOK++; PLAY = false; try{ speechSynthesis.cancel(); }catch(e){} pararAmb(1); $('rep').classList.remove('on'); document.body.style.overflow = ''; CUR = null; }
+function terminar(){
+  var c = CUR; if(!c) return;
+  var vistos = ls('fc-vistos') || {}; vistos[c.id] = Date.now(); ls('fc-vistos', vistos); pintarCal();
+  PLAY = false; pintarPlay();
+  setTimeout(function(){ dormir(c.ambiente); }, 1800);
+}
+/* modo dormir: pantalla negra y el sonido baja solo */
+var TIM = ls('fc-tim') || 15, SUENO = null;
+function dormir(amb){
+  $('rep').classList.remove('on');
+  $('sueno').classList.add('on');
+  if(!AMB) ambiente(amb || 'noche');
+  armarTim();
+}
+function armarTim(){
+  clearTimeout(SUENO && SUENO.t);
+  var min = TIM; $('sTx').textContent = 'El sonido de fondo se apaga solo en ' + min + ' minutos.';
+  if(AMB && AC){ var g = AMB.g.gain, t = AC.currentTime; try{ g.cancelScheduledValues(t); g.setValueAtTime(g.value || AMB.meta, t); g.linearRampToValueAtTime(AMB.meta, t + 1); g.linearRampToValueAtTime(0.0001, t + min * 60); }catch(e){} }
+  SUENO = { t:setTimeout(function(){ pararAmb(2); $('sTx').textContent = 'Que descanses 💤'; }, min * 60000) };
+  $('sTim').innerHTML = [5, 15, 30].map(function(m){ return '<button data-m="' + m + '"' + (m === TIM ? ' class="on"' : '') + '>' + m + ' min</button>'; }).join('');
+}
+$('sTim').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; e.stopPropagation(); TIM = +b.getAttribute('data-m'); ls('fc-tim', TIM); armarTim(); });
+$('sDesp').onclick = function(){ clearTimeout(SUENO && SUENO.t); pararAmb(1); $('sueno').classList.remove('on'); document.body.style.overflow = ''; CUR = null; };
+
+$('rCerrar').onclick = cerrar;
+$('rPlay').onclick = pausa;
+$('rAnt').onclick = function(){ TOK++; try{ speechSynthesis.cancel(); }catch(e){} PLAY = true; pintarPlay(); mostrar(PAG - 1, true); };
+$('rSig').onclick = function(){ TOK++; try{ speechSynthesis.cancel(); }catch(e){} if(CUR && PAG >= CUR.pags.length - 1){ terminar(); return; } PLAY = true; pintarPlay(); mostrar(PAG + 1, true); };
+function pintarVel(){ $('rVel').textContent = VEL === 'lenta' ? '🐢 lenta' : '🐇 normal'; }
+$('rVel').onclick = function(){ VEL = VEL === 'lenta' ? 'normal' : 'lenta'; ls('fc-vel', VEL); pintarVel(); };
+function pintarSon(){ $('rSon').textContent = SON_ON ? '🔊' : '🔇'; $('rSon').classList.toggle('on', SON_ON); }
+$('rSon').onclick = function(){ SON_ON = !SON_ON; ls('fc-son', SON_ON); pintarSon(); if(SON_ON && CUR) ambiente(CUR.ambiente); else pararAmb(.5); };
+pintarVel(); pintarSon();
+
+/* ================= PANTALLA PRINCIPAL ================= */
+function pintarCal(){
+  var vistos = ls('fc-vistos') || {}, hoy = null;
+  for(var i = 0; i < CUENTOS.length; i++){ if(!vistos[CUENTOS[i].id]){ hoy = CUENTOS[i].noche; break; } }
+  var h = '';
+  for(var n = 1; n <= 30; n++){
+    var c = CUENTOS.filter(function(x){ return x.noche === n; })[0];
+    if(c) h += '<button class="n ok' + (n === hoy ? ' hoy' : '') + '" data-id="' + c.id + '" aria-label="Noche ' + n + ': ' + esc(c.titulo) + '"><span>' + (vistos[c.id] ? '⭐' : '🌙') + '</span>' + n + '</button>';
+    else h += '<div class="n" title="Muy pronto"><span>🔒</span>' + n + '</div>';
+  }
+  $('cal').innerHTML = h;
+  var nv = CUENTOS.filter(function(c){ return vistos[c.id]; }).length;
+  $('cuenta').textContent = nv + ' de 30 escuchados';
+}
+function pintarLibros(){
+  $('libros').innerHTML = CUENTOS.map(function(c){
+    return '<button class="lib" data-id="' + c.id + '"><span class="tapa">' + escena(c.escena) + '</span><span><b>' + esc(c.titulo) + '</b><small>Noche ' + c.noche + ' · ' + esc(c.sub) + '</small></span><span class="pl">▶</span></button>';
+  }).join('');
+}
+function buscar(id){ return CUENTOS.filter(function(c){ return c.id === id; })[0] || (ls('fc-mios') || []).filter(function(c){ return c.id === id; })[0]; }
+document.addEventListener('click', function(e){
+  var b = e.target.closest('[data-id]'); if(!b || b.closest('#mios .acc')) return;
+  var c = buscar(b.getAttribute('data-id')); if(c) abrir(c);
+});
+
+/* estrellitas del encabezado */
+(function(){ var h = ''; for(var i = 0; i < 26; i++){ h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;animation-delay:' + (Math.random() * 3).toFixed(2) + 's"></i>'; } $('est').innerHTML = h; })();
+if(window.FLASHY_HTML) $('fav').innerHTML = FLASHY_HTML({ redonda:true });
+
+/* ================= INVENTAME UN CUENTO ================= */
+var TEMAS = ['🚀 El espacio', '🌊 El mar', '🦕 Dinosaurios', '🌳 El bosque', '🏰 Un castillo', '🐶 Animales', '🎈 Un cumpleaños', '🏖️ La playa'];
+var ENS = ['Compartir', 'No tener miedo a la oscuridad', 'Lavarse los dientes', 'Ser buen amigo', 'Ayudar en casa', 'Ir a dormir temprano'];
+var TEMA = '', ENSE = '';
+$('temas').innerHTML = TEMAS.map(function(t){ return '<button type="button">' + t + '</button>'; }).join('');
+$('ens').innerHTML = ENS.map(function(t){ return '<button type="button">' + t + '</button>'; }).join('');
+$('temas').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; var on = !b.classList.contains('on'); this.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); }); if(on){ b.classList.add('on'); TEMA = b.textContent.replace(/^\S+\s/, ''); $('fTema').value = ''; } else TEMA = ''; };
+$('ens').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; var on = !b.classList.contains('on'); this.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); }); ENSE = on ? b.textContent : ''; if(on) b.classList.add('on'); };
+$('fTema').oninput = function(){ if(this.value.trim()){ TEMA = ''; $('temas').querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); }); } };
+
+var GRATIS = 3;
+$('bInv').onclick = async function(){
+  var nene = $('fNene').value.trim();
+  if(!nene){ $('mInv').textContent = 'Escribí el nombre del protagonista 🙂'; $('fNene').focus(); return; }
+  var usados = ls('fc-inv') || 0;
+  if(usados >= GRATIS){ $('mInv').textContent = 'Ya usaste los ' + GRATIS + ' cuentos inventados de regalo. En la versión completa vas a poder pedir más.'; return; }
+  var personas = [['mamá', 'fMama'], ['papá', 'fPapa'], ['abuela o abuelo', 'fAbu'], ['mascota', 'fMasc'], ['hermano, primo o amigo', 'fOtro']]
+    .map(function(p){ return { rol:p[0], nombre:$(p[1]).value.trim() }; }).filter(function(p){ return p.nombre; });
+  var b = this; b.disabled = true; b.textContent = '✨ Flashy está inventando tu cuento…'; $('mInv').textContent = '';
+  ac();
+  try{
+    var r = await fetch('/api/cuentos', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ nene:nene, personas:personas, tema:$('fTema').value.trim() || TEMA, ensenanza:ENSE, paginas:6 }) });
+    var j = await r.json().catch(function(){ return {}; });
+    if(!r.ok || !j.paginas) throw new Error(j.error || 'No se pudo inventar el cuento.');
+    var c = { id:'m' + Date.now().toString(36), titulo:j.titulo, sub:'Inventado para ' + nene, escena:j.escena, ambiente:j.ambiente, pags:j.paginas, mio:true, fecha:Date.now() };
+    var mios = ls('fc-mios') || []; mios.unshift(c); ls('fc-mios', mios.slice(0, 30)); ls('fc-inv', usados + 1);
+    pintarMios(); abrir(c);
+  }catch(err){ $('mInv').textContent = err.message || 'No se pudo inventar el cuento. Probá de nuevo.'; }
+  b.disabled = false; b.textContent = '✨ Inventar el cuento';
+};
+function pintarMios(){
+  var mios = ls('fc-mios') || [];
+  $('mios').innerHTML = mios.length ? '<label style="margin-top:16px">📖 Mis cuentos</label>' + mios.map(function(c){
+    return '<div class="mio"><b>' + esc(c.titulo) + '</b><button data-id="' + c.id + '">▶</button><span class="acc"><button data-pdf="' + c.id + '">PDF</button> <button data-del="' + c.id + '">🗑</button></span></div>';
+  }).join('') : '';
+}
+$('mios').addEventListener('click', function(e){
+  var p = e.target.closest('[data-pdf]'), d = e.target.closest('[data-del]');
+  if(p){ pdf(buscar(p.getAttribute('data-pdf'))); }
+  if(d && confirm('¿Borrar este cuento?')){ ls('fc-mios', (ls('fc-mios') || []).filter(function(c){ return c.id !== d.getAttribute('data-del'); })); pintarMios(); }
+});
+/* PDF para guardar o regalar: abre una hoja lista para "Guardar como PDF" */
+function pdf(c){
+  if(!c) return;
+  var w = window.open('', '_blank'); if(!w){ alert('Permití las ventanas emergentes para descargar el PDF.'); return; }
+  var pags = c.pags.map(function(p, i){ return '<section><div class="nro">' + (i + 1) + '</div><p>' + esc(p.texto) + '</p></section>'; }).join('');
+  w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>' + esc(c.titulo) + '</title><style>@page{size:A5;margin:14mm}body{font-family:Georgia,serif;color:#2b2b44;margin:0}' +
+    '.tapa{text-align:center;page-break-after:always;padding-top:10mm}.tapa svg{width:100%;border-radius:12px}h1{font-size:26px;margin:16px 0 4px}.tapa small{color:#777}' +
+    'section{page-break-after:always;min-height:150mm;display:flex;flex-direction:column;justify-content:center;text-align:center}section p{font-size:21px;line-height:1.6}.nro{color:#aaa;font-size:13px}' +
+    'footer{text-align:center;font:700 12px system-ui;color:#7a6aa8;margin-top:12mm}</style></head><body><div class="tapa">' + escena(c.escena) + '<h1>' + esc(c.titulo) + '</h1><small>' + esc(c.sub || '') + ' · contado por Flashy</small></div>' +
+    pags + '<section><p>Fin 🌙</p><footer>Flashy Cuentos Infantiles · ⚡ Pro Video JSRHG</footer></section><script>setTimeout(function(){print()},600)<\/script></body></html>');
+  w.document.close();
+}
+
+pintarCal(); pintarLibros(); pintarMios();
+})();
+</script>
+</body>
+</html>
