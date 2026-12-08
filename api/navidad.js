@@ -25,7 +25,7 @@ const hash = s => crypto.createHash('sha256').update('navidad:' + String(s)).dig
 const okCode = c => /^[A-Z0-9]{5,10}$/.test(String(c || ''));
 const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return a.length >= 12 && String(k || '') === a; };
 const MAX_PRUEBA = 1;
-const PRECIOS = { una: Number(process.env.NAVIDAD_PRECIO_UNA) || 7900, dos: Number(process.env.NAVIDAD_PRECIO_DOS) || 11900 };
+const PRECIOS = { una: Number(process.env.NAVIDAD_PRECIO_UNA) || 9900, dos: Number(process.env.NAVIDAD_PRECIO_DOS) || 14900 };
 const rutaVale = v => base() + '/object/' + BUCKET + '/navidad-vales/' + v + '.json';
 async function leerVale(v) { if (!/^ML[A-Z0-9]{6}$/.test(v)) return null; const r = await fetch(rutaVale(v), { headers: head({ 'cache-control': 'no-cache' }) }); return r.ok ? await r.json().catch(() => null) : null; }
 async function guardarVale(o) { const r = await fetch(rutaVale(o.vale), { method: 'POST', headers: head({ 'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'no-store' }), body: JSON.stringify(o) }); if (!r.ok) throw new Error('No se pudo guardar el código.'); }
