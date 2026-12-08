@@ -157,6 +157,38 @@ footer{text-align:center;font-weight:900;color:var(--lav);margin-top:28px;letter
 .ofi{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
 .ofi button{width:64px;height:64px;border-radius:18px;border:2px solid #e2d6c8;background:#fff;font-size:36px;cursor:pointer}
 
+/* cosas que pasan por la pantalla */
+.deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.maestra,.libro{z-index:2}
+.dc{position:absolute;left:-60px;animation:cruza linear forwards}
+.dc.izq{left:auto;right:-60px;animation-name:cruzaIzq}
+.dc.izq svg{transform:scaleX(-1)}
+.dc svg{display:block;width:auto;height:auto;max-width:none!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;animation:ondea 1.8s ease-in-out infinite}
+@keyframes cruza{to{transform:translateX(calc(100vw + 120px))}}
+@keyframes cruzaIzq{to{transform:translateX(calc(-100vw - 120px))}}
+@keyframes ondea{50%{transform:translateY(-14px)}}
+.dc.izq svg{animation-name:ondeaI}
+@keyframes ondeaI{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-14px)}}
+.aleteo{animation:alet .35s infinite alternate;transform-origin:0 0}
+@keyframes alet{to{transform:scaleY(.45)}}
+.dc-fugaz{left:10%;animation-name:fugaz;opacity:0}
+@keyframes fugaz{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(60vw,-12vh)}}
+.dc-fugaz svg{animation:none}
+.dc-luciernaga2{animation-name:flota}
+@keyframes flota{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}50%{transform:translate(30px,-26px)}80%{opacity:1}100%{opacity:0;transform:translate(-20px,-50px)}}
+.dc-burbuja2{animation-name:sube2}
+@keyframes sube2{to{transform:translateY(-110vh)}}
+.sube{animation:subeS 7s ease-out forwards}
+@keyframes subeS{from{transform:translateY(80px)}to{transform:none}}
+.baja{animation:bajaS 8s ease-in forwards}
+.cae{animation:caeA 1.6s cubic-bezier(.5,0,1,1) infinite}
+@keyframes caeA{0%{transform:translateY(-70px);opacity:0}15%{opacity:1}80%{transform:translateY(20px)}90%{transform:translateY(12px)}100%{transform:translateY(20px);opacity:1}}
+.sacude{animation:sac .18s infinite alternate;transform-origin:0 60px}
+@keyframes sac{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.dc-cometa2{left:-120px;animation-name:cometaA}
+@keyframes cometaA{0%{transform:translate(0,30vh)}100%{transform:translate(calc(100vw + 240px),-10vh)}}
+@keyframes bajaS{to{transform:translateY(60px)}}
+
 @media print{body{background:#fff}}
 </style>
 </head>
@@ -385,6 +417,7 @@ var MAS = [
   ['Pompón se acostó, apoyó la cabeza y se durmió enseguida. Buenas noches, Pompón. Y buenas noches a vos también.', 'ninguno', {b:'cuarto', it:[['ventana',260,95,.9],['almohada',180,225,1.3],['oso',180,200,.9,{duerme:1}],['zzz',230,150,1]]}] ]}
 ];
 CUENTOS = CUENTOS.concat(MAS);
+var DECO_PEND = true;
 
 function normal(c){ return { id:c.id, noche:c.noche, titulo:c.titulo, sub:c.sub, escena:c.escena, ambiente:c.ambiente, pags:c.pags.map(function(p){ return Array.isArray(p) ? { texto:p[0], sonido:p[1], img:p[2] } : p; }) }; }
 CUENTOS = CUENTOS.map(normal);
@@ -554,6 +587,94 @@ D.cueva = function(){ return '<path d="M-60 30 Q-60 -40 0 -40 Q60 -40 60 30Z" fi
 D.chapita = function(){ return '<g class="tw"><circle r="10" fill="#ffd34a" stroke="#e0a030" stroke-width="2"/><path d="M0 -6 l2 4 l4 0 l-3 3 l1 4 l-4 -2 l-4 2 l1 -4 l-3 -3 l4 0Z" fill="#fff"/></g>'; };
 D.pasto = function(){ var s = ''; for(var i = 0; i < 14; i++){ var x = -130 + i * 20; s += '<path d="M' + x + ' 40 q4 -50 ' + (8 + i % 3 * 4) + ' -70 q-2 40 4 70Z" fill="' + (i % 2 ? '#5aa07f' : '#4a8f6e') + '"/>'; } return s; };
 
+/* ---- el Sol, la Luna y la Estrellita: cielos y movimientos ---- */
+D.sol = (function(orig){ return function(o){ var s = orig(o || {}); if(o && o.cara) s = s.replace('</g>', '<circle cx="-8" cy="-4" r="3" fill="#a8742a"/><circle cx="8" cy="-4" r="3" fill="#a8742a"/><path d="M-8 6 q8 7 16 0" stroke="#a8742a" stroke-width="2.6" fill="none"/><circle cx="-14" cy="4" r="4" fill="#f6a0a0" opacity=".6"/><circle cx="14" cy="4" r="4" fill="#f6a0a0" opacity=".6"/></g>'); return o && o.mov ? '<g class="' + o.mov + '">' + s + '</g>' : s; }; })(D.sol);
+D.luna = (function(orig){ return function(o){ var s = orig(o || {}); if(o && o.duerme) s = s.replace('<circle cx="-11" cy="-6" r="3.4" fill="#6b5a3a"/><circle cx="11" cy="-6" r="3.4" fill="#6b5a3a"/>', '<path d="M-15 -6 q4 4 8 0 M7 -6 q4 4 8 0" stroke="#6b5a3a" stroke-width="2.4" fill="none"/>'); return o && o.mov ? '<g class="' + o.mov + '">' + s + '</g>' : s; }; })(D.luna);
+D.montanas = function(){ return '<path d="M-220 60 L-130 -40 L-40 60Z" fill="#7a8fb8"/><path d="M-90 60 L10 -60 L110 60Z" fill="#6a7fa8"/><path d="M60 60 L150 -30 L240 60Z" fill="#7a8fb8"/><path d="M-6 -46 L10 -60 L26 -46 L16 -42 L10 -48 L4 -42Z" fill="#fff"/>'; };
+var FONDO_OLD2 = fondo;
+fondo = function(b){
+  var cie = { amanecer:['#f6a07a','#ffe3c9'], dia:['#8cc8f0','#e3f3fb'], tarde:['#ffcf8a','#fff0d0'], anochecer:['#4a4a9a','#f6a07a'] }[b];
+  if(cie){ return '<defs><linearGradient id="fb' + b + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + cie[0] + '"/><stop offset="1" stop-color="' + cie[1] + '"/></linearGradient></defs><rect width="400" height="280" fill="url(#fb' + b + ')"/>' + (b === 'anochecer' ? estrellas(10, 3) : '') + '<ellipse cx="200" cy="268" rx="240" ry="46" fill="' + (b === 'anochecer' ? '#4f7a6a' : '#7cc79a') + '"/>'; }
+  return FONDO_OLD2(b);
+};
+CUENTOS.splice(3, 0, { id:'solluna', noche:4, titulo:'El Sol, la Luna y la Estrellita', sub:'Cómo se hace de día y de noche', ambiente:'noche', pags:[
+  ['Hace mucho, mucho tiempo, el Sol, la Luna y una Estrellita chiquita eran los mejores amigos del cielo.', 'estrella', {b:'anochecer', it:[['sol',120,150,.9,{cara:1}],['luna',280,90,.8],['estrella',205,70,.5]]}],
+  ['Cada mañana, el Sol se despertaba primero. Se estiraba, bostezaba… ¡y salía despacito detrás de las montañas!', 'campana', {b:'amanecer', it:[['sol',200,150,1.1,{cara:1,mov:'sube'}],['montanas',200,200,1]]}],
+  ['Con su luz, todo se iba iluminando: las flores se abrían, los pájaros cantaban y los chicos se levantaban para ir al jardín.', 'estrella', {b:'dia', it:[['sol',270,60,1,{cara:1}],['flor',120,205,1],['flor',200,210,.9,{c:'#ffe9a8'}],['pajaro',150,140,.9]]}],
+  ['Mientras tanto, la Luna y la Estrellita dormían la siesta, bien escondidas detrás del cielo celeste.', 'ninguno', {b:'dia', it:[['sol',290,55,.7,{cara:1}],['nube',170,110,1.6],['luna',165,100,.45,{duerme:1}],['zzz',200,70,.7]]}],
+  ['A la tarde, el Sol ya estaba cansado de tanto brillar. —Amigas, ¿me cuidan el cielo esta noche?', 'viento', {b:'tarde', it:[['sol',230,120,1.1,{cara:1}],['flor',130,210,.9]]}],
+  ['El Sol fue bajando, bajando… y el cielo se pintó de naranja, de rosa y de violeta.', 'ninguno', {b:'anochecer', it:[['sol',200,180,1.2,{cara:1,mov:'baja'}],['montanas',200,215,1]]}],
+  ['Entonces la Luna subió bien alto y prendió su luz plateada, y la Estrellita encendió su brillo para acompañarla.', 'estrella', {b:'cielo', it:[['luna',230,110,1,{mov:'sube'}],['estrella',140,80,.6],['estrella',300,60,.35],['estrella',110,150,.3]]}],
+  ['Y así, cada día, el Sol cuida el día, y la Luna y la Estrellita cuidan la noche, para que vos duermas tranquilo. Buenas noches.', 'campana', {b:'cielo', it:[['luna',260,80,.8],['estrella',150,90,.55],['ciudadnoche',200,260,1],['zzz',190,150,.9]]}] ]});
+CUENTOS.forEach(function(c, i){ c.noche = i + 1; });
+
+/* ---- cosas que aparecen solas alrededor: pajaritos, mariposas, gaviotas, estrellas fugaces, burbujas ---- */
+var DECO_T = null, DECO_TIPO = '';
+var DECO_POR = { jardin:['pajaro2','mariposa'], arco:['pajaro2','mariposa'], dia:['pajaro2','mariposa'], amanecer:['pajaro2'], tarde:['pajaro2','mariposa'], playa:['gaviota2'], atardecer:['gaviota2'], mar:['gaviota2','fugaz'], cielo:['fugaz','luciernaga2'], espacio:['fugaz'], anochecer:['fugaz'], bosque:['luciernaga2'], cuarto:['fugaz'], fondomar:['burbuja2','pez2'] };
+var DECO_SVG = {
+  pajaro2: function(){ return '<svg viewBox="-30 -20 60 40" width="46"><g class="aleteo"><path d="M-26 0 Q-12 -16 0 0 Q12 -16 26 0" stroke="#3a3350" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg>'; },
+  mariposa: function(){ return '<svg viewBox="-30 -30 60 60" width="40">' + D.mariposa({ c:['#b9a2e8','#ffc04a','#7fb3ff','#f6a0c0'][Math.floor(Math.random() * 4)] }) + '</svg>'; },
+  gaviota2: function(){ return '<svg viewBox="-30 -20 60 40" width="52"><g class="aleteo"><path d="M-26 0 Q-12 -14 0 0 Q12 -14 26 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg>'; },
+  fugaz: function(){ return '<svg viewBox="0 0 120 40" width="120"><defs><linearGradient id="gfz" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path d="M0 34 L112 6" stroke="url(#gfz)" stroke-width="3" stroke-linecap="round"/><circle cx="112" cy="6" r="3.5" fill="#fff"/></svg>'; },
+  luciernaga2: function(){ return '<svg viewBox="-16 -16 32 32" width="26">' + D.luciernaga() + '</svg>'; },
+  burbuja2: function(){ var r = 6 + Math.random() * 8; return '<svg viewBox="-16 -16 32 32" width="' + (r * 3) + '"><circle r="12" fill="#cfe6ff" opacity=".5" stroke="#fff" stroke-width="1.5"/><path d="M-5 -5 q3 -4 7 -4" stroke="#fff" stroke-width="2" fill="none"/></svg>'; },
+  pez2: function(){ return '<svg viewBox="-30 -16 60 32" width="44">' + D.pez({ c:['#ffb86b','#a8e6cf','#f6c1d9'][Math.floor(Math.random() * 3)] }) + '</svg>'; }
+};
+function decoTipo(b){ DECO_TIPO = b || ''; var d = $('deco'); if(d) d.innerHTML = ''; }
+function decoUno(){
+  var d = $('deco'); if(!d || !CUR || document.hidden) return;
+  var lista = DECO_POR[DECO_TIPO]; if(!lista || !lista.length) return;
+  if(d.children.length >= 3) return;
+  var t = lista[Math.floor(Math.random() * lista.length)], e = document.createElement('div');
+  e.className = 'dc dc-' + t; e.innerHTML = DECO_SVG[t]();
+  var der = Math.random() < .5;
+  e.style.top = (t === 'burbuja2' ? 100 : 6 + Math.random() * 38) + '%';
+  e.style.left = t === 'burbuja2' ? (8 + Math.random() * 84) + '%' : t === 'luciernaga2' ? (10 + Math.random() * 80) + '%' : '';
+  if(der && /pajaro2|mariposa|gaviota2|pez2/.test(t)) e.classList.add('izq');
+  var dur = { pajaro2:11, gaviota2:13, mariposa:16, fugaz:1.6, luciernaga2:9, burbuja2:9, pez2:14 }[t] * (0.85 + Math.random() * .3);
+  e.style.animationDuration = dur + 's';
+  d.appendChild(e);
+  setTimeout(function(){ e.remove(); }, dur * 1000 + 200);
+}
+function decoArrancar(){ clearInterval(DECO_T); DECO_T = setInterval(decoUno, 3200); setTimeout(decoUno, 900); }
+function decoParar(){ clearInterval(DECO_T); DECO_T = null; var d = $('deco'); if(d) d.innerHTML = ''; }
+
+CUENTOS = CUENTOS.map(function(c){ return c.pags && Array.isArray(c.pags[0]) ? normal(c) : c; });
+D.cometa = function(o){ return '<g class="' + ((o && o.mov) || 'fl') + '"><path d="M-10 -6 Q-70 -30 -130 -60 Q-70 -14 -12 10Z" fill="#ffe9a8" opacity=".55"/><path d="M-8 -3 Q-50 -16 -90 -34 Q-48 -6 -10 6Z" fill="#fff6a0" opacity=".8"/><circle r="16" fill="#ffd34a" stroke="#fff6a0" stroke-width="4"/><circle cx="-5" cy="-3" r="2.4" fill="#5a4a2a"/><circle cx="5" cy="-3" r="2.4" fill="#5a4a2a"/><path d="M-5 5 q5 5 10 0" stroke="#5a4a2a" stroke-width="2" fill="none"/></g>'; };
+D.chispas = function(){ var s = ''; for(var i = 0; i < 8; i++){ var a = i * 45 * Math.PI / 180; s += '<g class="tw" style="animation-delay:' + i * .15 + 's"><path transform="translate(' + (Math.cos(a) * 34).toFixed(0) + ' ' + (Math.sin(a) * 34).toFixed(0) + ') scale(.35)" d="M0 -30 L9 -10 L30 -8 L14 6 L19 28 L0 17 L-19 28 L-14 6 L-30 -8 L-9 -10Z" fill="#ffe9a8"/></g>'; } return s; };
+D.pum = function(){ return '<text font-family="Georgia,serif" font-size="30" font-weight="900" fill="#fff8d8" stroke="#e0a030" stroke-width="1.5" transform="rotate(-12)">¡PUM!</text>'; };
+D.manzana = function(o){ var m = '<circle r="9" fill="#e8484a"/><path d="M0 -8 q2 -6 6 -8" stroke="#6b4a2a" stroke-width="2" fill="none"/><ellipse cx="5" cy="-12" rx="4" ry="2" fill="#5aa07f"/><circle cx="-3" cy="-3" r="2" fill="#fff" opacity=".6"/>'; return o && o.cae ? '<g class="cae" style="animation-delay:' + (o.cae - 1) * .3 + 's">' + m + '</g>' : m; };
+D.manzano = function(o){ var m = (o && o.cara) || '', s = '<rect x="-12" y="0" width="24" height="80" rx="5" fill="#7a5a3a"/><g' + (o && o.sacude ? ' class="sacude"' : '') + '><circle cy="-30" r="52" fill="#4a9a6e"/><circle cx="-38" cy="-4" r="32" fill="#4a9a6e"/><circle cx="38" cy="-4" r="32" fill="#3f8a60"/>';
+  [[-30,-50],[10,-62],[34,-30],[-44,-10],[0,-20],[40,4],[-14,4]].forEach(function(p){ s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')">' + D.manzana({}) + '</g>'; });
+  if(m === 'pica') s += '<path d="M-20 -30 q5 -5 10 0 M10 -30 q5 -5 10 0" stroke="#1d3a2a" stroke-width="3" fill="none"/><path d="M-12 -14 q12 14 24 0Z" fill="#1d3a2a"/>';
+  else if(m === 'duerme') s += '<path d="M-20 -28 q5 4 10 0 M10 -28 q5 4 10 0" stroke="#1d3a2a" stroke-width="3" fill="none"/><path d="M-6 -12 q6 5 12 0" stroke="#1d3a2a" stroke-width="3" fill="none"/>';
+  else if(m) s += '<circle cx="-14" cy="-30" r="4" fill="#1d3a2a"/><circle cx="14" cy="-30" r="4" fill="#1d3a2a"/><path d="M-10 -16 q10 9 20 0" stroke="#1d3a2a" stroke-width="3" fill="none"/>';
+  return s + '</g>'; };
+D.canasta = function(){ return '<path d="M-24 -4 Q0 -34 24 -4" stroke="#a8744a" stroke-width="4" fill="none"/><path d="M-26 -4 L26 -4 L20 18 L-20 18Z" fill="#c98a5a"/><path d="M-22 4 h44 M-20 11 h40" stroke="#a8744a" stroke-width="2"/><g transform="translate(-8 -8) scale(.8)">' + D.manzana({}) + '</g><g transform="translate(8 -9) scale(.8)">' + D.manzana({}) + '</g>'; };
+D.torta = function(){ return '<rect x="-30" y="-10" width="60" height="26" rx="6" fill="#e8c09a"/><path d="M-30 -6 q15 10 30 0 t30 0" fill="#fff8ee"/><g transform="translate(0 -16) scale(.8)">' + D.manzana({}) + '</g><ellipse cy="18" rx="38" ry="6" fill="#eee"/>'; };
+DECO_POR.espacio = ['fugaz', 'cometa2']; DECO_POR.cielo = ['fugaz', 'luciernaga2', 'cometa2'];
+DECO_SVG.cometa2 = function(){ return '<svg viewBox="-140 -70 170 100" width="110">' + D.cometa({ mov:'x' }) + '</svg>'; };
+CUENTOS.push({ id:'cometa', titulo:'Chispita, el cometa apurado', sub:'Un cometa que choca contra la Luna', ambiente:'espacio', pags:[
+  ['Allá arriba, entre millones de estrellas, vivía Chispita, un cometa chiquito con una cola larga y brillante.', 'estrella', {b:'espacio', it:[['cometa',230,120,1.1]]}],
+  ['A Chispita le encantaba correr carreras por el cielo, dejando un caminito de luces detrás.', 'viento', {b:'espacio', it:[['camino',100,220,1],['cometa',270,90,1]]}],
+  ['—¡Miren qué rápido voy! —gritaba, y las estrellas le aplaudían titilando.', 'estrella', {b:'espacio', it:[['estrella',130,90,.5],['estrella',290,190,.45],['estrella',140,200,.4],['cometa',240,110,1]]}],
+  ['Una noche iba tan rápido que no vio a la Luna… ¡y PUM! Chocó contra su panza redonda.', 'campana', {b:'espacio', it:[['luna',210,150,1.5],['cometa',150,90,.9],['pum',230,80,1]]}],
+  ['—¡Uy, perdón, Luna! —dijo Chispita, todo mareado y con las chispas volando para todos lados.', 'burbuja', {b:'espacio', it:[['luna',240,160,1.2],['cometa',150,110,.9],['chispas',150,110,1]]}],
+  ['La Luna se rió: —¡Jajaja, me hiciste cosquillas! Pero acordate: en el cielo hay que mirar por dónde vas.', 'ninguno', {b:'espacio', it:[['luna',200,140,1.5],['ja',150,70,1.1]]}],
+  ['Desde ese día, Chispita corre con cuidado, y cuando pasa cerca de la Luna, la saluda con su cola de luz.', 'estrella', {b:'espacio', it:[['luna',260,170,1],['camino',90,200,1],['cometa',170,90,.9]]}],
+  ['Si esta noche ves una lucecita cruzando el cielo, ¡seguro es Chispita saludándote! Buenas noches.', 'campana', {b:'cuarto', it:[['ventana',230,100,1],['cama',190,215,1],['zzz',130,150,1]]}] ]});
+CUENTOS.push({ id:'manzano', titulo:'El árbol que tenía cosquillas', sub:'¡Manzanas para todos lados!', ambiente:'noche', pags:[
+  ['En el medio de la plaza había un manzano grande, lleno de manzanas rojas y brillantes.', 'ninguno', {b:'jardin', it:[['manzano',200,170,1.2,{cara:1}]]}],
+  ['Un día, unos pajaritos hicieron su nido en las ramas y empezaron a saltar de acá para allá.', 'ninguno', {b:'jardin', it:[['manzano',200,170,1.2,{cara:1}],['pajaro',140,90,.8],['pajaro',270,100,.8]]}],
+  ['—¡Ji, ji, ji! ¡Me hacen cosquillas! —dijo el árbol, y empezó a sacudirse.', 'campana', {b:'jardin', it:[['manzano',200,170,1.2,{cara:'pica',sacude:1}]]}],
+  ['Se sacudió tanto, tanto, que las manzanas salieron volando para todos lados: ¡pum, pum, pum!', 'burbuja', {b:'jardin', it:[['manzano',200,170,1.2,{cara:'pica',sacude:1}],['manzana',120,190,1.3,{cae:1}],['manzana',280,180,1.3,{cae:2}],['manzana',200,215,1.3,{cae:3}],['manzana',150,150,1.3,{cae:4}]]}],
+  ['Una manzana cayó en la cabeza de Tino, otra rodó hasta el perro de las antiparras, ¡y otra terminó en la canasta de la abuela!', 'ninguno', {b:'jardin', it:[['nino',150,195,.9,{sincapa:1}],['manzana',150,145,1.2],['perro',215,220,.6],['abuela',275,200,.8],['canasta',300,240,.9]]}],
+  ['—¡Gracias, árbol! —gritaron todos—. ¡Hagamos una torta de manzanas para compartir!', 'estrella', {b:'jardin', it:[['abuela',150,200,.9],['torta',220,235,1.2],['nino',280,200,.8,{sincapa:1,mano:1}]]}],
+  ['Esa tarde, todo el barrio comió torta debajo del árbol, y los pajaritos cantaron una canción.', 'ninguno', {b:'tarde', it:[['manzano',200,165,1,{cara:1}],['torta',200,245,.9],['pajaro',130,80,.7],['pajaro',275,90,.7]]}],
+  ['Y el árbol, feliz y sin cosquillas, se quedó dormido mecido por el viento. Buenas noches, árbol.', 'viento', {b:'cielo', it:[['manzano',200,170,1.2,{cara:'duerme'}],['zzz',260,80,1],['luna',100,60,.5]]}] ]});
+CUENTOS = CUENTOS.map(function(c){ return c.pags && Array.isArray(c.pags[0]) ? normal(c) : c; });
+CUENTOS.forEach(function(c, i){ c.noche = i + 1; });
+
 /* ================= SONIDO (todo generado, sin archivos) ================= */
 var AC = null, MASTER = null, AMB = null, SON_ON = ls('fc-son') !== false;
 function ac(){
@@ -642,11 +763,12 @@ function abrir(c){
   clearTimeout(TDORM);
   CUR = c; PAG = 0; ac();
   $('rTit').textContent = c.titulo;
-  $('rEsc').innerHTML = '<div class="fesc" id="fEsc">' + escena(c.escena) + '</div><div class="maestra">' + (window.FLASHY_HTML ? FLASHY_HTML({}) : '') + '</div>' +
+  $('rEsc').innerHTML = '<div class="fesc" id="fEsc">' + escena(c.escena) + '</div><div class="deco" id="deco"></div><div class="maestra">' + (window.FLASHY_HTML ? FLASHY_HTML({}) : '') + '</div>' +
     '<div class="libro"><div class="pag pi" id="lImg">' + escena(c.escena).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ') + '</div><div class="pag pd"><p id="lTx"></p></div>' +
     '<div class="hoja" id="lHoja"><div class="cara"><p></p></div><div class="dorso"></div></div><i class="mano mi"></i><i class="mano md"></i></div>';
   PRIMERA = true;
-  $('rep').classList.add('on'); document.body.style.overflow = 'hidden';
+  $('rep').classList.add('on');
+  decoArrancar(); document.body.style.overflow = 'hidden';
   if(!$('rFla').innerHTML && window.FLASHY_HTML) $('rFla').innerHTML = FLASHY_HTML({ redonda:true });
   ambiente(c.ambiente);
   PLAY = true; pintarPlay();
@@ -663,6 +785,7 @@ function mostrar(i, leer){
   var p = CUR.pags[PAG], tok = ++TOK;
   pintarTexto(p.texto);
   pasarPagina(p.texto, p.img ? escenaPag(p.img) : '');
+  decoTipo(p.img ? p.img.b : ({ mar:'mar', lluvia:'lluvia', bosque:'bosque', espacio:'espacio' }[CUR.escena] || 'cielo'));
   $('rPg').textContent = 'Página ' + (PAG + 1) + ' de ' + CUR.pags.length;
   if(!leer || !PLAY) return;
   efecto(p.sonido);
@@ -692,7 +815,7 @@ function pasarPagina(t, dibujo){
 }
 function pintarPlay(){ $('rPlay').textContent = PLAY ? '⏸' : '▶'; }
 function pausa(){ PLAY = !PLAY; pintarPlay(); TOK++; try{ speechSynthesis.cancel(); }catch(e){} if(PLAY) mostrar(PAG, true); }
-function cerrar(){ clearTimeout(TDORM); TOK++; PLAY = false; try{ speechSynthesis.cancel(); }catch(e){} pararAmb(1); $('rep').classList.remove('on'); document.body.style.overflow = ''; CUR = null; }
+function cerrar(){ clearTimeout(TDORM); decoParar(); TOK++; PLAY = false; try{ speechSynthesis.cancel(); }catch(e){} pararAmb(1); $('rep').classList.remove('on'); document.body.style.overflow = ''; CUR = null; }
 function terminar(){
   var c = CUR; if(!c) return;
   var vistos = ls('fc-vistos') || {}; vistos[c.id] = Date.now(); ls('fc-vistos', vistos); pintarCal();
@@ -702,6 +825,7 @@ function terminar(){
 /* modo dormir: pantalla negra y el sonido baja solo */
 var TIM = ls('fc-tim') || 15, SUENO = null;
 function dormir(amb){
+  decoParar();
   $('rep').classList.remove('on');
   $('sueno').classList.add('on');
   if(!AMB) ambiente(amb || 'noche');
