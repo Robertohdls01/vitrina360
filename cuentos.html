@@ -82,8 +82,10 @@ footer{text-align:center;font-weight:900;color:var(--lav);margin-top:28px;letter
 .mini{display:none}
 /* la seño Flashy con el libro en la mano */
 .esc{position:relative;padding:0}
-.maestra{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%;aspect-ratio:3/4;max-width:100%}
-.maestra .flashyv{border:0!important;border-radius:26px 26px 0 0!important;box-shadow:none!important;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,#000 70%,transparent 100%)}
+.fesc{position:absolute;inset:0;overflow:hidden}
+.fesc svg{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;filter:brightness(.7)}
+.maestra{position:absolute;left:50%;top:0;transform:translateX(-50%);height:82%;aspect-ratio:3/4;max-width:100%}
+.maestra .flashyv{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;filter:brightness(.92) saturate(.85);-webkit-mask-image:radial-gradient(ellipse 34% 40% at 50% 40%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 34% 40% at 50% 40%,#000 55%,transparent 100%)}
 .libro{position:absolute;left:50%;bottom:3%;transform:translateX(-50%) perspective(900px) rotateX(14deg);width:min(90%,470px);aspect-ratio:2/1.2;display:flex;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55));animation:sost 5s infinite ease-in-out}
 @keyframes sost{50%{transform:translateX(-50%) perspective(900px) rotateX(14deg) translateY(-3px) rotate(-.6deg)}}
 .libro::before{content:"";position:absolute;inset:-6px -7px -9px;background:#c98a5a;border-radius:12px;z-index:-1}
@@ -208,40 +210,40 @@ function ls(k, v){ try{ if(v === undefined){ return JSON.parse(localStorage.getI
 /* ================= CUENTOS ================= */
 var CUENTOS = [
  { id:'tino1', noche:1, titulo:'Tino y la estrellita perdida', sub:'Tino y las Supermascotas', escena:'espacio', ambiente:'noche', pags:[
-  ['Había una vez un chico llamado Tino, que tenía cuatro amigos muy especiales: las Supermascotas.', 'ninguno'],
-  ['Un perro valiente con antiparras, un conejo saltarín, un águila que volaba altísimo y un tiburón que nadaba más rápido que nadie.', 'estrella'],
-  ['Una noche, mientras miraban el cielo, Tino vio algo raro: una estrellita pequeña lloraba solita, lejos de todas las demás.', 'ninguno'],
-  ['—¡Amigos, vamos a la aventura! —dijo Tino, y levantó la mano bien alto.', 'campana'],
-  ['Subieron a su nave y despegaron despacito, entre nubes de algodón y planetas de colores.', 'viento'],
-  ['El águila miraba por la ventana: —¡Allá está! Se quedó jugando y no encontró el camino a casa.', 'ninguno'],
-  ['El conejo tuvo una idea: —Hagamos un caminito de luz para que pueda volver.', 'ninguno'],
-  ['El perro encendió su linterna, el tiburón hizo burbujas brillantes, y todos juntos dibujaron un camino en el cielo.', 'burbuja'],
-  ['La estrellita siguió el caminito y llegó junto a su familia de estrellas, que la abrazó con mucha luz.', 'estrella'],
-  ['Tino y las Supermascotas volvieron a casa bostezando. Esa noche, la estrellita brilló más fuerte que nunca, justo sobre la ventana de Tino. Buenas noches, amigos.', 'campana'] ]},
+  ['Había una vez un chico llamado Tino, que tenía cuatro amigos muy especiales: las Supermascotas.', 'ninguno', {"b": "cielo", "it": [["perro", 135, 212, 0.8], ["nino", 200, 188, 1.1], ["conejo", 268, 214, 0.8]]}],
+  ['Un perro valiente con antiparras, un conejo saltarín, un águila que volaba altísimo y un tiburón que nadaba más rápido que nadie.', 'estrella', {"b": "cielo", "it": [["aguila", 230, 95, 0.9], ["perro", 125, 212, 0.75], ["conejo", 195, 218, 0.7], ["tiburon", 275, 210, 0.75], ["burbujas", 300, 180, 0.8]]}],
+  ['Una noche, mientras miraban el cielo, Tino vio algo raro: una estrellita pequeña lloraba solita, lejos de todas las demás.', 'ninguno', {"b": "cielo", "it": [["estrella", 265, 75, 0.6, {"triste": 1}], ["nino", 165, 190, 1.05]]}],
+  ['—¡Amigos, vamos a la aventura! —dijo Tino, y levantó la mano bien alto.', 'campana', {"b": "cielo", "it": [["perro", 125, 214, 0.75], ["nino", 200, 186, 1.1, {"mano": 1}], ["conejo", 275, 214, 0.75]]}],
+  ['Subieron a su nave y despegaron despacito, entre nubes de algodón y planetas de colores.', 'viento', {"b": "espacio", "it": [["planeta", 115, 70, 1], ["planeta", 290, 200, 0.8, {"c": "#f6c1d9"}], ["nube", 130, 215, 1], ["nave", 205, 135, 1]]}],
+  ['El águila miraba por la ventana: —¡Allá está! Se quedó jugando y no encontró el camino a casa.', 'ninguno', {"b": "espacio", "it": [["aguila", 160, 150, 1], ["estrella", 265, 85, 0.55, {"triste": 1}]]}],
+  ['El conejo tuvo una idea: —Hagamos un caminito de luz para que pueda volver.', 'ninguno', {"b": "espacio", "it": [["conejo", 185, 175, 1.15], ["idea", 245, 95, 1]]}],
+  ['El perro encendió su linterna, el tiburón hizo burbujas brillantes, y todos juntos dibujaron un camino en el cielo.', 'burbuja', {"b": "espacio", "it": [["camino", 130, 190, 1], ["perro", 115, 215, 0.7], ["rayo", 140, 200, 0.8], ["burbujas", 285, 200, 0.9], ["estrella", 290, 75, 0.5, {"triste": 1}]]}],
+  ['La estrellita siguió el caminito y llegó junto a su familia de estrellas, que la abrazó con mucha luz.', 'estrella', {"b": "cielo", "it": [["estrella", 200, 110, 1], ["estrella", 140, 80, 0.55], ["estrella", 262, 80, 0.55], ["estrella", 170, 165, 0.45], ["estrella", 235, 165, 0.45]]}],
+  ['Tino y las Supermascotas volvieron a casa bostezando. Esa noche, la estrellita brilló más fuerte que nunca, justo sobre la ventana de Tino. Buenas noches, amigos.', 'campana', {"b": "cuarto", "it": [["ventana", 230, 100, 1], ["cama", 190, 215, 1], ["zzz", 140, 170, 1]]}] ]},
  { id:'faro', noche:2, titulo:'El faro que no podía dormir', sub:'Un cuento junto al mar', escena:'mar', ambiente:'mar', pags:[
-  ['Al lado del mar, en una ciudad con mucha playa, vivía un faro alto, de rayas rojas y blancas.', 'ninguno'],
-  ['Todas las noches, el faro prendía su luz para que los barquitos encontraran el camino al puerto.', 'olas'],
-  ['Pero el faro tenía un secreto: nunca, nunca podía dormir.', 'ninguno'],
-  ['—¿Y si me duermo y un barquito se pierde? —se preocupaba, mirando el mar oscuro.', 'ninguno'],
-  ['Una gaviota llamada Mora se posó en su ventana. —Faro, ¿por qué estás tan cansado?', 'viento'],
-  ['—Porque cuido a todos, y nadie me cuida a mí —dijo el faro, bajito.', 'ninguno'],
-  ['Mora llamó a sus amigos: el lobo marino, los cangrejos y hasta la luna. —Esta noche te cuidamos nosotros.', 'estrella'],
-  ['La luna prendió su luz grande y plateada sobre el agua, y los barquitos llegaron tranquilos al puerto.', 'olas'],
-  ['El faro cerró sus ojitos de vidrio y escuchó las olas: shhh… shhh… shhh…', 'olas'],
-  ['Y por primera vez, el faro durmió toda la noche, soñando con barquitos y gaviotas. Buenas noches, faro. Y buenas noches a vos también.', 'campana'] ]},
+  ['Al lado del mar, en una ciudad con mucha playa, vivía un faro alto, de rayas rojas y blancas.', 'ninguno', {"b": "mar", "it": [["faro", 200, 230, 1, {"cara": 1}]]}],
+  ['Todas las noches, el faro prendía su luz para que los barquitos encontraran el camino al puerto.', 'olas', {"b": "mar", "it": [["faro", 200, 230, 1, {"luz": 1}], ["barco", 125, 228, 1], ["barco", 285, 240, 0.8]]}],
+  ['Pero el faro tenía un secreto: nunca, nunca podía dormir.', 'ninguno', {"b": "mar", "it": [["luna", 275, 60, 0.6], ["faro", 200, 230, 1, {"cara": "triste"}]]}],
+  ['—¿Y si me duermo y un barquito se pierde? —se preocupaba, mirando el mar oscuro.', 'ninguno', {"b": "mar", "it": [["faro", 190, 230, 1, {"cara": "triste", "luz": 1}], ["barco", 290, 236, 0.8]]}],
+  ['Una gaviota llamada Mora se posó en su ventana. —Faro, ¿por qué estás tan cansado?', 'viento', {"b": "mar", "it": [["faro", 165, 230, 1, {"cara": 1}], ["gaviota", 230, 135, 1.1, {"posada": 1}]]}],
+  ['—Porque cuido a todos, y nadie me cuida a mí —dijo el faro, bajito.', 'ninguno', {"b": "mar", "it": [["faro", 165, 230, 1, {"cara": "triste"}], ["gaviota", 230, 135, 1.1, {"posada": 1}]]}],
+  ['Mora llamó a sus amigos: el lobo marino, los cangrejos y hasta la luna. —Esta noche te cuidamos nosotros.', 'estrella', {"b": "mar", "it": [["luna", 265, 70, 0.8], ["gaviota", 150, 110, 1], ["lobo", 140, 226, 0.9], ["cangrejo", 270, 232, 0.9]]}],
+  ['La luna prendió su luz grande y plateada sobre el agua, y los barquitos llegaron tranquilos al puerto.', 'olas', {"b": "mar", "it": [["luna", 200, 70, 1.1], ["reflejo", 200, 222, 1.2], ["barco", 135, 236, 0.9], ["barco", 270, 232, 0.9]]}],
+  ['El faro cerró sus ojitos de vidrio y escuchó las olas: shhh… shhh… shhh…', 'olas', {"b": "mar", "it": [["faro", 200, 230, 1, {"cara": "duerme"}], ["luna", 285, 60, 0.5]]}],
+  ['Y por primera vez, el faro durmió toda la noche, soñando con barquitos y gaviotas. Buenas noches, faro. Y buenas noches a vos también.', 'campana', {"b": "mar", "it": [["faro", 185, 230, 1, {"cara": "duerme"}], ["zzz", 215, 110, 1], ["gaviota", 255, 220, 0.8, {"posada": 1}]]}] ]},
  { id:'lola', noche:3, titulo:'Lola y la canción de la lluvia', sub:'Para perderle el miedo a la lluvia', escena:'lluvia', ambiente:'lluvia', pags:[
-  ['En un jardín lleno de flores vivía Lola, una tortuga chiquita con un caparazón verde como una hoja.', 'ninguno'],
-  ['A Lola le encantaba el sol, las frutillas y pasear despacito entre las plantas.', 'ninguno'],
-  ['Pero cuando el cielo se ponía gris, Lola se escondía: le daba miedo la lluvia.', 'viento'],
-  ['Una tarde empezaron a caer gotas: plic, plic, plic. Lola metió la cabeza en su caparazón.', 'ninguno'],
-  ['—¿Por qué te escondés? —le preguntó un caracol—. La lluvia es amiga del jardín.', 'ninguno'],
-  ['Lola asomó un ojito. Vio que las flores levantaban sus hojas, contentas, para tomar agua.', 'burbuja'],
-  ['Vio a los pajaritos bañándose en los charcos, y a las ranas cantando una canción.', 'ninguno'],
-  ['Una gota cayó sobre su caparazón: plic. ¡Hacía cosquillas! Lola se rió por primera vez bajo la lluvia.', 'campana'],
-  ['Cuando paró de llover, salió un arcoíris enorme, con todos los colores.', 'estrella'],
-  ['Esa noche, Lola se durmió escuchando la lluvia, que ya no le daba miedo: ahora era su canción de cuna. Buenas noches, Lola.', 'ninguno'] ]}
+  ['En un jardín lleno de flores vivía Lola, una tortuga chiquita con un caparazón verde como una hoja.', 'ninguno', {"b": "jardin", "it": [["flor", 120, 205, 1], ["flor", 290, 200, 1, {"c": "#c9c4f0"}], ["tortuga", 190, 222, 1]]}],
+  ['A Lola le encantaba el sol, las frutillas y pasear despacito entre las plantas.', 'ninguno', {"b": "jardin", "it": [["sol", 270, 60, 0.9], ["flor", 115, 205, 0.9], ["tortuga", 185, 222, 1], ["frutilla", 275, 232, 1.2]]}],
+  ['Pero cuando el cielo se ponía gris, Lola se escondía: le daba miedo la lluvia.', 'viento', {"b": "lluvia", "it": [["nube", 150, 60, 1.3, {"c": "#9aa4c4"}], ["nube", 260, 75, 1.1, {"c": "#9aa4c4"}], ["tortuga", 200, 224, 1, {"modo": "esc"}]]}],
+  ['Una tarde empezaron a caer gotas: plic, plic, plic. Lola metió la cabeza en su caparazón.', 'ninguno', {"b": "lluvia", "it": [["gota", 150, 120, 1.4], ["gota", 250, 100, 1.4], ["gota", 205, 170, 1.4], ["tortuga", 200, 224, 1, {"modo": "esc"}]]}],
+  ['—¿Por qué te escondés? —le preguntó un caracol—. La lluvia es amiga del jardín.', 'ninguno', {"b": "lluvia", "it": [["caracol", 135, 226, 1.1], ["tortuga", 235, 224, 0.9, {"modo": "esc"}]]}],
+  ['Lola asomó un ojito. Vio que las flores levantaban sus hojas, contentas, para tomar agua.', 'burbuja', {"b": "lluvia", "it": [["flor", 125, 195, 1.3], ["flor", 285, 190, 1.3, {"c": "#c9c4f0"}], ["flor", 205, 180, 1.1, {"c": "#ffe9a8"}], ["tortuga", 180, 232, 0.7]]}],
+  ['Vio a los pajaritos bañándose en los charcos, y a las ranas cantando una canción.', 'ninguno', {"b": "lluvia", "it": [["pajaro", 140, 215, 1.1], ["rana", 265, 226, 1.1]]}],
+  ['Una gota cayó sobre su caparazón: plic. ¡Hacía cosquillas! Lola se rió por primera vez bajo la lluvia.', 'campana', {"b": "lluvia", "it": [["gota", 190, 168, 1.4], ["tortuga", 185, 222, 1.05, {"modo": "risa"}], ["ja", 245, 170, 1]]}],
+  ['Cuando paró de llover, salió un arcoíris enorme, con todos los colores.', 'estrella', {"b": "arco", "it": [["arcoiris", 200, 210, 1], ["sol", 290, 55, 0.7], ["tortuga", 185, 230, 0.9]]}],
+  ['Esa noche, Lola se durmió escuchando la lluvia, que ya no le daba miedo: ahora era su canción de cuna. Buenas noches, Lola.', 'ninguno', {"b": "cuarto", "it": [["ventana", 220, 95, 1], ["tortuga", 190, 222, 0.9, {"modo": "duerme"}], ["zzz", 255, 185, 1]]}] ]}
 ];
-function normal(c){ return { id:c.id, noche:c.noche, titulo:c.titulo, sub:c.sub, escena:c.escena, ambiente:c.ambiente, pags:c.pags.map(function(p){ return Array.isArray(p) ? { texto:p[0], sonido:p[1] } : p; }) }; }
+function normal(c){ return { id:c.id, noche:c.noche, titulo:c.titulo, sub:c.sub, escena:c.escena, ambiente:c.ambiente, pags:c.pags.map(function(p){ return Array.isArray(p) ? { texto:p[0], sonido:p[1], img:p[2] } : p; }) }; }
 CUENTOS = CUENTOS.map(normal);
 
 /* ================= ESCENAS (dibujos suaves en SVG) ================= */
@@ -291,6 +293,69 @@ function escena(tipo){
     d = estrellas(50, 13) + '<g class="fl"><circle cx="200" cy="130" r="62" fill="#ffe9a8"/><circle cx="178" cy="118" r="5" fill="#6b5a3a"/><circle cx="222" cy="118" r="5" fill="#6b5a3a"/><path d="M180 145 q20 16 40 0" stroke="#6b5a3a" stroke-width="4" fill="none"/><circle cx="168" cy="140" r="7" fill="#f6c1d9" opacity=".7"/><circle cx="232" cy="140" r="7" fill="#f6c1d9" opacity=".7"/></g><path d="M0 250 Q100 220 200 245 T400 240 V280 H0 Z" fill="#2f5a4c"/>';
   }
   return '<svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dibujo del cuento">' + cielo + d + '</svg>';
+}
+
+/* ================= DIBUJOS POR PÁGINA ================= */
+var D = {
+ perro:function(o){ return '<path d="M-8 6 L-44 34 L-6 36Z" fill="#4a7bff"/><ellipse cy="20" rx="27" ry="17" fill="#c08a5a"/><rect x="-20" y="28" width="8" height="14" rx="3" fill="#a8744a"/><rect x="12" y="28" width="8" height="14" rx="3" fill="#a8744a"/><path d="M24 12 q14 -10 10 -22" stroke="#c08a5a" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+   '<circle cy="-12" r="19" fill="#c08a5a"/><ellipse cx="-17" cy="-18" rx="7" ry="13" fill="#8a5a3a"/><ellipse cx="17" cy="-18" rx="7" ry="13" fill="#8a5a3a"/><rect x="-18" y="-20" width="36" height="4" fill="#3a3350"/><circle cx="-7" cy="-17" r="7" fill="#9fd3ff" stroke="#3a3350" stroke-width="2.5"/><circle cx="7" cy="-17" r="7" fill="#9fd3ff" stroke="#3a3350" stroke-width="2.5"/><circle cx="-7" cy="-17" r="2" fill="#1d2547"/><circle cx="7" cy="-17" r="2" fill="#1d2547"/><ellipse cy="-3" rx="6" ry="4" fill="#3a2a1a"/><path d="M-6 3 q6 6 12 0" stroke="#3a2a1a" stroke-width="2" fill="none"/>'; },
+ conejo:function(){ return '<ellipse cy="20" rx="20" ry="18" fill="#f2eef8"/><circle cx="20" cy="26" r="6" fill="#fff"/><ellipse cx="-9" cy="-40" rx="6" ry="20" fill="#f2eef8"/><ellipse cx="9" cy="-40" rx="6" ry="20" fill="#f2eef8"/><ellipse cx="-9" cy="-40" rx="3" ry="14" fill="#f6c1d9"/><ellipse cx="9" cy="-40" rx="3" ry="14" fill="#f6c1d9"/><circle cy="-10" r="16" fill="#f2eef8"/><circle cx="-6" cy="-12" r="2.6" fill="#1d2547"/><circle cx="6" cy="-12" r="2.6" fill="#1d2547"/><ellipse cy="-5" rx="3" ry="2.2" fill="#e88a9a"/><path d="M-4 -1 q4 4 8 0" stroke="#1d2547" stroke-width="1.6" fill="none"/>'; },
+ aguila:function(){ return '<path d="M-6 0 Q-50 -30 -70 -6 Q-44 -8 -30 8 Q-48 6 -56 22 Q-30 14 -6 18Z" fill="#8a5a3a"/><path d="M6 0 Q50 -30 70 -6 Q44 -8 30 8 Q48 6 56 22 Q30 14 6 18Z" fill="#8a5a3a"/><ellipse cy="10" rx="15" ry="22" fill="#7a4a2a"/><path d="M-8 30 L0 42 L8 30Z" fill="#7a4a2a"/><circle cy="-16" r="13" fill="#fff"/><path d="M6 -16 L20 -12 L6 -9Z" fill="#ffc04a"/><circle cx="3" cy="-19" r="2.4" fill="#1d2547"/>'; },
+ tiburon:function(){ return '<path d="M-44 6 Q-10 -26 34 -4 Q44 2 34 12 Q-10 30 -44 10Z" fill="#7fa0c8"/><path d="M-30 10 Q0 22 30 10 Q0 30 -30 14Z" fill="#e8f0ff"/><path d="M-8 -16 L0 -36 L10 -12Z" fill="#7fa0c8"/><path d="M-42 8 L-60 -8 L-56 8 L-60 24Z" fill="#7fa0c8"/><circle cx="20" cy="-2" r="3" fill="#1d2547"/><path d="M14 8 q8 5 16 0" stroke="#1d2547" stroke-width="2" fill="none"/>'; },
+ nino:function(o){ var m = o && o.mano; return '<path d="M-12 -2 L-34 46 L34 46 L12 -2Z" fill="#4a7bff"/><rect x="-13" y="30" width="10" height="20" rx="4" fill="#3a4688"/><rect x="3" y="30" width="10" height="20" rx="4" fill="#3a4688"/><rect x="-16" y="-4" width="32" height="38" rx="10" fill="#ffb86b"/>' +
+   (m ? '<path d="M14 2 L26 -30" stroke="#f7d3bd" stroke-width="8" stroke-linecap="round"/><circle cx="27" cy="-33" r="6" fill="#f7d3bd"/>' : '<path d="M14 4 L22 24" stroke="#f7d3bd" stroke-width="8" stroke-linecap="round"/>') + '<path d="M-14 4 L-22 24" stroke="#f7d3bd" stroke-width="8" stroke-linecap="round"/>' +
+   '<circle cy="-22" r="17" fill="#f7d3bd"/><path d="M-17 -24 Q-16 -42 0 -42 Q16 -42 17 -24 Q8 -34 -17 -24Z" fill="#6b4a2a"/><circle cx="-6" cy="-22" r="2.4" fill="#1d2547"/><circle cx="6" cy="-22" r="2.4" fill="#1d2547"/><path d="M-6 -14 q6 6 12 0" stroke="#1d2547" stroke-width="2" fill="none"/><circle cx="-11" cy="-16" r="3" fill="#f6c1d9" opacity=".7"/><circle cx="11" cy="-16" r="3" fill="#f6c1d9" opacity=".7"/>'; },
+ estrella:function(o){ var t = o && o.triste, k = (o && o.k) || 1; return '<path d="M0 -30 L9 -10 L30 -8 L14 6 L19 28 L0 17 L-19 28 L-14 6 L-30 -8 L-9 -10Z" fill="#ffe9a8" stroke="#f0cf6e" stroke-width="2"/><circle cx="-6" cy="-2" r="2.4" fill="#5a4a2a"/><circle cx="6" cy="-2" r="2.4" fill="#5a4a2a"/>' +
+   (t ? '<path d="M-5 9 q5 -4 10 0" stroke="#5a4a2a" stroke-width="2" fill="none"/><path d="M-7 3 q-2 6 0 8 q2 -2 0 -8Z" fill="#7fb3ff"/>' : '<path d="M-5 6 q5 5 10 0" stroke="#5a4a2a" stroke-width="2" fill="none"/><circle cx="-11" cy="4" r="3" fill="#f6c1d9" opacity=".7"/><circle cx="11" cy="4" r="3" fill="#f6c1d9" opacity=".7"/>'); },
+ nave:function(){ return '<g transform="rotate(18)"><path d="M-20 60 Q-30 0 0 -60 Q30 0 20 60 Z" fill="#eef0ff"/><circle cy="-10" r="12" fill="#7fb3ff" stroke="#3a4688" stroke-width="4"/><path d="M-20 40 L-38 70 L-16 60 Z M20 40 L38 70 L16 60 Z" fill="#6a8cff"/><g class="fuego" style="transform-origin:0 62px"><path d="M-14 62 Q0 105 14 62 Z" fill="#ffb86b"/><path d="M-8 62 Q0 88 8 62 Z" fill="#ffe9a8"/></g></g>'; },
+ planeta:function(o){ return '<circle r="16" fill="' + ((o && o.c) || '#a8e6cf') + '"/><ellipse rx="27" ry="5" fill="none" stroke="#c9c4f0" stroke-width="3"/>'; },
+ nube:function(o){ var c = (o && o.c) || '#fff'; return '<g class="fl"><circle cx="-18" r="14" fill="' + c + '"/><circle cy="-8" r="18" fill="' + c + '"/><circle cx="20" r="14" fill="' + c + '"/><rect x="-32" y="0" width="64" height="12" rx="6" fill="' + c + '"/></g>'; },
+ idea:function(){ return '<g class="tw"><circle r="14" fill="#ffe9a8"/><rect x="-6" y="12" width="12" height="8" rx="2" fill="#b8bde0"/><path d="M-26 -16 l-8 -6 M26 -16 l8 -6 M0 -22 v-10 M-24 4 h-10 M24 4 h10" stroke="#ffe9a8" stroke-width="3" stroke-linecap="round"/></g>'; },
+ rayo:function(){ return '<polygon points="0,0 150,-70 150,-20" fill="#ffe9a8" opacity=".45" class="haz" style="transform-origin:0 0"/>'; },
+ burbujas:function(){ return [[0,0,8],[18,-20,6],[-6,-38,10],[22,-52,5],[4,-70,7]].map(function(b, i){ return '<circle class="fl" cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="#cfe6ff" opacity=".75" stroke="#fff" style="animation-delay:-' + i * .5 + 's"/>'; }).join(''); },
+ camino:function(){ var s = ''; for(var i = 0; i < 9; i++){ var x = i * 20, y = -i * 14 - Math.sin(i / 2) * 10; s += '<circle class="tw" cx="' + x + '" cy="' + y.toFixed(0) + '" r="3.5" fill="#ffe9a8" style="animation-delay:' + i * .2 + 's"/>'; } return s; },
+ ventana:function(o){ return '<rect x="-46" y="-56" width="92" height="104" rx="6" fill="#1b2250" stroke="#f3ead8" stroke-width="8"/><path d="M0 -56 V48 M-46 -4 H46" stroke="#f3ead8" stroke-width="5"/>' + '<g transform="translate(18 -32) scale(.5)">' + D.estrella({}) + '</g><circle class="tw" cx="-28" cy="-38" r="2" fill="#fff"/><circle class="tw" cx="-20" cy="20" r="2" fill="#fff"/><circle class="tw" cx="30" cy="30" r="1.6" fill="#fff"/>'; },
+ cama:function(o){ return '<rect x="-70" y="-6" width="140" height="34" rx="8" fill="#c9c4f0"/><rect x="-74" y="-30" width="10" height="60" rx="4" fill="#a57b58"/><ellipse cx="-44" cy="-10" rx="22" ry="10" fill="#fff"/><circle cx="-40" cy="-18" r="13" fill="#f7d3bd"/><path d="M-53 -20 Q-52 -34 -40 -33 Q-28 -33 -27 -22 Q-36 -28 -53 -20Z" fill="#6b4a2a"/><path d="M-46 -18 q3 2 6 0 M-38 -18 q3 2 6 0" stroke="#1d2547" stroke-width="1.6" fill="none"/><path d="M-30 -8 Q10 -18 70 -6 L70 26 L-30 26Z" fill="#7fb3ff"/>'; },
+ zzz:function(){ return '<g class="fl" fill="#ffe9a8" font-family="Georgia,serif" font-weight="700"><text x="0" y="0" font-size="16">z</text><text x="12" y="-14" font-size="21">z</text><text x="28" y="-32" font-size="27">Z</text></g>'; },
+ faro:function(o){ var cara = o && o.cara; return (o && o.luz ? '<polygon class="haz" points="0,-118 -170,-150 -170,-80" fill="#ffe9a8"/><polygon class="haz" points="0,-118 170,-150 170,-80" fill="#ffe9a8" style="animation-delay:-2s"/>' : '') +
+   '<path d="M-22 40 L-14 -90 L14 -90 L22 40 Z" fill="#f3f3f7"/><path d="M-19 0 L19 0 L17 -25 L-17 -25 Z M-16 -50 L16 -50 L15 -72 L-15 -72 Z" fill="#e88a9a"/><rect x="-18" y="-110" width="36" height="22" rx="4" fill="' + (cara === 'duerme' ? '#c9b98a' : '#ffe9a8') + '"/><path d="M-22 -110 L0 -130 L22 -110 Z" fill="#e88a9a"/>' +
+   (cara === 'triste' ? '<circle cx="-7" cy="-101" r="2.4" fill="#5a4a2a"/><circle cx="7" cy="-101" r="2.4" fill="#5a4a2a"/><path d="M-5 -93 q5 -3 10 0" stroke="#5a4a2a" stroke-width="2" fill="none"/>' : cara === 'duerme' ? '<path d="M-10 -101 q3 3 6 0 M4 -101 q3 3 6 0" stroke="#5a4a2a" stroke-width="2" fill="none"/>' : cara ? '<circle cx="-7" cy="-101" r="2.4" fill="#5a4a2a"/><circle cx="7" cy="-101" r="2.4" fill="#5a4a2a"/><path d="M-5 -95 q5 4 10 0" stroke="#5a4a2a" stroke-width="2" fill="none"/>' : '') +
+   '<path d="M-40 40 Q0 24 40 40 Z" fill="#6b5a8a"/>'; },
+ barco:function(){ return '<g class="fl"><path d="M-22 0 L22 0 L16 12 L-16 12 Z" fill="#f6c1d9"/><path d="M-2 0 V-30 L16 -4 Z" fill="#eef0ff"/></g>'; },
+ gaviota:function(o){ return o && o.posada ? '<ellipse cy="0" rx="16" ry="10" fill="#fff"/><circle cx="12" cy="-10" r="8" fill="#fff"/><path d="M19 -10 L28 -8 L19 -6Z" fill="#ffc04a"/><circle cx="14" cy="-12" r="1.8" fill="#1d2547"/><path d="M-14 -2 Q-4 -10 8 -2" fill="#c9cfe0"/>' : '<path class="fl" d="M-24 0 Q-12 -14 0 0 Q12 -14 24 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>'; },
+ lobo:function(){ return '<path d="M-34 14 Q-30 -10 0 -14 Q22 -16 24 -30 Q38 -26 32 -8 Q30 8 14 14Z" fill="#8a8fa8"/><circle cx="26" cy="-26" r="2.4" fill="#1d2547"/><path d="M-34 14 L-46 4 L-44 18Z" fill="#8a8fa8"/>'; },
+ cangrejo:function(){ return '<ellipse rx="16" ry="11" fill="#e8786a"/><circle cx="-5" cy="-14" r="3" fill="#fff"/><circle cx="5" cy="-14" r="3" fill="#fff"/><circle cx="-5" cy="-14" r="1.4" fill="#1d2547"/><circle cx="5" cy="-14" r="1.4" fill="#1d2547"/><path d="M-16 -2 l-12 -8 M16 -2 l12 -8 M-12 8 l-8 8 M12 8 l8 8" stroke="#e8786a" stroke-width="4" stroke-linecap="round"/><circle cx="-29" cy="-11" r="5" fill="#e8786a"/><circle cx="29" cy="-11" r="5" fill="#e8786a"/>'; },
+ luna:function(){ return '<g class="fl"><circle r="34" fill="#ffe9a8"/><circle cx="-11" cy="-6" r="3.4" fill="#6b5a3a"/><circle cx="11" cy="-6" r="3.4" fill="#6b5a3a"/><path d="M-10 8 q10 9 20 0" stroke="#6b5a3a" stroke-width="3" fill="none"/><circle cx="-18" cy="6" r="5" fill="#f6c1d9" opacity=".6"/><circle cx="18" cy="6" r="5" fill="#f6c1d9" opacity=".6"/></g>'; },
+ reflejo:function(){ return '<g opacity=".45" fill="#ffe9a8"><rect x="-30" y="0" width="60" height="4" rx="2"/><rect x="-22" y="10" width="44" height="4" rx="2"/><rect x="-14" y="20" width="28" height="4" rx="2"/></g>'; },
+ tortuga:function(o){ var m = (o && o.modo) || ''; return '<ellipse cx="-30" cy="24" rx="9" ry="6" fill="#9fdcb8"/><ellipse cx="26" cy="24" rx="9" ry="6" fill="#9fdcb8"/>' +
+   (m === 'esc' ? '' : '<circle cx="54" cy="4" r="13" fill="#9fdcb8"/>' + (m === 'duerme' ? '<path d="M54 1 q3 3 6 0" stroke="#1d2547" stroke-width="2" fill="none"/>' : '<circle cx="58" cy="0" r="2.6" fill="#1d2547"/>') + '<path d="M52 9 q5 ' + (m === 'risa' ? 6 : 4) + ' 10 0" stroke="#1d2547" stroke-width="2" fill="' + (m === 'risa' ? '#e88a9a' : 'none') + '"/>') +
+   '<ellipse rx="44" ry="28" fill="#5fb88a"/><path d="M-30 -8 L-14 -20 L4 -20 L18 -8 L4 6 L-14 6 Z M8 -20 L26 -14 L32 0" fill="none" stroke="#3f8a64" stroke-width="3"/>'; },
+ caracol:function(){ return '<path d="M-24 10 Q0 16 26 10 L30 14 Q0 22 -26 16Z" fill="#c9b98a"/><circle cx="-4" cy="-4" r="16" fill="#e8a86a"/><path d="M-4 -4 m-9 0 a9 9 0 1 0 9 -9 a5 5 0 1 0 5 5" stroke="#b87840" stroke-width="2.5" fill="none"/><path d="M24 10 L30 -12 M28 10 L38 -10" stroke="#c9b98a" stroke-width="3"/><circle cx="30" cy="-13" r="2.4" fill="#1d2547"/><circle cx="38" cy="-11" r="2.4" fill="#1d2547"/>'; },
+ flor:function(o){ var c = (o && o.c) || '#f6c1d9'; return '<path d="M0 40 V0" stroke="#5aa07f" stroke-width="4"/><path d="M0 26 q-14 -8 -16 -2 q8 6 16 2" fill="#7ccf9f"/>' + [0, 72, 144, 216, 288].map(function(a){ return '<circle cx="' + (Math.cos(a * Math.PI / 180) * 9).toFixed(1) + '" cy="' + (Math.sin(a * Math.PI / 180) * 9 - 4).toFixed(1) + '" r="7" fill="' + c + '"/>'; }).join('') + '<circle cy="-4" r="5" fill="#ffe9a8"/>'; },
+ frutilla:function(){ return '<path d="M0 16 Q-14 4 -12 -6 Q0 -10 12 -6 Q14 4 0 16Z" fill="#e8586a"/><path d="M-8 -7 L0 -14 L8 -7 Z" fill="#5aa07f"/><circle cx="-4" cy="0" r="1" fill="#ffe9a8"/><circle cx="4" cy="3" r="1" fill="#ffe9a8"/><circle cx="0" cy="8" r="1" fill="#ffe9a8"/>'; },
+ sol:function(){ return '<g class="fl"><circle r="24" fill="#ffd97a"/>' + [0,45,90,135,180,225,270,315].map(function(a){ var r = a * Math.PI / 180; return '<line x1="' + (Math.cos(r) * 30).toFixed(0) + '" y1="' + (Math.sin(r) * 30).toFixed(0) + '" x2="' + (Math.cos(r) * 40).toFixed(0) + '" y2="' + (Math.sin(r) * 40).toFixed(0) + '" stroke="#ffd97a" stroke-width="4" stroke-linecap="round"/>'; }).join('') + '</g>'; },
+ pajaro:function(){ return '<ellipse rx="14" ry="11" fill="#7fb3ff"/><circle cx="10" cy="-8" r="8" fill="#7fb3ff"/><path d="M17 -8 L24 -6 L17 -4Z" fill="#ffc04a"/><circle cx="12" cy="-10" r="1.8" fill="#1d2547"/><path d="M-4 -2 Q-14 -12 -18 0" fill="#5a8fe0"/><ellipse cy="16" rx="26" ry="5" fill="#6d8fd6" opacity=".6"/>'; },
+ rana:function(){ return '<ellipse cy="6" rx="20" ry="13" fill="#7ccf6a"/><circle cx="-9" cy="-8" r="7" fill="#7ccf6a"/><circle cx="9" cy="-8" r="7" fill="#7ccf6a"/><circle cx="-9" cy="-9" r="3" fill="#1d2547"/><circle cx="9" cy="-9" r="3" fill="#1d2547"/><path d="M-8 6 q8 6 16 0" stroke="#3a6a2a" stroke-width="2" fill="none"/><text x="18" y="-14" font-size="14" fill="#fff">♪</text>'; },
+ arcoiris:function(){ return ['#e88a9a','#ffc04a','#ffe9a8','#7ccf9f','#7fb3ff','#b9a2e8'].map(function(c, i){ return '<path d="M' + (-110 + i * 10) + ' 0 A' + (110 - i * 10) + ' ' + (110 - i * 10) + ' 0 0 1 ' + (110 - i * 10) + ' 0" stroke="' + c + '" stroke-width="10" fill="none"/>'; }).join(''); },
+ gota:function(){ return '<path d="M0 -10 Q8 2 0 8 Q-8 2 0 -10Z" fill="#a9c4ff"/>'; },
+ ja:function(){ return '<text font-family="Georgia,serif" font-size="18" font-weight="700" fill="#fff8d8">¡jaja!</text>'; }
+};
+function fondo(b){
+  var g = '<defs><linearGradient id="fb' + b + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + ({ jardin:'#9fd3f0', arco:'#9fd3f0', lluvia:'#5b6a96' }[b] || '#1b2250') + '"/><stop offset="1" stop-color="' + ({ jardin:'#dff1fb', arco:'#e8f5fc', lluvia:'#8a97bd' }[b] || '#3a4688') + '"/></linearGradient></defs><rect width="400" height="280" fill="url(#fb' + b + ')"/>';
+  if(b === 'cielo' || b === 'espacio') g += estrellas(b === 'espacio' ? 46 : 34, b.length);
+  if(b === 'cielo') g += '<path d="M0 238 Q100 220 200 236 T400 232 V280 H0Z" fill="#2f5a4c"/>';
+  if(b === 'mar') g += estrellas(26, 11) + '<g class="ola"><path d="M-40 236 Q0 222 40 236 T120 236 T200 236 T280 236 T360 236 T440 236 V280 H-40 Z" fill="#4f6bb8"/></g><g class="ola" style="animation-delay:-2s"><path d="M-40 254 Q0 242 40 254 T120 254 T200 254 T280 254 T360 254 T440 254 V280 H-40 Z" fill="#3c5496"/></g>';
+  if(b === 'jardin' || b === 'arco') g += '<ellipse cx="200" cy="268" rx="240" ry="46" fill="#7cc79a"/>';
+  if(b === 'lluvia'){ for(var i = 0; i < 34; i++){ g += '<line class="ll" x1="' + (i * 12 + 4) + '" y1="' + ((i * 37) % 160 - 40) + '" x2="' + (i * 12 + 1) + '" y2="' + ((i * 37) % 160 - 28) + '" stroke="#cfe0ff" stroke-width="2" opacity=".55" style="animation-delay:-' + (i % 5) * .16 + 's"/>'; } g += '<ellipse cx="200" cy="268" rx="240" ry="46" fill="#4f8d6e"/>'; }
+  if(b === 'cuarto') g = '<rect width="400" height="280" fill="#3a3466"/><rect y="230" width="400" height="50" fill="#5a4a7a"/>';
+  return g;
+}
+/* img: {b:'fondo', it:[['elemento', x, y, escala, {opciones}], ...]} */
+function escenaPag(img){
+  if(!img) return '';
+  var s = fondo(img.b);
+  (img.it || []).forEach(function(e){ var f = D[e[0]]; if(f) s += '<g transform="translate(' + e[1] + ' ' + e[2] + ') scale(' + (e[3] || 1) + ')">' + f(e[4] || {}) + '</g>'; });
+  return '<svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dibujo de la página">' + s + '</svg>';
 }
 
 /* ================= SONIDO (todo generado, sin archivos) ================= */
@@ -380,8 +445,8 @@ var CUR = null, PAG = 0, PLAY = false, TOK = 0, PALS = [], PRIMERA = true;
 function abrir(c){
   CUR = c; PAG = 0; ac();
   $('rTit').textContent = c.titulo;
-  $('rEsc').innerHTML = '<div class="maestra">' + (window.FLASHY_HTML ? FLASHY_HTML({}) : '') + '</div>' +
-    '<div class="libro"><div class="pag pi">' + escena(c.escena).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ') + '</div><div class="pag pd"><p id="lTx"></p></div>' +
+  $('rEsc').innerHTML = '<div class="fesc" id="fEsc">' + escena(c.escena) + '</div><div class="maestra">' + (window.FLASHY_HTML ? FLASHY_HTML({}) : '') + '</div>' +
+    '<div class="libro"><div class="pag pi" id="lImg">' + escena(c.escena).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ') + '</div><div class="pag pd"><p id="lTx"></p></div>' +
     '<div class="hoja" id="lHoja"><div class="cara"><p></p></div><div class="dorso"></div></div><i class="mano mi"></i><i class="mano md"></i></div>';
   PRIMERA = true;
   $('rep').classList.add('on'); document.body.style.overflow = 'hidden';
@@ -400,7 +465,7 @@ function mostrar(i, leer){
   if(!CUR) return; PAG = Math.max(0, Math.min(CUR.pags.length - 1, i));
   var p = CUR.pags[PAG], tok = ++TOK;
   pintarTexto(p.texto);
-  pasarPagina(p.texto);
+  pasarPagina(p.texto, p.img ? escenaPag(p.img) : '');
   $('rPg').textContent = 'Página ' + (PAG + 1) + ' de ' + CUR.pags.length;
   if(!leer || !PLAY) return;
   efecto(p.sonido);
@@ -419,8 +484,9 @@ function mostrar(i, leer){
 }
 function pasarHoja(){ if(SON_ON && AC){ soplo(.45, 2500, 6000, .07); } }
 /* la hoja del libro gira y aparece el texto nuevo */
-function pasarPagina(t){
+function pasarPagina(t, dibujo){
   var tx = $('lTx'), h = $('lHoja'); if(!tx || !h) return;
+  if(dibujo){ setTimeout(function(){ if($('lImg')) $('lImg').innerHTML = dibujo; if($('fEsc')) $('fEsc').innerHTML = dibujo; }, PRIMERA ? 0 : 380); }
   if(PRIMERA){ PRIMERA = false; tx.textContent = t; return; }
   h.querySelector('p').textContent = tx.textContent;
   h.classList.remove('gira'); void h.offsetWidth; h.classList.add('gira');
