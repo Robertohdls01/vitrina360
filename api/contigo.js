@@ -30,7 +30,7 @@ Usá "momento" solo cuando arranca ese momento (por ejemplo, la persona aceptó 
 async function ia(KEY, model, system, messages, max) {
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({ model, max_tokens: max, thinking: { type: 'disabled' }, system, messages }) });
-  if (!r.ok) { const tx = await r.text().catch(() => ''); console.error('contigo ia', model, r.status, tx.slice(0, 300)); throw new Error('ia ' + r.status); }
+  if (!r.ok) { const tx = await r.text().catch(() => ''); console.error('contigo ia', model, r.status, tx.slice(0, 300)); const er = new Error('ia ' + r.status); er.det = tx.slice(0, 300); throw er; }
   const j = await r.json();
   return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
 }
@@ -41,7 +41,7 @@ module.exports = async (req, res) => {
     if (req.query && req.query.prueba === 'pv1208' && KEY) { // diagnóstico: una charla corta de prueba
       const t0 = Date.now();
       try { const o = await ia(KEY, process.env.IA_MODEL_CHARLA || 'claude-sonnet-5-5', 'Respondé solo con JSON {"decir":"..."}', [{ role: 'user', content: 'Hola, decime hola en 3 palabras.' }], 60); return res.status(200).json({ ok: true, ms: Date.now() - t0, o: o.slice(0, 120) }); }
-      catch (e) { return res.status(200).json({ ok: false, ms: Date.now() - t0, error: e.message }); }
+      catch (e) { return res.status(200).json({ ok: false, ms: Date.now() - t0, error: e.message, det: e.det || '' }); }
     }
     return res.status(200).json({ ok: !!KEY });
   }
