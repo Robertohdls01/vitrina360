@@ -110,7 +110,7 @@ function landing(){
   </div>
   <h2>Precios de lanzamiento</h2>
   <div class="precios"><div class="precio">🎄 o 🎆 una fiesta<b>$9.900</b></div><div class="precio">🎄 + 🎆 las dos<b>$14.900</b></div></div>
-  <p style="font-size:14px;opacity:.8;margin:8px 4px">Armala gratis y mandate 1 invitación de prueba para ver cómo le llega a cada familiar. Cuando te guste, la pagás con Mercado Pago, se activa al instante y invitás a toda la familia.</p>
+  <p style="font-size:14px;opacity:.8;margin:8px 4px">Armala gratis y mirá cómo queda la invitación. Cuando te guste, la pagás con Mercado Pago, se activa al instante y se la mandás a toda la familia.</p>
   <h2>Armá la tuya</h2>
   <div class="box">
     <div class="fila"><button class="btn v" id="tNav" type="button">🎄 Navidad</button><button class="btn sec" id="tAN" type="button">🎆 Año Nuevo</button></div>
@@ -205,7 +205,7 @@ function panel(nuevo){
   const falta = PN.lista.filter(x => !x.quien).length;
   APP.innerHTML = `
   ${nuevo ? `<div class="aviso">🎉 <b>¡Tu reunión está creada!</b> Este es tu <b>panel de organizador</b>. Guardá este link (mandátelo por WhatsApp con el botón de abajo), porque es tu llave para entrar.</div>` : ''}
-  ${!PN.activa ? `<div class="aviso" id="avAct">🧪 <b>Versión de prueba:</b> armala toda gratis y mandá <b>1 invitación de prueba</b> (por ejemplo a vos mismo) para ver cómo llega. Para invitar a toda la familia, activala:
+  ${!PN.activa ? `<div class="aviso" id="avAct">🧪 <b>Sin activar:</b> armá todo gratis y tocá <b>"👀 Ver la invitación"</b> para ver cómo queda. Para sumar invitados y mandársela a la familia, activala:
     <div style="display:grid;gap:6px;margin-top:8px"><button class="btn o chico" type="button" onclick="nvPagar('una')">💳 Pagar $9.900 (esta fiesta)</button><button class="btn o chico" type="button" onclick="nvPagar('dos')">💳 Pagar $14.900 (Navidad + Año Nuevo)</button></div>
     <div style="margin-top:10px"><b>¿La compraste en Mercado Libre?</b> Poné el código que te mandamos:<div style="display:flex;gap:6px;margin-top:4px"><input id="nvVale" placeholder="ML…" maxlength="10" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn sec chico" type="button" onclick="nvCanjear()">Activar</button></div></div>
     <div id="nvMsg" style="margin-top:6px;font-size:14px"></div>
@@ -405,5 +405,5 @@ async function nvVerPago(n){ try{ const j = await api('verpago', {e: PN.code, k:
   recargarInv();
 })();
 </script>
-<script>try{ if(window.FLASHY_FLOTANTE) FLASHY_FLOTANTE('¡Hola! Soy Flashy. Con ShopNavidad armás la invitación de Navidad o de Año Nuevo en un ratito. Cada invitado confirma desde su celular, ve quién viene y qué lleva, y la noche de la reunión yo les aviso el brindis y la mesa dulce. Armala gratis y mandate una invitación de prueba para ver cómo llega.'); }catch(e){}</script>
+<script>try{ if(window.FLASHY_FLOTANTE) FLASHY_FLOTANTE('¡Hola! Soy Flashy. Con ShopNavidad armás la invitación de Navidad o de Año Nuevo en un ratito. Cada invitado confirma desde su celular, ve quién viene y qué lleva, y la noche de la reunión yo les aviso el brindis y la mesa dulce. Armala gratis y mirá cómo queda. Para mandársela a la familia, la activás.'); }catch(e){}</script>
 </body></html>

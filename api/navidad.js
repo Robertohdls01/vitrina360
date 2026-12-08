@@ -24,7 +24,7 @@ const azar = (n, abc) => { const b = crypto.randomBytes(n); let s = ''; for (let
 const hash = s => crypto.createHash('sha256').update('navidad:' + String(s)).digest('hex');
 const okCode = c => /^[A-Z0-9]{5,10}$/.test(String(c || ''));
 const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return a.length >= 12 && String(k || '') === a; };
-const MAX_PRUEBA = 1;
+const MAX_PRUEBA = 0; // se arma gratis; para sumar invitados y mandarles la invitación hay que activarla
 const PRECIOS = { una: Number(process.env.NAVIDAD_PRECIO_UNA) || 9900, dos: Number(process.env.NAVIDAD_PRECIO_DOS) || 14900 };
 const rutaVale = v => base() + '/object/' + BUCKET + '/navidad-vales/' + v + '.json';
 async function leerVale(v) { if (!/^ML[A-Z0-9]{6}$/.test(v)) return null; const r = await fetch(rutaVale(v), { headers: head({ 'cache-control': 'no-cache' }) }); return r.ok ? await r.json().catch(() => null) : null; }
@@ -162,7 +162,7 @@ module.exports = async (req, res) => {
       if (b.datos) e.datos = Object.assign(datosDe(b.datos), { tipo: e.datos.tipo });
       if (Array.isArray(b.invitados)) {
         const prev = new Map((e.invitados || []).map(x => [x.id, x]));
-        if (!e.activa && b.invitados.filter(x => x && String(x.nombre || '').trim()).length > MAX_PRUEBA) return res.status(402).json({ error: 'Sin activar podés mandar 1 invitación de prueba para ver cómo llega. Activala para invitar a toda la familia.' });
+        if (!e.activa && b.invitados.filter(x => x && String(x.nombre || '').trim()).length > MAX_PRUEBA) return res.status(402).json({ error: 'Para sumar invitados y mandarles la invitación, activá tu reunión. Todo lo demás lo podés armar gratis.' });
         e.invitados = b.invitados.slice(0, 120).map(x => { const id = t(x.id, 10) || azar(6, 'abcdefghjkmnpqrstuvwxyz23456789'); const p = prev.get(id);
           return { id, tok: p ? p.tok : azar(10, 'abcdefghjkmnpqrstuvwxyz23456789'), nombre: t(x.nombre, 50), wa: t(x.wa, 30).replace(/[^\d+ ]/g, '') }; }).filter(x => x.nombre);
         const ids = new Set(e.invitados.map(x => x.id)); Object.keys(e.resp || {}).forEach(id => { if (!ids.has(id)) delete e.resp[id]; });
