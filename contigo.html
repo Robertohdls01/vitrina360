@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Flashy Contigo · Tu compañía de todos los días</title>
+<meta name="description" content="Flashy Contigo: una compañía con IA que charla con vos por voz, en tu casa, te propone planes, te cuida el descanso y te recuerda los remedios.">
+<meta property="og:title" content="Flashy Contigo">
+<meta property="og:description" content="Charlá con Flashy por voz, como con una amiga. Te acompaña, te propone planes y te cuida.">
+<meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<meta name="theme-color" content="#2a2320">
+<script src="/flashy/flashy.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a2320;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+#bg{position:fixed;inset:0;background-size:cover;background-position:center;transition:filter 1.2s}
+#bg.def{background:linear-gradient(180deg,#e9dccb 0%,#e3d2bd 62%,#b98f6c 62%,#a57b58 100%)}
+#bg.def::before{content:"";position:absolute;left:8%;top:12%;width:34%;height:30%;border:8px solid #fff8ee;border-radius:6px;background:linear-gradient(180deg,#9cc7e8,#d6ecf7)}
+#bg.def::after{content:"";position:absolute;right:6%;bottom:30%;width:46%;height:16%;border-radius:22px 22px 8px 8px;background:#8c9f8a;box-shadow:inset 0 -14px 0 #73866f}
+#bg.noche{filter:brightness(.45) saturate(.8)}
+#vid{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);width:min(82vw,430px);aspect-ratio:3/4;transition:transform .9s ease,bottom .9s ease}
+#vid .flashyv{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;-webkit-mask-image:radial-gradient(ellipse 48% 52% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 48% 52% at 50% 46%,#000 62%,transparent 100%);animation:resp 4.5s infinite ease-in-out;transform-origin:50% 100%}
+@keyframes resp{50%{transform:scale(1.012) translateY(-2px) rotate(.3deg)}}
+#vid.cerca{transform:translateX(-50%) scale(1.22);bottom:4vh}
+body.toc #vid{animation:toc .5s 2}
+@keyframes toc{25%{transform:translateX(-50%) scale(1.22) translateY(-3px)}75%{transform:translateX(-50%) scale(1.22) translateY(3px)}}
+#cosa{position:fixed;left:50%;bottom:7vh;transform:translateX(30%);font-size:46px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));transition:opacity .6s;opacity:0;pointer-events:none}
+#cosa.on{opacity:1;animation:hum 3s infinite ease-in-out}
+@keyframes hum{50%{transform:translateX(30%) translateY(-4px)}}
+#sub{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(3vh + env(safe-area-inset-bottom));width:min(92vw,560px);text-align:center;font-size:clamp(17px,4.6vw,22px);font-weight:600;line-height:1.4;text-shadow:0 2px 6px rgba(0,0,0,.85),0 0 2px #000;pointer-events:none;transition:opacity .4s}
+#est{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.45);backdrop-filter:blur(6px);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;opacity:0;transition:opacity .4s;white-space:nowrap}
+#est.on{opacity:1}
+#est i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7be38f;margin-right:7px;animation:pul 1.2s infinite}
+@keyframes pul{50%{opacity:.3}}
+/* barra que aparece al tocar */
+#barra{position:fixed;left:0;right:0;bottom:0;padding:14px 12px calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px;background:linear-gradient(0deg,rgba(0,0,0,.6),transparent);opacity:0;pointer-events:none;transition:opacity .35s}
+#barra.on{opacity:1;pointer-events:auto}
+.bt{border:0;border-radius:50%;width:56px;height:56px;font-size:24px;background:rgba(255,255,255,.88);color:#222;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.bt.mic{width:72px;height:72px;font-size:30px;background:#ffd37a}
+.bt.mic.on{background:#ff8a8a}
+#escr{position:fixed;left:12px;right:12px;bottom:calc(100px + env(safe-area-inset-bottom));display:none;gap:8px}
+#escr.on{display:flex}
+#escr input{flex:1;border:0;border-radius:16px;padding:14px;font-size:17px}
+#escr button{border:0;border-radius:16px;padding:0 18px;font-size:20px;background:#ffd37a}
+/* paneles */
+.pan{position:fixed;inset:0;background:rgba(20,16,14,.72);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.pan.on{display:flex}
+.caja{background:#fffaf3;color:#2b2420;width:min(100%,560px);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
+.caja h2{margin:0 0 4px;font-size:22px}.caja p{margin:4px 0 10px;color:#6b5e55;line-height:1.45}
+.caja label{display:block;font-weight:700;font-size:14px;margin:12px 0 5px;color:#4a3f38}
+.caja input,.caja select{width:100%;border:1.5px solid #e2d6c8;border-radius:12px;padding:11px;font-size:16px;background:#fff;color:#2b2420}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ok{display:block;width:100%;border:0;border-radius:16px;padding:15px;font:800 17px system-ui;background:#2b2420;color:#fff;margin-top:16px;cursor:pointer}
+.sec{display:block;width:100%;border:1.5px solid #d8cbbb;border-radius:14px;padding:12px;font:700 15px system-ui;background:#fff;color:#2b2420;margin-top:8px;cursor:pointer;text-align:left}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:15px;color:#4a3f38}.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+.seg{display:flex;gap:6px}.seg button{flex:1;border:1.5px solid #d8cbbb;background:#fff;border-radius:12px;padding:10px 4px;font:700 14px system-ui;color:#2b2420;cursor:pointer}.seg button.on{background:#2b2420;color:#fff;border-color:#2b2420}
+.rem{display:flex;gap:6px;align-items:center;margin-top:6px}.rem input{flex:1}.rem input[type=time]{flex:none;width:118px}.rem button{border:0;background:#f1e7da;border-radius:10px;width:40px;height:42px;font-size:18px}
+.mem{background:#f5ede2;border-radius:12px;padding:10px;font-size:14px;color:#4a3f38;white-space:pre-wrap;min-height:40px}
+.firma{text-align:center;font-weight:900;color:#a0846c;margin-top:16px;font-size:13px}
+.mom{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mom button{border:1.5px solid #e2d6c8;background:#fff;border-radius:16px;padding:14px 8px;font:700 15px system-ui;color:#2b2420;cursor:pointer}.mom button span{display:block;font-size:30px;margin-bottom:4px}
+#crisis .caja{border-radius:24px;margin-bottom:20vh}
+#crisis a{display:block;background:#fff;border:1.5px solid #e2d6c8;border-radius:14px;padding:12px;margin-top:8px;color:#2b2420;text-decoration:none;font-weight:700}
+#crisis a small{display:block;font-weight:500;color:#6b5e55}
+#confirm{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16vh + env(safe-area-inset-bottom));display:none;gap:8px;z-index:15}
+#confirm.on{display:flex}
+#confirm button{border:0;border-radius:999px;padding:13px 18px;font:800 16px system-ui;background:#fff;color:#2b2420;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#confirm button.si{background:#7be38f}
+#dormir{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:30;color:#6d6257;text-align:center}
+#dormir.on{display:flex}
+#dormir div{font-size:64px;animation:pul 5s infinite}
+#dormir button{margin-top:28px;background:none;border:1px solid #3a332e;color:#6d6257;border-radius:999px;padding:10px 18px;font:700 14px system-ui}
+</style>
+</head>
+<body>
+<div id="bg" class="def"></div>
+<div id="vid"></div>
+<div id="cosa"></div>
+<div id="est"></div>
+<div id="sub"></div>
+<div id="confirm"><button class="si" id="cSi">✅ Sí, ya está</button><button id="cNo">⏰ En un rato</button></div>
+<div id="escr"><input id="eTx" placeholder="Escribile a Flashy…" maxlength="400" enterkeyhint="send"><button id="eGo">➤</button></div>
+<div id="barra">
+  <button class="bt" id="bMom" aria-label="Momentos">☕</button>
+  <button class="bt" id="bTec" aria-label="Escribir">⌨️</button>
+  <button class="bt mic" id="bMic" aria-label="Charlar">🎤</button>
+  <button class="bt" id="bFoto" aria-label="Cambiar el fondo">🖼️</button>
+  <button class="bt" id="bAj" aria-label="Ajustes">⚙️</button>
+</div>
+<input type="file" id="fFoto" accept="image/*" hidden>
+
+<!-- primera vez -->
+<div class="pan" id="pIni"><div class="caja">
+  <h2>Hola, soy Flashy 👋</h2>
+  <p>Voy a estar acá para charlar con vos cuando quieras: de tu día, de lo que te guste, o para tomar un café juntos. Soy una asistente con inteligencia artificial.</p>
+  <label for="iNom">¿Cómo te llamás?</label><input id="iNom" maxlength="30" autocomplete="given-name" placeholder="Tu nombre">
+  <div class="fila">
+    <div><label for="iLev">¿A qué hora te levantás?</label><input id="iLev" type="time" value="07:00"></div>
+    <div><label for="iHs">¿Cuántas horas dormís?</label><select id="iHs"><option>6</option><option>7</option><option selected>8</option><option>9</option></select></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="iCui"> <span><b>Modo cuidado:</b> que Flashy me recuerde los remedios, tomar agua y comer (ideal para personas mayores).</span></label>
+  <label class="chk"><input type="checkbox" id="iEdad"> <span>Tengo 18 años o más.</span></label>
+  <button class="ok" id="iGo">Empezar</button>
+  <div class="firma">⚡ Pro Video JSRHG</div>
+</div></div>
+
+<!-- ajustes -->
+<div class="pan" id="pAj"><div class="caja">
+  <h2>Ajustes</h2>
+  <label for="aNom">Tu nombre</label><input id="aNom" maxlength="30">
+  <div class="fila">
+    <div><label for="aLev">Me levanto a las</label><input id="aLev" type="time"></div>
+    <div><label for="aHs">Horas de sueño</label><select id="aHs"><option>6</option><option>7</option><option>8</option><option>9</option></select></div>
+  </div>
+  <label>¿Cada cuánto te habla Flashy por su cuenta?</label>
+  <div class="seg" id="aFrec"><button data-v="tranquila">Tranquila</button><button data-v="normal">Normal</button><button data-v="charlatana">Charlatana</button></div>
+  <label class="chk"><input type="checkbox" id="aCui"> <span><b>Modo cuidado</b> (remedios, agua, comida)</span></label>
+  <div id="aRemW"><label>💊 Remedios (Flashy solo te recuerda lo que cargues acá)</label><div id="aRem"></div><button class="sec" id="aRemMas">➕ Agregar remedio</button></div>
+  <label class="chk"><input type="checkbox" id="aSub"> <span>Mostrar lo que dice Flashy escrito en pantalla</span></label>
+  <label>Lo que Flashy recuerda de vos</label>
+  <div class="mem" id="aMem"></div>
+  <button class="sec" id="aBorr">🗑️ Borrar lo que recuerda</button>
+  <button class="sec" id="aFondo">🖼️ Volver al fondo de siempre</button>
+  <button class="ok" id="aOk">Listo</button>
+  <p style="font-size:13px;margin-top:12px">🔒 Tus charlas no se guardan en ningún servidor. Lo que Flashy recuerda queda solo en este celular.</p>
+  <div class="firma">Flashy Contigo · ⚡ Pro Video JSRHG</div>
+</div></div>
+
+<!-- momentos -->
+<div class="pan" id="pMom"><div class="caja">
+  <h2>¿Qué hacemos?</h2>
+  <div class="mom">
+    <button data-m="cafe"><span>☕</span>Un café juntos</button>
+    <button data-m="mate"><span>🧉</span>Unos mates</button>
+    <button data-m="pelicula"><span>🍿</span>Recomendame una peli</button>
+    <button data-m="juego"><span>🎲</span>Juguemos a algo</button>
+    <button data-m="caminar"><span>🚶</span>Salgo a caminar</button>
+    <button data-m="dormir"><span>🌙</span>Me voy a dormir</button>
+  </div>
+  <button class="sec" id="mCer" style="text-align:center;margin-top:12px">Cerrar</button>
+</div></div>
+
+<!-- ayuda -->
+<div class="pan" id="crisis"><div class="caja">
+  <h2>No estás solo 💛</h2>
+  <p>Si estás pasando un momento muy difícil, hablá ahora con alguien que te puede ayudar. Es gratis y confidencial.</p>
+  <a href="tel:08009990091">📞 0800-999-0091<small>Línea Nacional de Salud Mental · las 24 horas</small></a>
+  <a href="tel:135">📞 135<small>Centro de Asistencia al Suicida (CABA y Gran Buenos Aires)</small></a>
+  <a href="tel:08003451435">📞 0800-345-1435<small>Centro de Asistencia al Suicida · desde todo el país</small></a>
+  <a href="tel:911">🚨 911<small>Si hay peligro inmediato</small></a>
+  <p style="margin-top:12px">Y avisale a alguien de confianza que esté cerca.</p>
+  <button class="ok" id="crOk">Cerrar</button>
+</div></div>
+
+<div id="dormir"><div>🌙</div><p>Buenas noches…</p><button id="dDesp">Tocar para despertar a Flashy</button></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function ls(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem('fct-' + k) || 'null'); localStorage.setItem('fct-' + k, JSON.stringify(v)); }catch(e){ return null; } }
+function hoy(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function hm(d){ d = d || new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function min(s){ var p = String(s || '0:0').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
+function rnd(a){ return a[Math.floor(Math.random() * a.length)]; }
+
+var CFG = ls('cfg') || null;
+var HIST = ls('hist') || [];
+var MEM = ls('mem') || '';
+var MOMENTO = '';
+
+/* ---------- Flashy en pantalla ---------- */
+if(window.FLASHY_HTML) $('vid').innerHTML = FLASHY_HTML({});
+function cosa(m){ var e = { cafe:'☕', mate:'🧉', pelicula:'🍿', juego:'🎲', agua:'💧' }[m]; $('cosa').textContent = e || ''; $('cosa').classList.toggle('on', !!e); }
+
+/* ---------- fondo: tu casa ---------- */
+function ponerFondo(){ var f = null; try{ f = localStorage.getItem('fct-fondo'); }catch(e){} if(f){ $('bg').classList.remove('def'); $('bg').style.backgroundImage = 'url(' + f + ')'; } else { $('bg').classList.add('def'); $('bg').style.backgroundImage = ''; } }
+ponerFondo();
+$('bFoto').onclick = function(e){ e.stopPropagation(); $('fFoto').click(); };
+$('fFoto').onchange = function(){
+  var f = this.files && this.files[0]; if(!f) return;
+  var img = new Image(), url = URL.createObjectURL(f);
+  img.onload = function(){
+    var max = 1280, k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    try{ localStorage.setItem('fct-fondo', c.toDataURL('image/jpeg', .8)); }catch(e){ alert('La foto es muy pesada, probá con otra.'); }
+    URL.revokeObjectURL(url); ponerFondo(); decir('¡Qué lindo lugar! Me encanta estar acá con vos.');
+  };
+  img.src = url; this.value = '';
+};
+$('aFondo').onclick = function(){ try{ localStorage.removeItem('fct-fondo'); }catch(e){} ponerFondo(); };
+
+/* ---------- sonido del golpe en el vidrio ---------- */
+var AC = null;
+function ac(){ if(!AC){ var C = window.AudioContext || window.webkitAudioContext; if(C) AC = new C(); } if(AC && AC.state === 'suspended') AC.resume(); return AC; }
+function golpe(){
+  var a = ac(); if(!a) return;
+  [0, .22].forEach(function(t0){
+    var n = a.createBuffer(1, a.sampleRate * .08, a.sampleRate), d = n.getChannelData(0);
+    for(var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+    var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    s.buffer = n; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = .9;
+    s.connect(f); f.connect(g); g.connect(a.destination); s.start(a.currentTime + t0);
+  });
+  try{ navigator.vibrate && navigator.vibrate([40, 160, 40]); }catch(e){}
+}
+
+/* ---------- voz de Flashy ---------- */
+var HABLA = false;
+function decir(texto, luego){
+  if(!texto){ luego && luego(); return; }
+  pararEscucha();
+  if(!CFG || CFG.sub !== false) $('sub').textContent = texto;
+  estado('');
+  if(!('speechSynthesis' in window)){ setTimeout(function(){ luego && luego(); }, 2500); return; }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(texto);
+  u.lang = 'es-AR'; u.rate = 1; u.pitch = 1.1; u.__suave = true;
+  var v = window.FLASHY_VOZ && window.FLASHY_VOZ('es'); if(v){ u.voice = v; u.lang = v.lang; }
+  var hecho = false, fin = function(){ if(hecho) return; hecho = true; HABLA = false; clearTimeout(seg); luego && luego(); };
+  var seg = setTimeout(fin, 5000 + texto.length * 110);
+  u.onend = fin; u.onerror = function(ev){ if(ev && (ev.error === 'interrupted' || ev.error === 'canceled')){ hecho = true; HABLA = false; clearTimeout(seg); return; } fin(); };
+  HABLA = true; speechSynthesis.speak(u);
+}
+function callar(){ try{ speechSynthesis.cancel(); }catch(e){} HABLA = false; }
+
+/* ---------- escuchar (manos libres) ---------- */
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, CHARLA = false, ESCUCHA = false, vacias = 0, PIENSA = false;
+function estado(t){ $('est').innerHTML = t ? '<i></i>' + t : ''; $('est').classList.toggle('on', !!t); }
+function escuchar(){
+  if(!CHARLA || HABLA || PIENSA || ESCUCHA) return;
+  if(!SR){ $('escr').classList.add('on'); return; }
+  rec = new SR(); rec.lang = 'es-AR'; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
+  var tuvo = false;
+  rec.onresult = function(e){ var t = e.results[0] && e.results[0][0] && e.results[0][0].transcript; if(t && t.trim()){ tuvo = true; vacias = 0; enviar(t.trim()); } };
+  rec.onerror = function(e){ if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ CHARLA = false; pintarMic(); estado(''); $('escr').classList.add('on'); decir('No tengo permiso para usar el micrófono. Podés escribirme acá abajo, o habilitarlo en el navegador.'); } };
+  rec.onend = function(){
+    ESCUCHA = false; if(tuvo || !CHARLA) return;
+    vacias++;
+    if(vacias >= 8){ CHARLA = false; pintarMic(); estado(''); $('sub').textContent = 'Tocá 🎤 cuando quieras seguir charlando.'; return; }
+    setTimeout(escuchar, 250);
+  };
+  try{ rec.start(); ESCUCHA = true; estado('Te escucho…'); }catch(e){ ESCUCHA = false; }
+}
+function pararEscucha(){ if(rec){ try{ rec.abort(); }catch(e){} } ESCUCHA = false; }
+function pintarMic(){ $('bMic').classList.toggle('on', CHARLA); $('bMic').textContent = CHARLA ? '⏸' : '🎤'; }
+var WL = null;
+function pantallaPrendida(on){ try{ if(on && navigator.wakeLock && !WL) navigator.wakeLock.request('screen').then(function(w){ WL = w; WL.addEventListener('release', function(){ WL = null; }); }).catch(function(){}); if(!on && WL){ WL.release(); WL = null; } }catch(e){} }
+function empezarCharla(){ ac(); CHARLA = true; vacias = 0; pintarMic(); pantallaPrendida(true); if(HABLA) return; if(!HIST.length || Date.now() - (ls('ult') || 0) > 3 * 3600000) enviar(''); else escuchar(); }
+function cortarCharla(){ CHARLA = false; pintarMic(); pararEscucha(); estado(''); pantallaPrendida(false); resumir(); }
+$('bMic').onclick = function(e){ e.stopPropagation(); if(CHARLA) cortarCharla(); else empezarCharla(); mostrarBarra(); };
+
+/* ---------- hablar con la IA ---------- */
+function contexto(){
+  var d = new Date(), c = CFG || {}, lev = min(c.lev || '07:00'), acu = (lev - (+c.hs || 8) * 60 + 1440) % 1440, ahora = d.getHours() * 60 + d.getMinutes();
+  var tarde = esTarde();
+  var dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  var s = 'Son las ' + hm(d) + ' del ' + dias[d.getDay()] + '. ' + (c.nombre || 'La persona') + ' se levanta a las ' + (c.lev || '07:00') + ' y le conviene acostarse cerca de las ' + ('0' + Math.floor(acu / 60)).slice(-2) + ':' + ('0' + acu % 60).slice(-2) + '.';
+  if(tarde) s += ' YA ES TARDE para su horario: en algún momento de esta respuesta sugerile con cariño ir a dormir (sin retarlo).';
+  if(MOMENTO) s += ' Ahora están compartiendo este momento: ' + MOMENTO + '.';
+  if(c.cui){ var pen = pendientes(); if(pen.length) s += ' Remedios cargados que todavía no confirmó hoy: ' + pen.map(function(r){ return r.n + ' (' + r.h + ')'; }).join(', ') + '.'; s += ' Tiene activado el modo cuidado (recordale cada tanto tomar agua y comer).'; }
+  return s;
+}
+function enviar(texto){
+  if(PIENSA) return;
+  pararEscucha(); PIENSA = true; estado('Flashy está pensando…');
+  if(texto){ HIST.push({ r:'u', t:texto }); $('sub').textContent = ''; }
+  HIST = HIST.slice(-16); ls('hist', HIST); ls('ult', Date.now());
+  var cuenta = ls('msgs') || {}; cuenta[hoy()] = (cuenta[hoy()] || 0) + 1; ls('msgs', { [hoy()]: cuenta[hoy()] });
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'charla', nombre:(CFG && CFG.nombre) || '', memoria:MEM, hist:HIST.slice(0, texto ? -1 : undefined), texto:texto, ctx:contexto() }) })
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || 'error'); return j; }); })
+    .then(function(j){
+      PIENSA = false;
+      HIST.push({ r:'f', t:j.decir }); ls('hist', HIST);
+      if(j.crisis) $('crisis').classList.add('on');
+      if(j.momento) arrancarMomento(j.momento, true);
+      decir(j.decir, function(){ if(j.momento === 'dormir'){ irADormir(); return; } escuchar(); });
+      if(++charlas % 8 === 0) resumir();
+    })
+    .catch(function(err){ PIENSA = false; decir(err.message && err.message.length < 140 ? err.message : 'Se me cortó un poquito la conexión. ¿Me lo repetís?', escuchar); });
+}
+var charlas = 0;
+function resumir(){
+  if(HIST.length < 4) return;
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'resumen', nombre:(CFG && CFG.nombre) || '', memoria:MEM, hist:HIST }) })
+    .then(function(r){ return r.json(); }).then(function(j){ if(j && typeof j.memoria === 'string' && j.memoria){ MEM = j.memoria; ls('mem', MEM); } }).catch(function(){});
+}
+document.addEventListener('visibilitychange', function(){ if(document.hidden){ resumir(); pararEscucha(); } else if(CHARLA) escuchar(); });
+
+/* escribir */
+$('bTec').onclick = function(e){ e.stopPropagation(); $('escr').classList.toggle('on'); if($('escr').classList.contains('on')) $('eTx').focus(); };
+function mandarEscrito(){ var t = $('eTx').value.trim(); if(!t) return; $('eTx').value = ''; ac(); callar(); enviar(t); }
+$('eGo').onclick = function(e){ e.stopPropagation(); mandarEscrito(); };
+$('eTx').onkeydown = function(e){ if(e.key === 'Enter') mandarEscrito(); };
+$('escr').onclick = function(e){ e.stopPropagation(); };
+
+/* ---------- momentos ---------- */
+$('bMom').onclick = function(e){ e.stopPropagation(); $('pMom').classList.add('on'); };
+$('mCer').onclick = function(){ $('pMom').classList.remove('on'); };
+$('pMom').addEventListener('click', function(e){ var b = e.target.closest('[data-m]'); if(!b) return; $('pMom').classList.remove('on'); ac(); var m = b.getAttribute('data-m');
+  var pide = { cafe:'¿Tomamos un café juntos?', mate:'¿Tomamos unos mates?', pelicula:'Recomendame una película para hoy.', juego:'¿Jugamos a algo? Por ahora proponé un juego de palabras o de preguntas.', caminar:'Voy a salir a caminar un rato.', dormir:'Me voy a dormir.' }[m];
+  arrancarMomento(m, false); CHARLA = true; pintarMic(); callar(); enviar(pide); });
+function arrancarMomento(m, deIA){ MOMENTO = m === 'dormir' ? '' : m; cosa(m); }
+function irADormir(){ cortarCharla(); MOMENTO = ''; cosa(''); $('bg').classList.add('noche'); setTimeout(function(){ $('dormir').classList.add('on'); }, 1500); ls('durmio', hoy()); }
+$('dDesp').onclick = function(){ $('dormir').classList.remove('on'); $('bg').classList.remove('noche'); };
+
+/* ---------- la barra aparece al tocar y se esconde sola ---------- */
+var tB = null;
+function mostrarBarra(){ $('barra').classList.add('on'); clearTimeout(tB); tB = setTimeout(function(){ $('barra').classList.remove('on'); }, 6000); }
+document.addEventListener('click', function(e){
+  if(e.target.closest('.pan') || e.target.closest('#confirm') || e.target.closest('#dormir')) return;
+  ac();
+  if(HABLA && CHARLA){ callar(); escuchar(); }   // tocás la pantalla mientras habla: se calla y te escucha
+  mostrarBarra();
+});
+
+/* ---------- cuidado: remedios ---------- */
+function pendientes(){
+  if(!CFG || !CFG.cui) return [];
+  var tom = ls('tomas') || {}, d = hoy(), ahora = new Date().getHours() * 60 + new Date().getMinutes();
+  return (CFG.rem || []).filter(function(r){ var m = min(r.h); return r.n && ahora >= m && ahora - m < 180 && !(tom[d] && tom[d][r.n + r.h]); });
+}
+var REM_ACT = null;
+function preguntarRemedio(r){
+  REM_ACT = r; acercarse(); golpe();
+  decir((CFG.nombre ? CFG.nombre + ', ' : '') + 'son las ' + r.h + '. ¿Te tomaste ' + r.n + '?', function(){ $('confirm').classList.add('on'); });
+}
+$('cSi').onclick = function(){ if(!REM_ACT) return; var tom = ls('tomas') || {}, d = hoy(); tom = { [d]: tom[d] || {} }; tom[d][REM_ACT.n + REM_ACT.h] = hm(); ls('tomas', tom); $('confirm').classList.remove('on'); REM_ACT = null; alejarse(); decir(rnd(['¡Muy bien! Te felicito.', 'Genial, así me gusta.', '¡Bien ahí! Uno menos.'])); };
+$('cNo').onclick = function(){ $('confirm').classList.remove('on'); var r = REM_ACT; REM_ACT = null; alejarse(); if(r){ var p = ls('pospu') || {}; p[r.n + r.h] = Date.now(); ls('pospu', p); } decir('Dale, en un ratito te lo vuelvo a recordar.'); };
+
+/* ---------- iniciativa propia: golpea el vidrio ---------- */
+function esTarde(){
+  if(!CFG) return false;
+  var lev = min(CFG.lev || '07:00'), acu = (lev - (+CFG.hs || 8) * 60 + 1440) % 1440, ahora = new Date().getHours() * 60 + new Date().getMinutes();
+  var desde = (ahora - acu + 1440) % 1440; return desde < 4 * 60 && ((lev - ahora + 1440) % 1440) > 60;
+}
+function acercarse(){ $('vid').classList.add('cerca'); document.body.classList.add('toc'); setTimeout(function(){ document.body.classList.remove('toc'); }, 1100); }
+function alejarse(){ setTimeout(function(){ $('vid').classList.remove('cerca'); }, 1500); }
+var ULT_GOLPE = Date.now(), ULT_DORMIR = 0;
+function proximaVez(){ var f = (CFG && CFG.frec) || 'normal'; var r = { tranquila:[20, 35], normal:[8, 15], charlatana:[4, 8] }[f]; return (r[0] + Math.random() * (r[1] - r[0])) * 60000; }
+var ESPERA = proximaVez();
+function abridor(){
+  var n = (CFG && CFG.nombre) || '', h = new Date().getHours(), l = [];
+  l.push('¡' + n + '! ¿Cómo estás? ¿Tenés un minutito?', 'Ey, ' + n + ', me estaba aburriendo un poco. ¿Charlamos?', n + ', ¿cómo te viene yendo el día?');
+  if(h >= 7 && h < 12) l.push('¡Buen día, ' + n + '! ¿Desayunaste? ¿Nos tomamos un café?');
+  if(h >= 15 && h < 20) l.push(n + ', ¿unos mates? Yo ya tengo el agua lista.', '¿Te recomiendo una peli para esta noche, ' + n + '?');
+  if(CFG && CFG.cui) l.push(n + ', ¿tomaste agua? Andá a servirte un vaso, que te espero.', n + ', ¿ya comiste algo?');
+  return rnd(l);
+}
+setInterval(function(){
+  if(!CFG || document.hidden || PIENSA || HABLA || $('dormir').classList.contains('on') || document.querySelector('.pan.on')) return;
+  var ahora = Date.now();
+  // remedios (lo más importante)
+  var pen = pendientes(), pos = ls('pospu') || {};
+  var r = pen.filter(function(x){ return !pos[x.n + x.h] || ahora - pos[x.n + x.h] > 15 * 60000; })[0];
+  if(r && !$('confirm').classList.contains('on') && ahora - ULT_GOLPE > 60000){ ULT_GOLPE = ahora; if(CHARLA) pararEscucha(); preguntarRemedio(r); return; }
+  // horario de dormir
+  if(esTarde() && ahora - ULT_DORMIR > 20 * 60000 && ls('durmio') !== hoy()){
+    ULT_DORMIR = ahora; ULT_GOLPE = ahora; acercarse(); golpe(); alejarse();
+    var n = CFG.nombre || '';
+    decir(n + ', ya es medio tarde y mañana te levantás a las ' + CFG.lev + '. ¿Qué te parece si lo dejamos acá y seguimos mañana con un café?', function(){ CHARLA = true; pintarMic(); escuchar(); });
+    HIST.push({ r:'f', t:'(Flashy le sugirió ir a dormir porque ya es tarde)' });
+    return;
+  }
+  if(CHARLA || esTarde()) return;
+  // propone algo por su cuenta
+  if(ahora - ULT_GOLPE > ESPERA){
+    ULT_GOLPE = ahora; ESPERA = proximaVez(); acercarse(); golpe(); alejarse();
+    var t = abridor(); HIST.push({ r:'f', t:t }); ls('hist', HIST.slice(-16));
+    decir(t, function(){ CHARLA = true; vacias = 4; pintarMic(); escuchar(); });
+  }
+}, 20000);
+
+/* ---------- primera vez y ajustes ---------- */
+function guardar(c){ CFG = c; ls('cfg', c); }
+$('iGo').onclick = function(){
+  var n = $('iNom').value.trim();
+  if(!n){ $('iNom').focus(); return; }
+  if(!$('iEdad').checked){ alert('Flashy Contigo es para mayores de 18 años.'); return; }
+  guardar({ nombre:n, lev:$('iLev').value || '07:00', hs:$('iHs').value, cui:$('iCui').checked, rem:[], frec:'normal', sub:true });
+  $('pIni').classList.remove('on'); ac();
+  decir('¡Hola, ' + n + '! Qué lindo conocerte. Tocá el micrófono cuando quieras charlar, o la foto para ponerme en tu casa. ¿Cómo estás hoy?', function(){ CHARLA = true; pintarMic(); escuchar(); });
+  mostrarBarra();
+};
+function pintarRem(){
+  var r = (CFG.rem || []).concat([]);
+  $('aRem').innerHTML = r.map(function(x, i){ return '<div class="rem"><input data-i="' + i + '" data-k="n" value="' + String(x.n).replace(/"/g, '&quot;') + '" placeholder="Ej: pastilla de la presión" maxlength="40"><input type="time" data-i="' + i + '" data-k="h" value="' + x.h + '"><button data-del="' + i + '">✕</button></div>'; }).join('');
+  $('aRemW').style.display = $('aCui').checked ? '' : 'none';
+}
+$('bAj').onclick = function(e){
+  e.stopPropagation(); if(!CFG) return;
+  $('aNom').value = CFG.nombre; $('aLev').value = CFG.lev; $('aHs').value = CFG.hs; $('aCui').checked = !!CFG.cui; $('aSub').checked = CFG.sub !== false;
+  [].forEach.call($('aFrec').children, function(b){ b.classList.toggle('on', b.getAttribute('data-v') === (CFG.frec || 'normal')); });
+  $('aMem').textContent = MEM || 'Todavía nada. Se va completando a medida que charlan.';
+  pintarRem(); $('pAj').classList.add('on');
+};
+$('aFrec').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; [].forEach.call(this.children, function(x){ x.classList.remove('on'); }); b.classList.add('on'); };
+$('aCui').onchange = function(){ $('aRemW').style.display = this.checked ? '' : 'none'; };
+$('aRemMas').onclick = function(){ CFG.rem = leerRem(); CFG.rem.push({ n:'', h:'09:00' }); pintarRem(); };
+$('aRem').onclick = function(e){ var d = e.target.closest('[data-del]'); if(!d) return; CFG.rem = leerRem(); CFG.rem.splice(+d.getAttribute('data-del'), 1); pintarRem(); };
+function leerRem(){ var out = []; $('aRem').querySelectorAll('.rem').forEach(function(f){ var n = f.querySelector('[data-k=n]').value.trim(), h = f.querySelector('[data-k=h]').value || '09:00'; out.push({ n:n, h:h }); }); return out; }
+$('aBorr').onclick = function(){ if(!confirm('¿Borrar todo lo que Flashy recuerda de vos?')) return; MEM = ''; HIST = []; ls('mem', ''); ls('hist', []); $('aMem').textContent = 'Listo, empezamos de cero.'; };
+$('aOk').onclick = function(){
+  var on = $('aFrec').querySelector('.on');
+  guardar({ nombre:$('aNom').value.trim() || CFG.nombre, lev:$('aLev').value || '07:00', hs:$('aHs').value, cui:$('aCui').checked, rem:leerRem().filter(function(r){ return r.n; }), frec:on ? on.getAttribute('data-v') : 'normal', sub:$('aSub').checked });
+  if(!CFG.sub) $('sub').textContent = '';
+  ESPERA = proximaVez(); $('pAj').classList.remove('on');
+};
+$('crOk').onclick = function(){ $('crisis').classList.remove('on'); };
+
+/* ---------- arranque ---------- */
+if(!CFG){ $('pIni').classList.add('on'); }
+else {
+  $('sub').textContent = 'Tocá la pantalla y después 🎤 para charlar con Flashy.';
+  mostrarBarra();
+}
+})();
+</script>
+</body>
+</html>
