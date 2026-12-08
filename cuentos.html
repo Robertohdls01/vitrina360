@@ -208,8 +208,12 @@ footer{text-align:center;font-weight:900;color:var(--lav);margin-top:28px;letter
 <div class="pn">Cuentos por noche: <span id="pnB"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button></span><small>Flashy los lee seguidos y después apaga la luz</small></div>
 <div class="cal" id="cal"></div>
 
-<h2>📚 Los cuentos</h2>
+<h2>📚 Cuentos cortos <small>8 a 10 páginas</small></h2>
 <div class="libros" id="libros"></div>
+<h2>📖 Cuentos largos <small>unas 20 páginas</small></h2>
+<div class="libros" id="librosL"></div>
+<h2>📕 Cuentos extra largos <small>unas 30 páginas</small></h2>
+<div class="libros" id="librosX"></div>
 
 <h2>🎲 Jugá con Flashy</h2>
 <button class="juego" id="bOca"><span class="je">🦢</span><span><b>El juego de la Oca</b><small>Flashy tira el dado y el nene mueve su ficha contando los casilleros</small></span><span class="pl" style="margin-left:auto;font-size:24px">▶</span></button>
@@ -423,7 +427,7 @@ var MAS = [
 CUENTOS = CUENTOS.concat(MAS);
 var DECO_PEND = true;
 
-function normal(c){ return { id:c.id, noche:c.noche, titulo:c.titulo, sub:c.sub, escena:c.escena, ambiente:c.ambiente, pags:c.pags.map(function(p){ return Array.isArray(p) ? { texto:p[0], sonido:p[1], img:p[2] } : p; }) }; }
+function normal(c){ return { id:c.id, noche:c.noche, largo:c.largo, titulo:c.titulo, sub:c.sub, escena:c.escena, ambiente:c.ambiente, pags:c.pags.map(function(p){ return Array.isArray(p) ? { texto:p[0], sonido:p[1], img:p[2] } : p; }) }; }
 CUENTOS = CUENTOS.map(normal);
 
 /* ================= ESCENAS (dibujos suaves en SVG) ================= */
@@ -679,6 +683,72 @@ CUENTOS.push({ id:'manzano', titulo:'El árbol que tenía cosquillas', sub:'¡Ma
 CUENTOS = CUENTOS.map(function(c){ return c.pags && Array.isArray(c.pags[0]) ? normal(c) : c; });
 CUENTOS.forEach(function(c, i){ c.noche = i + 1; });
 
+D.isla = function(){ return '<ellipse cy="12" rx="70" ry="16" fill="#f0d9a8"/><path d="M0 12 Q-4 -30 6 -58" stroke="#8a5a3a" stroke-width="7" fill="none"/><g transform="translate(6 -58)"><path d="M0 0 Q-30 -10 -44 8 Q-24 -2 0 0Z M0 0 Q30 -10 44 8 Q24 -2 0 0Z M0 0 Q-16 -28 -36 -28 Q-14 -16 0 0Z M0 0 Q16 -28 36 -28 Q14 -16 0 0Z" fill="#4a9a6e"/></g>'; };
+D.barcopirata = function(){ return '<g class="fl"><path d="M-70 0 L70 0 L52 30 L-52 30Z" fill="#8a5a3a"/><path d="M-60 10 h120" stroke="#6b4a2a" stroke-width="3"/><path d="M0 0 V-80" stroke="#6b4a2a" stroke-width="5"/><path d="M2 -76 Q40 -56 2 -20Z" fill="#fff8ee"/><path d="M-2 -70 Q-34 -52 -2 -26Z" fill="#f6c1d9"/><path d="M0 -80 l22 6 l-22 6Z" fill="#3a3350"/><circle cx="-36" cy="16" r="4" fill="#ffe9a8"/><circle cx="-12" cy="16" r="4" fill="#ffe9a8"/><circle cx="12" cy="16" r="4" fill="#ffe9a8"/></g>'; };
+D.mapa = function(){ return '<path d="M-50 -34 L50 -34 L46 34 L-46 34Z" fill="#f3dfb0" stroke="#c9a06a" stroke-width="3"/><path d="M-34 20 q20 -30 40 -10 t30 -24" stroke="#a8744a" stroke-width="3" stroke-dasharray="5 5" fill="none"/><path d="M30 -20 l10 10 M40 -20 l-10 10" stroke="#e8484a" stroke-width="4"/><circle cx="-34" cy="20" r="5" fill="#4a9a6e"/>'; };
+D.cofre = function(o){ var a = o && o.abierto; return '<rect x="-34" y="-8" width="68" height="34" rx="4" fill="#a8744a"/><rect x="-34" y="-8" width="68" height="34" rx="4" fill="none" stroke="#ffd34a" stroke-width="3"/>' + (a ? '<path d="M-34 -8 L-30 -40 L30 -40 L34 -8" fill="#8a5a3a" stroke="#ffd34a" stroke-width="3"/><g class="tw">' + [-20,-8,4,16,-14,10,-2,22,-24,2].map(function(x, i){ return '<circle cx="' + x + '" cy="' + (-10 - (i % 3) * 6) + '" r="7" fill="#ffd34a" stroke="#e0a030" stroke-width="2"/>'; }).join('') + '</g>' : '<path d="M-34 -8 Q0 -34 34 -8Z" fill="#8a5a3a" stroke="#ffd34a" stroke-width="3"/>') + '<rect x="-6" y="0" width="12" height="12" rx="2" fill="#ffd34a"/>'; };
+D.cruz = function(){ return '<path d="M-14 -10 L14 10 M14 -10 L-14 10" stroke="#e8484a" stroke-width="6" stroke-linecap="round"/>'; };
+D.botella = function(){ return '<g transform="rotate(-30)"><rect x="-10" y="-24" width="20" height="40" rx="8" fill="#a8e6cf" opacity=".85"/><rect x="-5" y="-34" width="10" height="12" fill="#a8e6cf"/><rect x="-5" y="-38" width="10" height="5" fill="#a8744a"/><rect x="-6" y="-14" width="12" height="20" fill="#f3dfb0"/></g>'; };
+D.estrellamar = function(){ return '<path d="M0 -12 L4 -4 L12 -3 L6 3 L8 12 L0 7 L-8 12 L-6 3 L-12 -3 L-4 -4Z" fill="#f6a07a"/>'; };
+D.fila = function(o){ var f = D[o.de], n = o.n || 3, s = ''; for(var i = 0; i < n; i++){ s += '<g transform="translate(' + ((i - (n - 1) / 2) * (o.sep || 26)) + ' ' + ((i % 2) * (o.alt || 0)) + ') scale(' + (o.k || .5) + ')">' + f(o.op || {}) + '</g>'; } return s; };
+var FONDO_OLD3 = fondo;
+fondo = function(b){ if(b === 'mardia') return '<defs><linearGradient id="fbmd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc8f0"/><stop offset="1" stop-color="#d6ecf7"/></linearGradient></defs><rect width="400" height="280" fill="url(#fbmd)"/><rect y="170" width="400" height="110" fill="#4f8fd0"/><g class="ola"><path d="M-40 176 Q0 166 40 176 T120 176 T200 176 T280 176 T360 176 T440 176 V190 H-40 Z" fill="#7fb3ff" opacity=".7"/></g>'; return FONDO_OLD3(b); };
+function islaN(n, cosa, extra){ return { b:'mardia', it:[['isla',200,200,1.3],['fila',200,232,1,{de:cosa,n:n,k:(extra && extra.k) || .45,sep:(extra && extra.sep) || 22,alt:6,op:(extra && extra.op) || {}}],['barcopirata',90,190,.45]] }; }
+CUENTOS.push({ id:'piratas', largo:'largo', titulo:'Tino y el tesoro de las diez islas', sub:'Aventura pirata para contar del 1 al 10', ambiente:'mar', pags:[
+  ['Una mañana, Tino encontró una botella en la orilla de la playa. Adentro había un papel enrollado.', 'olas', {b:'playa', it:[['nino',170,212,.95,{sincapa:1}],['botella',250,240,1.3]]}],
+  ['—¡Es un mapa del tesoro! —gritó—. Dice: «Navegá por diez islas, y en la última encontrarás diez monedas de oro».', 'estrella', {b:'playa', it:[['mapa',200,150,1.6]]}],
+  ['—¡Amigos, vamos a la aventura! Las Supermascotas subieron a un barco pirata con velas de colores.', 'campana', {b:'mardia', it:[['barcopirata',200,170,1.3],['aguila',290,60,.5]]}],
+  ['La primera isla tenía una sola palmera. —¡Una isla, una palmera! —contó el conejo.', 'ninguno', {b:'mardia', it:[['isla',200,200,1.4],['barcopirata',95,190,.45]]}],
+  ['En la segunda isla dormían dos tortugas al sol. —¡Dos! —susurró Tino, para no despertarlas.', 'ninguno', islaN(2, 'tortuga', {k:.4,sep:60,op:{modo:'duerme'}})],
+  ['En la tercera, tres cangrejos bailaban en la arena: pa, pa, pa.', 'campana', islaN(3, 'cangrejo', {k:.7,sep:36})],
+  ['En la cuarta isla había cuatro flores gigantes que olían a frutilla.', 'ninguno', islaN(4, 'flor', {k:.6,sep:30})],
+  ['En la quinta, cinco mariposas de colores salieron a saludar al barco.', 'estrella', {b:'mardia', it:[['isla',200,205,1.2],['mariposa',150,90,.8],['mariposa',200,70,.8,{c:'#ffc04a'}],['mariposa',250,95,.8,{c:'#7fb3ff'}],['mariposa',175,130,.8,{c:'#f6a0c0'}],['mariposa',230,135,.8]]}],
+  ['De pronto, una nube gris tapó el sol y empezó a llover. El barco se movía para acá y para allá.', 'viento', {b:'lluvia', it:[['nube',200,70,1.6,{c:'#8a8fa8'}],['barcopirata',200,200,1.1]]}],
+  ['El águila voló bien alto y gritó: —¡Por allá sale el arcoíris! ¡Sigamos ese camino!', 'estrella', {b:'arco', it:[['arcoiris',220,220,1],['aguila',160,100,.9]]}],
+  ['En la sexta isla, seis pajaritos cantaban una canción todos juntos.', 'ninguno', islaN(6, 'pajaro', {k:.45,sep:26})],
+  ['En la séptima, siete estrellas de mar brillaban en la orilla.', 'estrella', islaN(7, 'estrellamar', {k:1,sep:22})],
+  ['El tiburón nadó al lado del barco: —¡Agárrense, que los llevo más rápido! Y lo empujó con su aleta.', 'olas', {b:'mardia', it:[['barcopirata',220,170,1],['tiburon',130,210,.8]]}],
+  ['En la octava isla, ocho caracolas sonaban como el mar cuando las acercabas al oído.', 'olas', islaN(8, 'caracola', {k:.8,sep:20})],
+  ['En la novena, nueve luciérnagas encendieron sus luces, porque ya se estaba haciendo de noche.', 'estrella', {b:'cielo', it:[['isla',200,215,1.3],['fila',200,120,1,{de:'luciernaga',n:9,k:1,sep:24,alt:14}]]}],
+  ['¡Por fin llegaron a la décima isla! En la arena había una X grande dibujada.', 'campana', {b:'mardia', it:[['isla',200,200,1.4],['cruz',230,212,1.2],['nino',150,200,.6,{sincapa:1}]]}],
+  ['—Contemos diez pasos —dijo Tino—. Uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve… ¡diez!', 'ninguno', {b:'mardia', it:[['isla',200,200,1.4],['camino',120,215,.8],['nino',260,195,.6,{sincapa:1}]]}],
+  ['El perro de las antiparras cavó y cavó, hasta que se escuchó: ¡tac! ¡Era un cofre!', 'campana', {b:'mardia', it:[['isla',200,205,1.4],['cofre',220,205,.9],['perro',150,200,.6]]}],
+  ['Adentro había diez monedas de oro brillantes. Las contaron juntos: uno, dos, tres… ¡hasta diez!', 'estrella', {b:'mardia', it:[['cofre',200,190,1.5,{abierto:1}]]}],
+  ['—El mejor tesoro es tener amigos para las aventuras —dijo Tino. Y volvieron a casa a dormir, soñando con islas. Buenas noches.', 'campana', {b:'cuarto', it:[['ventana',230,100,1],['cama',190,215,1],['cofre',300,240,.5,{abierto:1}],['zzz',130,150,1]]}] ]});
+CUENTOS.push({ id:'vuelta', largo:'extra', titulo:'La vuelta al mundo de las Supermascotas', sub:'Un viaje en globo por la casa de cada una', ambiente:'espacio', pags:[
+  ['Una noche, Tino no tenía nada de sueño. —¿Y si damos la vuelta al mundo? —les dijo a las Supermascotas.', 'ninguno', {b:'cuarto', it:[['ventana',250,95,.9],['nino',160,200,1,{mano:1}],['perro',230,225,.6]]}],
+  ['Subieron al globo de rayas, que se elevó despacito sobre el barrio dormido.', 'viento', {b:'cielo', it:[['ciudadnoche',200,260,1],['globo',200,120,1.1]]}],
+  ['El viento los llevó primero hasta el mar, donde vivía el tiburón. —¡Esta es mi casa! —dijo, feliz.', 'olas', {b:'mardia', it:[['globo',150,90,.8],['tiburon',230,210,.9]]}],
+  ['Bajaron al fondo del mar adentro de una burbuja gigante y transparente.', 'burbuja', {b:'fondomar', it:[['burbujas',200,200,2],['nino',200,150,.5,{sincapa:1}]]}],
+  ['Había peces de todos los colores que jugaban a la ronda.', 'burbuja', {b:'fondomar', it:[['fila',200,140,1,{de:'pez',n:5,k:1.1,sep:40,alt:20}]]}],
+  ['Valentina, la ballena, les cantó una canción bajito, bajito.', 'olas', {b:'fondomar', it:[['ballena',200,150,1,{modo:'canta'}]]}],
+  ['Un cangrejo les mostró su casita adentro de una caracola.', 'ninguno', {b:'fondomar', it:[['caracola',230,220,2.2],['cangrejo',150,235,1]]}],
+  ['—¡Ahora vamos a mi casa! —dijo el águila, y el globo subió entre las nubes.', 'viento', {b:'arco', it:[['globo',150,140,.9],['aguila',260,90,.8],['nube',260,210,1]]}],
+  ['Arriba de todo, el águila les mostró su nido en la montaña más alta.', 'ninguno', {b:'dia', it:[['montanas',200,220,1.3],['aguila',210,110,.7]]}],
+  ['Desde ahí se veía todo: ríos, bosques y pueblitos chiquititos como juguetes.', 'viento', {b:'dia', it:[['montanas',200,230,1],['nube',120,90,.9],['nube',280,110,.8]]}],
+  ['Una nube con forma de conejo los saludó, y el conejo de verdad se rió muchísimo.', 'campana', {b:'arco', it:[['nubeconejo',150,100,1.1],['conejo',260,200,.9]]}],
+  ['—¡Ahora mi casa! —pidió el conejo. Y el globo bajó en un bosque lleno de árboles.', 'ninguno', {b:'jardin', it:[['arbol',110,170,.8],['arbol',290,170,.8],['conejo',200,210,.9]]}],
+  ['Las vaquitas de San Antonio les enseñaron a contar sus puntitos: uno, dos, tres… ¡siete!', 'estrella', {b:'jardin', it:[['vaquita',200,170,3]]}],
+  ['Una abeja los invitó a probar la miel de las flores. ¡Mmm, qué rica!', 'ninguno', {b:'jardin', it:[['abeja',200,110,1.6],['flor',140,205,1],['flor',260,205,1,{c:'#ffe9a8'}]]}],
+  ['—¡Ahora mi casa! —dijo el perro de las antiparras. Y volaron hasta una plaza enorme.', 'viento', {b:'jardin', it:[['globo',270,80,.6],['perro',180,210,1]]}],
+  ['Ahí estaba el árbol de las cosquillas, ¡que les regaló una manzana a cada uno!', 'campana', {b:'jardin', it:[['manzano',200,170,1.1,{cara:1}],['manzana',150,240,1.2],['manzana',260,240,1.2]]}],
+  ['Jugaron a las escondidas detrás de las flores, y el perro siempre encontraba a todos con su nariz.', 'ninguno', {b:'jardin', it:[['fila',200,215,1,{de:'flor',n:4,k:1,sep:55}],['perro',290,220,.6]]}],
+  ['Cuando se hizo de tarde, el cielo se pintó de naranja y de rosa.', 'ninguno', {b:'tarde', it:[['sol',200,150,1.1,{cara:1,mov:'baja'}]]}],
+  ['—¿Y ahora adónde vamos? —preguntó Tino. —¡Al espacio! —gritaron todos juntos.', 'campana', {b:'anochecer', it:[['globo',200,140,1.1]]}],
+  ['El globo subió y subió, más alto que las nubes, más alto que los pájaros, más alto que todo.', 'viento', {b:'espacio', it:[['globo',200,170,1],['planeta',110,70,1]]}],
+  ['Pasaron al lado de Chispita, el cometa, que los saludó con su cola de luz.', 'estrella', {b:'espacio', it:[['cometa',230,90,1],['globo',150,190,.8]]}],
+  ['Así llegaron hasta la Luna, que esa noche estaba un poquito solita.', 'ninguno', {b:'espacio', it:[['luna',220,150,1.6],['globo',110,90,.6]]}],
+  ['—¿Querés jugar con nosotros? —le preguntó Tino. Y la Luna sonrió con toda su cara.', 'estrella', {b:'espacio', it:[['luna',200,150,2]]}],
+  ['Saltaron sobre la Luna, ¡y cada salto era altísimo, como si tuvieran resortes en los pies!', 'burbuja', {b:'espacio', it:[['luna',200,260,3],['nino',200,90,.6,{mano:1}],['conejo',140,130,.45],['perro',260,120,.45]]}],
+  ['La Estrellita les mostró las constelaciones: dibujos hechos con estrellas, como un perro y un barco.', 'estrella', {b:'cielo', it:[['camino',110,170,1],['estrella',270,80,.6]]}],
+  ['Bruno, el búho, también estaba despierto, y contaron estrellas juntos: una, dos, tres…', 'buho', {b:'cielo', it:[['buho',150,180,1.1,{ala:1}],['estrella',230,70,.4],['estrella',270,100,.4],['estrella',300,60,.4]]}],
+  ['Pero se estaba haciendo muy tarde, y Tino bostezó un bostezo grandote: ¡aaaaah!', 'ninguno', {b:'cielo', it:[['nino',200,190,1,{sincapa:1}],['zzz',250,120,1]]}],
+  ['El globo empezó a bajar despacito, despacito, por el cielo lleno de estrellas.', 'viento', {b:'cielo', it:[['globo',200,130,1.1],['ciudadnoche',200,260,1]]}],
+  ['Hasta que llegó justo, justo, a la ventana de la pieza de Tino.', 'campana', {b:'cuarto', it:[['ventana',230,110,1.2],['globo',120,120,.6]]}],
+  ['Tino se metió en la cama y las Supermascotas se acurrucaron a su lado. —Mañana, otra aventura —susurró. Buenas noches.', 'campana', {b:'cuarto', it:[['ventana',250,95,.9],['cama',190,215,1],['zzz',130,150,1]]}] ]});
+CUENTOS = CUENTOS.map(function(c){ return c.pags && Array.isArray(c.pags[0]) ? normal(c) : c; });
+(function(){ var n = 0; CUENTOS.forEach(function(c){ if(!c.largo){ c.noche = ++n; } }); })();
+
 /* ================= SONIDO (todo generado, sin archivos) ================= */
 var AC = null, MASTER = null, AMB = null, SON_ON = ls('fc-son') !== false;
 function ac(){
@@ -827,8 +897,10 @@ function terminar(){
   PLAY = false; pintarPlay();
   if(SES < POR_NOCHE && !c.mio){
     var i = CUENTOS.indexOf(c), sig = null;
-    for(var k = 1; k <= CUENTOS.length && !sig; k++){ var x = CUENTOS[(i + k) % CUENTOS.length]; if(!vistos[x.id]) sig = x; }
-    if(!sig) sig = CUENTOS[(i + 1) % CUENTOS.length];
+    var mismos = CUENTOS.filter(function(x){ return (x.largo || '') === (c.largo || ''); }), j = mismos.indexOf(c);
+    for(var k = 1; k < mismos.length && !sig; k++){ var x = mismos[(j + k) % mismos.length]; if(!vistos[x.id]) sig = x; }
+    if(!sig) sig = mismos[(j + 1) % mismos.length];
+    if(sig === c){ TDORM = setTimeout(function(){ dormir(c.ambiente); }, 1800); return; }
     TDORM = setTimeout(function(){ if(CUR !== c) return; efecto('estrella'); hablar('¡Y ahora, otro cuentito! ' + sig.titulo + '.', function(){ if(CUR === c) abrir(sig, true); }); }, 1500);
     return;
   }
@@ -866,21 +938,24 @@ pintarVel(); pintarSon();
 /* ================= PANTALLA PRINCIPAL ================= */
 function pintarCal(){
   var vistos = ls('fc-vistos') || {}, hoy = null;
-  for(var i = 0; i < CUENTOS.length; i++){ if(!vistos[CUENTOS[i].id]){ hoy = CUENTOS[i].noche; break; } }
+  for(var i = 0; i < CUENTOS.length; i++){ if(!CUENTOS[i].largo && !vistos[CUENTOS[i].id]){ hoy = CUENTOS[i].noche; break; } }
   var h = '';
   for(var n = 1; n <= 30; n++){
-    var c = CUENTOS.filter(function(x){ return x.noche === n; })[0];
+    var c = CUENTOS.filter(function(x){ return !x.largo && x.noche === n; })[0];
     if(c) h += '<button class="n ok' + (n === hoy ? ' hoy' : '') + '" data-id="' + c.id + '" aria-label="Noche ' + n + ': ' + esc(c.titulo) + '"><span>' + (vistos[c.id] ? '⭐' : '🌙') + '</span>' + n + '</button>';
     else h += '<div class="n" title="Muy pronto"><span>🔒</span>' + n + '</div>';
   }
   $('cal').innerHTML = h;
-  var nv = CUENTOS.filter(function(c){ return vistos[c.id]; }).length;
+  var nv = CUENTOS.filter(function(c){ return !c.largo && vistos[c.id]; }).length;
   $('cuenta').textContent = nv + ' de 30 escuchados';
 }
 function pintarLibros(){
-  $('libros').innerHTML = CUENTOS.map(function(c){
-    return '<button class="lib" data-id="' + c.id + '"><span class="tapa">' + (c.pags[0] && c.pags[0].img ? escenaPag(c.pags[0].img) : escena(c.escena)) + '</span><span><b>' + esc(c.titulo) + '</b><small>Noche ' + c.noche + ' · ' + esc(c.sub) + '</small></span><span class="pl">▶</span></button>';
-  }).join('');
+  function uno(c){
+    return '<button class="lib" data-id="' + c.id + '"><span class="tapa">' + (c.pags[0] && c.pags[0].img ? escenaPag(c.pags[0].img) : escena(c.escena)) + '</span><span><b>' + esc(c.titulo) + '</b><small>' + (c.largo ? c.pags.length + ' páginas' : 'Noche ' + c.noche) + ' · ' + esc(c.sub) + '</small></span><span class="pl">▶</span></button>';
+  }
+  $('libros').innerHTML = CUENTOS.filter(function(c){ return !c.largo; }).map(uno).join('');
+  $('librosL').innerHTML = CUENTOS.filter(function(c){ return c.largo === 'largo'; }).map(uno).join('');
+  $('librosX').innerHTML = CUENTOS.filter(function(c){ return c.largo === 'extra'; }).map(uno).join('');
 }
 function buscar(id){ return CUENTOS.filter(function(c){ return c.id === id; })[0] || (ls('fc-mios') || []).filter(function(c){ return c.id === id; })[0]; }
 document.addEventListener('click', function(e){
