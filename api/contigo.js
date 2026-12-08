@@ -29,7 +29,7 @@ Usá "momento" solo cuando arranca ese momento (por ejemplo, la persona aceptó 
 
 async function ia(KEY, model, system, messages, max) {
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: max, thinking: { type: 'disabled' }, system, messages }) });
+    body: JSON.stringify({ model, max_tokens: max, thinking: { type: /haiku/.test(model) ? 'disabled' : 'between_tools' }, system, messages }) });
   if (!r.ok) { const tx = await r.text().catch(() => ''); console.error('contigo ia', model, r.status, tx.slice(0, 300)); const er = new Error('ia ' + r.status); er.det = tx.slice(0, 300); throw er; }
   const j = await r.json();
   return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
