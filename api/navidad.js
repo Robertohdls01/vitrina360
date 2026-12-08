@@ -24,7 +24,7 @@ const azar = (n, abc) => { const b = crypto.randomBytes(n); let s = ''; for (let
 const hash = s => crypto.createHash('sha256').update('navidad:' + String(s)).digest('hex');
 const okCode = c => /^[A-Z0-9]{5,10}$/.test(String(c || ''));
 const esAdmin = k => { const a = String(process.env.MUNDIAL_ADMIN || ''); return a.length >= 12 && String(k || '') === a; };
-const MAX_PRUEBA = 6;
+const MAX_PRUEBA = 3;
 const PRECIOS = { una: Number(process.env.NAVIDAD_PRECIO_UNA) || 9900, dos: Number(process.env.NAVIDAD_PRECIO_DOS) || 14900 };
 const rutaVale = v => base() + '/object/' + BUCKET + '/navidad-vales/' + v + '.json';
 async function leerVale(v) { if (!/^ML[A-Z0-9]{6}$/.test(v)) return null; const r = await fetch(rutaVale(v), { headers: head({ 'cache-control': 'no-cache' }) }); return r.ok ? await r.json().catch(() => null) : null; }
