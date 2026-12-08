@@ -72,14 +72,33 @@ footer{text-align:center;font-weight:900;color:var(--lav);margin-top:28px;letter
 .ib.on{background:var(--luna);color:#2d2600}
 .esc{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 14px}
 .esc svg{width:100%;max-width:560px;max-height:100%;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
-.txt{padding:12px 20px 6px;text-align:center;font-size:clamp(19px,4.8vw,24px);line-height:1.5;min-height:7.5em;max-width:640px;margin:0 auto;font-weight:600}
+.txt{padding:8px 18px 2px;text-align:center;font-size:clamp(16px,4.2vw,20px);line-height:1.45;min-height:4.6em;max-width:640px;margin:0 auto;font-weight:600}
 .txt .w{display:inline;padding:0;margin:0;max-width:none;transition:color .2s}
 .txt .w.lei{color:var(--luna)}
 .pg{text-align:center;color:#8f95c0;font-size:13px;margin-bottom:4px}
 .ctl{display:flex;justify-content:center;gap:10px;padding:8px 12px calc(16px + env(safe-area-inset-bottom))}
 .ctl .ib{height:54px;min-width:54px;font-size:22px;border-radius:18px}
 .ctl .ib.big{min-width:76px;background:var(--luna);color:#2d2600}
-.mini{position:absolute;right:14px;top:calc(60px + env(safe-area-inset-top));width:58px;height:58px}
+.mini{display:none}
+/* la seño Flashy con el libro en la mano */
+.esc{position:relative;padding:0}
+.maestra{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%;aspect-ratio:3/4;max-width:100%}
+.maestra .flashyv{border:0!important;border-radius:26px 26px 0 0!important;box-shadow:none!important;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,#000 70%,transparent 100%)}
+.libro{position:absolute;left:50%;bottom:3%;transform:translateX(-50%) perspective(900px) rotateX(14deg);width:min(90%,470px);aspect-ratio:2/1.2;display:flex;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55));animation:sost 5s infinite ease-in-out}
+@keyframes sost{50%{transform:translateX(-50%) perspective(900px) rotateX(14deg) translateY(-3px) rotate(-.6deg)}}
+.libro::before{content:"";position:absolute;inset:-6px -7px -9px;background:#c98a5a;border-radius:12px;z-index:-1}
+.pag{flex:1;background:#fffaf0;overflow:hidden;position:relative}
+.pi{border-radius:8px 0 0 8px;box-shadow:inset -14px 0 18px -12px rgba(0,0,0,.4)}
+.pi svg{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border-radius:0!important;box-shadow:none!important}
+.pd{border-radius:0 8px 8px 0;display:flex;align-items:center;padding:7% 7%;box-shadow:inset 14px 0 18px -12px rgba(0,0,0,.3)}
+.pd p,.hoja p{margin:0;color:#3a3350;font:600 clamp(11px,3.3vw,17px)/1.42 Georgia,"Times New Roman",serif}
+.hoja{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;display:none;z-index:3}
+.hoja.gira{display:block;animation:gira .75s ease-in forwards}
+.hoja .cara{position:absolute;inset:0;background:#fffaf0;-webkit-backface-visibility:hidden;backface-visibility:hidden;padding:7%;display:flex;align-items:center;border-radius:0 8px 8px 0;box-shadow:inset 14px 0 18px -12px rgba(0,0,0,.3)}
+.hoja .dorso{position:absolute;inset:0;background:#f3ead8;transform:rotateY(180deg);-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:8px 0 0 8px}
+@keyframes gira{to{transform:rotateY(-180deg)}}
+.mano{position:absolute;bottom:-9%;width:15%;aspect-ratio:1.25;background:#f7d3bd;border-radius:46% 46% 42% 42%;box-shadow:inset -3px -5px 0 rgba(0,0,0,.08);z-index:4}
+.mano.mi{left:-6%;transform:rotate(-12deg)}.mano.md{right:-6%;transform:rotate(12deg)}
 #sueno{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#59608f;transition:background 3s}
 #sueno.on{display:flex}
 #sueno .lu{font-size:70px;animation:resp 6s infinite ease-in-out}
@@ -357,11 +376,14 @@ function hablar(texto, alTerminar){
 try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){}; }catch(e){}
 
 /* ================= REPRODUCTOR ================= */
-var CUR = null, PAG = 0, PLAY = false, TOK = 0, PALS = [];
+var CUR = null, PAG = 0, PLAY = false, TOK = 0, PALS = [], PRIMERA = true;
 function abrir(c){
   CUR = c; PAG = 0; ac();
   $('rTit').textContent = c.titulo;
-  $('rEsc').innerHTML = escena(c.escena);
+  $('rEsc').innerHTML = '<div class="maestra">' + (window.FLASHY_HTML ? FLASHY_HTML({}) : '') + '</div>' +
+    '<div class="libro"><div class="pag pi">' + escena(c.escena).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ') + '</div><div class="pag pd"><p id="lTx"></p></div>' +
+    '<div class="hoja" id="lHoja"><div class="cara"><p></p></div><div class="dorso"></div></div><i class="mano mi"></i><i class="mano md"></i></div>';
+  PRIMERA = true;
   $('rep').classList.add('on'); document.body.style.overflow = 'hidden';
   if(!$('rFla').innerHTML && window.FLASHY_HTML) $('rFla').innerHTML = FLASHY_HTML({ redonda:true });
   ambiente(c.ambiente);
@@ -378,8 +400,8 @@ function mostrar(i, leer){
   if(!CUR) return; PAG = Math.max(0, Math.min(CUR.pags.length - 1, i));
   var p = CUR.pags[PAG], tok = ++TOK;
   pintarTexto(p.texto);
+  pasarPagina(p.texto);
   $('rPg').textContent = 'Página ' + (PAG + 1) + ' de ' + CUR.pags.length;
-  if(PAG === Math.floor(CUR.pags.length / 2) && CUR.escena2) $('rEsc').innerHTML = escena(CUR.escena2);
   if(!leer || !PLAY) return;
   efecto(p.sonido);
   setTimeout(function(){
@@ -395,7 +417,16 @@ function mostrar(i, leer){
     });
   }, p.sonido && p.sonido !== 'ninguno' ? 900 : 300);
 }
-function pasarHoja(){ if(SON_ON && AC){ tono(2093, 0, .35, .035); } }
+function pasarHoja(){ if(SON_ON && AC){ soplo(.45, 2500, 6000, .07); } }
+/* la hoja del libro gira y aparece el texto nuevo */
+function pasarPagina(t){
+  var tx = $('lTx'), h = $('lHoja'); if(!tx || !h) return;
+  if(PRIMERA){ PRIMERA = false; tx.textContent = t; return; }
+  h.querySelector('p').textContent = tx.textContent;
+  h.classList.remove('gira'); void h.offsetWidth; h.classList.add('gira');
+  tx.textContent = t;
+  setTimeout(function(){ h.classList.remove('gira'); }, 800);
+}
 function pintarPlay(){ $('rPlay').textContent = PLAY ? '⏸' : '▶'; }
 function pausa(){ PLAY = !PLAY; pintarPlay(); TOK++; try{ speechSynthesis.cancel(); }catch(e){} if(PLAY) mostrar(PAG, true); }
 function cerrar(){ TOK++; PLAY = false; try{ speechSynthesis.cancel(); }catch(e){} pararAmb(1); $('rep').classList.remove('on'); document.body.style.overflow = ''; CUR = null; }
@@ -426,7 +457,7 @@ $('sDesp').onclick = function(){ clearTimeout(SUENO && SUENO.t); pararAmb(1); $(
 $('rCerrar').onclick = cerrar;
 $('rPlay').onclick = pausa;
 $('rAnt').onclick = function(){ TOK++; try{ speechSynthesis.cancel(); }catch(e){} PLAY = true; pintarPlay(); mostrar(PAG - 1, true); };
-$('rSig').onclick = function(){ TOK++; try{ speechSynthesis.cancel(); }catch(e){} if(CUR && PAG >= CUR.pags.length - 1){ terminar(); return; } PLAY = true; pintarPlay(); mostrar(PAG + 1, true); };
+$('rSig').onclick = function(){ TOK++; try{ speechSynthesis.cancel(); }catch(e){} if(CUR && PAG >= CUR.pags.length - 1){ terminar(); return; } PLAY = true; pintarPlay(); ac(); pasarHoja(); mostrar(PAG + 1, true); };
 function pintarVel(){ $('rVel').textContent = VEL === 'lenta' ? '🐢 lenta' : '🐇 normal'; }
 $('rVel').onclick = function(){ VEL = VEL === 'lenta' ? 'normal' : 'lenta'; ls('fc-vel', VEL); pintarVel(); };
 function pintarSon(){ $('rSon').textContent = SON_ON ? '🔊' : '🔇'; $('rSon').classList.toggle('on', SON_ON); }
