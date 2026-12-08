@@ -123,6 +123,40 @@ footer{text-align:center;font-weight:900;color:var(--lav);margin-top:28px;letter
 @keyframes haz{0%,100%{opacity:.15}50%{opacity:.45}}
 .fuego{animation:fue .25s infinite alternate}
 @keyframes fue{to{transform:scaleY(.7)}}
+/* ---- juego de la Oca ---- */
+.juego{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,rgba(168,230,207,.18),rgba(255,233,168,.12));border:1.5px solid var(--menta);border-radius:18px;padding:12px;cursor:pointer;color:inherit;font:inherit;width:100%;text-align:left}
+.juego .je{font-size:40px}.juego b{display:block;font-size:17px}.juego small{color:var(--sub);font-size:13px}
+#oca{position:fixed;inset:0;z-index:55;background:radial-gradient(ellipse at top,#34407a,#1a2142);display:none;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+#oca.on{display:flex}
+.otop{display:flex;align-items:center;gap:8px}.otop b{flex:1;font-size:16px;color:var(--lav)}.otop span{font-size:13px;color:var(--sub)}
+.ohab{display:flex;align-items:center;gap:10px;margin:8px 2px}
+.ofla{width:66px;height:66px;flex:none}
+.oglo{flex:1;background:#fffaf0;color:#2b2420;border-radius:18px 18px 18px 4px;padding:10px 12px;font-weight:700;font-size:16px;line-height:1.35;min-height:46px}
+.otab{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);gap:5px;margin:4px 0}
+.oc{position:relative;border-radius:12px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#c9c4f0;transition:background .2s}
+.oc .on{position:absolute;top:3px;left:6px;font-size:11px;opacity:.8}
+.oc .oi{font-size:22px}
+.oc.oca{background:rgba(255,233,168,.2)}.oc.esp{background:rgba(168,230,207,.18)}.oc.meta{background:rgba(246,193,217,.3)}
+.oc.sig{border-color:var(--luna);box-shadow:0 0 0 3px rgba(255,233,168,.5);animation:pul2 .9s infinite}
+@keyframes pul2{50%{background:rgba(255,233,168,.35)}}
+.oc .fi{position:absolute;font-size:24px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));transition:transform .2s}
+.oc .fi.n{left:2px;bottom:0}.oc .fi.f{right:2px;bottom:0}
+.oc .fi.salta{animation:salta .35s}
+@keyframes salta{50%{transform:translateY(-10px) scale(1.15)}}
+.opie{display:flex;align-items:center;gap:12px;padding-top:6px}
+.odado{width:86px;height:86px;border-radius:22px;border:0;background:#fffaf0;font-size:54px;line-height:1;cursor:pointer;box-shadow:0 6px 0 #c9b98a;flex:none;color:#2b2420}
+.odado:disabled{opacity:.5}
+.odado.gira{animation:gira2 .12s infinite}
+@keyframes gira2{50%{transform:rotate(14deg) scale(1.05)}}
+.oayu{flex:1;font-size:17px;font-weight:800;color:var(--luna)}
+.ofin,.oelige{position:absolute;inset:0;background:rgba(10,12,30,.75);display:none;align-items:center;justify-content:center;padding:20px}
+.ofin.on,.oelige.on{display:flex}
+.ofc{background:#fffaf0;color:#2b2420;border-radius:22px;padding:20px;text-align:center;width:min(100%,380px)}
+.ofc h3{margin:6px 0 4px;font-size:20px}.ofe{font-size:60px}
+.ofc .btn.sec{background:#2b2420;color:#fff}
+.ofi{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+.ofi button{width:64px;height:64px;border-radius:18px;border:2px solid #e2d6c8;background:#fff;font-size:36px;cursor:pointer}
+
 @media print{body{background:#fff}}
 </style>
 </head>
@@ -140,6 +174,9 @@ footer{text-align:center;font-weight:900;color:var(--lav);margin-top:28px;letter
 
 <h2>📚 Los cuentos</h2>
 <div class="libros" id="libros"></div>
+
+<h2>🎲 Jugá con Flashy</h2>
+<button class="juego" id="bOca"><span class="je">🦢</span><span><b>El juego de la Oca</b><small>Flashy tira el dado y el nene mueve su ficha contando los casilleros</small></span><span class="pl" style="margin-left:auto;font-size:24px">▶</span></button>
 
 <h2>✨ Inventame un cuento</h2>
 <div class="inv">
@@ -191,6 +228,18 @@ footer{text-align:center;font-weight:900;color:var(--lav);margin-top:28px;letter
     <button class="ib" id="rSig" aria-label="Página siguiente">⏭</button>
   </div>
   <div class="mini" id="rFla"></div>
+</div>
+<!-- juego de la Oca -->
+<div id="oca" role="dialog" aria-label="Juego de la Oca">
+  <div class="otop"><button class="ib" id="oCer" aria-label="Cerrar">✕</button><b>🎲 La Oca con Flashy</b><span id="oTurno"></span></div>
+  <div class="ohab"><div class="ofla" id="oFla"></div><div class="oglo" id="oGlo">¡Hola! ¿Jugamos a la Oca?</div></div>
+  <div class="otab" id="oTab"></div>
+  <div class="opie">
+    <button class="odado" id="oDado" aria-label="Tirar el dado">🎲</button>
+    <div class="oayu" id="oAyu">Tocá el dado</div>
+  </div>
+  <div class="ofin" id="oFin"><div class="ofc"><div class="ofe" id="oFe">🏆</div><h3 id="oFt"></h3><button class="btn" id="oRev">🔄 ¡La revancha!</button><button class="btn sec" id="oCue">🌙 Un cuentito y a la cama</button></div></div>
+  <div class="oelige" id="oEl"><div class="ofc"><h3>¿Con qué ficha jugás?</h3><div class="ofi" id="oFi"></div></div></div>
 </div>
 <div id="sueno">
   <div class="lu">🌙</div>
@@ -760,6 +809,104 @@ function pdf(c){
     pags + '<section><p>Fin 🌙</p><footer>Flashy Cuentos Infantiles · ⚡ Pro Video JSRHG</footer></section><script>setTimeout(function(){print()},600)<\/script></body></html>');
   w.document.close();
 }
+
+/* ================= JUEGO DE LA OCA ================= */
+var OCA = { pos:[0, 0], turno:0, pierde:[0, 0], ficha:'🐶', busy:false, falta:0, meta:0, fin:false };
+var META = 30, OCAS = [5, 9, 14, 18, 23, 27], PUENTE = { 6:12 }, POSADA = 19, LABER = { 22:15 }, DADOS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+var NUM = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
+function celda(i){ var r = Math.floor((i - 1) / 6), c = r % 2 === 0 ? (i - 1) % 6 : 5 - (i - 1) % 6; return { r:5 - r, c:c + 1 }; }
+function icono(i){ if(i === META) return '🏁'; if(OCAS.indexOf(i) >= 0) return '🦢'; if(PUENTE[i]) return '🌉'; if(i === POSADA) return '🏠'; if(LABER[i]) return '🌀'; return ''; }
+function pintarTab(){
+  var h = '';
+  for(var i = 1; i <= META; i++){
+    var p = celda(i), ic = icono(i), cls = 'oc' + (OCAS.indexOf(i) >= 0 ? ' oca' : ic ? (i === META ? ' meta' : ' esp') : '');
+    h += '<div class="' + cls + '" data-c="' + i + '" style="grid-row:' + p.r + ';grid-column:' + p.c + '"><span class="on">' + i + '</span><span class="oi">' + ic + '</span></div>';
+  }
+  $('oTab').innerHTML = h; ponerFichas();
+}
+function ponerFichas(){
+  $('oTab').querySelectorAll('.fi').forEach(function(x){ x.remove(); });
+  [0, 1].forEach(function(j){ var p = OCA.pos[j]; if(p < 1) return; var c = $('oTab').querySelector('[data-c="' + p + '"]'); if(!c) return; var s = document.createElement('span'); s.className = 'fi ' + (j ? 'f' : 'n') + ' salta'; s.textContent = j ? '💗' : OCA.ficha; c.appendChild(s); });
+  $('oTurno').textContent = 'Vos: ' + (OCA.pos[0] || 'salida') + ' · Flashy: ' + (OCA.pos[1] || 'salida');
+}
+function glo(t, cb){ $('oGlo').textContent = t; hablar(t, cb || function(){}); }
+function paso(){ ac(); if(SON_ON && AC) tono(660 + Math.random() * 200, 0, .12, .06); }
+function tirarAnim(cb){
+  var d = $('oDado'), n = 1 + Math.floor(Math.random() * 6), k = 0; d.classList.add('gira'); ac();
+  var iv = setInterval(function(){ d.textContent = DADOS[1 + Math.floor(Math.random() * 6)]; if(SON_ON && AC) tono(300 + Math.random() * 300, 0, .05, .04, 'square'); if(++k > 10){ clearInterval(iv); d.classList.remove('gira'); d.textContent = DADOS[n]; cb(n); } }, 80);
+}
+function abrirOca(){ $('oca').classList.add('on'); document.body.style.overflow = 'hidden'; if(!$('oFla').innerHTML && window.FLASHY_HTML) $('oFla').innerHTML = FLASHY_HTML({ redonda:true }); $('oFin').classList.remove('on'); $('oEl').classList.add('on');
+  $('oFi').innerHTML = ['🐶', '🐰', '🦅', '🦈', '🦖', '🐢'].map(function(f){ return '<button data-f="' + f + '">' + f + '</button>'; }).join(''); ac(); glo('¡Hola! ¿Jugamos a la Oca? Elegí tu ficha.'); }
+function empezarOca(){
+  OCA.pos = [0, 0]; OCA.pierde = [0, 0]; OCA.turno = 0; OCA.busy = false; OCA.fin = false; $('oEl').classList.remove('on'); $('oFin').classList.remove('on'); pintarTab();
+  $('oDado').disabled = false; $('oDado').textContent = '🎲'; $('oAyu').textContent = 'Tocá el dado';
+  glo('¡Empezás vos! Tocá el dado para tirar.');
+}
+$('oFi').addEventListener('click', function(e){ var b = e.target.closest('[data-f]'); if(!b) return; OCA.ficha = b.getAttribute('data-f'); empezarOca(); });
+$('oCer').onclick = function(){ TOK++; try{ speechSynthesis.cancel(); }catch(e){} $('oca').classList.remove('on'); document.body.style.overflow = ''; };
+$('oRev').onclick = empezarOca;
+$('oCue').onclick = function(){ $('oca').classList.remove('on'); document.body.style.overflow = ''; var vistos = ls('fc-vistos') || {}, c = CUENTOS.filter(function(x){ return !vistos[x.id]; })[0] || CUENTOS[0]; abrir(c); };
+/* turno del nene: tira y mueve tocando los casilleros */
+$('oDado').onclick = function(){
+  if(OCA.busy || OCA.turno !== 0 || OCA.fin) return;
+  OCA.busy = true; $('oDado').disabled = true;
+  tirarAnim(function(n){
+    OCA.falta = n; OCA.meta = Math.min(META, OCA.pos[0] + n); OCA.cont = 0;
+    glo('¡Te salió ' + NUM[n] + '! Ahora mové tu ficha tocando los casilleros. Contamos juntos.', function(){});
+    $('oAyu').textContent = 'Tocá el casillero que brilla';
+    marcarSig();
+  });
+};
+function marcarSig(){ $('oTab').querySelectorAll('.sig').forEach(function(x){ x.classList.remove('sig'); }); if(OCA.turno === 0 && OCA.pos[0] < OCA.meta){ var c = $('oTab').querySelector('[data-c="' + (OCA.pos[0] + 1) + '"]'); if(c) c.classList.add('sig'); } }
+$('oTab').addEventListener('click', function(e){
+  var c = e.target.closest('[data-c]'); if(!c || OCA.turno !== 0 || !OCA.busy || OCA.pos[0] >= OCA.meta) return;
+  if(+c.getAttribute('data-c') !== OCA.pos[0] + 1){ $('oAyu').textContent = '¡Ese no! Tocá el que brilla ✨'; return; }
+  OCA.pos[0]++; OCA.cont++; paso(); ponerFichas(); $('oGlo').textContent = NUM[OCA.cont] ? NUM[OCA.cont][0].toUpperCase() + NUM[OCA.cont].slice(1) + '…' : OCA.cont;
+  hablar(NUM[OCA.cont] || String(OCA.cont), function(){});
+  if(OCA.pos[0] >= OCA.meta){ marcarSig(); setTimeout(function(){ especial(0); }, 700); } else marcarSig();
+});
+/* casilleros especiales */
+function especial(j){
+  var p = OCA.pos[j], quien = j ? 'Flashy' : 'vos', yo = j === 1;
+  if(p >= META){ return ganar(j); }
+  var i = OCAS.indexOf(p);
+  if(i >= 0 && i < OCAS.length - 1){ var dest = OCAS[i + 1]; efecto('campana');
+    return glo('¡De oca a oca y tiro porque me toca!', function(){ OCA.pos[j] = dest; ponerFichas(); setTimeout(function(){ glo(yo ? 'Vuelvo a tirar.' : '¡Volvés a tirar vos!', function(){ otraVez(j); }); }, 500); }); }
+  if(PUENTE[p]){ efecto('estrella'); return glo('¡El puente! ' + (yo ? 'Cruzo' : 'Cruzás') + ' hasta el ' + PUENTE[p] + '.', function(){ OCA.pos[j] = PUENTE[p]; ponerFichas(); setTimeout(function(){ cambiar(j); }, 600); }); }
+  if(p === POSADA){ efecto('buho'); OCA.pierde[j] = 1; return glo(yo ? 'Uy, caí en la posada. Me quedo a descansar un turno.' : 'Caíste en la posada: descansás un turno, como una siestita.', function(){ cambiar(j); }); }
+  if(LABER[p]){ efecto('viento'); return glo('¡El laberinto! ' + (yo ? 'Me perdí y vuelvo' : 'Te perdiste y volvés') + ' al ' + LABER[p] + '.', function(){ OCA.pos[j] = LABER[p]; ponerFichas(); setTimeout(function(){ cambiar(j); }, 600); }); }
+  cambiar(j);
+}
+function otraVez(j){ if(j === 0){ OCA.busy = false; $('oDado').disabled = false; $('oAyu').textContent = 'Tocá el dado'; } else turnoFlashy(); }
+function cambiar(j){
+  var o = 1 - j;
+  if(OCA.pierde[o]){ OCA.pierde[o] = 0; glo(o ? 'Yo estaba descansando en la posada, así que te toca de nuevo.' : 'Estabas descansando en la posada, así que tiro yo otra vez.', function(){ otraVez(j); }); return; }
+  OCA.turno = o;
+  if(o === 1){ $('oAyu').textContent = 'Le toca a Flashy'; turnoFlashy(); }
+  else { OCA.busy = false; $('oDado').disabled = false; $('oAyu').textContent = 'Tocá el dado'; glo('¡Te toca! Tocá el dado.'); }
+}
+function turnoFlashy(){
+  OCA.turno = 1; OCA.busy = true; $('oDado').disabled = true;
+  glo('Me toca a mí. A ver…', function(){
+    tirarAnim(function(n){
+      var dest = Math.min(META, OCA.pos[1] + n), k = 0;
+      glo('¡Me salió ' + NUM[n] + '!', function(){
+        (function mover(){
+          if(OCA.pos[1] >= dest){ return setTimeout(function(){ especial(1); }, 500); }
+          OCA.pos[1]++; k++; paso(); ponerFichas(); $('oGlo').textContent = NUM[k] ? NUM[k][0].toUpperCase() + NUM[k].slice(1) + '…' : k;
+          hablar(NUM[k] || String(k), function(){}); setTimeout(mover, 750);
+        })();
+      });
+    });
+  });
+}
+function ganar(j){
+  OCA.fin = true; OCA.busy = false; $('oDado').disabled = true; efecto('estrella'); setTimeout(function(){ efecto('campana'); }, 500);
+  var t = j ? '¡Llegué primero! Muy bien jugado. ¿Querés la revancha?' : '¡Ganaste! ¡Sos un campeón de la Oca!';
+  $('oFe').textContent = j ? '💗' : '🏆'; $('oFt').textContent = j ? '¡Ganó Flashy!' : '¡Ganaste vos!';
+  glo(t, function(){ $('oFin').classList.add('on'); hablar('¿Jugamos otra, o un cuentito y a la cama?', function(){}); });
+}
+$('bOca').onclick = abrirOca;
 
 pintarCal(); pintarLibros(); pintarMios();
 })();
