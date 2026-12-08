@@ -97,6 +97,52 @@ async function traducir(menu, prev, solo) {
 }
 
 // ---- Cuenta del local: 7 días de prueba, después abono mensual por Mercado Pago (o cobro a mano desde Mis pruebas) ----
+
+// ---- Avisos al celular de mozos y caja (push): llegan aunque el celular esté bloqueado y se repiten en el reloj ----
+let VAP = null;
+async function vapid() { // mismas claves que los avisos de ShopEventos (bucket fiestas)
+  if (VAP) return VAP;
+  const urlV = base() + '/object/fiestas/_push/vapid.json';
+  try { const r = await fetch(urlV, { headers: head() }); if (r.ok) { const j = await r.json(); if (j && j.jwk && j.pub) return (VAP = j); } } catch (e) { }
+  const { privateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  const jwk = privateKey.export({ format: 'jwk' });
+  const pub = Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x, 'base64url'), Buffer.from(jwk.y, 'base64url')]).toString('base64url');
+  try { await fetch(base() + '/bucket', { method: 'POST', headers: head({ 'Content-Type': 'application/json' }), body: JSON.stringify({ id: 'fiestas', name: 'fiestas', public: false }) }); } catch (e) { }
+  try { const r = await fetch(urlV, { method: 'POST', headers: head({ 'Content-Type': 'application/json', 'x-upsert': 'false' }), body: JSON.stringify({ jwk, pub }) });
+    if (!r.ok) { const r2 = await fetch(urlV, { headers: head() }); if (r2.ok) { const j2 = await r2.json(); if (j2 && j2.jwk) return (VAP = j2); } } } catch (e) { }
+  return (VAP = { jwk, pub });
+}
+const PUSH_OK = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com|push\.api\.chromium\.org)\//i;
+async function tocar(eps) { // "toque" vacío: el celular pregunta qué pasó y lo muestra
+  const V = await vapid(), key = crypto.createPrivateKey({ key: V.jwk, format: 'jwk' }), muertos = [];
+  const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  await Promise.all(eps.map(async ep => { try {
+    if (!PUSH_OK.test(ep)) return;
+    const h = b64({ typ: 'JWT', alg: 'ES256' }) + '.' + b64({ aud: new URL(ep).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://www.vitrina360app.com.ar' });
+    const jwt = h + '.' + crypto.sign('sha256', Buffer.from(h), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+    const r = await fetch(ep, { method: 'POST', headers: { Authorization: 'vapid t=' + jwt + ', k=' + V.pub, TTL: '600', Urgency: 'high', 'Content-Length': '0' } });
+    if (r.status === 404 || r.status === 410) muertos.push(ep);
+  } catch (e) { } }));
+  return muertos;
+}
+const staffK = (id, f) => hash('staff|' + id + '|' + (f.clave || '')).slice(0, 20);
+const pushPath = id => 'menus/push/' + id + '.json', alPath = id => 'menus/push/' + id + '-al.json';
+function textoAlerta(x, f) {
+  const L = (f.menu && f.menu.lugar) === 'carpa' ? 'Carpa' : (f.menu && f.menu.lugar) === 'sombrilla' ? 'Sombrilla' : 'Mesa', donde = x.mesa ? L + ' ' + x.mesa : (x.nombre || 'Un cliente');
+  if (x.tipo === 'pedido') return x.llevar ? '🛍️ Pedido #' + (x.n || '') + ' para ' + ({ llevar: 'llevar', llego: 'retirar', envio: 'enviar' }[x.llevar.tipo] || 'llevar') : '☕ ' + donde + ': nuevo pedido';
+  return ({ mozo: '🙋 ' + donde + ' te llama', cuenta: '🧾 ' + donde + ' pide la cuenta', pago: '💳 ' + donde + ' quiere pagar', consulta: '❓ ' + donde + ' tiene una consulta' }[x.tipo]) || '🙋 ' + donde + ' te llama';
+}
+async function avisarStaff(id, f, x) {
+  try {
+    const P = await leerObj0(pushPath(id)); if (!P || !(P.subs || []).length) return;
+    const A = (await leerObj0(alPath(id))) || { items: [] }, ahora = Date.now();
+    const al = { id: x.id || ahora.toString(36), t: new Date().toISOString(), texto: textoAlerta(x, f), detalle: x.tipo === 'pedido' ? (x.items || []).slice(0, 4).map(i => i.q + ' ' + i.n).join(', ') : t(x.texto, 80) };
+    A.items = [al].concat((A.items || []).filter(i => ahora - Date.parse(i.t) < 3600e3)).slice(0, 25);
+    await guardarObj0(alPath(id), A);
+    const muertos = await Promise.race([tocar(P.subs.map(s => s.ep)), new Promise(ok => setTimeout(() => ok([]), 4000))]);
+    if (muertos.length) { P.subs = P.subs.filter(s => !muertos.includes(s.ep)); await guardarObj0(pushPath(id), P); }
+  } catch (e) { }
+}
 const PRECIO = () => parseInt(process.env.SHOPMENU_PRECIO, 10) || 28700;
 // ShopPlaya (balnearios): $35.000 hasta 100 carpas o sombrillas, $40.000 si tiene más
 const precioDe = f => f.precio || (f.menu && ['carpa', 'sombrilla'].includes(f.menu.lugar) ? (Number(f.menu.mesas) > 100 ? 40000 : 35000) : PRECIO());
@@ -485,6 +531,33 @@ Contestá SOLO con un JSON, sin texto antes ni después:
       const nombres = new Set([].concat(...(m.cats || []).map(c => (c.items || []).map(i => i.n)))), secs = new Set((m.cats || []).map(c => c.n));
       return res.status(200).json({ decir: t(j.decir, 400), agregar: (Array.isArray(j.agregar) ? j.agregar : []).filter(a => a && nombres.has(a.n)).slice(0, 12).map(a => ({ n: a.n, q: Math.max(1, Math.min(20, parseInt(a.q, 10) || 1)), para: t(a.para, 30) })), mostrar: (Array.isArray(j.mostrar) ? j.mostrar : []).filter(x => secs.has(x)).slice(0, 3) });
     }
+    // ---- avisos al celular / reloj de mozos y caja ----
+    if (q.accion === 'pushKey') return res.status(200).json({ key: (await vapid()).pub });
+    if (req.method === 'GET' && q.accion === 'staff') { // la caja pide el link para los mozos
+      if (!okId(q.id)) return res.status(400).json({ error: 'Menú inválido.' });
+      const f = await leerObj('menus/' + q.id + '.json'); if (!f || f.clave !== hash(String(q.clave || ''))) return res.status(403).json({ error: 'Clave incorrecta.' });
+      const P = (await leerObj0(pushPath(q.id))) || { subs: [] };
+      return res.status(200).json({ k: staffK(q.id, f), activos: (P.subs || []).map(s => ({ quien: s.quien, t: s.t })) });
+    }
+    if (q.accion === 'pushAlta' || q.accion === 'pushBaja' || q.accion === 'alertas' || q.accion === 'pushPrueba') {
+      const b = req.method === 'POST' ? (cuerpo(req) || {}) : q, id = String(b.id || '');
+      if (!okId(id)) return res.status(400).json({ error: 'Menú inválido.' });
+      const f = await leerObj('menus/' + id + '.json'); if (!f || !f.menu) return res.status(404).json({ error: 'No encontramos este menú.' });
+      if (String(b.s || '') !== staffK(id, f)) return res.status(403).json({ error: 'Este link de avisos ya no sirve. Pedile uno nuevo a la caja.' });
+      if (q.accion === 'alertas') { const A = (await leerObj0(alPath(id))) || { items: [] }; return res.status(200).json({ nombre: f.menu.nombre || 'ShopMenu', items: (A.items || []).slice(0, 15) }); }
+      const ep = String((b.sub && b.sub.endpoint) || b.ep || '');
+      if (!PUSH_OK.test(ep)) return res.status(400).json({ error: 'Este celular no acepta avisos.' });
+      const P = (await leerObj0(pushPath(id))) || { subs: [] };
+      P.subs = (P.subs || []).filter(s => s.ep !== ep);
+      if (q.accion === 'pushAlta') { P.subs.unshift({ ep, quien: t(b.quien, 20), t: new Date().toISOString() }); P.subs = P.subs.slice(0, 30); }
+      if (q.accion !== 'pushPrueba') await guardarObj0(pushPath(id), P);
+      if (q.accion === 'pushPrueba') {
+        const A = (await leerObj0(alPath(id))) || { items: [] };
+        A.items = [{ id: 'p' + Date.now().toString(36), t: new Date().toISOString(), texto: '✅ ¡Avisos funcionando!', detalle: 'Así te va a llegar cada mesa' }].concat(A.items || []).slice(0, 25);
+        await guardarObj0(alPath(id), A); await tocar([ep]);
+      }
+      return res.status(200).json({ ok: true, activos: P.subs.length });
+    }
     if (req.method === 'POST' && (q.accion === 'pedido' || q.accion === 'aviso')) {
       const b = cuerpo(req);
       if (!okId(b.id)) return res.status(400).json({ error: 'Menú inválido.' });
@@ -528,6 +601,7 @@ Contestá SOLO con un JSON, sin texto antes ni después:
       L.items = [nuevo].concat((L.items || []).filter(x => Date.now() - Date.parse(x.creado) < 2 * 864e5)).slice(0, 150);
       await guardarObj(pedPath(b.id), L);
       await anotarVenta(b.id, nuevo);
+      await avisarStaff(b.id, f, nuevo);
       return res.status(200).json({ ok: true, pid: nuevo.id, k: nuevo.k, n: nuevo.n || null });
     }
     // ---- Reseñas: solo quien hizo un pedido (pid + k), una por pedido ----

@@ -11,6 +11,23 @@ self.addEventListener('fetch', e => {
 
 // Avisos de los boliches (ShopEventos): llega un "toque" vacío; buscamos el aviso nuevo y lo mostramos con el nombre del boliche.
 self.addEventListener('push', e => e.waitUntil((async () => {
+  // ShopMenu: avisos para mozos y caja ("Mesa 2 te llama"), también se ven en el reloj
+  try {
+    const c = await caches.open('v360-push'), ks = (await c.keys()).filter(k => k.url.includes('/_menu/'));
+    if (ks.length) {
+      const visto = await c.match('/_menu_visto').then(r => r ? r.json() : []).catch(() => []), nuevos = [];
+      for (const k of ks) {
+        const info = await (await c.match(k)).json();
+        const j = await (await fetch('/api/menu?accion=alertas&id=' + encodeURIComponent(info.id) + '&s=' + encodeURIComponent(info.s), { cache: 'no-store' })).json();
+        for (const x of (j.items || []).slice().reverse()) if (!visto.includes(x.id) && Date.now() - Date.parse(x.t) < 15 * 60e3) nuevos.push(Object.assign({ m: info.id, s: info.s, nombre: j.nombre }, x));
+      }
+      if (nuevos.length) {
+        await c.put('/_menu_visto', new Response(JSON.stringify(visto.concat(nuevos.map(x => x.id)).slice(-300))));
+        for (const x of nuevos.slice(-4)) await self.registration.showNotification(x.texto, { body: (x.detalle ? x.detalle + ' · ' : '') + (x.nombre || 'ShopMenu'), icon: '/icons/menu-192.png', badge: '/icons/menu-192.png', tag: 'sm-' + x.id, renotify: true, vibrate: [300, 100, 300, 100, 600], data: { url: '/menu?m=' + encodeURIComponent(x.m) + '&avisos=' + encodeURIComponent(x.s) } });
+        return;
+      }
+    }
+  } catch (err) {}
   // Flashy Personal (ShopEmprende): recordatorios que llegaron a su hora
   let pers = false;
   try {
