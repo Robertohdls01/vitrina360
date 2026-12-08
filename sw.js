@@ -18,7 +18,7 @@ self.addEventListener('push', e => e.waitUntil((async () => {
       const visto = await c.match('/_menu_visto').then(r => r ? r.json() : []).catch(() => []), nuevos = [];
       for (const k of ks) {
         const info = await (await c.match(k)).json();
-        const j = await (await fetch('/api/menu?accion=alertas&id=' + encodeURIComponent(info.id) + '&s=' + encodeURIComponent(info.s), { cache: 'no-store' })).json();
+        const j = await (await fetch('/api/menu?accion=alertas&id=' + encodeURIComponent(info.id) + '&s=' + encodeURIComponent(info.s) + '&quien=' + encodeURIComponent(info.quien || ''), { cache: 'no-store' })).json();
         for (const x of (j.items || []).slice().reverse()) if (!visto.includes(x.id) && Date.now() - Date.parse(x.t) < 15 * 60e3) nuevos.push(Object.assign({ m: info.id, s: info.s, nombre: j.nombre }, x));
       }
       if (nuevos.length) {

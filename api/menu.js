@@ -130,18 +130,20 @@ const pushPath = id => 'menus/push/' + id + '.json', alPath = id => 'menus/push/
 function textoAlerta(x, f) {
   const L = (f.menu && f.menu.lugar) === 'carpa' ? 'Carpa' : (f.menu && f.menu.lugar) === 'sombrilla' ? 'Sombrilla' : 'Mesa', donde = x.mesa ? L + ' ' + x.mesa : (x.nombre || 'Un cliente');
   if (x.tipo === 'pedido') return x.llevar ? '🛍️ Pedido #' + (x.n || '') + ' para ' + ({ llevar: 'llevar', llego: 'retirar', envio: 'enviar' }[x.llevar.tipo] || 'llevar') : '☕ ' + donde + ': nuevo pedido';
-  return ({ mozo: '🙋 ' + donde + ' te llama', cuenta: '🧾 ' + donde + ' pide la cuenta', pago: '💳 ' + donde + ' quiere pagar', consulta: '❓ ' + donde + ' tiene una consulta' }[x.tipo]) || '🙋 ' + donde + ' te llama';
+  return ({ mozo: '🙋 Ir a atender ' + (x.mesa ? L.toLowerCase() + ' ' + x.mesa : 'a ' + (x.nombre || 'un cliente')), cuenta: '🧾 ' + donde + ' pide la cuenta', pago: '💳 ' + donde + ' quiere pagar', consulta: '❓ ' + donde + ' tiene una consulta' }[x.tipo]) || '🙋 ' + donde + ' te llama';
 }
-async function avisarStaff(id, f, x) {
+async function avisarStaff(id, f, x, para) {
   try {
-    const P = await leerObj0(pushPath(id)); if (!P || !(P.subs || []).length) return;
+    const P = await leerObj0(pushPath(id)); if (!P || !(P.subs || []).length) return 0;
     const A = (await leerObj0(alPath(id))) || { items: [] }, ahora = Date.now();
-    const al = { id: x.id || ahora.toString(36), t: new Date().toISOString(), texto: textoAlerta(x, f), detalle: x.tipo === 'pedido' ? (x.items || []).slice(0, 4).map(i => i.q + ' ' + i.n).join(', ') : t(x.texto, 80) };
+    const al = { id: x.id || ahora.toString(36), t: new Date().toISOString(), texto: x.texto || textoAlerta(x, f), detalle: x.detalle || '', para: para || '' };
     A.items = [al].concat((A.items || []).filter(i => ahora - Date.parse(i.t) < 3600e3)).slice(0, 25);
     await guardarObj0(alPath(id), A);
-    const muertos = await Promise.race([tocar(P.subs.map(s => s.ep)), new Promise(ok => setTimeout(() => ok([]), 4000))]);
+    const dest = P.subs.filter(s => !para || (s.quien || '').toLowerCase() === para.toLowerCase());
+    const muertos = await Promise.race([tocar(dest.map(s => s.ep)), new Promise(ok => setTimeout(() => ok([]), 4000))]);
     if (muertos.length) { P.subs = P.subs.filter(s => !muertos.includes(s.ep)); await guardarObj0(pushPath(id), P); }
-  } catch (e) { }
+    return dest.length;
+  } catch (e) { return 0; }
 }
 const PRECIO = () => parseInt(process.env.SHOPMENU_PRECIO, 10) || 28700;
 // ShopPlaya (balnearios): $35.000 hasta 100 carpas o sombrillas, $40.000 si tiene más
@@ -539,12 +541,23 @@ Contestá SOLO con un JSON, sin texto antes ni después:
       const P = (await leerObj0(pushPath(q.id))) || { subs: [] };
       return res.status(200).json({ k: staffK(q.id, f), activos: (P.subs || []).map(s => ({ quien: s.quien, t: s.t })) });
     }
+    if (req.method === 'POST' && q.accion === 'mandarStaff') { // el dueño, desde la caja: "Cobrar mesa 8" a Sofi
+      const b = cuerpo(req) || {};
+      if (!okId(b.id)) return res.status(400).json({ error: 'Menú inválido.' });
+      const f = await leerObj('menus/' + b.id + '.json'); if (!f || f.clave !== hash(String(b.clave || ''))) return res.status(403).json({ error: 'Clave incorrecta.' });
+      const L = (f.menu.lugar === 'carpa' ? 'carpa' : f.menu.lugar === 'sombrilla' ? 'sombrilla' : 'mesa'), mesa = Math.max(0, Math.min(500, parseInt(b.mesa, 10) || 0)), donde = mesa ? ' ' + L + ' ' + mesa : '';
+      const acc = { cobrar: '💳 Cobrar' + donde, entregar: '🍽️ Entregar pedido' + donde, ir: '🙋 Ir a' + (donde || ' la mesa'), limpiar: '🧹 Limpiar' + (donde || ' la mesa'), caja: '🧾 Vení a la caja' }[b.acc];
+      const texto = acc || t(String(b.texto || '').trim(), 60); if (!texto) return res.status(400).json({ error: 'Elegí qué tiene que hacer.' });
+      const n = await avisarStaff(b.id, f, { id: Date.now().toString(36) + crypto.randomBytes(2).toString('hex'), texto, detalle: acc && b.texto ? t(String(b.texto).trim(), 60) : '' }, t(String(b.para || '').trim(), 20));
+      if (!n) return res.status(404).json({ error: b.para ? b.para + ' todavía no activó los avisos en su celular.' : 'Ningún empleado activó los avisos todavía.' });
+      return res.status(200).json({ ok: true, n });
+    }
     if (q.accion === 'pushAlta' || q.accion === 'pushBaja' || q.accion === 'alertas' || q.accion === 'pushPrueba') {
       const b = req.method === 'POST' ? (cuerpo(req) || {}) : q, id = String(b.id || '');
       if (!okId(id)) return res.status(400).json({ error: 'Menú inválido.' });
       const f = await leerObj('menus/' + id + '.json'); if (!f || !f.menu) return res.status(404).json({ error: 'No encontramos este menú.' });
       if (String(b.s || '') !== staffK(id, f)) return res.status(403).json({ error: 'Este link de avisos ya no sirve. Pedile uno nuevo a la caja.' });
-      if (q.accion === 'alertas') { const A = (await leerObj0(alPath(id))) || { items: [] }; return res.status(200).json({ nombre: f.menu.nombre || 'ShopMenu', items: (A.items || []).slice(0, 15) }); }
+      if (q.accion === 'alertas') { const A = (await leerObj0(alPath(id))) || { items: [] }, yo = String(b.quien || '').toLowerCase(); return res.status(200).json({ nombre: f.menu.nombre || 'ShopMenu', items: (A.items || []).filter(x => !x.para || x.para.toLowerCase() === yo).slice(0, 15) }); }
       const ep = String((b.sub && b.sub.endpoint) || b.ep || '');
       if (!PUSH_OK.test(ep)) return res.status(400).json({ error: 'Este celular no acepta avisos.' });
       const P = (await leerObj0(pushPath(id))) || { subs: [] };
@@ -553,7 +566,7 @@ Contestá SOLO con un JSON, sin texto antes ni después:
       if (q.accion !== 'pushPrueba') await guardarObj0(pushPath(id), P);
       if (q.accion === 'pushPrueba') {
         const A = (await leerObj0(alPath(id))) || { items: [] };
-        A.items = [{ id: 'p' + Date.now().toString(36), t: new Date().toISOString(), texto: '✅ ¡Avisos funcionando!', detalle: 'Así te va a llegar cada mesa' }].concat(A.items || []).slice(0, 25);
+        A.items = [{ id: 'p' + Date.now().toString(36), t: new Date().toISOString(), texto: '✅ ¡Avisos funcionando!', detalle: 'Así te van a llegar las órdenes de la caja', para: t(b.quien, 20) }].concat(A.items || []).slice(0, 25);
         await guardarObj0(alPath(id), A); await tocar([ep]);
       }
       return res.status(200).json({ ok: true, activos: P.subs.length });
@@ -601,7 +614,7 @@ Contestá SOLO con un JSON, sin texto antes ni después:
       L.items = [nuevo].concat((L.items || []).filter(x => Date.now() - Date.parse(x.creado) < 2 * 864e5)).slice(0, 150);
       await guardarObj(pedPath(b.id), L);
       await anotarVenta(b.id, nuevo);
-      await avisarStaff(b.id, f, nuevo);
+      if (nuevo.tipo === 'mozo') await avisarStaff(b.id, f, { id: nuevo.id, texto: textoAlerta(nuevo, f), detalle: [nuevo.nombre, nuevo.texto].filter(Boolean).join(' · ').slice(0, 80) });
       return res.status(200).json({ ok: true, pid: nuevo.id, k: nuevo.k, n: nuevo.n || null });
     }
     // ---- Reseñas: solo quien hizo un pedido (pid + k), una por pedido ----
