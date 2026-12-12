@@ -138,6 +138,7 @@ body.toc #vid{animation:toc .5s 2}
     <button data-m="cafe"><span>☕</span>Un café juntos</button>
     <button data-m="mate"><span>🧉</span>Unos mates</button>
     <button data-m="pelicula"><span>🍿</span>Recomendame una peli</button>
+    <button data-m="cuento"><span>📖</span>Contame un cuento</button>
     <button data-m="juego"><span>🎲</span>Juguemos a algo</button>
     <button data-m="caminar"><span>🚶</span>Salgo a caminar</button>
     <button data-m="dormir"><span>🌙</span>Me voy a dormir</button>
@@ -176,7 +177,7 @@ var MOMENTO = '';
 
 /* ---------- Flashy en pantalla ---------- */
 if(window.FLASHY_HTML) $('vid').innerHTML = FLASHY_HTML({});
-function cosa(m){ var e = { cafe:'☕', mate:'🧉', pelicula:'🍿', juego:'🎲', agua:'💧' }[m]; $('cosa').textContent = e || ''; $('cosa').classList.toggle('on', !!e); }
+function cosa(m){ var e = { cafe:'☕', mate:'🧉', pelicula:'🍿', cuento:'📖', juego:'🎲', agua:'💧' }[m]; $('cosa').textContent = e || ''; $('cosa').classList.toggle('on', !!e); }
 
 /* ---------- fondo: tu casa ---------- */
 function ponerFondo(){ var f = null; try{ f = localStorage.getItem('fct-fondo'); }catch(e){} if(f){ $('bg').classList.remove('def'); $('bg').style.backgroundImage = 'url(' + f + ')'; } else { $('bg').classList.add('def'); $('bg').style.backgroundImage = ''; } }
@@ -216,17 +217,28 @@ var HABLA = false;
 function decir(texto, luego){
   if(!texto){ luego && luego(); return; }
   pararEscucha();
-  if(!CFG || CFG.sub !== false) $('sub').textContent = texto;
+  var sub = !CFG || CFG.sub !== false;
+  if(sub) $('sub').textContent = texto;
   estado('');
   if(!('speechSynthesis' in window)){ setTimeout(function(){ luego && luego(); }, 2500); return; }
   try{ speechSynthesis.cancel(); }catch(e){}
-  var u = new SpeechSynthesisUtterance(texto);
-  u.lang = 'es-AR'; u.rate = 1; u.pitch = 1.1; u.__suave = true;
-  var v = window.FLASHY_VOZ && window.FLASHY_VOZ('es'); if(v){ u.voice = v; u.lang = v.lang; }
+  // los textos largos (cuentos) se dicen de a partes, porque algunos celulares cortan la voz a los 15 segundos
+  var partes = String(texto).match(/[^.!?…]+[.!?…]+["»”)]*\s*|[^.!?…]+$/g) || [texto], trozos = [], cur = '';
+  partes.forEach(function(p){ if((cur + p).length > 220 && cur){ trozos.push(cur); cur = p; } else cur += p; }); if(cur.trim()) trozos.push(cur);
+  var v = window.FLASHY_VOZ && window.FLASHY_VOZ('es'), mi = (decir.n = (decir.n || 0) + 1), seg = null;
   var hecho = false, fin = function(){ if(hecho) return; hecho = true; HABLA = false; clearTimeout(seg); luego && luego(); };
-  var seg = setTimeout(fin, 5000 + texto.length * 110);
-  u.onend = fin; u.onerror = function(ev){ if(ev && (ev.error === 'interrupted' || ev.error === 'canceled')){ hecho = true; HABLA = false; clearTimeout(seg); return; } fin(); };
-  HABLA = true; speechSynthesis.speak(u);
+  HABLA = true;
+  (function sig(k){
+    if(mi !== decir.n || hecho) return;
+    if(k >= trozos.length){ fin(); return; }
+    if(sub && trozos.length > 1) $('sub').textContent = trozos[k].trim();
+    var u = new SpeechSynthesisUtterance(trozos[k]);
+    u.lang = 'es-AR'; u.rate = 1; u.pitch = 1.1; u.__suave = true; if(v){ u.voice = v; u.lang = v.lang; }
+    var listo = false, prox = function(){ if(listo) return; listo = true; clearTimeout(seg); sig(k + 1); };
+    clearTimeout(seg); seg = setTimeout(prox, 5000 + trozos[k].length * 110);
+    u.onend = prox; u.onerror = function(ev){ if(ev && (ev.error === 'interrupted' || ev.error === 'canceled')){ listo = true; hecho = true; HABLA = false; clearTimeout(seg); return; } prox(); };
+    speechSynthesis.speak(u);
+  })(0);
 }
 function callar(){ try{ speechSynthesis.cancel(); }catch(e){} HABLA = false; }
 
@@ -326,7 +338,7 @@ $('escr').onclick = function(e){ e.stopPropagation(); };
 $('bMom').onclick = function(e){ e.stopPropagation(); $('pMom').classList.add('on'); };
 $('mCer').onclick = function(){ $('pMom').classList.remove('on'); };
 $('pMom').addEventListener('click', function(e){ var b = e.target.closest('[data-m]'); if(!b) return; $('pMom').classList.remove('on'); ac(); var m = b.getAttribute('data-m');
-  var pide = { cafe:'¿Tomamos un café juntos?', mate:'¿Tomamos unos mates?', pelicula:'Recomendame una película para hoy.', juego:'¿Jugamos a algo? Por ahora proponé un juego de palabras o de preguntas.', caminar:'Voy a salir a caminar un rato.', dormir:'Me voy a dormir.' }[m];
+  var pide = { cafe:'¿Tomamos un café juntos?', mate:'¿Tomamos unos mates?', pelicula:'Recomendame una película para hoy.', cuento:'Contame un cuento para grandes. Antes preguntame de qué tipo lo quiero: suspenso, misterio, terror suave, de amor, aventura, de humor, uno de la historia argentina o un clásico.', juego:'¿Jugamos a algo? Por ahora proponé un juego de palabras o de preguntas.', caminar:'Voy a salir a caminar un rato.', dormir:'Me voy a dormir.' }[m];
   arrancarMomento(m, false); CHARLA = true; pintarMic(); callar(); enviar(pide); });
 function arrancarMomento(m, deIA){ MOMENTO = m === 'dormir' ? '' : m; cosa(m); }
 function irADormir(){ cortarCharla(); MOMENTO = ''; cosa(''); $('bg').classList.add('noche'); setTimeout(function(){ $('dormir').classList.add('on'); }, 1500); ls('durmio', hoy()); }

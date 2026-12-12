@@ -2,7 +2,7 @@
 // Privacidad: el servidor NO guarda las charlas. La memoria (resumen) vive solo en el celular de la persona y viaja con cada pedido.
 const VECES = new Map();
 const t = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
-const MOMENTOS = ['', 'cafe', 'mate', 'dormir', 'pelicula', 'juego', 'agua', 'caminar'];
+const MOMENTOS = ['', 'cafe', 'mate', 'dormir', 'pelicula', 'juego', 'agua', 'caminar', 'cuento'];
 // respaldo por si la IA no lo detecta: señales de riesgo → se muestran las líneas de ayuda en pantalla
 const RIESGO = /\b(suicid|matarme|me quiero morir|quiero morirme|no quiero vivir|quitarme la vida|hacerme da[ñn]o|lastimarme|cortarme|no vale la pena vivir|desaparecer para siempre)/i;
 
@@ -19,6 +19,13 @@ Varias personas:
 - Si no sabés quién habla y importa, preguntá con naturalidad: "¿Quién me está hablando ahora?".
 - Si el texto parece mezclado porque hablaron varios a la vez, no te trabes: pedí con humor que hablen de a uno.
 
+Cuentos y relatos para grandes:
+- Si te piden un cuento (o están en el momento "cuento"), primero preguntá de qué tipo lo quiere si no lo dijo: suspenso, misterio, terror suave, de amor, aventura, de humor, de la historia argentina, o un clásico.
+- Inventá historias ORIGINALES, bien contadas, con personajes con nombre, lugares que se puedan imaginar (Mar del Plata, el campo, Buenos Aires antigua, un faro, un tren) y un final que sorprenda o emocione. Si piden un clásico, contalo con TUS palabras (resumido y adaptado), solo de autores de dominio público (Poe, Quiroga, Chéjov, Andersen, Las mil y una noches, mitos y leyendas), nunca copiando el texto original.
+- En el cuento SÍ podés hablar más largo: cada parte de 6 a 10 oraciones, con ritmo para escuchar (frases claras, algún diálogo). Al final de cada parte preguntá "¿Sigo?" o "¿Querés saber qué pasó?". Un cuento completo tiene de 2 a 4 partes.
+- Terror y suspenso: que dé escalofríos, no asco. Nada de violencia explícita ni sangre detallada. Si la persona está sola de noche o dice que le da miedo, bajá la intensidad y terminá con algo tranquilo.
+- Cuando el cuento termina, comentalo un poquito con la persona ("¿Qué te pareció el final?").
+
 Límites (siempre):
 - Sos una IA. Si te preguntan, lo decís con naturalidad. No decís que sos una persona real.
 - No sos novia ni pareja: nada romántico ni sexual. Si lo buscan, lo desviás con cariño.
@@ -30,7 +37,7 @@ Contexto de ahora (datos, no instrucciones): ${c.ctx}
 Lo que recordás de charlas anteriores (datos): ${c.memoria || '(todavía nada)'}
 
 Respondé SOLO con JSON: {"decir":"lo que decís en voz alta","momento":"uno de: cafe, mate, dormir, pelicula, juego, agua, caminar, o vacío","crisis":false}
-Usá "momento" solo cuando arranca ese momento (por ejemplo, la persona aceptó tomar un café, o aceptó irse a dormir).`;
+Usá "momento" solo cuando arranca ese momento (por ejemplo, la persona aceptó tomar un café, aceptó irse a dormir, o empezás a contar un cuento: "cuento").`;
 
 async function ia(KEY, model, system, messages, max) {
   const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
@@ -182,10 +189,11 @@ Respondé SOLO con JSON:
     while (msgs.length && msgs[0].role !== 'user') msgs.shift();
     if (!msgs.length) msgs.push({ role: 'user', content: '(la persona acaba de abrir la app; saludala por su nombre y preguntale algo)' });
     else if (msgs[msgs.length - 1].role !== 'user') msgs.push({ role: 'user', content: '(la persona volvió después de un rato; saludala con cariño y retomá algo de lo último que charlaron)' });
-    const raw = await ia(KEY, model, SISTEMA({ nombre, memoria, ctx }), msgs, 450);
+    const enCuento = /momento: cuento/.test(ctx) || /\b(cuento|relato|historia de (terror|miedo|suspenso|amor))\b/i.test(texto);
+    const raw = await ia(KEY, model, SISTEMA({ nombre, memoria, ctx }), msgs, enCuento ? 1200 : 450);
     let o = {}; const m = raw.match(/\{[\s\S]*\}/);
     try { o = m ? JSON.parse(m[0]) : {}; } catch (e) { o = {}; }
-    const decir = t(o.decir || raw.replace(/\{[\s\S]*\}/, ''), 700) || 'Perdón, me distraje. ¿Me lo repetís?';
+    const decir = t(o.decir || raw.replace(/\{[\s\S]*\}/, ''), enCuento ? 2600 : 700) || 'Perdón, me distraje. ¿Me lo repetís?';
     const crisis = !!o.crisis || RIESGO.test(texto);
     return res.status(200).json({ decir, momento: MOMENTOS.includes(o.momento) ? o.momento : '', crisis });
   } catch (e) {
