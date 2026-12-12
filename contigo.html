@@ -28,6 +28,10 @@ body.toc #vid{animation:toc .5s 2}
 #cosa.on{opacity:1;animation:hum 3s infinite ease-in-out}
 @keyframes hum{50%{transform:translateX(30%) translateY(-4px)}}
 #sub{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(3vh + env(safe-area-inset-bottom));width:min(92vw,560px);text-align:center;font-size:clamp(17px,4.6vw,22px);font-weight:600;line-height:1.4;text-shadow:0 2px 6px rgba(0,0,0,.85),0 0 2px #000;pointer-events:none;transition:opacity .4s}
+#quien{position:fixed;left:0;right:0;top:calc(52px + env(safe-area-inset-top));display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 10px;z-index:5}
+#quien button{border:0;border-radius:999px;padding:7px 12px;font:700 14px system-ui;background:rgba(0,0,0,.45);color:#fff;backdrop-filter:blur(4px)}
+#quien button.on{background:#ffd37a;color:#2b2420}
+#quien span{font:700 12px system-ui;color:#fff;text-shadow:0 1px 3px #000;align-self:center}
 #est{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.45);backdrop-filter:blur(6px);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;opacity:0;transition:opacity .4s;white-space:nowrap}
 #est.on{opacity:1}
 #est i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7be38f;margin-right:7px;animation:pul 1.2s infinite}
@@ -76,6 +80,7 @@ body.toc #vid{animation:toc .5s 2}
 <div id="vid"></div>
 <div id="cosa"></div>
 <div id="est"></div>
+<div id="quien"></div>
 <div id="sub"></div>
 <div id="confirm"><button class="si" id="cSi">✅ Sí, ya está</button><button id="cNo">⏰ En un rato</button></div>
 <div id="escr"><input id="eTx" placeholder="Escribile a Flashy…" maxlength="400" enterkeyhint="send"><button id="eGo">➤</button></div>
@@ -113,6 +118,7 @@ body.toc #vid{animation:toc .5s 2}
   </div>
   <label>¿Cada cuánto te habla Flashy por su cuenta?</label>
   <div class="seg" id="aFrec"><button data-v="tranquila">Tranquila</button><button data-v="normal">Normal</button><button data-v="charlatana">Charlatana</button></div>
+  <label for="aFam">¿Quiénes más charlan con Flashy? (nombres separados por coma)</label><input id="aFam" maxlength="160" placeholder="Ej: Matías, Juli, Santino">
   <label class="chk"><input type="checkbox" id="aCui"> <span><b>Modo cuidado</b> (remedios, agua, comida)</span></label>
   <div id="aRemW"><label>💊 Remedios (Flashy solo te recuerda lo que cargues acá)</label><div id="aRem"></div><button class="sec" id="aRemMas">➕ Agregar remedio</button></div>
   <label class="chk"><input type="checkbox" id="aSub"> <span>Mostrar lo que dice Flashy escrito en pantalla</span></label>
@@ -250,6 +256,27 @@ function empezarCharla(){ ac(); CHARLA = true; vacias = 0; pintarMic(); pantalla
 function cortarCharla(){ CHARLA = false; pintarMic(); pararEscucha(); estado(''); pantallaPrendida(false); resumir(); }
 $('bMic').onclick = function(e){ e.stopPropagation(); if(CHARLA) cortarCharla(); else empezarCharla(); mostrarBarra(); };
 
+/* ---------- ¿quién habla? (varias personas de la familia) ---------- */
+var QUIEN = '';
+function personas(){ var l = [(CFG && CFG.nombre) || ''].concat((CFG && CFG.fam) || []); return l.filter(function(x, i){ return x && l.indexOf(x) === i; }); }
+function pintarQuien(){
+  var l = personas();
+  if(l.length < 2){ $('quien').innerHTML = ''; return; }
+  if(QUIEN && l.indexOf(QUIEN) < 0) QUIEN = '';
+  $('quien').innerHTML = '<span>¿Quién habla?</span>' + l.map(function(n){ return '<button data-q="' + n.replace(/"/g, '') + '"' + (n === QUIEN ? ' class="on"' : '') + '>' + n.replace(/</g, '') + '</button>'; }).join('');
+}
+$('quien').addEventListener('click', function(e){ var b = e.target.closest('[data-q]'); if(!b) return; e.stopPropagation(); QUIEN = b.getAttribute('data-q'); pintarQuien(); ac(); if(!CHARLA) empezarCharla(); else if(!HABLA && !PIENSA) escuchar(); });
+// "soy Matías" / "habla Matías" / "te habla Matías" → cambia quién habla (y lo suma a la familia)
+function detectarQuien(t){
+  var m = t.match(/^(?:hola,?\s*)?(?:soy|te habla|habla|ahora habla|ahora soy)\s+([A-ZÁÉÍÓÚÑa-záéíóúñ]{2,20})/i);
+  if(!m) return;
+  var n = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
+  if(/^(yo|el|la|un|una)$/i.test(n)) return;
+  QUIEN = n;
+  if(CFG && personas().indexOf(n) < 0){ CFG.fam = (CFG.fam || []).concat([n]).slice(0, 8); guardar(CFG); }
+  pintarQuien();
+}
+
 /* ---------- hablar con la IA ---------- */
 function contexto(){
   var d = new Date(), c = CFG || {}, lev = min(c.lev || '07:00'), acu = (lev - (+c.hs || 8) * 60 + 1440) % 1440, ahora = d.getHours() * 60 + d.getMinutes();
@@ -258,13 +285,14 @@ function contexto(){
   var s = 'Son las ' + hm(d) + ' del ' + dias[d.getDay()] + '. ' + (c.nombre || 'La persona') + ' se levanta a las ' + (c.lev || '07:00') + ' y le conviene acostarse cerca de las ' + ('0' + Math.floor(acu / 60)).slice(-2) + ':' + ('0' + acu % 60).slice(-2) + '.';
   if(tarde) s += ' YA ES TARDE para su horario: en algún momento de esta respuesta sugerile con cariño ir a dormir (sin retarlo).';
   if(MOMENTO) s += ' Ahora están compartiendo este momento: ' + MOMENTO + '.';
+  var pl = personas(); if(pl.length > 1) s += ' Personas de la familia que pueden charlar: ' + pl.join(', ') + '.' + (QUIEN ? ' Ahora habla: ' + QUIEN + '.' : ' No se sabe quién habla ahora.');
   if(c.cui){ var pen = pendientes(); if(pen.length) s += ' Remedios cargados que todavía no confirmó hoy: ' + pen.map(function(r){ return r.n + ' (' + r.h + ')'; }).join(', ') + '.'; s += ' Tiene activado el modo cuidado (recordale cada tanto tomar agua y comer).'; }
   return s;
 }
 function enviar(texto){
   if(PIENSA) return;
   pararEscucha(); PIENSA = true; estado('Flashy está pensando…');
-  if(texto){ HIST.push({ r:'u', t:texto }); $('sub').textContent = ''; }
+  if(texto){ detectarQuien(texto); if(QUIEN && personas().length > 1) texto = '[Habla ' + QUIEN + '] ' + texto; HIST.push({ r:'u', t:texto }); $('sub').textContent = ''; }
   HIST = HIST.slice(-16); ls('hist', HIST); ls('ult', Date.now());
   var cuenta = ls('msgs') || {}; cuenta[hoy()] = (cuenta[hoy()] || 0) + 1; ls('msgs', { [hoy()]: cuenta[hoy()] });
   fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'charla', nombre:(CFG && CFG.nombre) || '', memoria:MEM, hist:HIST.slice(0, texto ? -1 : undefined), texto:texto, ctx:contexto() }) })
@@ -391,6 +419,7 @@ $('bAj').onclick = function(e){
   e.stopPropagation(); if(!CFG) return;
   $('aNom').value = CFG.nombre; $('aLev').value = CFG.lev; $('aHs').value = CFG.hs; $('aCui').checked = !!CFG.cui; $('aSub').checked = CFG.sub !== false;
   [].forEach.call($('aFrec').children, function(b){ b.classList.toggle('on', b.getAttribute('data-v') === (CFG.frec || 'normal')); });
+  $('aFam').value = (CFG.fam || []).join(', ');
   $('aMem').textContent = MEM || 'Todavía nada. Se va completando a medida que charlan.';
   pintarRem(); $('pAj').classList.add('on');
 };
@@ -402,13 +431,15 @@ function leerRem(){ var out = []; $('aRem').querySelectorAll('.rem').forEach(fun
 $('aBorr').onclick = function(){ if(!confirm('¿Borrar todo lo que Flashy recuerda de vos?')) return; MEM = ''; HIST = []; ls('mem', ''); ls('hist', []); $('aMem').textContent = 'Listo, empezamos de cero.'; };
 $('aOk').onclick = function(){
   var on = $('aFrec').querySelector('.on');
-  guardar({ nombre:$('aNom').value.trim() || CFG.nombre, lev:$('aLev').value || '07:00', hs:$('aHs').value, cui:$('aCui').checked, rem:leerRem().filter(function(r){ return r.n; }), frec:on ? on.getAttribute('data-v') : 'normal', sub:$('aSub').checked });
+  guardar({ nombre:$('aNom').value.trim() || CFG.nombre, lev:$('aLev').value || '07:00', hs:$('aHs').value, cui:$('aCui').checked, rem:leerRem().filter(function(r){ return r.n; }), frec:on ? on.getAttribute('data-v') : 'normal', sub:$('aSub').checked, fam:$('aFam').value.split(',').map(function(x){ return x.trim().slice(0, 20); }).filter(Boolean).slice(0, 8) });
+  pintarQuien();
   if(!CFG.sub) $('sub').textContent = '';
   ESPERA = proximaVez(); $('pAj').classList.remove('on');
 };
 $('crOk').onclick = function(){ $('crisis').classList.remove('on'); };
 
 /* ---------- arranque ---------- */
+pintarQuien();
 if(!CFG){ $('pIni').classList.add('on'); }
 else {
   $('sub').textContent = 'Tocá la pantalla y después 🎤 para charlar con Flashy.';

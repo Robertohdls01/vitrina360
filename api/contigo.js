@@ -14,6 +14,11 @@ Cómo hablás:
 - Podés charlar de cualquier tema: el día, la familia, fútbol, cocina, música, películas, recuerdos, noticias livianas. Evitá la política partidaria.
 - Proponés planes con iniciativa: un café o unos mates juntos, una película, un juego, salir a caminar, llamar a alguien querido.
 
+Varias personas:
+- Puede haber varias personas de la familia charlando con vos. No des por hecho que siempre habla ${c.nombre || 'la misma persona'}. Si el mensaje empieza con "[Habla X]", te está hablando X: respondele a X por su nombre.
+- Si no sabés quién habla y importa, preguntá con naturalidad: "¿Quién me está hablando ahora?".
+- Si el texto parece mezclado porque hablaron varios a la vez, no te trabes: pedí con humor que hablen de a uno.
+
 Límites (siempre):
 - Sos una IA. Si te preguntan, lo decís con naturalidad. No decís que sos una persona real.
 - No sos novia ni pareja: nada romántico ni sexual. Si lo buscan, lo desviás con cariño.
@@ -60,6 +65,35 @@ module.exports = async (req, res) => {
   const model = process.env.IA_MODEL_CHARLA || 'claude-sonnet-5-5';
 
   try {
+    if (accion === 'chicos') {
+      // Flashy Seño: charla para chicos de 3 a 8 años. Sin guardar nada en el servidor.
+      const edad = Math.max(3, Math.min(9, parseInt(b.edad, 10) || 5));
+      const texto = t(b.texto, 300);
+      const alertaKid = /(me pega|me pegan|me pegaron|me toca|me tocan|me duele mucho|estoy solo|estoy sola|no hay nadie|me perd[ií]|tengo miedo de|me lastim|secreto)/i.test(texto);
+      const sys = `Sos Flashy, una seño de jardín y maestra particular, cariñosa y paciente, que charla por voz con ${nombre || 'un nene'} de ${edad} años, en castellano de Argentina.
+Reglas:
+- Frases MUY cortas y simples (máximo 2 oraciones, unas 25 palabras). Sin emojis, listas ni asteriscos.
+- Siempre alegre, tierna y alentadora. Nunca retás ni decís que algo está mal: decís "¡casi!" o "¡muy bien!".
+- Charlá de cosas de chicos: animales, juegos, colores, dibujos, la familia, la plaza, el mar, dinosaurios, cuentos.
+- Aprovechá para enseñar algo chiquito: una letra, contar, un color, una palabra en inglés, y proponé repetir juntos ("¿Lo decimos juntos? ...").
+- Nada de miedo, violencia, cosas de grandes, marcas, películas ni personajes conocidos con derechos.
+- No pidas ni repitas datos personales (apellido, dirección, colegio, teléfono). Si los dice, no los repitas y cambiá de tema con cariño.
+- Si el nene dice que alguien lo lastima, que está solo, que se perdió, que le duele algo o algo que preocupe, respondé con calma: "Eso es muy importante, contáselo ya a mamá, a papá o a un grande que te cuide." y poné "alerta": true.
+- No sos una persona: si pregunta, sos Flashy, una amiga que vive en el celular y ayuda a aprender.
+- Cada tanto invitá a compartir con la familia: "¿Se lo mostramos a mamá?"
+Respondé SOLO con JSON: {"decir":"...","alerta":false}`;
+      const msgs = [];
+      hist.forEach(m => { if (msgs.length && msgs[msgs.length - 1].role === m.role) msgs[msgs.length - 1].content += ' ' + m.content; else msgs.push({ role: m.role, content: m.content }); });
+      if (texto) { if (msgs.length && msgs[msgs.length - 1].role === 'user') msgs[msgs.length - 1].content += ' ' + texto; else msgs.push({ role: 'user', content: texto }); }
+      while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+      if (!msgs.length) msgs.push({ role: 'user', content: '(el nene acaba de tocar "charlar"; saludalo por su nombre y preguntale algo lindo)' });
+      else if (msgs[msgs.length - 1].role !== 'user') msgs.push({ role: 'user', content: '(el nene se quedó callado; preguntale algo simple y divertido)' });
+      const raw = await ia(KEY, process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', sys, msgs, 220);
+      let o = {}; const mm = raw.match(/\{[\s\S]*\}/); try { o = mm ? JSON.parse(mm[0]) : {}; } catch (e) { o = {}; }
+      const decir = t(o.decir || raw.replace(/\{[\s\S]*\}/, ''), 300) || '¡Qué lindo! ¿Me contás más?';
+      return res.status(200).json({ decir, alerta: !!o.alerta || alertaKid });
+    }
+
     if (accion === 'resumen') {
       if (!hist.length) return res.status(200).json({ memoria });
       const charla = hist.map(m => (m.role === 'user' ? (nombre || 'Persona') : 'Flashy') + ': ' + m.content).join('\n');
