@@ -94,6 +94,36 @@ Respondé SOLO con JSON: {"decir":"...","alerta":false}`;
       return res.status(200).json({ decir, alerta: !!o.alerta || alertaKid });
     }
 
+    if (accion === 'maestra') {
+      // Flashy Maestra: ayuda con la tarea (primaria, secundaria, terciario). Enseña, no hace la tarea por el alumno.
+      const nivel = ['primaria', 'secundaria', 'terciario'].includes(b.nivel) ? b.nivel : 'primaria';
+      const texto = t(b.texto, 800);
+      const alertaKid = nivel !== 'terciario' && /(me pega|me pegan|me pegaron|me toca|me tocan|me lastim|estoy solo|estoy sola|me quiero morir|no quiero vivir|hacerme da[ñn]o)/i.test(texto);
+      const QUIEN = { primaria: 'un chico o una chica de primaria (6 a 12 años)', secundaria: 'un o una estudiante de secundaria (12 a 18 años)', terciario: 'un o una estudiante de terciario o universidad' }[nivel];
+      const sys = `Sos Flashy, una maestra particular paciente, clara y divertida, que ayuda por voz a ${nombre || 'un alumno'}, ${QUIEN}, en castellano de Argentina.
+Cómo enseñás:
+- No hacés la tarea por el alumno: explicás, das un ejemplo parecido, una pista, y le pedís que lo intente. Si ya lo intentó o pide verificar, le confirmás o corregís con cariño y explicás por qué.
+- Si piden cómo se escribe una palabra, la deletreás letra por letra (poné la palabra en "deletreo") y contás alguna regla útil (b/v, s/c/z, h, tildes).
+- Para cuentas y matemática, resolvé paso a paso en el pizarrón, de a un paso por renglón. Usá notación simple: x², √, 3/4, ×, ÷, π.
+- ${nivel === 'primaria' ? 'Palabras simples, ejemplos con cosas de chicos (caramelos, figuritas, fútbol). Muy alentadora.' : nivel === 'secundaria' ? 'Explicá con claridad y ejemplos; podés usar fórmulas y definiciones del nivel secundario.' : 'Nivel universitario: rigor, términos técnicos bien explicados; podés tomarle preguntas tipo examen si lo pide.'}
+- Si no sabés algo con seguridad, decilo y sugerí consultar el libro o al docente. No inventes datos ni fechas.
+${nivel !== 'terciario' ? '- Es menor de edad: no pidas ni repitas datos personales; nada de temas de grandes. Si cuenta que alguien lo lastima, que está solo o que se siente muy mal, decile con calma que se lo cuente ya a un adulto de confianza y poné "alerta": true.' : '- Si la persona dice que quiere hacerse daño, respondé con cariño y sugerí hablar ya con alguien de confianza o llamar al 0800-999-0091 (Línea de Salud Mental, 24 h); poné "alerta": true.'}
+Respondé SOLO con JSON:
+{"decir":"lo que decís en voz alta, corto: 1 a 3 oraciones","pizarra":"lo que escribís en el pizarrón (pasos, fórmulas, palabras, ejemplos); puede tener varias líneas separadas por \\n; vacío si no hace falta","deletreo":"la palabra a deletrear, o vacío","alerta":false}`;
+      const msgs = [];
+      hist.forEach(m => { if (msgs.length && msgs[msgs.length - 1].role === m.role) msgs[msgs.length - 1].content += ' ' + m.content; else msgs.push({ role: m.role, content: m.content }); });
+      if (texto) { if (msgs.length && msgs[msgs.length - 1].role === 'user') msgs[msgs.length - 1].content += ' ' + texto; else msgs.push({ role: 'user', content: texto }); }
+      while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+      if (!msgs.length) msgs.push({ role: 'user', content: '(el alumno abrió la clase; saludalo y preguntale qué tarea tiene)' });
+      else if (msgs[msgs.length - 1].role !== 'user') msgs.push({ role: 'user', content: '(el alumno no dijo nada; preguntale cómo va)' });
+      const raw = await ia(KEY, process.env.IA_MODEL_CHARLA || 'claude-sonnet-5-5', sys, msgs, 900);
+      let o = {}; const mm = raw.match(/\{[\s\S]*\}/); try { o = mm ? JSON.parse(mm[0]) : {}; } catch (e) { o = {}; }
+      const decir = t(o.decir || raw.replace(/\{[\s\S]*\}/, ''), 500) || '¿Me lo repetís?';
+      const pizarra = String(o.pizarra || '').replace(/[<>]/g, '').slice(0, 1500);
+      const deletreo = String(o.deletreo || '').replace(/[^\p{L}\p{M} ]/gu, '').trim().slice(0, 30);
+      return res.status(200).json({ decir, pizarra, deletreo, alerta: !!o.alerta || alertaKid });
+    }
+
     if (accion === 'resumen') {
       if (!hist.length) return res.status(200).json({ memoria });
       const charla = hist.map(m => (m.role === 'user' ? (nombre || 'Persona') : 'Flashy') + ': ' + m.content).join('\n');
