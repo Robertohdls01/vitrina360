@@ -57,12 +57,15 @@ module.exports = async (req, res) => {
   const k = ip + '|' + Math.floor(Date.now() / 3600000), n = (VECES.get(k) || 0) + 1;
   VECES.set(k, n); if (VECES.size > 5000) VECES.clear();
   if (n > Number(process.env.LIMITE_CONTIGO_HORA || 150)) return res.status(429).json({ error: 'Charlamos un montón esta hora. Descansemos un ratito y seguimos.' });
+  // tope por día y por conexión, para cuidar el crédito
+  const kd = ip + '|d' + Math.floor((Date.now() - 3 * 3600000) / 86400000), nd = (VECES.get(kd) || 0) + 1; VECES.set(kd, nd);
+  if (nd > Number(process.env.LIMITE_IA_DIA || 80)) return res.status(429).json({ error: '¡Por hoy charlamos un montón! Descansemos y seguimos mañana.' });
 
   let b = req.body || {}; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   const accion = String(req.query.accion || b.accion || 'charla');
   const nombre = t(b.nombre, 30), memoria = t(b.memoria, 1200);
-  const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-16).map(x => ({ role: x && x.r === 'u' ? 'user' : 'assistant', content: t(x && x.t, 600) })).filter(x => x.content);
-  const model = process.env.IA_MODEL_CHARLA || 'claude-sonnet-5-5';
+  const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-10).map(x => ({ role: x && x.r === 'u' ? 'user' : 'assistant', content: t(x && x.t, 600) })).filter(x => x.content);
+  const model = process.env.IA_MODEL_CHARLA || 'claude-haiku-5-5';
 
   try {
     if (accion === 'pdf') {
@@ -150,7 +153,9 @@ Respondé SOLO con JSON:
       else if (msgs[msgs.length - 1].role !== 'user') msgs.push({ role: 'user', content: '(el alumno no dijo nada; preguntale cómo va)' });
       const im = String(b.imagen || '').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
       if (im && im[2].length < 1500000) { const u = msgs[msgs.length - 1]; u.content = [{ type: 'image', source: { type: 'base64', media_type: 'image/' + im[1], data: im[2] } }, { type: 'text', text: u.content }]; }
-      const raw = await ia(KEY, process.env.IA_MODEL_CHARLA || 'claude-sonnet-5-5', sys, msgs, 900);
+      // Sonnet solo para fotos y para secundaria/facultad; el resto con Haiku (más barato)
+      const mMaestra = (im || /secundaria|terciario/.test(nivel)) ? (process.env.IA_MODEL_FUERTE || 'claude-sonnet-5-5') : (process.env.IA_MODEL_TEXT || 'claude-haiku-5-5');
+      const raw = await ia(KEY, mMaestra, sys, msgs, 900);
       let o = {}; const mm = raw.match(/\{[\s\S]*\}/); try { o = mm ? JSON.parse(mm[0]) : {}; } catch (e) { o = {}; }
       const decir = t(o.decir || raw.replace(/\{[\s\S]*\}/, ''), 500) || '¿Me lo repetís?';
       const pizarra = String(o.pizarra || '').replace(/[<>]/g, '').slice(0, 1500);
