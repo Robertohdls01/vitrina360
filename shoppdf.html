@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ShopPDF · Guías prácticas que Flashy te explica</title>
+<meta name="description" content="ShopPDF: guías prácticas en PDF de cocina, hogar, auto, huerta y más. Flashy te las lee, te explica y te acompaña paso a paso. Y si traés tu PDF o una foto, también te ayuda.">
+<meta property="og:title" content="ShopPDF · Flashy te explica el PDF">
+<meta property="og:description" content="Guías prácticas que Flashy te lee y te explica paso a paso. Traé tu PDF o una foto y también te ayuda.">
+<meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<meta name="theme-color" content="#2f4a5a">
+<script src="/flashy/flashy.js"></script>
+<style>
+:root{--fondo:#f3f1ea;--tx:#2a2a26;--sub:#6e6a5e;--azul:#2f4a5a;--verde:#3f7a5e;--crema:#fffdf6;--linea:#e3ddcc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--fondo);min-height:100vh}
+.w{max-width:980px;margin:0 auto;padding:0 12px 40px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0}
+.top h1{margin:0;font-size:22px}.top h1 small{display:block;font-size:12.5px;color:var(--sub);font-weight:600}
+.pase{margin-left:auto;border:0;border-radius:999px;padding:9px 14px;font:800 14px system-ui;background:var(--verde);color:#fff;cursor:pointer}
+/* escena: vitrinas a los costados, Flashy al medio */
+.esc{display:grid;grid-template-columns:1fr minmax(170px,240px) 1fr;gap:10px;align-items:stretch;margin-top:4px}
+.vit{position:relative;height:330px;overflow:hidden;border-radius:18px;background:linear-gradient(180deg,#e9e4d6,#f6f2e8);box-shadow:inset 0 0 0 2px #e0d9c6;perspective:700px}
+.vit .cinta{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;animation:sube 38s linear infinite}
+.vit.d .cinta{animation-duration:44s;animation-direction:reverse}
+.vit:hover .cinta{animation-play-state:paused}
+@keyframes sube{to{transform:translateY(-50%)}}
+.vit .rot{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;font:800 11px system-ui;background:rgba(255,255,255,.85);border-radius:999px;padding:3px 10px;color:var(--sub);white-space:nowrap}
+.tapa{position:relative;border-radius:10px 14px 14px 10px;aspect-ratio:3/4;padding:10px 10px 10px 14px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 14px rgba(0,0,0,.18);cursor:pointer;overflow:hidden;transition:transform .25s;border:0;text-align:left;font:inherit}
+.tapa:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:rgba(0,0,0,.18)}
+.tapa:hover{transform:rotateY(-12deg) scale(1.03)}
+.tapa .te{font-size:34px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.tapa b{font-size:13.5px;line-height:1.2;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tapa small{font-size:10.5px;opacity:.9;font-weight:700}
+.tapa .marca{position:absolute;right:8px;top:8px;font:900 9px system-ui;opacity:.85}
+.cent{display:flex;flex-direction:column;align-items:center}
+.fla{width:100%;aspect-ratio:3/4;max-height:300px;position:relative}
+.fla .flashyv{border:4px solid #fff!important;box-shadow:0 8px 22px rgba(0,0,0,.18)!important}
+.glo{background:#fff;border-radius:18px;padding:12px 14px;font-weight:700;font-size:17px;line-height:1.35;box-shadow:0 3px 10px rgba(0,0,0,.07);margin:12px 0 8px;position:relative;text-align:center}
+.glo:before{content:"";position:absolute;top:-8px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#fff}
+.busca{display:flex;gap:8px}
+.busca input{flex:1;min-width:0;border:2px solid var(--linea);border-radius:16px;padding:13px;font-size:16px;background:#fff}
+.busca button{border:0;border-radius:16px;padding:0 16px;font:900 18px system-ui;cursor:pointer}
+.mic{background:#ffd37a}.mic.on{background:#ff9a8a}.ir{background:var(--azul);color:#fff}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.cats button{border:1.5px solid var(--linea);background:#fff;border-radius:999px;padding:8px 12px;font:700 14px system-ui;cursor:pointer;color:var(--tx)}
+.cats button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+h2{font-size:19px;margin:20px 0 8px}
+.grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.item{display:flex;flex-direction:column;gap:6px}
+.item .tapa{width:100%}
+.item .acc{border:0;border-radius:12px;padding:9px;font:800 13.5px system-ui;cursor:pointer;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08);color:var(--tx)}
+.item .acc.ya{background:var(--verde);color:#fff}
+.item .pr{font-size:12px;color:var(--sub);text-align:center}
+.trae{background:#fff;border:2px dashed #c9c2ad;border-radius:20px;padding:16px;margin-top:20px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.trae .ic{font-size:46px}
+.trae h3{margin:0 0 4px}.trae p{margin:0 0 10px;color:var(--sub);font-size:14px;line-height:1.4}
+.trae .bs{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:12px 16px;font:800 15px system-ui;cursor:pointer;background:var(--azul);color:#fff}
+.btn.s{background:#efe9da;color:var(--tx)}
+.nota{font-size:12.5px;color:var(--sub);line-height:1.45;margin-top:10px}
+footer{text-align:center;font-weight:900;color:#a39a82;margin-top:28px;font-size:13px}
+/* lector */
+#lec{position:fixed;inset:0;z-index:50;background:var(--fondo);display:none;flex-direction:column}
+#lec.on{display:flex}
+.lt{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.lt b{flex:1;font-size:15px;line-height:1.2}.lt span{font-size:12.5px;color:var(--sub);font-weight:700}
+.ib{border:0;background:#efe9da;border-radius:12px;width:40px;height:40px;font-size:18px;cursor:pointer}
+.lbar{height:6px;background:#e7e1d1}.lbar i{display:block;height:100%;width:0;background:var(--verde);transition:width .4s}
+.lcuerpo{flex:1;overflow:auto;padding:12px;max-width:760px;width:100%;margin:0 auto}
+.lfl{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.lfl .fl{width:74px;height:74px;flex:none}
+.lfl .gl{flex:1;background:#fff;border-radius:18px 18px 18px 4px;padding:10px 12px;font-weight:700;font-size:16px;line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.hoja{background:var(--crema);border-radius:6px 16px 16px 6px;box-shadow:0 8px 20px rgba(0,0,0,.1),inset 8px 0 10px -8px rgba(0,0,0,.25);padding:18px 18px 22px;position:relative;min-height:300px}
+.hoja .num{position:absolute;right:14px;top:10px;font-size:12px;color:#b8ae95;font-weight:800}
+.hoja h3{margin:0 0 8px;font-size:21px}
+.hoja .dib{font-size:64px;text-align:center;filter:grayscale(1) contrast(1.2);margin:2px 0 8px}
+.hoja .tx{font-size:18px;line-height:1.6}
+.hoja .tx .pw.on{background:#fff0b8;border-radius:4px}
+.hoja .tx ol,.hoja .tx ul{padding-left:22px;margin:6px 0}
+.hoja .ojo{background:#fff4ec;border-left:4px solid #e8a06a;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:15px}
+.piz{background:#fff;border:2px solid #dfe6ec;border-radius:14px;padding:10px 12px;margin-top:10px;font:600 16px/1.5 system-ui;color:#1d3a8a;white-space:pre-wrap;display:none}
+.piz.on{display:block}
+.lpie{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+.lpie button{border:0;border-radius:14px;padding:12px 14px;font:800 15px system-ui;cursor:pointer;background:#efe9da;color:var(--tx)}
+.lpie .listo{background:var(--verde);color:#fff}
+.lpie .preg{background:#ffd37a}
+.lpie .on{background:#ff9a8a}
+.lask{display:none;gap:8px;max-width:760px;margin:8px auto 0;width:100%}
+.lask.on{display:flex}
+.lask input{flex:1;min-width:0;border:2px solid var(--linea);border-radius:14px;padding:12px;font-size:16px}
+/* panel del pase */
+.pan{position:fixed;inset:0;background:rgba(30,28,22,.55);display:none;align-items:flex-end;justify-content:center;z-index:60}
+.pan.on{display:flex}
+.caja{background:#fffdf7;width:min(100%,520px);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
+.caja h2{margin:0 0 6px}.caja ul{padding-left:20px;line-height:1.6;margin:8px 0}
+.precio{font:900 34px system-ui;color:var(--verde);margin:6px 0}.precio small{font-size:15px;color:var(--sub)}
+@media (max-width:640px){
+  .esc{grid-template-columns:72px 1fr 72px;gap:7px}
+  .vit{height:300px}.vit .cinta{padding:6px;gap:7px}.vit .rot{display:none}
+  .vit .cinta{grid-template-columns:1fr}.tapa{padding:7px 6px 7px 10px}.vit .tapa b{font-size:9.5px}.vit .tapa small{display:none}.vit .tapa .te{font-size:18px;width:30px;height:30px}.vit .tapa .marca{display:none}
+  .fla{max-height:250px}
+  .trae{grid-template-columns:1fr;text-align:center}.trae .bs{justify-content:center}
+}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top">
+    <h1>📚 ShopPDF<small>Guías prácticas que Flashy te explica</small></h1>
+    <button class="pase" id="bPase">⭐ Pase US$4/mes</button>
+  </div>
+
+  <div class="esc">
+    <div class="vit" id="vitI"><span class="rot">🔄 Vitrina</span><div class="cinta"></div></div>
+    <div class="cent">
+      <div class="fla" id="fla"></div>
+    </div>
+    <div class="vit d" id="vitD"><span class="rot">🔄 Vitrina</span><div class="cinta"></div></div>
+  </div>
+  <div class="glo" id="glo">¡Hola! Soy Flashy. ¿Para qué necesitás un PDF? Decime y te lo consigo.</div>
+  <div class="busca">
+    <button class="mic" id="bMic" aria-label="Hablar">🎤</button>
+    <input id="q" placeholder="Ej: quiero hacer pan, arreglar una canilla…" enterkeyhint="search" maxlength="120">
+    <button class="ir" id="bIr" aria-label="Buscar">➤</button>
+  </div>
+  <div class="cats" id="cats"></div>
+
+  <h2 id="tRes">📖 Todas las guías</h2>
+  <div class="grilla" id="grilla"></div>
+
+  <div class="trae">
+    <div class="ic">📤</div>
+    <div>
+      <h3>Traé tu PDF o una foto, y Flashy te ayuda</h3>
+      <p>El manual del lavarropas, un apunte, una receta escrita a mano, el instructivo de un mueble. Flashy te lo lee, te dice por dónde empezar y te acompaña paso a paso <b>según lo que dice tu archivo</b>. Tu archivo es privado: no se suma a la tienda.</p>
+      <div class="bs">
+        <button class="btn" id="bSubePdf">📄 Subir un PDF</button>
+        <button class="btn s" id="bSubeFoto">📷 Sacar una foto</button>
+      </div>
+      <input type="file" id="fPdf" accept="application/pdf" hidden>
+      <input type="file" id="fFoto" accept="image/*" capture="environment" hidden>
+    </div>
+  </div>
+  <p class="nota">Leer en voz alta es gratis. Cuando preguntás algo o pedís que Flashy te explique tu archivo, usa inteligencia artificial: entra en el pase, con un límite por día. Las guías de ShopPDF son propias de Pro Video: en temas con riesgo (electricidad, gas, motor, salud) te avisan qué conviene dejarle a un profesional.</p>
+  <footer>ShopPDF · ⚡ Pro Video JSRHG</footer>
+</div>
+
+<!-- lector -->
+<div id="lec" role="dialog" aria-label="Lector">
+  <div class="lt"><button class="ib" id="lCer" aria-label="Cerrar">✕</button><b id="lTit"></b><span id="lPag"></span></div>
+  <div class="lbar"><i id="lBar"></i></div>
+  <div class="lcuerpo">
+    <div class="lfl"><div class="fl" id="lFla"></div><div class="gl" id="lGlo"></div></div>
+    <div class="hoja" id="hoja"></div>
+    <div class="piz" id="lPiz"></div>
+    <div class="lask" id="lAsk"><input id="lQ" placeholder="¿Qué no entendiste?" maxlength="400" enterkeyhint="send"><button class="btn" id="lQgo">➤</button></div>
+  </div>
+  <div class="lpie">
+    <button id="lAnt">◀</button>
+    <button id="lLee">🔊 Leeme</button>
+    <button class="preg" id="lPreg">❓ No entendí</button>
+    <button class="listo" id="lSig">✅ Listo, seguimos</button>
+  </div>
+</div>
+
+<div class="pan" id="pPase"><div class="caja">
+  <h2>⭐ El pase de ShopPDF</h2>
+  <div class="precio">US$4 <small>por mes (o su valor en pesos)</small></div>
+  <ul>
+    <li>📚 Todas las guías de la tienda, y una nueva casi todos los días.</li>
+    <li>🗣️ Flashy te las lee, te explica y te acompaña paso a paso.</li>
+    <li>📤 Traé tus PDFs y fotos: Flashy te ayuda con ellos (con un límite por día).</li>
+    <li>⬇️ Descargá las guías con tu nombre en cada hoja.</li>
+  </ul>
+  <p class="nota">Estamos abriendo la tienda: escribinos y te activamos el pase.</p>
+  <a class="btn" id="bPaseWa" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener">📲 Quiero el pase</a>
+  <button class="btn s" id="bPaseNo" style="width:100%;margin-top:8px">Ahora no</button>
+</div></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function sinTilde(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function ls(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem('sp-' + k) || 'null'); localStorage.setItem('sp-' + k, JSON.stringify(v)); }catch(e){ return null; } }
+
+/* ================= catálogo ================= */
+var CATS = [['todo', '📚 Todo'], ['cocina', '🍞 Cocina'], ['hogar', '🏠 Hogar'], ['auto', '🚗 Auto'], ['huerta', '🌱 Huerta y plantas'], ['crecer', '🌟 Crecimiento personal'], ['chicos', '🧸 Chicos y familia'], ['negocio', '💼 Negocios y ventas'], ['tecno', '📱 Celular e IA'], ['bienestar', '🧘 Bienestar']];
+var COL = { cocina:['#d98a5a', '#b5643a'], hogar:['#6a8fb0', '#43698a'], auto:['#6f7680', '#4a5058'], huerta:['#6fae7e', '#3f7a5e'], crecer:['#b08ad0', '#7d5aa0'], chicos:['#e6a0b8', '#c06a8a'], negocio:['#c9a24a', '#987428'], tecno:['#5aa8b8', '#337a8a'], bienestar:['#8ab8a0', '#5a8a72'] };
+var CATN = {}; CATS.forEach(function(c){ CATN[c[0]] = c[1]; });
+// guías: las que tienen "pags" están completas; el resto, en preparación
+var G = [
+  { id:'pan', t:'Pan casero sin máquina', cat:'cocina', emo:'🍞', d:'Harina, agua, sal y levadura: tu primer pan, paso a paso.', claves:'pan panificado harina levadura hornear masa' },
+  { id:'huerta', t:'Tu huerta en el balcón', cat:'huerta', emo:'🌱', d:'Lechuga, tomates cherry y aromáticas en macetas.', claves:'huerta plantas sembrar macetas balcon tomate lechuga albahaca semillas' },
+  { id:'aceite', t:'Cambio de aceite del auto: qué es y cada cuánto', cat:'auto', emo:'🚗', d:'Para entender el service y no dejarte engañar.', claves:'auto motor aceite service toyota mecanica filtro' },
+  { id:'noarranca', t:'El auto no arranca: qué revisar antes de llamar', cat:'auto', emo:'🔋', d:'Batería, combustible y señales del tablero.', claves:'auto arranca bateria motor toyota mecanico' },
+  { id:'canilla', t:'Cómo cambiar el cuerito de una canilla', cat:'hogar', emo:'🚰', d:'Chau goteo, con pocas herramientas.', claves:'canilla gotea plomeria agua cuerito arreglar' },
+  { id:'humedad', t:'Humedad en las paredes: causas y soluciones', cat:'hogar', emo:'🧱', d:'Cómo darte cuenta de dónde viene y qué hacer.', claves:'humedad pared moho pintura casa' },
+  { id:'milanesa', t:'Milanesas perfectas, al horno o fritas', cat:'cocina', emo:'🥩', d:'El rebozado que no se despega.', claves:'milanesa cocina comida receta carne' },
+  { id:'bizcochuelo', t:'Bizcochuelo que no se baja', cat:'cocina', emo:'🎂', d:'Los secretos del batido y del horno.', claves:'bizcochuelo torta postre horno cumpleaños receta' },
+  { id:'ahorro', t:'Ordená tu plata del mes en 30 minutos', cat:'crecer', emo:'💰', d:'Una planilla simple y 3 hábitos.', claves:'ahorro plata dinero gastos presupuesto' },
+  { id:'habitos', t:'Hábitos chiquitos que cambian tu día', cat:'crecer', emo:'🌅', d:'Empezar de a poco y sostenerlo.', claves:'habitos motivacion crecimiento personal rutina' },
+  { id:'rutina', t:'Rutina de la noche para chicos', cat:'chicos', emo:'🌙', d:'Baño, dientes, cuento y a dormir sin pelear.', claves:'chicos dormir rutina hijos crianza' },
+  { id:'vender', t:'Vender por WhatsApp sin ser pesado', cat:'negocio', emo:'📲', d:'Catálogo, estados y respuestas que venden.', claves:'vender ventas whatsapp negocio emprender clientes' },
+  { id:'emprender', t:'Tu primer emprendimiento desde casa', cat:'negocio', emo:'🚀', d:'De la idea a la primera venta.', claves:'emprender negocio idea vender casa' },
+  { id:'celu', t:'Liberá espacio en el celular', cat:'tecno', emo:'📱', d:'Fotos, WhatsApp y apps que ocupan de más.', claves:'celular memoria espacio fotos whatsapp telefono' },
+  { id:'ia', t:'La IA para tu día a día', cat:'tecno', emo:'🤖', d:'Preguntas útiles para trabajo, casa y estudio.', claves:'ia inteligencia artificial chatgpt claude tecnologia' },
+  { id:'respirar', t:'Respirar para calmarte en 5 minutos', cat:'bienestar', emo:'🫁', d:'Ejercicios simples para momentos de nervios.', claves:'respirar ansiedad nervios calma relajacion estres' },
+  { id:'yoga', t:'Estiramientos para la espalda en casa', cat:'bienestar', emo:'🧘', d:'10 minutos para después de trabajar.', claves:'espalda estirar yoga dolor postura' }
+];
+/* ---- guía completa: Pan casero ---- */
+G[0].pags = [
+  { h:'Lo que vas a lograr', e:'🍞', tx:'Con esta guía vas a hacer un pan casero, crocante por fuera y suave por dentro, sin máquina y con cosas que tenés en la cocina. Tardás unos 20 minutos de trabajo y después la masa hace todo sola mientras descansa.', f:'¡Vamos a hacer pan juntos! Primero te cuento qué vamos a lograr.', p:'' },
+  { h:'Los ingredientes', e:'🧂', tx:'<ul><li>500 g de harina común (0000 o 000).</li><li>300 ml de agua tibia.</li><li>10 g de sal (una cucharadita bien llena).</li><li>10 g de levadura seca, o 25 g de levadura fresca.</li><li>Un chorrito de aceite.</li></ul>', f:'Juntá los ingredientes arriba de la mesada. Avisame cuando los tengas.', p:'¿Ya tenés todo? Tocá «Listo».' },
+  { h:'Despertá la levadura', e:'🥣', tx:'En una taza poné la levadura con un poco del agua tibia y una pizca de azúcar. Revolvé y esperá 10 minutos. Si se forma espumita, la levadura está viva y lista.', ojo:'El agua tiene que estar tibia, como para un bebé: si quema, mata la levadura.', f:'Este paso es importante: la levadura tiene que estar viva.', p:'¿Se formó la espumita?' },
+  { h:'Mezclá todo', e:'🥄', tx:'En un bol grande poné la harina y la sal, hacé un hueco en el medio y volcá la levadura con el resto del agua. Mezclá con una cuchara hasta que no quede harina seca. Va a quedar una masa pegajosa: está perfecto.', f:'Ahora mezclamos. Que quede pegajosa no es un error.', p:'¿Quedó todo mezclado?' },
+  { h:'Amasá 10 minutos', e:'👐', tx:'Pasá la masa a la mesada con un poco de harina y amasá: estirá con la palma, doblá y girá. Al principio se pega; a los 10 minutos se pone lisa y elástica.', ojo:'No agregues mucha harina: si la masa queda dura, el pan sale pesado.', f:'¡A amasar! Poné música, que son diez minutos.', p:'¿Está lisa y elástica?' },
+  { h:'El primer descanso', e:'⏰', tx:'Untá un bol con aceite, poné la masa, tapala con un repasador y dejala en un lugar tibio entre 1 hora y 1 hora y media, hasta que duplique su tamaño.', f:'Ahora la masa descansa. Vos también podés descansar un ratito.', p:'¿Ya duplicó el tamaño?' },
+  { h:'Dale forma', e:'🥖', tx:'Desgasificá la masa apretándola suave. Formá un bollo redondo o un pan largo, estirando la superficie para que quede tensa. Ponelo en una placa aceitada.', f:'Ahora le damos la forma que más te guste.', p:'¿Ya tiene forma?' },
+  { h:'Segundo descanso y cortes', e:'🔪', tx:'Tapalo y dejalo levar 30 minutos más. Mientras, prendé el horno fuerte (220 °C). Antes de hornear, hacele 2 o 3 cortes en la superficie con un cuchillo bien filoso.', ojo:'Ojo con el horno caliente: usá guantes o un repasador seco.', f:'Prendé el horno y preparate para los cortes.', p:'¿El horno ya está caliente?' },
+  { h:'Al horno', e:'🔥', tx:'Poné una asadera con un poco de agua abajo de todo (el vapor lo hace crocante). Horneá 30 a 35 minutos, hasta que esté dorado. Si golpeás la base y suena hueco, está listo.', f:'Al horno. En media hora, ¡pan casero!', p:'¿Está dorado y suena hueco?' },
+  { h:'¡Listo tu pan!', e:'🎉', tx:'Dejalo enfriar 20 minutos sobre una rejilla antes de cortarlo (adentro se sigue cocinando). Se conserva 2 días en una bolsa de tela, o podés freezarlo en rodajas.', f:'¡Lo lograste! Mandale una foto a alguien que quieras. ¿Hacemos otra guía?', p:'' }
+];
+/* ---- guía completa: Huerta en el balcón ---- */
+G[1].pags = [
+  { h:'Tu huerta, aunque sea chiquita', e:'🌱', tx:'No hace falta un patio: en un balcón o una ventana con sol podés cosechar lechuga, tomates cherry y aromáticas. Con esta guía armás tu huerta en una tarde.', f:'¡Vamos a armar tu huerta! Primero, buscá dónde da el sol.', p:'' },
+  { h:'¿Dónde da el sol?', e:'☀️', tx:'Las plantas de huerta necesitan por lo menos 5 o 6 horas de sol por día. Mirá tu balcón a la mañana, al mediodía y a la tarde, y elegí el lugar donde más sol da.', f:'El sol es lo más importante. ¿Cuántas horas de sol tiene tu lugar?', p:'¿Encontraste el lugar con más sol?' },
+  { h:'Las macetas', e:'🪴', tx:'<ul><li>Lechuga y aromáticas: macetas de 15 a 20 cm de profundidad.</li><li>Tomates cherry: macetas de 30 cm o más.</li><li>Todas con agujeros abajo para que salga el agua.</li></ul>Sirven baldes, cajones o botellas grandes cortadas, siempre con agujeros.', f:'Las macetas pueden ser recicladas. Lo que no puede faltar son los agujeros.', p:'¿Ya tenés las macetas?' },
+  { h:'La tierra', e:'🟫', tx:'Usá tierra fértil o sustrato de vivero, mezclado con un poco de compost si tenés. Poné primero una capa de piedritas o cascotes en el fondo para que drene, y después llená con la tierra.', f:'Primero piedritas abajo, después la tierra.', p:'¿Llenaste las macetas?' },
+  { h:'Sembrar o trasplantar', e:'🌾', tx:'Podés sembrar semillas (más barato) o comprar plantines (más rápido). Las semillas van a una profundidad de dos veces su tamaño. Los plantines van al mismo nivel que estaban en su macetita.', f:'¿Semillas o plantines? Las dos opciones están bien.', p:'¿Ya sembraste?' },
+  { h:'El riego', e:'💧', tx:'Regá cuando los primeros 2 cm de tierra estén secos (meté el dedo para fijarte). En verano, casi todos los días; en invierno, menos. Mejor temprano o a la tarde, nunca al mediodía con pleno sol.', f:'El truco del dedo: si la tierra está seca, regás.', p:'¿Probaste el truco del dedo?' },
+  { h:'Qué plantar en cada época', e:'📅', tx:'<ul><li>Primavera y verano: tomates cherry, albahaca, pimientos, lechuga de hoja.</li><li>Otoño e invierno: lechuga, espinaca, rabanitos, perejil, cebolla de verdeo.</li></ul>', f:'Cada época tiene sus plantas. Fijate cuál toca ahora.', p:'¿Elegiste qué plantar?' },
+  { h:'Bichos y cuidados', e:'🐞', tx:'Las vaquitas de San Antonio son amigas: comen pulgones. Si aparecen pulgones, rociá agua con un poquito de jabón blanco diluido. Sacá las hojas secas y fijate las plantas cada 2 o 3 días.', f:'No todos los bichos son malos: la vaquita es tu aliada.', p:'¿Revisaste tus plantas?' },
+  { h:'Cosechar', e:'🧺', tx:'La lechuga se cosecha hoja por hoja, de afuera hacia adentro, y sigue creciendo. Los tomates, cuando están bien rojos. Las aromáticas, cortando las puntas: así se ponen más tupidas.', f:'¡Lo mejor! Cosechar lo que sembraste.', p:'' },
+  { h:'¡Tu huerta está en marcha!', e:'🎉', tx:'Anotá en un cuaderno qué sembraste y cuándo. En unas semanas vas a estar comiendo una ensalada de tu propio balcón. Y si algo no sale, no pasa nada: la huerta también se aprende probando.', f:'¡Felicitaciones! Tu huerta está en marcha. ¿Seguimos con otra guía?', p:'' }
+];
+
+/* ================= Flashy ================= */
+if(window.FLASHY_HTML){ $('fla').innerHTML = FLASHY_HTML({}); $('lFla').innerHTML = FLASHY_HTML({ redonda:true }); }
+var HABLA = false, TOKV = 0;
+function decir(t, luego, glo){
+  (glo || $('glo')).textContent = t;
+  if(!('speechSynthesis' in window)){ luego && setTimeout(luego, 1200); return; }
+  var mi = ++TOKV; try{ speechSynthesis.cancel(); }catch(e){}
+  var u = new SpeechSynthesisUtterance(String(t).replace(/[\u{1F300}-\u{1FAFF}☀-➿️]/gu, '')); u.lang = 'es-AR'; u.rate = .98; u.pitch = 1.1; u.__suave = true;
+  var v = window.FLASHY_VOZ && window.FLASHY_VOZ('es'); if(v){ u.voice = v; u.lang = v.lang; }
+  var hecho = false, fin = function(){ if(hecho || mi !== TOKV) return; hecho = true; HABLA = false; document.body.classList.remove('talking'); luego && luego(); };
+  u.onstart = function(){ document.body.classList.add('talking'); };
+  u.onend = fin; u.onerror = function(){ hecho = true; HABLA = false; document.body.classList.remove('talking'); };
+  setTimeout(fin, 3000 + String(t).length * 95);
+  HABLA = true; speechSynthesis.speak(u);
+}
+function callar(){ TOKV++; try{ speechSynthesis.cancel(); }catch(e){} document.body.classList.remove('talking'); }
+
+/* ================= vitrinas y grilla ================= */
+function tapa(g){ var c = COL[g.cat] || COL.hogar; return '<button class="tapa" data-g="' + g.id + '" style="background:linear-gradient(150deg,' + c[0] + ',' + c[1] + ')"><span class="marca">ShopPDF</span><span class="te">' + g.emo + '</span><b>' + esc(g.t) + '</b><small>' + (g.pags ? g.pags.length + ' páginas · con Flashy' : 'En preparación') + '</small></button>'; }
+function vitrinas(){
+  var mitad = Math.ceil(G.length / 2), a = G.slice(0, mitad), b = G.slice(mitad);
+  [['vitI', a], ['vitD', b]].forEach(function(x){ var h = x[1].map(tapa).join(''); $(x[0]).querySelector('.cinta').innerHTML = h + h; });
+}
+var CAT = 'todo';
+function pintarCats(){ $('cats').innerHTML = CATS.map(function(c){ return '<button data-c="' + c[0] + '" class="' + (c[0] === CAT ? 'on' : '') + '">' + c[1] + '</button>'; }).join(''); }
+function pintarGrilla(lista, titulo){
+  $('tRes').textContent = titulo || '📖 Todas las guías';
+  $('grilla').innerHTML = lista.map(function(g){ return '<div class="item">' + tapa(g) + '<button class="acc' + (g.pags ? ' ya' : '') + '" data-g="' + g.id + '">' + (g.pags ? '🗣️ Leer con Flashy' : '🔔 Avisame cuando esté') + '</button><div class="pr">' + esc(g.d) + '</div></div>'; }).join('') || '<p class="nota">Todavía no tenemos esa guía. ¡Pedinosla por WhatsApp y la preparamos!</p>';
+}
+$('cats').onclick = function(e){ var b = e.target.closest('[data-c]'); if(!b) return; CAT = b.getAttribute('data-c'); pintarCats();
+  var l = CAT === 'todo' ? G : G.filter(function(g){ return g.cat === CAT; }); pintarGrilla(l, CATN[CAT]);
+  decir(CAT === 'todo' ? 'Acá tenés todas las guías.' : 'Te muestro las guías de ' + CATN[CAT].replace(/^\S+\s/, '').toLowerCase() + '.'); };
+
+/* ================= buscar: "¿PDF para qué?" (gratis, sin IA) ================= */
+var SIN = { cocinar:'cocina receta', comida:'cocina receta', torta:'bizcochuelo', auto:'auto motor', coche:'auto', motor:'auto motor', plata:'ahorro', ansiedad:'respirar', estres:'respirar', hijos:'chicos', plantas:'huerta', jardin:'huerta', telefono:'celular', ventas:'vender', negocio:'emprender vender', espalda:'yoga', caño:'canilla', pierde:'canilla gotea' };
+function buscar(q){
+  q = String(q || '').trim(); if(!q) return;
+  var STOP = /^(quiero|queria|hacer|como|para|necesito|necesitaria|algo|una|uno|unos|unas|los|las|del|que|con|mis|sobre|aprender|saber|pdf|guia|tenes|tengo|por|favor|hola|flashy|mas|muy|esta|este|eso|esto)$/, w = sinTilde(q).split(/[^a-zñ0-9]+/).filter(function(x){ return x.length > 2 && !STOP.test(x); }), mas = [];
+  w.forEach(function(x){ Object.keys(SIN).forEach(function(k){ if(x.indexOf(k) === 0) mas = mas.concat(SIN[k].split(' ')); }); });
+  w = w.concat(mas);
+  var pts = G.map(function(g){ var hay = sinTilde(g.t + ' ' + g.d + ' ' + g.claves + ' ' + CATN[g.cat]).split(/[^a-zñ0-9]+/), n = 0; w.forEach(function(x){ if(hay.some(function(h){ return h === x || (h.length > 3 && x.length > 3 && (h.indexOf(x) === 0 || x.indexOf(h) === 0)) || (x.length > 5 && h.indexOf(x.slice(0, 5)) === 0); })) n += 1; }); return { g:g, n:n + (g.pags ? .3 : 0) }; })
+    .filter(function(x){ return x.n >= 1; }).sort(function(a, b){ return b.n - a.n; });
+  pts = pts.filter(function(x){ return x.n >= pts[0].n * .5; }).map(function(x){ return x.g; });
+  CAT = 'todo'; pintarCats();
+  if(!pts.length){ pintarGrilla([], '🔎 «' + q + '»'); decir('Todavía no tengo una guía de eso, pero la anoto para prepararla. Mientras tanto, si tenés un PDF o una foto, subilo abajo y te ayudo con eso.'); return; }
+  pintarGrilla(pts, '🔎 Para «' + q + '»');
+  var lista = pts.slice(0, 3).map(function(g){ return g.t; }), listos = pts.filter(function(g){ return g.pags; });
+  decir('¡Te conseguí ' + (pts.length === 1 ? 'una guía' : pts.length + ' guías') + '! ' + lista.join(', ') + '. ' + (listos.length ? 'Tocá «Leer con Flashy» y la hacemos juntos.' : 'Esas están en preparación: tocá «Avisame» y te aviso.'));
+  setTimeout(function(){ $('tRes').scrollIntoView({ behavior:'smooth', block:'start' }); }, 300);
+}
+$('bIr').onclick = function(){ buscar($('q').value); };
+$('q').onkeydown = function(e){ if(e.key === 'Enter') buscar(this.value); };
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition, REC = null;
+function escuchar(cb, btn){
+  if(!SR){ decir('Este navegador no me deja escucharte. Escribilo y listo.'); return; }
+  if(REC){ try{ REC.abort(); }catch(e){} REC = null; btn.classList.remove('on'); return; }
+  callar(); REC = new SR(); REC.lang = 'es-AR'; REC.interimResults = false;
+  REC.onresult = function(e){ cb(e.results[0][0].transcript); };
+  REC.onend = function(){ REC = null; btn.classList.remove('on'); };
+  try{ REC.start(); btn.classList.add('on'); }catch(e){ REC = null; }
+}
+$('bMic').onclick = function(){ escuchar(function(t){ $('q').value = t; buscar(t); }, this); };
+
+/* ================= clicks en tapas ================= */
+document.addEventListener('click', function(e){
+  var b = e.target.closest('[data-g]'); if(!b || b.closest('#lec')) return;
+  var g = G.filter(function(x){ return x.id === b.getAttribute('data-g'); })[0]; if(!g) return;
+  if(g.pags){ abrir({ titulo:g.t, pags:g.pags, guia:true }); return; }
+  var av = ls('avisos') || {}; av[g.id] = 1; ls('avisos', av);
+  decir('«' + g.t + '» está en preparación. ¡Te aviso apenas esté! Mientras tanto, probá Pan casero o Tu huerta en el balcón, que ya están completas.');
+  if(b.classList.contains('acc')) b.textContent = '✅ Te avisamos';
+});
+
+/* ================= lector con Flashy ================= */
+var L = null, HL = [];
+function abrir(doc){
+  L = { doc:doc, i:ls('pos-' + doc.titulo) || 0, hist:[] }; if(L.i >= doc.pags.length) L.i = 0;
+  $('lTit').textContent = doc.titulo; $('lec').classList.add('on'); document.body.style.overflow = 'hidden';
+  pagina(true);
+}
+function cerrar(){ callar(); if(L) ls('pos-' + L.doc.titulo, L.i); L = null; $('lec').classList.remove('on'); document.body.style.overflow = ''; $('lAsk').classList.remove('on'); }
+function textoPlano(h){ var d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); }
+function pagina(primera){
+  var d = L.doc, p = d.pags[L.i], n = d.pags.length;
+  $('lPag').textContent = (L.i + 1) + ' / ' + n; $('lBar').style.width = ((L.i + 1) / n * 100) + '%';
+  $('lPiz').classList.remove('on'); $('lAsk').classList.remove('on');
+  var tx = p.tx || esc(p.texto || '');
+  $('hoja').innerHTML = '<span class="num">' + (L.i + 1) + '</span>' + (p.h ? '<h3>' + esc(p.h) + '</h3>' : '') + (p.e ? '<div class="dib">' + p.e + '</div>' : '') + '<div class="tx" id="hTx">' + tx + '</div>' + (p.ojo ? '<div class="ojo">⚠️ ' + esc(p.ojo) + '</div>' : '');
+  marcarPalabras();
+  $('lSig').textContent = L.i < n - 1 ? '✅ Listo, seguimos' : '🏁 Terminar';
+  $('lAnt').disabled = L.i === 0;
+  var intro = p.f || (d.guia ? '' : (primera ? 'Te leo tu archivo. Página ' + (L.i + 1) + '.' : 'Página ' + (L.i + 1) + '.'));
+  decir(intro || 'Seguimos.', function(){ leer(function(){ if(p.p) decir(p.p, null, $('lGlo')); }); }, $('lGlo'));
+  $('hoja').scrollIntoView({ block:'nearest' });
+}
+function marcarPalabras(){
+  var t = $('hTx'), walker = document.createTreeWalker(t, NodeFilter.SHOW_TEXT), nodos = [], k;
+  while((k = walker.nextNode())) nodos.push(k);
+  HL = [];
+  nodos.forEach(function(nd){ var frag = document.createDocumentFragment(); nd.textContent.split(/(\s+)/).forEach(function(w){ if(!w) return; if(/^\s+$/.test(w)){ frag.appendChild(document.createTextNode(w)); return; } var s = document.createElement('span'); s.className = 'pw'; s.textContent = w; frag.appendChild(s); HL.push(s); }); nd.parentNode.replaceChild(frag, nd); });
+}
+function leer(luego){
+  var spans = HL, txt = spans.map(function(s){ return s.textContent; }).join(' '); if(!txt){ luego && luego(); return; }
+  if(!('speechSynthesis' in window)){ luego && luego(); return; }
+  var mi = ++TOKV; try{ speechSynthesis.cancel(); }catch(e){}
+  // se lee en partes para que no se corte en celulares
+  var partes = [], cur = [], i0 = 0;
+  spans.forEach(function(s, i){ cur.push(i); if(/[.!?:]$/.test(s.textContent) && cur.length > 6 || cur.length > 40){ partes.push(cur); cur = []; } });
+  if(cur.length) partes.push(cur);
+  var v = window.FLASHY_VOZ && window.FLASHY_VOZ('es');
+  (function sig(k){
+    if(mi !== TOKV) return;
+    if(k >= partes.length){ spans.forEach(function(s){ s.classList.remove('on'); }); document.body.classList.remove('talking'); luego && luego(); return; }
+    var idx = partes[k], u = new SpeechSynthesisUtterance(idx.map(function(i){ return spans[i].textContent; }).join(' '));
+    u.lang = 'es-AR'; u.rate = .95; u.pitch = 1.1; u.__suave = true; if(v){ u.voice = v; u.lang = v.lang; }
+    var pos = [], acc = 0; idx.forEach(function(i){ pos.push(acc); acc += spans[i].textContent.length + 1; });
+    u.onstart = function(){ document.body.classList.add('talking'); };
+    u.onboundary = function(ev){ var c = ev.charIndex, j = 0; while(j + 1 < pos.length && pos[j + 1] <= c) j++; spans.forEach(function(s){ s.classList.remove('on'); }); if(spans[idx[j]]) spans[idx[j]].classList.add('on'); };
+    var hecho = false, fin = function(){ if(hecho) return; hecho = true; sig(k + 1); };
+    u.onend = fin; u.onerror = function(e){ if(e && (e.error === 'interrupted' || e.error === 'canceled')){ hecho = true; return; } fin(); };
+    setTimeout(function(){ if(mi === TOKV) fin(); }, 4000 + u.text.length * 95);
+    speechSynthesis.speak(u);
+  })(0);
+}
+$('lCer').onclick = cerrar;
+$('lAnt').onclick = function(){ if(L && L.i > 0){ L.i--; pagina(); } };
+$('lSig').onclick = function(){ if(!L) return; if(L.i < L.doc.pags.length - 1){ L.i++; ls('pos-' + L.doc.titulo, L.i); pagina(); } else { ls('pos-' + L.doc.titulo, 0); decir('¡Terminamos! Te felicito por llegar hasta el final.', function(){ cerrar(); decir('¿Qué otra cosa querés aprender?'); }, $('lGlo')); } };
+$('lLee').onclick = function(){ callar(); leer(); };
+$('lPreg').onclick = function(){ callar(); $('lAsk').classList.add('on'); $('lQ').focus(); decir('Decime qué parte no entendiste y te lo explico de otra forma.', null, $('lGlo')); };
+function preguntarIA(q, imagen){
+  if(!L) return; q = String(q || '').trim() || 'Explicame esta parte paso a paso.';
+  var p = L.doc.pags[L.i]; $('lQ').value = ''; $('lGlo').textContent = 'Flashy está pensando…';
+  L.hist.push({ r:'u', t:q });
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'pdf', titulo:L.doc.titulo, pagina:(p.h ? p.h + '\n' : '') + textoPlano(p.tx || esc(p.texto || '')) + (p.ojo ? '\nCuidado: ' + p.ojo : ''), texto:q, hist:L.hist.slice(-10, -1), imagen:imagen || L.doc.imagen || '' }) })
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || ''); return j; }); })
+    .then(function(j){ L.hist.push({ r:'f', t:j.decir }); if(j.pizarra){ $('lPiz').textContent = j.pizarra; $('lPiz').classList.add('on'); } decir(j.decir, null, $('lGlo')); })
+    .catch(function(e){ decir(e && e.message && !/^ia /.test(e.message) ? e.message : 'Ahora no me puedo conectar para explicarte. Probá en un ratito, o tocá «Leeme» y lo leemos otra vez despacito.', null, $('lGlo')); });
+}
+$('lQgo').onclick = function(){ preguntarIA($('lQ').value); };
+$('lQ').onkeydown = function(e){ if(e.key === 'Enter') preguntarIA(this.value); };
+
+/* ================= traé tu PDF o tu foto ================= */
+var PDFJS = null;
+function cargarPdfJs(){
+  if(PDFJS) return PDFJS;
+  PDFJS = new Promise(function(ok, no){ var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = function(){ window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(window.pdfjsLib); };
+    s.onerror = function(){ PDFJS = null; no(new Error('pdf')); }; document.head.appendChild(s); });
+  return PDFJS;
+}
+$('bSubePdf').onclick = function(){ $('fPdf').click(); };
+$('bSubeFoto').onclick = function(){ $('fFoto').click(); };
+$('fPdf').onchange = function(){
+  var f = this.files && this.files[0]; this.value = ''; if(!f) return;
+  if(f.size > 25 * 1024 * 1024){ decir('Ese PDF es muy pesado. Probá con uno de menos de 25 megas.'); return; }
+  decir('Dame un segundito que leo tu PDF…');
+  cargarPdfJs().then(function(pdfjs){ return f.arrayBuffer().then(function(buf){ return pdfjs.getDocument({ data:buf }).promise; }); })
+    .then(function(pdf){
+      var n = Math.min(pdf.numPages, 60), pags = [], k = 0;
+      return (function sig(){ if(k >= n) return pags; k++; return pdf.getPage(k).then(function(pg){ return pg.getTextContent(); }).then(function(tc){ var t = tc.items.map(function(x){ return x.str; }).join(' ').replace(/\s+/g, ' ').trim(); pags.push({ texto:t || '(Esta página no tiene texto: puede ser una imagen. Sacale una foto y te la explico.)' }); return sig(); }); })()
+        .then(function(p){ return { n:pdf.numPages, pags:p }; });
+    })
+    .then(function(r){
+      var titulo = f.name.replace(/\.pdf$/i, '').slice(0, 60);
+      abrir({ titulo:titulo, pags:r.pags, propio:true });
+      if(r.n > 60) setTimeout(function(){ decir('Tu PDF es largo: por ahora te muestro las primeras 60 páginas.', null, $('lGlo')); }, 4000);
+    })
+    .catch(function(){ decir('No pude abrir ese PDF. Si está protegido o es una foto escaneada, sacale una foto a la página y te ayudo igual.'); });
+};
+$('fFoto').onchange = function(){
+  var f = this.files && this.files[0]; this.value = ''; if(!f) return;
+  var im = new Image(), u = URL.createObjectURL(f);
+  im.onload = function(){ var M = 1400, k = Math.min(1, M / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    var data = c.toDataURL('image/jpeg', .78);
+    abrir({ titulo:'Tu foto', pags:[{ h:'Tu foto', tx:'<img src="' + data + '" alt="Tu foto" style="width:100%;border-radius:10px">' }], imagen:data, propio:true });
+    setTimeout(function(){ callar(); preguntarIA('Mirá esta foto: decime qué es y explicame por dónde empiezo, paso a paso.', data); }, 300);
+  };
+  im.src = u;
+};
+
+/* ================= pase ================= */
+$('bPase').onclick = function(){ $('pPase').classList.add('on'); $('bPaseWa').href = 'https://wa.me/5492235814437?text=' + encodeURIComponent('Hola Pro Video, quiero el pase de ShopPDF (US$4 por mes).'); };
+$('bPaseNo').onclick = function(){ $('pPase').classList.remove('on'); };
+$('pPase').addEventListener('click', function(e){ if(e.target === this) this.classList.remove('on'); });
+
+/* arranque */
+vitrinas(); pintarCats(); pintarGrilla(G);
+var saludado = false;
+document.addEventListener('pointerdown', function(){ if(saludado) return; saludado = true; if(!$('lec').classList.contains('on')) decir($('glo').textContent); }, { once:true });
+})();
+</script>
+</body>
+</html>

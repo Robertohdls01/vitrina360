@@ -65,6 +65,33 @@ module.exports = async (req, res) => {
   const model = process.env.IA_MODEL_CHARLA || 'claude-sonnet-5-5';
 
   try {
+    if (accion === 'pdf') {
+      // ShopPDF: Flashy explica el PDF (o la foto) que la persona está leyendo, según lo que dice ese archivo.
+      const titulo = t(b.titulo, 120), pagina = String(b.pagina || '').replace(/[<>]/g, '').slice(0, 5000), texto = t(b.texto, 600);
+      const sys = `Sos Flashy, la profesora de ShopPDF (Pro Video JSRHG). Ayudás por voz a ${nombre || 'la persona'} a entender y USAR un PDF o una foto de un documento, en castellano de Argentina, con paciencia y buen humor.
+Reglas:
+- Te basás en lo que dice el documento (abajo, entre <doc>). Si algo no está en el documento, decilo ("eso no lo dice tu PDF") y, si es algo general y seguro, podés dar una orientación corta aclarando que no sale del PDF.
+- Explicás paso a paso, de a un paso por vez, y preguntás si ya lo hizo antes de seguir ("¿Listo? Seguimos").
+- Si no entiende, lo explicás otra vez y de otra manera, con un ejemplo de la vida diaria. Nunca te impacientás.
+- Temas de riesgo (electricidad, gas, motor, alturas, salud, remedios): agregá los cuidados de seguridad y decí qué partes conviene dejarle a un profesional. No indicás dosis de remedios.
+- Si te mandan una foto, primero decí en una oración qué ves (por ejemplo "es una receta de bizcochuelo") y después ayudá.
+Respondé SOLO con JSON: {"decir":"lo que decís en voz alta, 1 a 4 oraciones","pizarra":"pasos o resumen corto para mostrar en pantalla, renglones separados por \\n, o vacío"}
+
+<doc titulo="${titulo}">
+${pagina || '(sin texto: mirá la imagen si la hay)'}
+</doc>`;
+      const msgs = [];
+      hist.forEach(m => { if (msgs.length && msgs[msgs.length - 1].role === m.role) msgs[msgs.length - 1].content += ' ' + m.content; else msgs.push({ role: m.role, content: m.content }); });
+      if (texto) { if (msgs.length && msgs[msgs.length - 1].role === 'user') msgs[msgs.length - 1].content += ' ' + texto; else msgs.push({ role: 'user', content: texto }); }
+      while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+      if (!msgs.length || msgs[msgs.length - 1].role !== 'user') msgs.push({ role: 'user', content: '(explicame esta parte paso a paso)' });
+      const im = String(b.imagen || '').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+      if (im && im[2].length < 1500000) { const u = msgs[msgs.length - 1]; u.content = [{ type: 'image', source: { type: 'base64', media_type: 'image/' + im[1], data: im[2] } }, { type: 'text', text: u.content }]; }
+      const raw = await ia(KEY, process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', sys, msgs, 700);
+      let o = {}; const mm = raw.match(/\{[\s\S]*\}/); try { o = mm ? JSON.parse(mm[0]) : {}; } catch (e) { o = {}; }
+      return res.status(200).json({ decir: t(o.decir || raw.replace(/\{[\s\S]*\}/, ''), 600) || '¿Me lo repetís?', pizarra: String(o.pizarra || '').replace(/[<>]/g, '').slice(0, 1500) });
+    }
+
     if (accion === 'chicos') {
       // Flashy Seño: charla para chicos de 3 a 8 años. Sin guardar nada en el servidor.
       const edad = Math.max(3, Math.min(9, parseInt(b.edad, 10) || 5));
