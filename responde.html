@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flashy Responde · Tu empleada que contesta las redes las 24 horas</title>
+<meta name="description" content="Flashy Responde contesta sola los comentarios y mensajes de Instagram y Facebook de tu negocio, y lleva a cada cliente a Flashy, que le habla y le muestra tus productos.">
+<meta property="og:title" content="Flashy Responde">
+<meta property="og:description" content="Contesta comentarios y mensajes de Instagram y Facebook al toque, y lleva al cliente a Flashy.">
+<meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<meta name="theme-color" content="#2f4a5a">
+<script src="/flashy/flashy.js"></script>
+<style>
+:root{--fondo:#f3f1ea;--tx:#2a2a26;--sub:#6e6a5e;--azul:#2f4a5a;--verde:#3f7a5e;--linea:#e3ddcc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--fondo)}
+.w{max-width:980px;margin:0 auto;padding:0 14px 40px}
+.hero{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;padding:20px 0 10px}
+.fla{aspect-ratio:3/4;position:relative}
+.fla .flashyv{border:4px solid #fff!important;box-shadow:0 8px 22px rgba(0,0,0,.16)!important}
+h1{margin:0 0 6px;font-size:30px;line-height:1.1}h1 small{display:block;font-size:17px;color:var(--sub);font-weight:600;margin-top:6px}
+.hero p{font-size:17px;line-height:1.45;margin:8px 0}
+.cta{display:inline-block;border:0;border-radius:14px;padding:13px 18px;font:800 16px system-ui;background:var(--verde);color:#fff;text-decoration:none;cursor:pointer;margin:6px 6px 0 0}
+.cta.s{background:#fff;color:var(--tx);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h2{font-size:22px;margin:30px 0 10px}
+.pasos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.paso{background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.paso b{display:block;font-size:28px}.paso h3{margin:6px 0 4px;font-size:16px}.paso p{margin:0;color:var(--sub);font-size:14px;line-height:1.4}
+.comp{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.05);font-size:15px}
+.comp th,.comp td{padding:11px 12px;border-bottom:1px solid #f0ebde;text-align:left}
+.comp th{background:#eef3f0;font-size:14px}.comp td:first-child{color:var(--sub)}
+.comp .si{color:var(--verde);font-weight:800}
+/* probador */
+.prob{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
+.cfg{background:#fff;border-radius:20px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.cfg label{display:block;font-weight:800;font-size:14px;margin:10px 0 4px}
+.cfg input,.cfg textarea,.cfg select{width:100%;border:2px solid var(--linea);border-radius:12px;padding:10px;font:15px system-ui;background:#fffdf7}
+.cfg textarea{min-height:96px;resize:vertical}
+.regla{display:grid;grid-template-columns:110px 1fr 34px;gap:6px;margin-bottom:6px}
+.regla button{border:0;background:#f3ece0;border-radius:10px;cursor:pointer}
+.mas{border:0;background:#e5f0ea;color:var(--verde);border-radius:10px;padding:8px 12px;font:800 13px system-ui;cursor:pointer}
+.tel{background:#111;border-radius:34px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);position:sticky;top:10px}
+.pant{background:#fff;border-radius:24px;min-height:520px;display:flex;flex-direction:column;overflow:hidden}
+.ptop{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid #eee;font-weight:800}
+.ptop i{width:30px;height:30px;border-radius:50%;background:linear-gradient(45deg,#f6b26b,#e07aa0,#8f7ad0);display:inline-block}
+.tabs{display:flex;border-bottom:1px solid #eee}
+.tabs button{flex:1;border:0;background:#fff;padding:10px;font:800 13px system-ui;color:#999;cursor:pointer}
+.tabs button.on{color:#111;box-shadow:inset 0 -2px 0 #111}
+.hilo{flex:1;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.post{background:#f5f2ee;border-radius:12px;padding:10px;color:#555;font-size:13px}
+.com{display:flex;gap:8px}.com i{width:26px;height:26px;border-radius:50%;flex:none;background:#cfd8e0}
+.com.neg i{background:linear-gradient(45deg,#f6b26b,#e07aa0)}
+.com div b{font-size:13px}.com div p{margin:2px 0 0}
+.com.neg{margin-left:28px}
+.bur{max-width:85%;padding:9px 12px;border-radius:18px;line-height:1.35;white-space:pre-wrap;word-break:break-word}
+.bur.yo{align-self:flex-end;background:#3a7bfd;color:#fff;border-bottom-right-radius:4px}
+.bur.ella{align-self:flex-start;background:#efefef;border-bottom-left-radius:4px}
+.bur a{color:inherit;font-weight:800}
+.via{align-self:center;font-size:11px;color:#aaa}
+.esc{display:flex;gap:6px;padding:10px;border-top:1px solid #eee}
+.esc input{flex:1;min-width:0;border:1px solid #ddd;border-radius:999px;padding:10px 14px;font-size:14px}
+.esc button{border:0;background:#3a7bfd;color:#fff;border-radius:999px;padding:0 14px;font-weight:800;cursor:pointer}
+.ejs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ejs button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:7px 11px;font:700 13px system-ui;cursor:pointer}
+.nota{font-size:13px;color:var(--sub);line-height:1.5}
+.pre{background:#fff;border-radius:20px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.pre ul{line-height:1.7;padding-left:20px}
+footer{text-align:center;font-weight:900;color:#a39a82;margin-top:30px;font-size:13px}
+@media (max-width:760px){
+  .hero{grid-template-columns:120px 1fr;gap:12px}h1{font-size:24px}h1 small{font-size:15px}.hero p{font-size:15px}
+  .pasos{grid-template-columns:1fr 1fr}
+  .prob{grid-template-columns:1fr}.tel{position:static;max-width:360px;margin:0 auto}
+}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="hero">
+    <div class="fla" id="fla"></div>
+    <div>
+      <h1>⚡ Flashy Responde<small>Tu empleada que contesta las redes las 24 horas</small></h1>
+      <p>Te comentan "¿precio?" a las 11 de la noche y no llegás a contestar. Flashy Responde lo hace por vos: <b>contesta al toque cada comentario y mensaje</b> de Instagram y Facebook, y lleva al cliente a <b>Flashy, que le habla y le muestra tus productos</b>.</p>
+      <a class="cta" href="#probar">▶ Probalo ahora</a>
+      <a class="cta s" id="waTop" target="_blank" rel="noopener">📲 Lo quiero para mi negocio</a>
+    </div>
+  </div>
+
+  <h2>Cómo funciona</h2>
+  <div class="pasos">
+    <div class="paso"><b>💬</b><h3>Te comentan</h3><p>"¿Precio?", "¿Tenés talle M?", "INFO". En una publicación o por mensaje.</p></div>
+    <div class="paso"><b>⚡</b><h3>Flashy contesta al toque</h3><p>Responde en el comentario y le manda un mensaje privado con la info y tu link.</p></div>
+    <div class="paso"><b>🗣️</b><h3>Flashy lo atiende</h3><p>En el link, Flashy le habla, le muestra tus productos y le toma el pedido.</p></div>
+    <div class="paso"><b>📲</b><h3>Vos cerrás la venta</h3><p>Te llega el pedido a tu WhatsApp. Vos solo confirmás y entregás.</p></div>
+  </div>
+
+  <h2>¿Por qué Flashy Responde?</h2>
+  <table class="comp">
+    <tr><th></th><th>Contestadores comunes</th><th>⚡ Flashy Responde</th></tr>
+    <tr><td>Cómo atiende</td><td>Solo texto</td><td class="si">Texto + Flashy que habla y muestra tus productos</td></tr>
+    <tr><td>Precio</td><td>En dólares y cobran por cada contacto</td><td class="si">Precio fijo en pesos</td></tr>
+    <tr><td>Configuración</td><td>La tenés que hacer vos, en inglés</td><td class="si">Te lo dejamos andando nosotros</td></tr>
+    <tr><td>Atención</td><td>Soporte por mail</td><td class="si">Te atendemos por WhatsApp, acá en Mar del Plata</td></tr>
+  </table>
+
+  <h2 id="probar">▶ Probalo con tu negocio</h2>
+  <p class="nota">Cargá lo básico de tu negocio y escribí como si fueras un cliente. Así responde Flashy en tus redes.</p>
+  <div class="prob">
+    <div class="cfg">
+      <label for="cNeg">Nombre del negocio</label>
+      <input id="cNeg" maxlength="60" placeholder="Ej: Pizzería Don Tito">
+      <label for="cRub">Rubro</label>
+      <input id="cRub" maxlength="60" placeholder="Ej: pizzería con delivery">
+      <label for="cLink">Tu link (catálogo, ShopMenu, tienda, WhatsApp)</label>
+      <input id="cLink" maxlength="200" placeholder="Ej: https://www.vitrina360app.com.ar/…">
+      <label for="cInfo">Lo que Flashy tiene que saber</label>
+      <textarea id="cInfo" maxlength="2500" placeholder="Precios, horarios, zona de envío, formas de pago, promos…"></textarea>
+      <label>Palabras clave (respuesta fija, no gasta IA)</label>
+      <div id="reglas"></div>
+      <button class="mas" id="bMas">+ Agregar palabra</button>
+      <label for="cTono">Tono</label>
+      <select id="cTono"><option>cálido y cercano</option><option>divertido, con emojis</option><option>formal y profesional</option><option>juvenil, como amigos</option></select>
+      <p class="nota">Esto queda guardado solo en este celular, para la prueba.</p>
+    </div>
+    <div class="tel"><div class="pant">
+      <div class="ptop"><i></i><span id="tNom">tu_negocio</span></div>
+      <div class="tabs"><button class="on" data-t="comentario">💬 Comentario</button><button data-t="mensaje">✉️ Mensaje</button></div>
+      <div class="hilo" id="hilo"></div>
+      <div class="esc"><input id="tTx" placeholder="Escribí como cliente…" maxlength="300" enterkeyhint="send"><button id="tEnv">Enviar</button></div>
+    </div>
+    <div class="ejs" id="ejs"></div></div>
+  </div>
+
+  <h2>Planes</h2>
+  <div class="pre">
+    <ul>
+      <li>💬 Respuestas automáticas a comentarios y mensajes de <b>Instagram y Facebook</b>.</li>
+      <li>🔑 Palabras clave con respuesta fija ("comentá INFO y te mando el catálogo").</li>
+      <li>🗣️ Flashy con IA para las preguntas que no están en las palabras clave.</li>
+      <li>⚡ Conexión con tu ShopMenu, ShopFlash o tu tienda para que Flashy atienda en el link.</li>
+      <li>🛠️ Te lo dejamos configurado nosotros.</li>
+    </ul>
+    <p><b>Precio fijo en pesos, sin cobrar por cada contacto.</b> Escribinos y te pasamos el precio para tu negocio.</p>
+    <a class="cta" id="waBot" target="_blank" rel="noopener">📲 Quiero Flashy Responde</a>
+    <p class="nota">Flashy Responde usa la conexión oficial de Meta (Instagram y Facebook). Mientras la habilitamos para todos los negocios, sumamos a los primeros por orden de llegada.</p>
+  </div>
+  <footer>Flashy Responde · ⚡ Pro Video JSRHG</footer>
+</div>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function ls(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem('fr-' + k) || 'null'); localStorage.setItem('fr-' + k, JSON.stringify(v)); }catch(e){ return null; } }
+if(window.FLASHY_HTML) $('fla').innerHTML = FLASHY_HTML({});
+var wa = 'https://wa.me/5492235814437?text=' + encodeURIComponent('Hola Pro Video, quiero Flashy Responde para mi negocio.');
+$('waTop').href = wa; $('waBot').href = wa;
+
+var CFG = ls('cfg') || { negocio:'Pizzería Don Tito', rubro:'pizzería con delivery', link:'https://www.vitrina360app.com.ar/menu', tono:'cálido y cercano',
+  info:'Pizzas desde $9.000 (muzzarella) y $11.000 (especiales). Empanadas $1.500 c/u. Abrimos de martes a domingo de 19 a 24 h. Delivery gratis en zona centro y Güemes. Aceptamos efectivo, transferencia y Mercado Pago. Promo martes: 2 pizzas muzzarella $16.000.',
+  reglas:[{ palabra:'menu', respuesta:'¡Hola! Acá tenés nuestro menú completo, con precios y promos. Flashy te ayuda a armar el pedido 🍕' }, { palabra:'promo', respuesta:'¡Los martes 2 muzzarellas a $16.000! Pedí desde el link 👇' }] };
+function usuario(n){ return String(n || 'tu negocio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'tu_negocio'; }
+function pintarCfg(){
+  $('cNeg').value = CFG.negocio || ''; $('cRub').value = CFG.rubro || ''; $('cLink').value = CFG.link || ''; $('cInfo').value = CFG.info || ''; $('cTono').value = CFG.tono || 'cálido y cercano';
+  $('reglas').innerHTML = (CFG.reglas || []).map(function(r, i){ return '<div class="regla"><input data-i="' + i + '" data-k="palabra" value="' + esc(r.palabra) + '" placeholder="Palabra" maxlength="30"><input data-i="' + i + '" data-k="respuesta" value="' + esc(r.respuesta) + '" placeholder="Respuesta" maxlength="400"><button data-quita="' + i + '" aria-label="Quitar">✕</button></div>'; }).join('');
+  $('tNom').textContent = usuario(CFG.negocio);
+}
+function guardar(){ CFG.negocio = $('cNeg').value.trim(); CFG.rubro = $('cRub').value.trim(); CFG.link = $('cLink').value.trim(); CFG.info = $('cInfo').value.trim(); CFG.tono = $('cTono').value; ls('cfg', CFG); $('tNom').textContent = usuario(CFG.negocio); }
+['cNeg', 'cRub', 'cLink', 'cInfo', 'cTono'].forEach(function(id){ $(id).addEventListener('input', guardar); $(id).addEventListener('change', guardar); });
+$('reglas').addEventListener('input', function(e){ var x = e.target; if(!x.dataset.k) return; CFG.reglas[+x.dataset.i][x.dataset.k] = x.value; ls('cfg', CFG); });
+$('reglas').addEventListener('click', function(e){ var b = e.target.closest('[data-quita]'); if(!b) return; CFG.reglas.splice(+b.dataset.quita, 1); ls('cfg', CFG); pintarCfg(); });
+$('bMas').onclick = function(){ if((CFG.reglas || []).length >= 20) return; (CFG.reglas = CFG.reglas || []).push({ palabra:'', respuesta:'' }); pintarCfg(); var ins = $('reglas').querySelectorAll('input'); ins[ins.length - 2].focus(); };
+
+/* teléfono */
+var TIPO = 'comentario', OCUP = false;
+var EJ = { comentario:['¿Precio? 🙏', 'menu', '¿Hacen envíos a La Perla?', '¿Hasta qué hora abren?'], mensaje:['Hola, ¿tienen promo hoy?', '¿Aceptan Mercado Pago?', 'Quiero 2 pizzas para las 21', 'promo'] };
+function limpiarHilo(){
+  $('hilo').innerHTML = TIPO === 'comentario' ? '<div class="post">📷 <b>' + esc($('tNom').textContent) + '</b> publicó una foto<br>¡Llegó el finde! 🍕 Comentá MENU y te lo mandamos.</div>' : '<div class="via">Mensajes</div>';
+  $('ejs').innerHTML = EJ[TIPO].map(function(t){ return '<button>' + esc(t) + '</button>'; }).join('');
+}
+document.querySelector('.tabs').onclick = function(e){ var b = e.target.closest('[data-t]'); if(!b) return; TIPO = b.dataset.t; [].forEach.call(this.children, function(x){ x.classList.toggle('on', x === b); }); limpiarHilo(); };
+$('ejs').onclick = function(e){ var b = e.target.closest('button'); if(b) enviar(b.textContent); };
+function linkear(s){ return esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+function agrega(html, cls){ var d = document.createElement('div'); d.className = cls; d.innerHTML = html; $('hilo').appendChild(d); $('hilo').scrollTop = 1e6; return d; }
+function enviar(tx){
+  tx = String(tx || '').trim(); if(!tx || OCUP) return; guardar(); OCUP = true; $('tTx').value = '';
+  if(TIPO === 'comentario') agrega('<i></i><div><b>cliente_123</b><p>' + esc(tx) + '</p></div>', 'com'); else agrega(esc(tx), 'bur yo');
+  var esp = agrega('Flashy está escribiendo…', 'via');
+  fetch('/api/responde?accion=simular', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ cfg:CFG, texto:tx, tipo:TIPO }) })
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || ''); return j; }); })
+    .then(function(j){ esp.remove();
+      if(TIPO === 'comentario'){
+        if(j.publico) agrega('<i></i><div><b>' + esc($('tNom').textContent) + '</b><p>' + esc(j.publico) + '</p></div>', 'com neg');
+        agrega('✉️ Y le llega este mensaje privado:', 'via');
+      }
+      agrega(linkear(j.privado), 'bur ella');
+      agrega(j.via === 'palabra' ? '🔑 Respuesta por palabra clave (no gasta IA)' : '⚡ Respondió Flashy con IA', 'via');
+    })
+    .catch(function(e){ esp.textContent = e.message || 'No me pude conectar. Probá de nuevo.'; })
+    .then(function(){ OCUP = false; });
+}
+$('tEnv').onclick = function(){ enviar($('tTx').value); };
+$('tTx').onkeydown = function(e){ if(e.key === 'Enter') enviar(this.value); };
+pintarCfg(); limpiarHilo();
+})();
+</script>
+</body>
+</html>
