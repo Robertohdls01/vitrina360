@@ -83,6 +83,47 @@ h1{margin:4px 0 0;font-size:24px}h1 small{display:block;font-size:14px;color:var
 #fin.on{display:flex}#fin div{font-size:70px}#fin p{font-size:20px;font-weight:700;max-width:420px}
 #fin button{margin-top:18px;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:10px 18px;font:700 14px system-ui}
 footer{text-align:center;font-weight:900;color:#a09479;margin-top:26px;font-size:13px}
+
+/* ===== aula: Flashy grande + pizarrón blanco ===== */
+#vAula{display:none;margin-top:4px}
+#vAula.on{display:block}
+.aula{display:grid;grid-template-columns:minmax(118px,34%) 1fr;gap:10px;align-items:stretch}
+.flaG{position:relative;border-radius:22px;overflow:hidden;min-height:250px}
+.flaG .flashyv{border:4px solid #fff!important;box-shadow:0 6px 18px rgba(0,0,0,.16)!important}
+.pb{position:relative;background:#fff;border:7px solid #cfd5db;border-radius:16px;min-height:300px;height:min(56vh,430px);box-shadow:inset 0 0 0 2px #eef1f4,0 6px 18px rgba(0,0,0,.1);overflow:hidden}
+.pb:before{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:8px;background:#b9c0c8;border-radius:6px 6px 0 0}
+.pbTx{position:absolute;inset:0;padding:12px 14px;color:#1d3a8a;font:600 20px/1.5 "Comic Sans MS","Chalkboard SE","Segoe Print","Bradley Hand",system-ui,sans-serif;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;pointer-events:none}
+.pbTx .r{color:#d23a3a}.pbTx .v{color:#1f8a55}
+.pbTx .vacio{color:#9aa3ad;font-size:16px}
+.pbTx .grande{display:block;text-align:center;font-size:min(22vw,120px);line-height:1.1;color:#1d3a8a}
+.pbTx .guia{display:flex;align-items:center;justify-content:center;height:100%;font-size:min(48vw,250px);line-height:1;color:transparent;-webkit-text-stroke:4px #b8c6e0;font-family:system-ui,sans-serif;font-weight:800}
+.pbTx .del{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.pbTx .del b{display:inline-flex;width:40px;height:50px;border:2px dashed #c9d3e6;border-radius:10px;align-items:center;justify-content:center;font-size:30px;opacity:.2;transition:opacity .25s,transform .25s}
+.pbTx .del b.ya{opacity:1;transform:translateY(-3px);border-style:solid;border-color:#d23a3a;color:#d23a3a}
+.pbTx .cur{display:inline-block;width:3px;height:1em;background:#1d3a8a;vertical-align:-2px;animation:parp .7s infinite}
+@keyframes parp{50%{opacity:0}}
+#pbCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.herr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 0}
+.herr .col{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #d8d0bc;cursor:pointer}
+.herr .col.on{box-shadow:0 0 0 3px #2b2a24}
+.herr .hb{border:0;background:#fff;border-radius:12px;padding:8px 11px;font:800 14px system-ui;color:var(--tx);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.herr .esc{margin-left:auto;font-size:12px;color:var(--sub);font-weight:700}
+.prac{display:none;background:#fff;border-radius:18px;padding:10px;margin-top:8px;box-shadow:0 3px 10px rgba(0,0,0,.07)}
+.prac.on{display:block}
+.prac .fl{display:flex;gap:8px;align-items:center}
+.prac input{flex:1;min-width:0;border:2px solid #d8d0bc;border-radius:14px;padding:12px;font:800 22px system-ui;text-align:center;background:#fffdf7}
+.prac .okb{border:0;border-radius:14px;padding:12px 16px;font:900 17px system-ui;background:var(--verde);color:#fff;cursor:pointer}
+.prac .chico{border:0;background:#efe8d8;border-radius:12px;padding:10px 12px;font:800 13px system-ui;cursor:pointer;color:var(--tx)}
+.tec{display:none;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.tec.on{display:grid}
+.tec button{border:0;border-radius:14px;padding:12px 0;font:900 24px system-ui;background:#cfe6ff;color:#1d3a8a;cursor:pointer;box-shadow:0 3px 0 #a9c8ea}
+.prac .pq{font-weight:800;color:var(--sub);font-size:13px;margin:0 0 6px;text-align:center}
+.prChips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.prChips button{border:0;border-radius:999px;padding:9px 13px;font:800 14px system-ui;cursor:pointer;background:#e5f0ea;color:var(--verde)}
+.prChips b{width:100%;font-size:12px;color:var(--sub)}
+body.conAula header .fla{display:none}
+.entrada .foto{border:0;border-radius:16px;padding:13px 14px;font:900 18px system-ui;background:#cfe6ff;cursor:pointer}
+@media (max-width:420px){.aula{grid-template-columns:36% 1fr;gap:7px}.pb{height:min(50vh,380px);min-height:260px}.pbTx{font-size:17px;padding:9px 10px}.flaG{min-height:220px}}
 </style>
 </head>
 <body>
@@ -105,6 +146,37 @@ footer{text-align:center;font-weight:900;color:#a09479;margin-top:26px;font-size
 
   <div class="est"><span id="estrellas">⭐ 0</span><span id="tiempo" style="font-weight:600;color:var(--sub);font-size:13px"></span><button class="ib" id="bPapas">🔒 Papás</button></div>
 
+  <!-- AULA: Flashy grande + pizarrón blanco (primaria, secundaria, facultad y práctica del jardín) -->
+  <div id="vAula">
+    <div class="aula">
+      <div class="flaG" id="flaG"></div>
+      <div class="pb" id="pb"><div class="pbTx" id="pbTx"><span class="vacio">Acá escribe Flashy… y vos también podés escribir con el dedo ✍️</span></div><canvas id="pbCv"></canvas></div>
+    </div>
+    <div class="herr" id="herr">
+      <button class="col on" data-c="#1d3a8a" style="background:#1d3a8a" aria-label="Azul"></button>
+      <button class="col" data-c="#d23a3a" style="background:#d23a3a" aria-label="Rojo"></button>
+      <button class="col" data-c="#1f8a55" style="background:#1f8a55" aria-label="Verde"></button>
+      <button class="hb" id="hBorra">🧽 Borrar lo mío</button>
+      <button class="hb" id="hLimpia">🗑️ Pizarrón limpio</button>
+      <span class="esc">✍️ Escribí con el dedo</span>
+    </div>
+    <div class="prac" id="prac">
+      <p class="pq" id="pq"></p>
+      <div class="fl">
+        <input id="pR" inputmode="numeric" autocomplete="off" placeholder="Tu resultado" maxlength="20" enterkeyhint="done">
+        <button class="okb" id="pOk">✅ Corregir</button>
+      </div>
+      <div class="tec" id="tec"></div>
+      <div class="fl" style="margin-top:8px;flex-wrap:wrap">
+        <button class="chico" id="pVer">📷 Flashy, mirá lo que escribí</button>
+        <button class="chico" id="pPista">💡 Una pista</button>
+        <button class="chico" id="pSig">⏭️ Otra</button>
+        <button class="chico" id="pSal">✕ Terminar</button>
+      </div>
+    </div>
+    <div class="prChips" id="prChips"></div>
+  </div>
+
   <!-- JARDÍN -->
   <div id="vJardin" class="tarea">
     <div class="temas" id="temas">
@@ -114,6 +186,7 @@ footer{text-align:center;font-weight:900;color:#a09479;margin-top:26px;font-size
       <button class="t4" data-t="animales"><span>🐶</span>Animales</button>
       <button class="t5" data-t="charla"><span>💬</span>Charlar</button>
       <button class="t6" data-t="cuentos"><span>🌙</span>Cuentos</button>
+      <button class="t1" data-t="pizarron" style="grid-column:1/-1"><span>✍️</span>Pizarrón: contar, sumar y escribir</button>
     </div>
     <div class="rut" id="rutJ"></div>
     <div class="lec" id="lec">
@@ -131,10 +204,11 @@ footer{text-align:center;font-weight:900;color:#a09479;margin-top:26px;font-size
 
   <!-- TAREA (primaria / secundaria / facultad) -->
   <div id="vTarea" class="tarea">
-    <div class="piz" id="piz"><span class="vacio">Acá Flashy va a escribir los pasos, las palabras y las fórmulas.</span></div>
     <div class="chips" id="chips"></div>
     <div class="entrada">
       <button class="mic" id="tMic" aria-label="Hablar">🎤</button>
+      <button class="foto" id="tFoto" aria-label="Sacarle una foto a la tarea" title="Foto de la tarea">📷</button>
+      <input type="file" id="tFile" accept="image/*" capture="environment" hidden>
       <input id="tTx" placeholder="Contale a Flashy qué tarea tenés…" maxlength="700" enterkeyhint="send">
       <button class="env" id="tEnv" aria-label="Enviar">➤</button>
     </div>
@@ -197,7 +271,7 @@ function sinTilde(s){ return String(s || '').toLowerCase().normalize('NFD').repl
 function rnd(a){ return a[Math.floor(Math.random() * a.length)]; }
 
 var CFG = ls('cfg'), NIVEL = ls('nivel') || '';
-if(window.FLASHY_HTML) $('fla').innerHTML = FLASHY_HTML({ redonda:true });
+if(window.FLASHY_HTML){ $('fla').innerHTML = FLASHY_HTML({ redonda:true }); $('flaG').innerHTML = FLASHY_HTML({}); }
 
 /* ---------- voz ---------- */
 var HABLA = false;
@@ -330,34 +404,46 @@ function alerta(t){ var a = ls('alertas') || []; a.unshift({ f:new Date().toLoca
 /* ================= TAREA: primaria, secundaria, facultad ================= */
 var HT = [], ESPERA = false;
 var CHIPS = {
-  primaria:['¿Cómo se escribe…?', 'Ayudame con una cuenta', 'Explicame qué es…', 'Tomame las tablas', 'Ayudame con un problema'],
-  secundaria:['¿Cuál es la fórmula de…?', 'Resolvamos una ecuación', 'Explicame este tema', 'Haceme un resumen de…', 'Tomame preguntas'],
+  primaria:['¿Cómo se escribe…?', 'Ayudame con una cuenta', 'Historia: explicame…', 'Ciencias: ¿por qué…?', 'Explicame qué es…', 'Ayudame con un problema', 'Haceme un resumen de…'],
+  secundaria:['¿Cuál es la fórmula de…?', 'Resolvamos una ecuación', 'Historia: resumime…', 'Geografía: explicame…', 'Explicame este tema', 'Haceme un resumen de…', 'Tomame preguntas'],
   terciario:['Explicame este tema', 'Preguntame para estudiar', 'Resumí este texto', 'Resolvamos un ejercicio', 'Dame un plan de estudio']
 };
 function pintarChips(){ $('chips').innerHTML = (CHIPS[NIVEL] || []).map(function(c){ return '<button>' + c + '</button>'; }).join(''); }
 $('chips').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; var t = b.textContent; if(/…$/.test(t)){ $('tTx').value = t.replace('…', ' '); $('tTx').focus(); } else preguntar(t); };
-function pizarra(txt, del){
-  var p = $('piz'), h = '';
-  if(del){ h += '<div class="del">' + del.toUpperCase().split('').map(function(l){ return l === ' ' ? '<span style="width:20px"></span>' : '<b>' + esc(l) + '</b>'; }).join('') + '</div>'; }
-  h += esc(txt || '');
-  p.innerHTML = h || '<span class="vacio">…</span>';
+var ESCR = null;
+function pizarra(txt, del, html){
+  var p = $('pbTx'); clearInterval(ESCR); limpiarDedo();
+  var h = '';
+  if(del){ h += '<div class="del">' + del.toUpperCase().split('').map(function(l){ return l === ' ' ? '<span style="width:18px"></span>' : '<b>' + esc(l) + '</b>'; }).join('') + '</div>'; }
+  if(html){ p.innerHTML = h + html; return; }
+  txt = String(txt || '');
+  if(!txt){ p.innerHTML = h || '<span class="vacio">…</span>'; return; }
+  p.innerHTML = h + '<span id="pbW"></span><span class="cur"></span>';
+  var w = $('pbW'), k = 0, paso = txt.length > 400 ? 4 : txt.length > 180 ? 2 : 1;
+  ESCR = setInterval(function(){
+    k = Math.min(txt.length, k + paso); w.innerHTML = marcar(esc(txt.slice(0, k)));
+    p.scrollTop = p.scrollHeight;
+    if(k >= txt.length){ clearInterval(ESCR); var c = p.querySelector('.cur'); if(c) c.remove(); }
+  }, 32);
 }
+function marcar(h){ return h.replace(/\?|=|✔|✓/g, function(m){ return '<span class="' + (m === '?' || m === '=' ? 'r' : 'v') + '">' + m + '</span>'; }); }
 var NOMBRE_LETRA = { a:'a', b:'be', c:'ce', d:'de', e:'e', f:'efe', g:'ge', h:'hache', i:'i', j:'jota', k:'ka', l:'ele', m:'eme', n:'ene', 'ñ':'eñe', o:'o', p:'pe', q:'cu', r:'erre', s:'ese', t:'te', u:'u', v:'ve', w:'doble ve', x:'equis', y:'ye', z:'zeta', 'á':'a con tilde', 'é':'e con tilde', 'í':'i con tilde', 'ó':'o con tilde', 'ú':'u con tilde', 'ü':'u con diéresis' };
 function deletrear(palabra, fin){
-  var bs = $('piz').querySelectorAll('.del b'), letras = palabra.toLowerCase().replace(/ /g, '').split(''), k = 0;
+  var bs = $('pbTx').querySelectorAll('.del b'), letras = palabra.toLowerCase().replace(/ /g, '').split(''), k = 0;
   (function paso(){ if(k >= letras.length){ fin && fin(); return; } if(bs[k]) bs[k].classList.add('ya'); decirUno(NOMBRE_LETRA[letras[k]] || letras[k], function(){ k++; setTimeout(paso, 150); }); })();
 }
-function preguntar(t){
-  t = String(t || '').trim(); if(!t || ESPERA) return;
+function preguntar(t, img){
+  t = String(t || '').trim(); if(!t && img) t = 'Te muestro una foto.'; if(!t || ESPERA) return;
   if((NIVEL === 'primaria') && !tiempoOk()) return;
   ESPERA = true; $('tTx').value = ''; HT.push({ r:'u', t:t }); $('glo').textContent = 'Flashy está pensando…';
-  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'maestra', nivel:NIVEL, nombre:CFG.nombre, hist:HT.slice(-12, -1), texto:t }) })
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'maestra', nivel:NIVEL === 'jardin' ? 'primaria' : NIVEL, nombre:CFG.nombre, edad:CFG.edad, hist:HT.slice(-12, -1), texto:t, imagen:img || '' }) })
     .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || ''); return j; }); })
     .then(function(j){
       ESPERA = false; HT.push({ r:'f', t:j.decir + (j.pizarra ? ' [pizarrón: ' + j.pizarra.slice(0, 300) + ']' : '') });
       if(j.alerta) alerta(t);
-      pizarra(j.pizarra, j.deletreo);
-      decir(j.decir, function(){ if(j.deletreo) deletrear(j.deletreo, function(){ decir('¡Ahora escribila vos en tu cuaderno!'); }); });
+      if(j.pizarra || j.deletreo) pizarra(j.pizarra, j.deletreo);
+      if(j.ejercicio && j.ejercicio.resp){ PR = { pide:j.ejercicio.pide || '', resp:String(j.ejercicio.resp), pista:j.ejercicio.pista || '', sol:j.pizarra || '', ia:1, int:0 }; mostrarPrac(); }
+      decir(j.decir, function(){ if(j.deletreo) deletrear(j.deletreo, function(){ decir('¡Ahora escribila vos en el pizarrón!'); }); });
     })
     .catch(function(e){ ESPERA = false; decir(e && e.message ? e.message : 'Se me cortó un poquito. ¿Me lo repetís?'); });
 }
@@ -365,11 +451,141 @@ $('tEnv').onclick = function(){ preguntar($('tTx').value); };
 $('tTx').onkeydown = function(e){ if(e.key === 'Enter') preguntar(this.value); };
 $('tMic').onclick = function(){ try{ speechSynthesis.cancel(); }catch(e){} if(rec){ pararEscucha(); return; } $('glo').textContent = 'Te escucho…'; if(!escuchar(function(a){ preguntar(a[0]); })) $('tTx').focus(); };
 
+/* ================= AULA: pizarrón blanco donde escriben Flashy y el alumno ================= */
+var JPIZ = false;
+function verAula(on){
+  $('vAula').classList.toggle('on', !!on); document.body.classList.toggle('conAula', !!on);
+  JPIZ = !!on && NIVEL === 'jardin';
+  if(on) setTimeout(ajustarCv, 30);
+}
+/* dibujar con el dedo */
+var CV = $('pbCv'), CX = CV.getContext('2d'), COLOR = '#1d3a8a', TRAZO = null, HAY_DEDO = false;
+function ajustarCv(){
+  var r = CV.getBoundingClientRect(), d = window.devicePixelRatio || 1; if(!r.width) return;
+  var w = Math.round(r.width * d), h = Math.round(r.height * d); if(CV.width === w && CV.height === h) return;
+  var copia = null; if(HAY_DEDO && CV.width){ copia = document.createElement('canvas'); copia.width = CV.width; copia.height = CV.height; copia.getContext('2d').drawImage(CV, 0, 0); }
+  CV.width = w; CV.height = h; CX.setTransform(d, 0, 0, d, 0, 0); CX.lineCap = 'round'; CX.lineJoin = 'round';
+  if(copia){ CX.save(); CX.setTransform(1, 0, 0, 1, 0, 0); CX.drawImage(copia, 0, 0, w, h); CX.restore(); }
+}
+window.addEventListener('resize', ajustarCv);
+function punto(e){ var r = CV.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+CV.addEventListener('pointerdown', function(e){ e.preventDefault(); try{ CV.setPointerCapture(e.pointerId); }catch(_){} ajustarCv(); TRAZO = punto(e); CX.strokeStyle = COLOR; CX.lineWidth = NIVEL === 'jardin' ? 7 : 4.5; CX.beginPath(); CX.arc(TRAZO[0], TRAZO[1], CX.lineWidth / 2, 0, 7); CX.fillStyle = COLOR; CX.fill(); HAY_DEDO = true; });
+CV.addEventListener('pointermove', function(e){ if(!TRAZO) return; e.preventDefault(); var q = punto(e); CX.beginPath(); CX.moveTo(TRAZO[0], TRAZO[1]); CX.lineTo(q[0], q[1]); CX.stroke(); TRAZO = q; });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ CV.addEventListener(ev, function(){ TRAZO = null; }); });
+function limpiarDedo(){ CX.save(); CX.setTransform(1, 0, 0, 1, 0, 0); CX.clearRect(0, 0, CV.width, CV.height); CX.restore(); HAY_DEDO = false; }
+$('herr').onclick = function(e){
+  var c = e.target.closest('.col'); if(c){ COLOR = c.getAttribute('data-c'); [].forEach.call(this.querySelectorAll('.col'), function(b){ b.classList.toggle('on', b === c); }); return; }
+};
+$('hBorra').onclick = limpiarDedo;
+$('hLimpia').onclick = function(){ salirPrac(true); pizarra('', '', '<span class="vacio">Pizarrón limpio ✨</span>'); };
+
+/* ---------- práctica: Flashy pide, el alumno escribe y contesta (gratis, sin IA) ---------- */
+var PR = null, PR_N = 0, PR_TIPO = '';
+var PRACTICAS = {
+  jardin:[['contar', '🔢 Contar'], ['sumitas', '➕ Sumitas con dedos'], ['escnum', '✍️ Escribir números'], ['escletra', '🔤 Escribir letras'], ['salir', '✕ Volver']],
+  primaria:[['suma', '➕ Sumas'], ['resta', '➖ Restas'], ['tabla', '✖️ Tablas'], ['divi', '➗ Divisiones']],
+  secundaria:[['ecua', '🟰 Ecuaciones'], ['area', '📐 Áreas'], ['pot', '² Potencias y raíces'], ['porc', '% Porcentajes']],
+  terciario:[['ecua', '🟰 Ecuaciones'], ['porc', '% Porcentajes'], ['pot', '² Potencias y raíces']]
+};
+function pintarPrChips(){
+  var l = PRACTICAS[NIVEL] || [];
+  $('prChips').innerHTML = l.length ? '<b>✍️ Practicar en el pizarrón (gratis):</b>' + l.map(function(x){ return '<button data-p="' + x[0] + '">' + x[1] + '</button>'; }).join('') : '';
+}
+$('prChips').onclick = function(e){ var b = e.target.closest('[data-p]'); if(!b) return; var t = b.getAttribute('data-p');
+  if(t === 'salir'){ salirPrac(true); verAula(false); $('temas').style.display = ''; decir('¡Bueno! ¿Qué hacemos ahora?'); return; }
+  if(!tiempoOk()) return; PR_TIPO = t; PR_N = 0; nuevoEj(); };
+function ent(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }
+var NUMN = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'];
+function puntitos(n, e){ return Array(n + 1).join(e || '🔵'); }
+function armarEj(t){
+  var edad = +(CFG && CFG.edad) || 7, a, b, x, r;
+  if(t === 'contar'){ a = ent(1, edad >= 5 ? 10 : 6); var e = rnd(['⭐', '🍎', '🐞', '🎈', '🐟']); return { pide:'¿Cuántos hay?', html:'<span class="grande" style="font-size:min(11vw,58px);line-height:1.35">' + puntitos(a, e) + '</span>', voz:'¿Cuántos hay? Contalos con el dedito y tocá el número.', resp:String(a), pista:'Tocá cada uno con el dedo y contá en voz alta: uno, dos, tres…', tec:1 }; }
+  if(t === 'sumitas'){ a = ent(1, 5); b = ent(1, 5); return { pide:a + ' + ' + b + ' = ?', html:'<span class="grande" style="font-size:min(11vw,64px)">' + a + ' + ' + b + ' = <span class="r">?</span></span><span class="grande" style="font-size:min(8vw,40px);line-height:1.4">' + puntitos(a, '🔵') + ' ➕ ' + puntitos(b, '🟢') + '</span>', voz:'A ver, ¿cuánto es ' + NUMN[a] + ' más ' + NUMN[b] + '? Contá todas las bolitas.', resp:String(a + b), pista:'Juntá las bolitas azules con las verdes y contalas todas.', tec:1 }; }
+  if(t === 'escnum'){ a = ent(0, 9); return { pide:'Escribí el ' + a, html:'<span class="guia">' + a + '</span>', voz:'Ahora escribí el número ' + NUMN[a] + '. Pasá el dedo por arriba del número clarito. ¡Despacito!', resp:'', calco:1 }; }
+  if(t === 'escletra'){ var L = rnd(LETRAS); return { pide:'Escribí la ' + L[0], html:'<span class="guia">' + L[0] + '</span>', voz:'Escribí la letra ' + L[1] + ', de ' + L[2] + '. Pasá el dedo por arriba de la letra clarita.', resp:'', calco:1 }; }
+  if(t === 'suma'){ var M = edad < 8 ? 10 : edad < 10 ? 50 : 500; a = ent(1, M); b = ent(1, M); return { pide:a + ' + ' + b, voz:'A ver, haceme ' + a + ' más ' + b + '. Escribí la cuenta en el pizarrón y poné el resultado abajo.', resp:String(a + b), pista:edad < 8 ? 'Empezá por el número más grande y seguí contando con los dedos.' : 'Sumá primero las unidades y después las decenas. ¡No te olvides de lo que te llevás!' }; }
+  if(t === 'resta'){ var M2 = edad < 8 ? 10 : edad < 10 ? 50 : 500; a = ent(2, M2); b = ent(1, a); return { pide:a + ' − ' + b, voz:'Ahora una resta: ' + a + ' menos ' + b + '. Hacela en el pizarrón.', resp:String(a - b), pista:'Pensá cuánto te falta para llegar de ' + b + ' a ' + a + '.' }; }
+  if(t === 'tabla'){ a = ent(2, 9); b = ent(1, 10); return { pide:a + ' × ' + b, voz:'Tabla del ' + a + ': ¿cuánto es ' + a + ' por ' + b + '?', resp:String(a * b), pista:'Es sumar ' + a + ', ' + b + ' veces. Contá de ' + a + ' en ' + a + '.' }; }
+  if(t === 'divi'){ b = ent(2, 9); r = ent(1, 10); a = b * r; return { pide:a + ' ÷ ' + b, voz:'Una división: ' + a + ' dividido ' + b + '. ¿Cuánto da?', resp:String(r), pista:'Buscá en la tabla del ' + b + ' qué número da ' + a + '.' }; }
+  if(t === 'ecua'){ x = ent(-6, 12); a = ent(2, 7); b = ent(-9, 15); var c = a * x + b; return { pide:a + 'x ' + (b < 0 ? '− ' + (-b) : '+ ' + b) + ' = ' + c + '   →   x = ?', voz:'Resolvé la ecuación: ' + a + ' equis ' + (b < 0 ? 'menos ' + (-b) : 'más ' + b) + ' igual a ' + c + '. ¿Cuánto vale equis?', resp:String(x), pista:'Primero pasá el ' + Math.abs(b) + ' al otro lado ' + (b < 0 ? 'sumando' : 'restando') + ', y después dividí por ' + a + '.' }; }
+  if(t === 'area'){ var fig = rnd(['tri', 'rec', 'cua']); a = ent(2, 12); b = ent(2, 12); if(fig === 'tri' && (a * b) % 2) a++;
+    if(fig === 'tri') return { pide:'Triángulo: base ' + a + ' cm, altura ' + b + ' cm. Área = ?', form:'Área del triángulo = (base × altura) ÷ 2', voz:'El área del triángulo es base por altura, dividido dos. Calculá el área de un triángulo de base ' + a + ' y altura ' + b + '.', resp:String(a * b / 2), pista:'Multiplicá ' + a + ' por ' + b + ' y al resultado dividilo por 2.' };
+    if(fig === 'rec') return { pide:'Rectángulo: base ' + a + ' cm, altura ' + b + ' cm. Área = ?', form:'Área del rectángulo = base × altura', voz:'El área del rectángulo es base por altura. ¿Cuánto da con base ' + a + ' y altura ' + b + '?', resp:String(a * b), pista:'Multiplicá ' + a + ' por ' + b + '.' };
+    return { pide:'Cuadrado de lado ' + a + ' cm. Área = ?', form:'Área del cuadrado = lado × lado = lado²', voz:'El área del cuadrado es lado por lado. ¿Cuánto da si el lado mide ' + a + '?', resp:String(a * a), pista:'Multiplicá ' + a + ' por ' + a + '.' }; }
+  if(t === 'pot'){ if(Math.random() < .5){ a = ent(2, 12); return { pide:a + '² = ?', voz:'¿Cuánto es ' + a + ' al cuadrado?', resp:String(a * a), pista:'Al cuadrado es multiplicarlo por sí mismo: ' + a + ' × ' + a + '.' }; } a = ent(2, 13); return { pide:'√' + (a * a) + ' = ?', voz:'¿Cuánto es la raíz cuadrada de ' + (a * a) + '?', resp:String(a), pista:'Buscá qué número multiplicado por sí mismo da ' + (a * a) + '.' }; }
+  if(t === 'porc'){ var pc = rnd([10, 20, 25, 50, 75]); a = ent(1, 20) * 20; return { pide:pc + '% de ' + a + ' = ?', voz:'¿Cuánto es el ' + pc + ' por ciento de ' + a + '?', resp:String(a * pc / 100), pista:'Multiplicá ' + a + ' por ' + pc + ' y dividilo por 100.' }; }
+}
+function nuevoEj(){
+  var e = armarEj(PR_TIPO); if(!e) return;
+  PR = { pide:e.pide, resp:e.resp, pista:e.pista || '', int:0, calco:e.calco, tec:e.tec };
+  if(e.html) pizarra('', '', e.html); else pizarra((e.form ? e.form + '\n\n' : '') + e.pide + (/\?/.test(e.pide) ? '' : ' = ?'));
+  mostrarPrac(); decir(e.voz);
+}
+function mostrarPrac(){
+  $('prac').classList.add('on');
+  $('pq').textContent = PR.calco ? 'Pasá el dedo por arriba y cuando termines tocá ¡Listo!' : PR.tec ? 'Tocá el número:' : 'Hacé la cuenta en el pizarrón y escribí el resultado:';
+  $('pR').style.display = PR.tec || PR.calco ? 'none' : ''; $('pR').value = '';
+  $('pOk').textContent = PR.calco ? '🌟 ¡Listo!' : '✅ Corregir';
+  $('pOk').style.display = PR.tec ? 'none' : '';
+  $('pPista').style.display = PR.calco ? 'none' : '';
+  var t = $('tec'); t.classList.toggle('on', !!PR.tec);
+  if(PR.tec){ var h = ''; for(var n = 1; n <= 10; n++) h += '<button data-n="' + n + '">' + n + '</button>'; t.innerHTML = h; }
+  $('pSig').style.display = PR.ia ? 'none' : '';
+}
+function salirPrac(callado){ PR = null; $('prac').classList.remove('on'); if(!callado) decir('¡Muy bien trabajado! ¿Qué hacemos ahora?'); }
+function normRes(x){ return String(x || '').toLowerCase().replace(/\s+/g, '').replace(',', '.').replace(/^x=/, '').replace(/cm²|cm2|cm/g, ''); }
+function corregir(v){
+  if(!PR) return;
+  if(PR.calco){ estrellas(1); festejo(); PR_N++; decir(bien() + ' ¡Qué lindo te salió!', function(){ if(PR_N < 5) nuevoEj(); else finRonda(); }); return; }
+  v = normRes(v); if(!v){ decir('Escribí el resultado abajo, así lo corrijo.'); $('pR').focus(); return; }
+  var ok = v === normRes(PR.resp) || (!isNaN(+v) && !isNaN(+PR.resp) && Math.abs(+v - +PR.resp) < 1e-9);
+  if(ok){ estrellas(1); festejo(); PR_N++; var dijo = bien() + ' ' + PR.resp + ' es correcto. ⭐';
+    if(!PR.ia) pizarraAgrega('  ✔ ' + PR.resp);
+    if(PR.ia){ salirPrac(true); HT.push({ r:'u', t:'(contesté bien: ' + PR_RESP_TXT(v) + ')' }); decir(dijo + ' ¿Seguimos con otra o tenés otra duda?'); return; }
+    decir(dijo, function(){ if(PR_N < 5) nuevoEj(); else finRonda(); }); return; }
+  PR.int++;
+  if(PR.int === 1){ decir('¡Casi! Probá de nuevo. ' + (PR.pista ? 'Te doy una pista: ' + PR.pista : ''), null); return; }
+  var r = PR.resp; decir('No pasa nada, así se aprende. El resultado es ' + r + '. ' + (PR.pista ? PR.pista : '') + ' ¡Vamos con otra!', function(){ if(!PR) return; if(PR.ia){ salirPrac(true); return; } PR_N++; if(PR_N < 5) nuevoEj(); else finRonda(); });
+  pizarraAgrega('  → ' + r);
+}
+function PR_RESP_TXT(v){ return String(v).slice(0, 20); }
+function pizarraAgrega(t){ var w = $('pbTx'); clearInterval(ESCR); var c = w.querySelector('.cur'); if(c) c.remove(); var s = document.createElement('div'); s.className = 'v'; s.style.fontSize = '26px'; s.style.textAlign = 'center'; s.textContent = t; w.appendChild(s); }
+function finRonda(){ estrellas(3); festejo(); salirPrac(true); pizarra('', '', '<span class="grande">🏆</span><span class="grande" style="font-size:28px">¡Terminaste la ronda!</span>'); decir('¡Terminaste la ronda, ' + ((CFG && CFG.nombre) || '') + '! Ganaste tres estrellas más. ¿Hacemos otra?'); }
+$('pOk').onclick = function(){ corregir($('pR').value); };
+$('pR').onkeydown = function(e){ if(e.key === 'Enter') corregir(this.value); };
+$('tec').onclick = function(e){ var b = e.target.closest('[data-n]'); if(b) corregir(b.getAttribute('data-n')); };
+$('pPista').onclick = function(){ if(PR) decir(PR.pista || 'Hacelo despacito, paso a paso, en el pizarrón.'); };
+$('pSig').onclick = function(){ if(PR && !PR.ia){ nuevoEj(); } };
+$('pSal').onclick = function(){ salirPrac(); };
+/* Flashy mira lo que escribió el alumno (usa la IA que ve imágenes) */
+function fotoPizarron(){
+  var W = 900, r = CV.getBoundingClientRect(), H = Math.round(W * (r.height / Math.max(1, r.width))), c = document.createElement('canvas'); c.width = W; c.height = H;
+  var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#1d3a8a'; g.font = '600 30px "Comic Sans MS", cursive'; var lin = ($('pbTx').innerText || '').split('\n').slice(0, 10); lin.forEach(function(l, i){ g.fillText(l.slice(0, 60), 20, 44 + i * 38); });
+  g.drawImage(CV, 0, 0, W, H);
+  return c.toDataURL('image/jpeg', .72);
+}
+$('pVer').onclick = function(){
+  if(!HAY_DEDO){ decir('Primero escribí la cuenta en el pizarrón con el dedo, y después te digo si está bien.'); return; }
+  var pide = PR ? PR.pide : ''; preguntar('Te muestro lo que escribí en el pizarrón' + (pide ? ' para el ejercicio ' + pide : '') + '. ¿Está bien? Si hay un error, decime dónde, pero no me lo resuelvas.', fotoPizarron());
+};
+/* foto de la tarea */
+$('tFoto').onclick = function(){ $('tFile').click(); };
+$('tFile').onchange = function(){
+  var f = this.files && this.files[0]; this.value = ''; if(!f) return;
+  var im = new Image(), url = URL.createObjectURL(f);
+  im.onload = function(){ var M = 1200, k = Math.min(1, M / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    var q = $('tTx').value.trim(); preguntar(q || 'Esta es mi tarea. Ayudame a entender qué tengo que hacer, pero no me la resuelvas.', c.toDataURL('image/jpeg', .75)); };
+  im.onerror = function(){ decir('No pude abrir la foto. Probá sacarla de nuevo.'); };
+  im.src = url;
+};
+
 /* ================= NIVELES ================= */
 function elegirNivel(n, hablar){
   NIVEL = n; ls('nivel', n);
   [].forEach.call($('nivs').children, function(b){ b.classList.toggle('on', b.getAttribute('data-n') === n); });
   $('vJardin').classList.toggle('on', n === 'jardin'); $('vTarea').classList.toggle('on', n !== 'jardin' && !!n);
+  verAula(n !== 'jardin' && !!n); salirPrac(true); pintarPrChips();
   pintarChips(); pintarRutinas();
   var nom = (CFG && CFG.nombre) || '';
   var msj = { jardin:'¡Hola, ' + nom + '! ¿Qué querés aprender hoy? ¿Letras, números, colores o animales?', primaria:'¡Hola, ' + nom + '! ¿Qué tarea tenés hoy? Contame y lo hacemos juntos.', secundaria:'¡Hola, ' + nom + '! ¿Qué tenés que estudiar o resolver? Te lo explico paso a paso.', terciario:'¡Hola, ' + nom + '! ¿Qué tema estás estudiando? Te lo explico, te tomo preguntas o te hago un resumen.' }[n];
@@ -381,6 +597,7 @@ $('nivs').onclick = function(e){ var b = e.target.closest('[data-n]'); if(!b) re
 $('temas').onclick = function(e){
   var b = e.target.closest('[data-t]'); if(!b) return; var t = b.getAttribute('data-t');
   if(t === 'cuentos'){ location.href = '/cuentos'; return; }
+  if(t === 'pizarron'){ if(!tiempoOk()) return; CHARLA_K = false; verAula(true); $('temas').style.display = 'none'; pizarra('', '', '<span class="vacio">¡Elegí abajo qué hacemos! ✍️</span>'); decir('¡Vamos al pizarrón, ' + ((CFG && CFG.nombre) || '') + '! ¿Contamos, sumamos o escribimos números?'); return; }
   if(t === 'charla'){ if(!tiempoOk()) return; CHARLA_K = true; charlaKid(''); return; }
   CHARLA_K = false; empezarLec(t);
 };

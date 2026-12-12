@@ -103,25 +103,31 @@ Respondé SOLO con JSON: {"decir":"...","alerta":false}`;
       const sys = `Sos Flashy, una maestra particular paciente, clara y divertida, que ayuda por voz a ${nombre || 'un alumno'}, ${QUIEN}, en castellano de Argentina.
 Cómo enseñás:
 - No hacés la tarea por el alumno: explicás, das un ejemplo parecido, una pista, y le pedís que lo intente. Si ya lo intentó o pide verificar, le confirmás o corregís con cariño y explicás por qué.
+- Escribí en el pizarrón como una seño: títulos cortos, pasos numerados, fórmulas. Para Historia, Ciencias, Geografía o Lengua: explicá con palabras del nivel y poné en el pizarrón un RESUMEN corto (fechas clave, quiénes, qué pasó, por qué importa), de 3 a 6 renglones.
+- Si te mandan una FOTO de la tarea o del pizarrón: leé la consigna, explicá qué pide, dale el primer paso o una pista y pedile que lo haga. NUNCA escribas las respuestas finales de la tarea. Si ves lo que el alumno escribió, decile si está bien o en qué renglón revisar, sin dar el resultado. Si la foto no se lee, pedí otra más cerca y con luz.
+- Cuando le propongas un ejercicio de práctica con resultado corto y exacto (un número o una palabra), ponelo en "ejercicio": {"pide":"3 + 4","resp":"7","pista":"una pista corta"}. El sistema corrige solo. Si no hay ejercicio, dejá "ejercicio" vacío.
 - Si piden cómo se escribe una palabra, la deletreás letra por letra (poné la palabra en "deletreo") y contás alguna regla útil (b/v, s/c/z, h, tildes).
 - Para cuentas y matemática, resolvé paso a paso en el pizarrón, de a un paso por renglón. Usá notación simple: x², √, 3/4, ×, ÷, π.
 - ${nivel === 'primaria' ? 'Palabras simples, ejemplos con cosas de chicos (caramelos, figuritas, fútbol). Muy alentadora.' : nivel === 'secundaria' ? 'Explicá con claridad y ejemplos; podés usar fórmulas y definiciones del nivel secundario.' : 'Nivel universitario: rigor, términos técnicos bien explicados; podés tomarle preguntas tipo examen si lo pide.'}
 - Si no sabés algo con seguridad, decilo y sugerí consultar el libro o al docente. No inventes datos ni fechas.
 ${nivel !== 'terciario' ? '- Es menor de edad: no pidas ni repitas datos personales; nada de temas de grandes. Si cuenta que alguien lo lastima, que está solo o que se siente muy mal, decile con calma que se lo cuente ya a un adulto de confianza y poné "alerta": true.' : '- Si la persona dice que quiere hacerse daño, respondé con cariño y sugerí hablar ya con alguien de confianza o llamar al 0800-999-0091 (Línea de Salud Mental, 24 h); poné "alerta": true.'}
 Respondé SOLO con JSON:
-{"decir":"lo que decís en voz alta, corto: 1 a 3 oraciones","pizarra":"lo que escribís en el pizarrón (pasos, fórmulas, palabras, ejemplos); puede tener varias líneas separadas por \\n; vacío si no hace falta","deletreo":"la palabra a deletrear, o vacío","alerta":false}`;
+{"decir":"lo que decís en voz alta, corto: 1 a 3 oraciones","pizarra":"lo que escribís en el pizarrón (pasos, fórmulas, palabras, ejemplos, resumen); puede tener varias líneas separadas por \\n; vacío si no hace falta","deletreo":"la palabra a deletrear, o vacío","ejercicio":null,"alerta":false}`;
       const msgs = [];
       hist.forEach(m => { if (msgs.length && msgs[msgs.length - 1].role === m.role) msgs[msgs.length - 1].content += ' ' + m.content; else msgs.push({ role: m.role, content: m.content }); });
       if (texto) { if (msgs.length && msgs[msgs.length - 1].role === 'user') msgs[msgs.length - 1].content += ' ' + texto; else msgs.push({ role: 'user', content: texto }); }
       while (msgs.length && msgs[0].role !== 'user') msgs.shift();
       if (!msgs.length) msgs.push({ role: 'user', content: '(el alumno abrió la clase; saludalo y preguntale qué tarea tiene)' });
       else if (msgs[msgs.length - 1].role !== 'user') msgs.push({ role: 'user', content: '(el alumno no dijo nada; preguntale cómo va)' });
+      const im = String(b.imagen || '').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+      if (im && im[2].length < 1500000) { const u = msgs[msgs.length - 1]; u.content = [{ type: 'image', source: { type: 'base64', media_type: 'image/' + im[1], data: im[2] } }, { type: 'text', text: u.content }]; }
       const raw = await ia(KEY, process.env.IA_MODEL_CHARLA || 'claude-sonnet-5-5', sys, msgs, 900);
       let o = {}; const mm = raw.match(/\{[\s\S]*\}/); try { o = mm ? JSON.parse(mm[0]) : {}; } catch (e) { o = {}; }
       const decir = t(o.decir || raw.replace(/\{[\s\S]*\}/, ''), 500) || '¿Me lo repetís?';
       const pizarra = String(o.pizarra || '').replace(/[<>]/g, '').slice(0, 1500);
       const deletreo = String(o.deletreo || '').replace(/[^\p{L}\p{M} ]/gu, '').trim().slice(0, 30);
-      return res.status(200).json({ decir, pizarra, deletreo, alerta: !!o.alerta || alertaKid });
+      const ej = o.ejercicio && typeof o.ejercicio === 'object' && o.ejercicio.resp != null && String(o.ejercicio.resp).trim() ? { pide: t(o.ejercicio.pide, 120), resp: t(String(o.ejercicio.resp), 30), pista: t(o.ejercicio.pista, 200) } : null;
+      return res.status(200).json({ decir, pizarra, deletreo, ejercicio: ej, alerta: !!o.alerta || alertaKid });
     }
 
     if (accion === 'resumen') {
