@@ -163,6 +163,7 @@ body.conAula header .fla{display:none}
       <button class="col" data-c="#d23a3a" style="background:#d23a3a" aria-label="Rojo"></button>
       <button class="col" data-c="#1f8a55" style="background:#1f8a55" aria-label="Verde"></button>
       <button class="hb mic2" id="hMic">🎤 Hablarle a Flashy</button>
+      <button class="hb" id="hVer" style="background:#cfe6ff">👀 Flashy, mirá el pizarrón</button>
       <button class="hb" id="hBorra">🧽 Borrar lo mío</button>
       <button class="hb" id="hLimpia">🗑️ Pizarrón limpio</button>
       <span class="esc">✍️ Escribí con el dedo</span>
@@ -521,6 +522,11 @@ $('herr').onclick = function(e){
   var c = e.target.closest('.col'); if(c){ COLOR = c.getAttribute('data-c'); [].forEach.call(this.querySelectorAll('.col'), function(b){ b.classList.toggle('on', b === c); }); return; }
 };
 $('hBorra').onclick = limpiarDedo;
+$('hVer').onclick = function(){
+  if(!HAY_DEDO){ decir('Escribí algo en el pizarrón con el dedo, una cuenta o una palabra, y después tocá este botón.'); return; }
+  if(PR && !PR.calco && !PR.ia){ leerPizarron(); return; }
+  preguntar('Mirá lo que escribí a mano en el pizarrón. Si es una cuenta sin resultado, ayudame a resolverla paso a paso sin decirme el resultado; si tiene resultado, decime si está bien; si es una palabra, decime si está bien escrita.', fotoPizarron());
+};
 $('hMic').onclick = function(){ if(!SR){ decir('Este celular no me deja escucharte. Usá los botones de abajo.'); return; } manosLibres(!MANOS); };
 try{ if(localStorage.getItem('fm-lado') === 'izq') $('aula').classList.add('izq'); }catch(e){}
 $('bLado').onclick = function(){ var on = $('aula').classList.toggle('izq'); try{ localStorage.setItem('fm-lado', on ? 'izq' : 'der'); }catch(e){} setTimeout(ajustarCv, 30); };
@@ -609,6 +615,7 @@ function leerPizarron(){
   fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'leernum', pide:PR.pide, imagen:fotoPizarron() }) })
     .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || ''); return j; }); })
     .then(function(j){ LEYENDO = false; var n = numVoz(j.num) || String(j.num || '').trim();
+      if(/cuenta/i.test(j.num || '')){ decir('¡Muy bien, escribiste la cuenta! Ahora poné el igual y el resultado al lado, o decímelo, y tocá Corregir.'); return; }
       if(!n){ decir('No llego a leer bien lo que escribiste. Escribilo un poquito más grande, o decímelo.'); return; }
       $('pR').value = n; corregir(n); })
     .catch(function(){ LEYENDO = false; decir('No pude mirar el pizarrón. Escribí el número abajo o decímelo.'); });

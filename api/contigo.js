@@ -107,7 +107,7 @@ ${pagina || '(sin texto: mirá la imagen si la hay)'}
       const im = String(b.imagen || '').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
       if (!im || im[2].length > 900000) return res.status(400).json({ error: 'Falta la foto del pizarrón.' });
       const pide = t(b.pide, 80);
-      const raw = await ia(KEY, process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', 'Mirás un pizarrón blanco. Arriba está impresa la consigna; el chico escribió a mano (con el dedo, en azul, rojo o verde) su respuesta. Leé SOLO lo que escribió a mano como resultado final (si escribió la cuenta entera, tomá el número que puso después del igual o al final). Respondé SOLO con JSON: {"num":"el número o la palabra que escribió, o vacío si no se entiende"}',
+      const raw = await ia(KEY, process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', 'Mirás un pizarrón blanco. Arriba está impresa la consigna; el chico escribió a mano (con el dedo, en azul, rojo o verde) su respuesta. Leé SOLO lo que escribió a mano como resultado final: si escribió la cuenta entera con igual (ej. 5+10=15), tomá el número después del igual; si escribió solo un número, ese; si escribió una cuenta SIN resultado (ej. 5+10), devolvé "cuenta". Respondé SOLO con JSON: {"num":"el número o la palabra que escribió, o vacío si no se entiende"}',
         [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/' + im[1], data: im[2] } }, { type: 'text', text: 'Consigna: ' + (pide || '(ver pizarrón)') }] }], 60);
       let o = {}; const mm = raw.match(/\{[\s\S]*\}/); try { o = mm ? JSON.parse(mm[0]) : {}; } catch (e) { o = {}; }
       return res.status(200).json({ num: t(o.num, 20) });
