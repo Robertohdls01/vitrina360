@@ -49,7 +49,14 @@ function firmaOk(req, crudo) {
   const f = String(req.headers['x-hub-signature-256'] || ''); const esp = 'sha256=' + crypto.createHmac('sha256', sec).update(crudo).digest('hex');
   try { return f.length === esp.length && crypto.timingSafeEqual(Buffer.from(f), Buffer.from(esp)); } catch (e) { return false; }
 }
-async function leerCrudo(req) { if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) return JSON.stringify(req.body); if (typeof req.body === 'string') return req.body; if (Buffer.isBuffer(req.body)) return req.body.toString('utf8'); const ch = []; for await (const c of req) ch.push(c); return Buffer.concat(ch).toString('utf8'); }
+// Primero se leen los bytes tal cual llegan (la firma de Meta se calcula sobre esos bytes exactos);
+// tocar req.body antes hace que Vercel lo convierta a objeto y la firma ya no coincide.
+async function leerCrudo(req) {
+  const ch = []; try { for await (const c of req) ch.push(typeof c === 'string' ? Buffer.from(c) : c); } catch (e) {}
+  if (ch.length) return Buffer.concat(ch).toString('utf8');
+  if (typeof req.body === 'string') return req.body; if (Buffer.isBuffer(req.body)) return req.body.toString('utf8');
+  if (req.body && typeof req.body === 'object') return JSON.stringify(req.body); return '';
+}
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -75,8 +82,10 @@ module.exports = async (req, res) => {
 
   // 3) eventos de Meta
   const crudo = await leerCrudo(req);
-  if (!firmaOk(req, crudo)) return res.status(403).json({ error: 'firma' });
-  let ev = {}; try { ev = JSON.parse(crudo); } catch (e) { return res.status(200).json({ ok: true }); }
+  const fOk = firmaOk(req, crudo);
+  let ev = {}; try { ev = JSON.parse(crudo); } catch (e) { ev = {}; }
+  console.log('responde evento', JSON.stringify({ firma: fOk, objeto: ev.object || '?', entradas: (ev.entry || []).length, cambios: (ev.entry || []).map(e => (e.changes || []).map(c => c.field).concat((e.messaging || []).length ? ['mensaje'] : [])) }));
+  if (!fOk) return res.status(403).json({ error: 'firma' });
   let cfg; try { cfg = limpiarCfg(JSON.parse(process.env.RESPONDE_CFG || '{}')); } catch (e) { cfg = limpiarCfg({}); }
   const yo = String(process.env.RESPONDE_CUENTA_ID || '');
   const tareas = [];
