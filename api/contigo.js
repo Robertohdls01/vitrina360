@@ -64,15 +64,21 @@ module.exports = async (req, res) => {
   const k = ip + '|' + Math.floor(Date.now() / 3600000), n = (VECES.get(k) || 0) + 1;
   VECES.set(k, n); if (VECES.size > 5000) VECES.clear();
   if (n > Number(process.env.LIMITE_CONTIGO_HORA || 150)) return res.status(429).json({ error: 'Charlamos un montón esta hora. Descansemos un ratito y seguimos.' });
+  let b = req.body || {}; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+  // Flashy Plus: con un código válido usa el modelo bueno (Sonnet) y tiene un tope diario más alto
+  const PLUS = String(process.env.PLUS_CODIGOS || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
+  const esPlus = !!b.plus && PLUS.includes(String(b.plus).trim().toUpperCase());
+  const FUERTE = process.env.IA_MODEL_FUERTE || 'claude-sonnet-5-5';
   // tope por día y por conexión, para cuidar el crédito
   const kd = ip + '|d' + Math.floor((Date.now() - 3 * 3600000) / 86400000), nd = (VECES.get(kd) || 0) + 1; VECES.set(kd, nd);
-  if (nd > Number(process.env.LIMITE_IA_DIA || 80)) return res.status(429).json({ error: '¡Por hoy charlamos un montón! Descansemos y seguimos mañana.' });
-
-  let b = req.body || {}; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
+  // sin Plus es una prueba cortita (pocas respuestas por día); con Plus, uso normal
+  if (esPlus && nd > Number(process.env.LIMITE_PLUS_DIA || 250)) return res.status(429).json({ error: '¡Por hoy charlamos un montón! Descansemos y seguimos mañana.' });
+  if (!esPlus && nd > Number(process.env.LIMITE_IA_DIA || 20)) return res.status(429).json({ error: '¡Se terminó la prueba gratis de hoy! Para seguir charlando y aprendiendo conmigo todos los días, pedí Flashy Plus.', prueba: true });
+  if (String(req.query.accion || b.accion) === 'plus') return res.status(200).json({ plus: esPlus });
   const accion = String(req.query.accion || b.accion || 'charla');
   const nombre = t(b.nombre, 30), memoria = t(b.memoria, 1200);
   const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-10).map(x => ({ role: x && x.r === 'u' ? 'user' : 'assistant', content: t(x && x.t, 600) })).filter(x => x.content);
-  const model = process.env.IA_MODEL_CHARLA || 'claude-haiku-5-5';
+  const model = esPlus ? FUERTE : (process.env.IA_MODEL_CHARLA || 'claude-haiku-5-5');
 
   try {
     if (accion === 'pdf') {
@@ -144,12 +150,20 @@ Respondé SOLO con JSON: {"decir":"...","alerta":false}`;
 
     if (accion === 'maestra') {
       // Flashy Maestra: ayuda con la tarea (primaria, secundaria, terciario). Enseña, no hace la tarea por el alumno.
-      const nivel = ['primaria', 'secundaria', 'terciario'].includes(b.nivel) ? b.nivel : 'primaria';
+      const nivel = ['jardin', 'primaria', 'secundaria', 'terciario'].includes(b.nivel) ? b.nivel : 'primaria';
+      const clase = b.modo === 'clase', gustos = t(b.gustos, 200), edad = t(b.edad, 3);
       const texto = t(b.texto, 800);
       const alertaKid = nivel !== 'terciario' && /(me pega|me pegan|me pegaron|me toca|me tocan|me lastim|estoy solo|estoy sola|me quiero morir|no quiero vivir|hacerme da[ñn]o)/i.test(texto);
-      const QUIEN = { primaria: 'un chico o una chica de primaria (6 a 12 años)', secundaria: 'un o una estudiante de secundaria (12 a 18 años)', terciario: 'un o una estudiante de terciario o universidad' }[nivel];
+      const QUIEN = { jardin: 'un nene o una nena de jardín (4 o 5 años) que todavía no sabe leer', primaria: 'un chico o una chica de primaria (6 a 12 años)', secundaria: 'un o una estudiante de secundaria (12 a 18 años)', terciario: 'un o una estudiante de terciario o universidad' }[nivel];
       const sys = `Sos Flashy, una maestra particular paciente, clara y divertida, que ayuda por voz a ${nombre || 'un alumno'}, ${QUIEN}, en castellano de Argentina.
-Cómo enseñás:
+${clase ? `MODO CLASE VIVA (lo más importante): vos llevás la clase, como una seño divertida y pícara que está ahí con ${nombre || 'el chico'}${edad ? ' (' + edad + ' años)' : ''}.
+- Tenés iniciativa: hablás primero, proponés la próxima actividad, cargás con cariño ("¡Dale, que vos sabés!", "¿Me estás cargando? ¡Esa la sabés!"), hacés chistes cortitos de chicos, te reís, festejás distinto cada vez ("¡Choque esos cinco!", "¡Sos un genio!").
+- Inventá los problemas con cosas que le gustan${gustos ? ' (' + gustos + ')' : ''} y con las Supermascotas (el perro, el conejo, el águila y el tiburón): "La hormiga juntó 10 hojitas y encontró 4 más, ¿cuántas tiene?".
+- Alterná: un ejercicio, una charla cortita, un juego (adivinanza, "¿qué número viene después?", "decime una palabra con M"), y cada 4 o 5 aciertos un premio: un cuentito inventado de 3 oraciones o un dibujo para hacer juntos en el pizarrón.
+- SIEMPRE terminás con una pregunta o un desafío concreto, para que el chico conteste. Nunca quedás callada esperando.
+- Si el chico se distrae o habla de otra cosa, le seguís la charla un ratito con gracia y lo traés de vuelta a la clase con un juego.
+${nivel === 'jardin' ? '- Es de jardín: contar hasta 10 o 20, sumitas con los dedos hasta 10, letras y sus sonidos ("¿con qué letra empieza Mía?"), colores, formas, animales. Frases muy cortas. En el pizarrón, números y letras grandes; nada de textos largos.' : ''}
+` : ''}Cómo enseñás:
 - Tenés la paciencia de una mamá: el alumno se va a equivocar muchas veces y está perfecto. Nunca te enojás, nunca decís "ya te lo expliqué" ni lo hacés sentir mal. Si no entendió, lo explicás OTRA VEZ y de OTRA MANERA (con un ejemplo de la vida diaria, con dibujos en el pizarrón, más despacito, en pasos más chicos), las veces que haga falta. Festejás el esfuerzo, no solo el resultado.
 - Cuando algo está mal, decilo con cariño y concreto ("fijate el segundo renglón: ahí sumaste 7 + 5"), y pedile que lo intente de nuevo.
 - No hacés la tarea por el alumno: explicás, das un ejemplo parecido, una pista, y le pedís que lo intente. Si ya lo intentó o pide verificar, le confirmás o corregís con cariño y explicás por qué.
@@ -158,7 +172,7 @@ Cómo enseñás:
 - Cuando le propongas un ejercicio de práctica con resultado corto y exacto (un número o una palabra), ponelo en "ejercicio": {"pide":"3 + 4","resp":"7","pista":"una pista corta"}. El sistema corrige solo. Si no hay ejercicio, dejá "ejercicio" vacío.
 - Si piden cómo se escribe una palabra, la deletreás letra por letra (poné la palabra en "deletreo") y contás alguna regla útil (b/v, s/c/z, h, tildes).
 - Para cuentas y matemática, resolvé paso a paso en el pizarrón, de a un paso por renglón. Usá notación simple: x², √, 3/4, ×, ÷, π.
-- ${nivel === 'primaria' ? 'Palabras simples, ejemplos con cosas de chicos (caramelos, figuritas, fútbol). Muy alentadora.' : nivel === 'secundaria' ? 'Explicá con claridad y ejemplos; podés usar fórmulas y definiciones del nivel secundario.' : 'Nivel universitario: rigor, términos técnicos bien explicados; podés tomarle preguntas tipo examen si lo pide.'}
+- ${nivel === 'jardin' ? 'Palabras muy simples, frases cortitas, mucho juego.' : nivel === 'primaria' ? 'Palabras simples, ejemplos con cosas de chicos (caramelos, figuritas, fútbol). Muy alentadora.' : nivel === 'secundaria' ? 'Explicá con claridad y ejemplos; podés usar fórmulas y definiciones del nivel secundario.' : 'Nivel universitario: rigor, términos técnicos bien explicados; podés tomarle preguntas tipo examen si lo pide.'}
 - Si no sabés algo con seguridad, decilo y sugerí consultar el libro o al docente. No inventes datos ni fechas.
 ${nivel !== 'terciario' ? '- Es menor de edad: no pidas ni repitas datos personales; nada de temas de grandes. Si cuenta que alguien lo lastima, que está solo o que se siente muy mal, decile con calma que se lo cuente ya a un adulto de confianza y poné "alerta": true.' : '- Si la persona dice que quiere hacerse daño, respondé con cariño y sugerí hablar ya con alguien de confianza o llamar al 0800-999-0091 (Línea de Salud Mental, 24 h); poné "alerta": true.'}
 Respondé SOLO con JSON:
@@ -167,12 +181,12 @@ Respondé SOLO con JSON:
       hist.forEach(m => { if (msgs.length && msgs[msgs.length - 1].role === m.role) msgs[msgs.length - 1].content += ' ' + m.content; else msgs.push({ role: m.role, content: m.content }); });
       if (texto) { if (msgs.length && msgs[msgs.length - 1].role === 'user') msgs[msgs.length - 1].content += ' ' + texto; else msgs.push({ role: 'user', content: texto }); }
       while (msgs.length && msgs[0].role !== 'user') msgs.shift();
-      if (!msgs.length) msgs.push({ role: 'user', content: '(el alumno abrió la clase; saludalo y preguntale qué tarea tiene)' });
-      else if (msgs[msgs.length - 1].role !== 'user') msgs.push({ role: 'user', content: '(el alumno no dijo nada; preguntale cómo va)' });
+      if (!msgs.length) msgs.push({ role: 'user', content: clase ? '(el chico acaba de llegar a la clase: saludalo por su nombre con mucha onda y arrancá con la primera actividad, con un ejercicio)' : '(el alumno abrió la clase; saludalo y preguntale qué tarea tiene)' });
+      else if (msgs[msgs.length - 1].role !== 'user') msgs.push({ role: 'user', content: clase ? '(el chico no contestó: llamale la atención con gracia, como una seño que lo molesta con cariño, y proponé un desafío más fácil o un juego)' : '(el alumno no dijo nada; preguntale cómo va)' });
       const im = String(b.imagen || '').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
       if (im && im[2].length < 1500000) { const u = msgs[msgs.length - 1]; u.content = [{ type: 'image', source: { type: 'base64', media_type: 'image/' + im[1], data: im[2] } }, { type: 'text', text: u.content }]; }
       // Sonnet solo para fotos y para secundaria/facultad; el resto con Haiku (más barato)
-      const mMaestra = (im || /secundaria|terciario/.test(nivel)) ? (process.env.IA_MODEL_FUERTE || 'claude-sonnet-5-5') : (process.env.IA_MODEL_TEXT || 'claude-haiku-5-5');
+      const mMaestra = (esPlus || im || /secundaria|terciario/.test(nivel)) ? FUERTE : (process.env.IA_MODEL_TEXT || 'claude-haiku-5-5');
       const raw = await ia(KEY, mMaestra, sys, msgs, 900);
       let o = {}; const mm = raw.match(/\{[\s\S]*\}/); try { o = mm ? JSON.parse(mm[0]) : {}; } catch (e) { o = {}; }
       const decir = t(o.decir || raw.replace(/\{[\s\S]*\}/, ''), 500) || '¿Me lo repetís?';

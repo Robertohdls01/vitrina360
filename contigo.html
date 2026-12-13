@@ -118,6 +118,7 @@ body.toc #vid{animation:toc .5s 2}
   </div>
   <label>¿Cada cuánto te habla Flashy por su cuenta?</label>
   <div class="seg" id="aFrec"><button data-v="tranquila">Tranquila</button><button data-v="normal">Normal</button><button data-v="charlatana">Charlatana</button></div>
+  <label for="aPlus">⭐ Código Flashy Plus (opcional)</label><input id="aPlus" maxlength="30" placeholder="Si tenés el plan Plus, poné tu código" autocomplete="off" style="text-transform:uppercase">
   <label for="aFam">¿Quiénes más charlan con Flashy? (nombres separados por coma)</label><input id="aFam" maxlength="160" placeholder="Ej: Matías, Juli, Santino">
   <label class="chk"><input type="checkbox" id="aCui"> <span><b>Modo cuidado</b> (remedios, agua, comida)</span></label>
   <div id="aRemW"><label>💊 Remedios (Flashy solo te recuerda lo que cargues acá)</label><div id="aRem"></div><button class="sec" id="aRemMas">➕ Agregar remedio</button></div>
@@ -307,7 +308,7 @@ function enviar(texto){
   if(texto){ detectarQuien(texto); if(QUIEN && personas().length > 1) texto = '[Habla ' + QUIEN + '] ' + texto; HIST.push({ r:'u', t:texto }); $('sub').textContent = ''; }
   HIST = HIST.slice(-16); ls('hist', HIST); ls('ult', Date.now());
   var cuenta = ls('msgs') || {}; cuenta[hoy()] = (cuenta[hoy()] || 0) + 1; ls('msgs', { [hoy()]: cuenta[hoy()] });
-  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'charla', nombre:(CFG && CFG.nombre) || '', memoria:MEM, hist:HIST.slice(0, texto ? -1 : undefined), texto:texto, ctx:contexto() }) })
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'charla', plus:(CFG && CFG.plus) || '', nombre:(CFG && CFG.nombre) || '', memoria:MEM, hist:HIST.slice(0, texto ? -1 : undefined), texto:texto, ctx:contexto() }) })
     .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || 'error'); return j; }); })
     .then(function(j){
       PIENSA = false;
@@ -322,7 +323,7 @@ function enviar(texto){
 var charlas = 0;
 function resumir(){
   if(HIST.length < 4) return;
-  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'resumen', nombre:(CFG && CFG.nombre) || '', memoria:MEM, hist:HIST }) })
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'resumen', plus:(CFG && CFG.plus) || '', nombre:(CFG && CFG.nombre) || '', memoria:MEM, hist:HIST }) })
     .then(function(r){ return r.json(); }).then(function(j){ if(j && typeof j.memoria === 'string' && j.memoria){ MEM = j.memoria; ls('mem', MEM); } }).catch(function(){});
 }
 document.addEventListener('visibilitychange', function(){ if(document.hidden){ resumir(); pararEscucha(); } else if(CHARLA) escuchar(); });
@@ -431,7 +432,7 @@ $('bAj').onclick = function(e){
   e.stopPropagation(); if(!CFG) return;
   $('aNom').value = CFG.nombre; $('aLev').value = CFG.lev; $('aHs').value = CFG.hs; $('aCui').checked = !!CFG.cui; $('aSub').checked = CFG.sub !== false;
   [].forEach.call($('aFrec').children, function(b){ b.classList.toggle('on', b.getAttribute('data-v') === (CFG.frec || 'normal')); });
-  $('aFam').value = (CFG.fam || []).join(', ');
+  $('aFam').value = (CFG.fam || []).join(', '); $('aPlus').value = CFG.plus || '';
   $('aMem').textContent = MEM || 'Todavía nada. Se va completando a medida que charlan.';
   pintarRem(); $('pAj').classList.add('on');
 };
@@ -443,7 +444,7 @@ function leerRem(){ var out = []; $('aRem').querySelectorAll('.rem').forEach(fun
 $('aBorr').onclick = function(){ if(!confirm('¿Borrar todo lo que Flashy recuerda de vos?')) return; MEM = ''; HIST = []; ls('mem', ''); ls('hist', []); $('aMem').textContent = 'Listo, empezamos de cero.'; };
 $('aOk').onclick = function(){
   var on = $('aFrec').querySelector('.on');
-  guardar({ nombre:$('aNom').value.trim() || CFG.nombre, lev:$('aLev').value || '07:00', hs:$('aHs').value, cui:$('aCui').checked, rem:leerRem().filter(function(r){ return r.n; }), frec:on ? on.getAttribute('data-v') : 'normal', sub:$('aSub').checked, fam:$('aFam').value.split(',').map(function(x){ return x.trim().slice(0, 20); }).filter(Boolean).slice(0, 8) });
+  guardar({ plus:$('aPlus').value.trim().toUpperCase(), nombre:$('aNom').value.trim() || CFG.nombre, lev:$('aLev').value || '07:00', hs:$('aHs').value, cui:$('aCui').checked, rem:leerRem().filter(function(r){ return r.n; }), frec:on ? on.getAttribute('data-v') : 'normal', sub:$('aSub').checked, fam:$('aFam').value.split(',').map(function(x){ return x.trim().slice(0, 20); }).filter(Boolean).slice(0, 8) });
   pintarQuien();
   if(!CFG.sub) $('sub').textContent = '';
   ESPERA = proximaVez(); $('pAj').classList.remove('on');

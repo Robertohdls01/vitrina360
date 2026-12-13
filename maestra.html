@@ -46,6 +46,11 @@ h1{margin:4px 0 0;font-size:24px}h1 small{display:block;font-size:14px;color:var
 .mic.on{background:#ff9a8a;box-shadow:0 4px 0 #d8705f}
 .siempre{outline:3px solid #3f9a6e;outline-offset:2px}
 .hb.mic2{background:#ffd37a}.hb.mic2.siempre{background:#a8e6cf}
+body.viva #temas,body.viva #prChips,body.viva #chips,body.viva .herr .col,body.viva #hLimpia,body.viva .herr .esc,body.viva #lec{display:none!important}
+.arranca{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4;background:rgba(255,255,255,.75)}
+.arranca button{border:0;border-radius:22px;padding:18px 20px;font:900 20px system-ui;background:var(--verde);color:#fff;box-shadow:0 6px 0 #1f3d30;cursor:pointer;animation:lat 1.6s infinite}
+@keyframes lat{50%{transform:scale(1.06)}}
+.plusB{font:800 11px system-ui;background:#ffe9a8;color:#6a4a00;border-radius:999px;padding:3px 8px;margin-left:6px}
 .sec{border:2px solid #e2dccb;background:#fff;border-radius:999px;padding:12px 18px;font:800 15px system-ui;cursor:pointer;color:var(--tx)}
 .prog{height:10px;background:#eee7d6;border-radius:99px;overflow:hidden;margin-top:12px}.prog i{display:block;height:100%;background:var(--verde);width:0;transition:width .4s}
 .confe{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
@@ -156,7 +161,7 @@ body.conAula header .fla{display:none}
   <div id="vAula">
     <div class="aula" id="aula">
       <div class="flaG"><div id="flaG" style="position:absolute;inset:0"></div><button class="lado" id="bLado" title="Cambiar de lado">⇄</button></div>
-      <div class="pb" id="pb"><div class="pbTx" id="pbTx"><span class="vacio">Acá escribe Flashy… y vos también podés escribir con el dedo ✍️</span></div><canvas id="pbCv"></canvas></div>
+      <div class="pb" id="pb"><div class="arranca" id="arranca"><button id="bClase">▶ ¡Empezar la clase!</button></div><div class="pbTx" id="pbTx"><span class="vacio">Acá escribe Flashy… y vos también podés escribir con el dedo ✍️</span></div><canvas id="pbCv"></canvas></div>
     </div>
     <div class="herr" id="herr">
       <button class="col on" data-c="#1d3a8a" style="background:#1d3a8a" aria-label="Azul"></button>
@@ -165,6 +170,7 @@ body.conAula header .fla{display:none}
       <button class="hb mic2" id="hMic">🎤 Hablarle a Flashy</button>
       <button class="hb" id="hVer" style="background:#cfe6ff">👀 Flashy, mirá el pizarrón</button>
       <button class="hb" id="hBorra">🧽 Borrar lo mío</button>
+      <button class="hb" id="hMas">🧰 Más opciones</button>
       <button class="hb" id="hLimpia">🗑️ Pizarrón limpio</button>
       <span class="esc">✍️ Escribí con el dedo</span>
     </div>
@@ -255,6 +261,8 @@ body.conAula header .fla{display:none}
     <div><label for="aEdad">Edad</label><select id="aEdad"></select></div>
     <div><label for="aMin">Tiempo por día</label><select id="aMin"></select></div>
   </div>
+  <label for="aGus">¿Qué le gusta? (Flashy inventa los problemas con eso)</label><input id="aGus" maxlength="200" placeholder="Ej: bichos, dibujar, fútbol, dinosaurios">
+  <label for="aPlus">⭐ Código Flashy Plus (opcional)</label><input id="aPlus" maxlength="30" placeholder="Si tenés el plan Plus, poné tu código" autocomplete="off" style="text-transform:uppercase"><div id="aPlusEs" class="aviso" style="display:none"></div>
   <label>🪥 Rutinas (Flashy las recuerda a la hora que elijas)</label>
   <div id="aRut"></div>
   <button class="sec" id="aRutMas" style="width:100%;margin-top:8px">➕ Agregar rutina</button>
@@ -311,7 +319,19 @@ function escuchar(cb, alFin){
 function pararEscucha(){ if(rec){ try{ rec.abort(); }catch(e){} rec = null; } marcarMic(false); }
 function marcarMic(on){ ['lMic', 'tMic', 'hMic'].forEach(function(id){ var b = $(id); if(b){ b.classList.toggle('on', on); b.classList.toggle('siempre', MANOS); } }); var h = $('hMic'); if(h) h.textContent = MANOS ? (on ? '👂 Te escucho…' : '🎤 Escucha activada') : '🎤 Hablarle a Flashy'; }
 /* ---------- manos libres: el micrófono queda prendido y Flashy escucha sola después de hablar ---------- */
-var MANOS = false, SIL = 0;
+var MANOS = false, SIL = 0, CLASE = false;
+try{ if(localStorage.getItem('fm-clasica') !== '1') document.body.classList.add('viva'); }catch(e){ document.body.classList.add('viva'); }
+function empezarClase(){
+  if(!SR){ decir('Este celular no me deja escucharte, pero igual podemos jugar: escribime abajo o en el pizarrón.'); }
+  CLASE = true; $('arranca').style.display = 'none'; MANOS = !!SR; SIL = 0; marcarMic(false);
+  preguntar('', null, true);
+}
+var PINCHES = ['¿Holaaa? ¿Hay alguien ahí? 👀', '¡{n}! Te estoy esperando… ¿o te dormiste? 😴', 'Dale, que vos sabés. ¡Decime!', '¿Me escuchás, {n}? Si no sabés, decime «una pista».'];
+function probarPlus(){
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'plus', plus:CFG.plus }) }).then(function(r){ return r.json(); })
+    .then(function(j){ var e = $('aPlusEs'); e.style.display = ''; e.textContent = j.plus ? '⭐ ¡Flashy Plus activado! Flashy usa el modelo más inteligente.' : 'Ese código no es válido. Revisalo o escribinos.'; if(!j.plus){ CFG.plus = ''; ls('cfg', CFG); } pintarPlus(); }).catch(function(){});
+}
+function pintarPlus(){ var h = document.querySelector('h1'); if(!h) return; var b = h.querySelector('.plusB'); if(CFG && CFG.plus){ if(!b){ b = document.createElement('span'); b.className = 'plusB'; b.textContent = '⭐ Plus'; h.appendChild(b); } } else if(b) b.remove(); }
 function manosLibres(on){
   MANOS = !!on; SIL = 0; marcarMic(!!rec);
   if(MANOS){ try{ speechSynthesis.cancel(); }catch(e){} decir('¡Listo! Ahora te escucho siempre. Hablame cuando quieras.'); }
@@ -328,7 +348,10 @@ function numVoz(t){
 function autoEscuchar(){
   if(!MANOS || rec || HABLA || ESPERA || LEC) return;
   if(document.hidden) return;
-  escuchar(function(alts){ SIL = 0; manejarVoz(alts); }, function(){ if(!MANOS) return; SIL++; if(SIL >= 8){ manosLibres(false); $('glo').textContent = 'Me quedé esperando. Tocá 🎤 cuando quieras seguir.'; return; } setTimeout(autoEscuchar, 400); });
+  escuchar(function(alts){ SIL = 0; manejarVoz(alts); }, function(){ if(!MANOS) return; SIL++;
+    if(SIL >= 9){ manosLibres(false); CLASE = false; $('arranca').style.display = ''; $('bClase').textContent = '▶ ¡Seguimos!'; decir('Me voy a tomar un mate mientras tanto. Cuando vuelvas, tocá «Seguimos».'); return; }
+    if(CLASE && (SIL === 3 || SIL === 6)){ decir(rnd(PINCHES).replace('{n}', (CFG && CFG.nombre) || '')); return; }
+    setTimeout(autoEscuchar, 400); });
 }
 function manejarVoz(alts){
   var a = alts[0] || '';
@@ -342,6 +365,7 @@ function manejarVoz(alts){
     if(PR.ia && !n){ preguntar(a); return; }
     decir('Decime el número del resultado. Por ejemplo: «siete».'); return;
   }
+  if(CLASE){ preguntar(a); return; }
   if(CHARLA_K){ charlaKid(a); return; }
   if(NIVEL && NIVEL !== 'jardin'){ preguntar(a); return; }
   charlaKid(a);
@@ -477,11 +501,11 @@ function deletrear(palabra, fin){
   var bs = $('pbTx').querySelectorAll('.del b'), letras = palabra.toLowerCase().replace(/ /g, '').split(''), k = 0;
   (function paso(){ if(k >= letras.length){ fin && fin(); return; } if(bs[k]) bs[k].classList.add('ya'); decirUno(NOMBRE_LETRA[letras[k]] || letras[k], function(){ k++; setTimeout(paso, 150); }); })();
 }
-function preguntar(t, img){
-  t = String(t || '').trim(); if(!t && img) t = 'Te muestro una foto.'; if(!t || ESPERA) return;
+function preguntar(t, img, inicio){
+  t = String(t || '').trim(); if(!t && img) t = 'Te muestro una foto.'; if((!t && !inicio) || ESPERA) return;
   if((NIVEL === 'primaria') && !tiempoOk()) return;
-  ESPERA = true; $('tTx').value = ''; HT.push({ r:'u', t:t }); $('glo').textContent = 'Flashy está pensando…';
-  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'maestra', nivel:NIVEL === 'jardin' ? 'primaria' : NIVEL, nombre:CFG.nombre, edad:CFG.edad, hist:HT.slice(-12, -1), texto:t, imagen:img || '' }) })
+  ESPERA = true; $('tTx').value = ''; if(t) HT.push({ r:'u', t:t }); $('glo').textContent = 'Flashy está pensando…';
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'maestra', modo:CLASE ? 'clase' : '', nivel:NIVEL || 'primaria', nombre:CFG.nombre, edad:CFG.edad, gustos:CFG.gustos || '', plus:CFG.plus || '', hist:HT.slice(t ? -12 : -11, t ? -1 : undefined), texto:t, imagen:img || '' }) })
     .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || ''); return j; }); })
     .then(function(j){
       ESPERA = false; HT.push({ r:'f', t:j.decir + (j.pizarra ? ' [pizarrón: ' + j.pizarra.slice(0, 300) + ']' : '') });
@@ -522,6 +546,8 @@ $('herr').onclick = function(e){
   var c = e.target.closest('.col'); if(c){ COLOR = c.getAttribute('data-c'); [].forEach.call(this.querySelectorAll('.col'), function(b){ b.classList.toggle('on', b === c); }); return; }
 };
 $('hBorra').onclick = limpiarDedo;
+$('bClase').onclick = function(){ if(typeof tiempoOk === 'function' && !tiempoOk()) return; empezarClase(); };
+$('hMas').onclick = function(){ var v = document.body.classList.toggle('viva'); try{ localStorage.setItem('fm-clasica', v ? '0' : '1'); }catch(e){} this.textContent = v ? '🧰 Más opciones' : '✨ Modo clase viva'; };
 $('hVer').onclick = function(){
   if(!HAY_DEDO){ decir('Escribí algo en el pizarrón con el dedo, una cuenta o una palabra, y después tocá este botón.'); return; }
   if(PR && !PR.calco && !PR.ia){ leerPizarron(); return; }
@@ -597,12 +623,13 @@ function corregir(v){
   var ok = v === normRes(PR.resp) || (!isNaN(+v) && !isNaN(+PR.resp) && Math.abs(+v - +PR.resp) < 1e-9);
   if(ok){ estrellas(1); festejo(); PR_N++; var dijo = bien() + ' ' + PR.resp + ' es correcto. ⭐';
     if(!PR.ia) pizarraAgrega('  ✔ ' + PR.resp);
-    if(PR.ia){ salirPrac(true); HT.push({ r:'u', t:'(contesté bien: ' + PR_RESP_TXT(v) + ')' }); decir(dijo + ' ¿Seguimos con otra o tenés otra duda?'); return; }
+    if(PR.ia){ var pd = PR.pide; salirPrac(true); if(CLASE){ decir(dijo, function(){ preguntar('(contesté bien: ' + pd + ' = ' + PR_RESP_TXT(v) + ')'); }); return; } HT.push({ r:'u', t:'(contesté bien: ' + PR_RESP_TXT(v) + ')' }); decir(dijo + ' ¿Seguimos con otra o tenés otra duda?'); return; }
     decir(dijo, function(){ if(PR_N < 5) nuevoEj(); else finRonda(); }); return; }
   PR.int++;
   var n = (CFG && CFG.nombre) || '';
   if(PR.int === 1){ decir(rnd(['¡Casi, ' + n + '! Probá de nuevo, tranquilo.', 'Mmm, revisalo otra vez. ¡Vos podés!', 'Ese no es, pero estás cerca. Miralo de nuevo.']) + (PR.pista ? ' Te doy una pista: ' + PR.pista : '')); return; }
   if(PR.int === 2){ decir('No pasa nada, te lo explico de otra forma. ' + (PR.pista2 || PR.pista || 'Hacelo despacito, paso a paso, en el pizarrón.') + ' Yo te espero.'); return; }
+  if(PR.int === 3 && PR.ia && CLASE){ var pd2 = PR.pide; salirPrac(true); preguntar('(me equivoqué tres veces en ' + pd2 + '; explicámelo de otra forma, más fácil, y dame uno parecido)'); return; }
   if(PR.int === 3 && PR.ia){ decir('Sacale una foto a lo que hiciste o escribilo en el pizarrón y tocá «Flashy, mirá lo que escribí», así veo dónde se complicó.'); return; }
   var r = PR.resp, junt = PR.juntos || (PR.pide + '\n= ' + r), ia = PR.ia;
   pizarra('Lo hacemos juntas:\n' + junt);
@@ -737,7 +764,7 @@ function opcionesMin(sel){ return [['10','10 minutos'],['15','15 minutos'],['20'
 function pintarRutAj(lista){ $('aRut').innerHTML = lista.map(function(x, i){ return '<div class="rl"><input data-k="n" value="' + esc(x.n) + '" maxlength="40"><input type="time" data-k="h" value="' + x.h + '"><button data-del="' + i + '">✕</button></div>'; }).join(''); }
 function leerRutAj(){ var o = []; $('aRut').querySelectorAll('.rl').forEach(function(f){ var n = f.querySelector('[data-k=n]').value.trim(); if(n) o.push({ n:n, h:f.querySelector('[data-k=h]').value || '20:00' }); }); return o; }
 function abrirAjustes(){
-  $('aNom').value = CFG.nombre; $('aEdad').innerHTML = opcionesEdad(CFG.edad); $('aMin').innerHTML = opcionesMin(CFG.min);
+  $('aNom').value = CFG.nombre; $('aGus').value = CFG.gustos || ''; $('aPlus').value = CFG.plus || ''; $('aPlusEs').style.display = 'none'; $('aEdad').innerHTML = opcionesEdad(CFG.edad); $('aMin').innerHTML = opcionesMin(CFG.min);
   pintarRutAj(rutinas());
   var pr = ls('prog') || {};
   $('aProg').textContent = '⭐ ' + (ls('est') || 0) + ' estrellas · Letras: ' + (pr.letras || 0) + ' clases · Números: ' + (pr.numeros || 0) + ' · Colores: ' + (pr.colores || 0) + ' · Animales: ' + (pr.animales || 0) + ' · Usó hoy: ' + Math.round(usado() / 60000) + ' min';
@@ -748,7 +775,7 @@ function abrirAjustes(){
 $('aRutMas').onclick = function(){ var l = leerRutAj(); l.push({ n:'', h:'20:00' }); pintarRutAj(l); };
 $('aRut').onclick = function(e){ var d = e.target.closest('[data-del]'); if(!d) return; var l = leerRutAj(); l.splice(+d.getAttribute('data-del'), 1); pintarRutAj(l); };
 $('aOk').onclick = function(){
-  CFG.nombre = $('aNom').value.trim() || CFG.nombre; CFG.edad = +$('aEdad').value; CFG.min = +$('aMin').value; CFG.rut = leerRutAj();
+  CFG.nombre = $('aNom').value.trim() || CFG.nombre; CFG.edad = +$('aEdad').value; CFG.min = +$('aMin').value; CFG.rut = leerRutAj(); CFG.gustos = $('aGus').value.trim(); CFG.plus = $('aPlus').value.trim().toUpperCase(); if(CFG.plus) probarPlus();
   if(/^\d{4}$/.test($('aPin').value)) CFG.pin = $('aPin').value;
   ls('cfg', CFG); $('pAj').classList.remove('on'); $('fin').classList.remove('on'); pintarRutinas(); pintarTiempo();
 };
