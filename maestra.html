@@ -170,7 +170,7 @@ body.conAula header .fla{display:none}
     <div class="prac" id="prac">
       <p class="pq" id="pq"></p>
       <div class="fl">
-        <input id="pR" inputmode="numeric" autocomplete="off" placeholder="Tu resultado" maxlength="20" enterkeyhint="done">
+        <input id="pR" inputmode="text" autocomplete="off" placeholder="Resultado (o escribilo en el pizarrón)" maxlength="20" enterkeyhint="done">
         <button class="okb" id="pOk">✅ Corregir</button>
       </div>
       <div class="tec" id="tec"></div>
@@ -571,10 +571,10 @@ function nuevoEj(){
 }
 function mostrarPrac(){
   $('prac').classList.add('on');
-  $('pq').textContent = PR.calco ? 'Pasá el dedo por arriba y cuando termines tocá ¡Listo!' : PR.tec ? 'Tocá el número:' : 'Hacé la cuenta en el pizarrón y escribí el resultado:';
-  $('pR').style.display = PR.tec || PR.calco ? 'none' : ''; $('pR').value = '';
+  $('pq').textContent = PR.calco ? 'Pasá el dedo por arriba y cuando termines tocá ¡Listo!' : PR.tec ? 'Tocá el número o decímelo:' : 'Escribí el resultado en el pizarrón o acá abajo, y tocá Corregir:';
+  $('pR').style.display = PR.calco ? 'none' : ''; $('pR').value = '';
   $('pOk').textContent = PR.calco ? '🌟 ¡Listo!' : '✅ Corregir';
-  $('pOk').style.display = PR.tec ? 'none' : '';
+  $('pOk').style.display = '';
   $('pPista').style.display = PR.calco ? 'none' : '';
   var t = $('tec'); t.classList.toggle('on', !!PR.tec);
   if(PR.tec){ var h = ''; for(var n = 1; n <= 10; n++) h += '<button data-n="' + n + '">' + n + '</button>'; t.innerHTML = h; }
@@ -585,7 +585,9 @@ function normRes(x){ return String(x || '').toLowerCase().replace(/\s+/g, '').re
 function corregir(v){
   if(!PR) return;
   if(PR.calco){ estrellas(1); festejo(); PR_N++; decir(bien() + ' ¡Qué lindo te salió!', function(){ if(PR_N < 5) nuevoEj(); else finRonda(); }); return; }
-  v = normRes(v); if(!v){ decir('Escribí el resultado abajo, así lo corrijo.'); $('pR').focus(); return; }
+  v = normRes(v);
+  if(!v && HAY_DEDO){ leerPizarron(); return; }
+  if(!v){ decir('Escribí el resultado en el pizarrón con el dedo, o abajo, y tocá «Corregir».'); return; }
   var ok = v === normRes(PR.resp) || (!isNaN(+v) && !isNaN(+PR.resp) && Math.abs(+v - +PR.resp) < 1e-9);
   if(ok){ estrellas(1); festejo(); PR_N++; var dijo = bien() + ' ' + PR.resp + ' es correcto. ⭐';
     if(!PR.ia) pizarraAgrega('  ✔ ' + PR.resp);
@@ -601,10 +603,21 @@ function corregir(v){
   decir('¿Sabés qué? Lo hacemos juntas, paso a paso. Mirá el pizarrón. ' + (PR.pista2 || PR.pista || '') + ' ¿Ves? Da ' + r + '. Equivocarse es parte de aprender. Ahora probá una parecida, que te va a salir.', function(){ if(!PR) return; if(ia){ salirPrac(true); return; } nuevoEj(); });
 }
 function PR_RESP_TXT(v){ return String(v).slice(0, 20); }
+var LEYENDO = false;
+function leerPizarron(){
+  if(LEYENDO || !PR) return; LEYENDO = true; $('glo').textContent = 'A ver qué escribiste… 👀';
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'leernum', pide:PR.pide, imagen:fotoPizarron() }) })
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || ''); return j; }); })
+    .then(function(j){ LEYENDO = false; var n = numVoz(j.num) || String(j.num || '').trim();
+      if(!n){ decir('No llego a leer bien lo que escribiste. Escribilo un poquito más grande, o decímelo.'); return; }
+      $('pR').value = n; corregir(n); })
+    .catch(function(){ LEYENDO = false; decir('No pude mirar el pizarrón. Escribí el número abajo o decímelo.'); });
+}
 function pizarraAgrega(t){ var w = $('pbTx'); clearInterval(ESCR); var c = w.querySelector('.cur'); if(c) c.remove(); var s = document.createElement('div'); s.className = 'v'; s.style.fontSize = '26px'; s.style.textAlign = 'center'; s.textContent = t; w.appendChild(s); }
 function finRonda(){ estrellas(3); festejo(); salirPrac(true); pizarra('', '', '<span class="grande">🏆</span><span class="grande" style="font-size:28px">¡Terminaste la ronda!</span>'); decir('¡Terminaste la ronda, ' + ((CFG && CFG.nombre) || '') + '! Ganaste tres estrellas más. ¿Hacemos otra?'); }
-$('pOk').onclick = function(){ corregir($('pR').value); };
-$('pR').onkeydown = function(e){ if(e.key === 'Enter') corregir(this.value); };
+function valorEscrito(){ var v = $('pR').value.trim(); return v ? (/[a-záéíóúñ]/i.test(v) ? (numVoz(v) || v) : v) : ''; }
+$('pOk').onclick = function(){ corregir(valorEscrito()); };
+$('pR').onkeydown = function(e){ if(e.key === 'Enter') corregir(valorEscrito()); };
 $('tec').onclick = function(e){ var b = e.target.closest('[data-n]'); if(b) corregir(b.getAttribute('data-n')); };
 $('pPista').onclick = function(){ if(PR) decir(PR.pista || 'Hacelo despacito, paso a paso, en el pizarrón.'); };
 $('pSig').onclick = function(){ if(PR && !PR.ia){ nuevoEj(); } };
