@@ -86,16 +86,16 @@ module.exports = async (req, res) => {
       const v = ch.value || {};
       const esIG = ch.field === 'comments', esFB = ch.field === 'feed' && v.item === 'comment' && v.verb === 'add';
       const autor = String((v.from && v.from.id) || ''), cid = String(v.id || v.comment_id || ''), texto = v.text || v.message || '';
-      if (!(esIG || esFB) || !cid || (yo && autor === yo)) return;
+      if (!(esIG || esFB) || !cid || autor === String(en.id || '') || (yo && autor === yo)) return; // no se responde a sí misma
       tareas.push(responder(cfg, texto, 'comentario').then(r => Promise.all([
         r.publico ? graph(esIG ? '/' + cid + '/replies' : '/' + cid + '/comments', { message: r.publico }) : null,
-        graph('/' + (en.id || 'me') + '/messages', { recipient: { comment_id: cid }, message: { text: r.privado } })
+        graph('/me/messages', { recipient: { comment_id: cid }, message: { text: r.privado } })
       ])));
     });
     // mensajes directos
     (en.messaging || []).forEach(m => {
-      if (!m.message || m.message.is_echo || !m.sender || !m.message.text) return;
-      tareas.push(responder(cfg, m.message.text, 'mensaje').then(r => graph('/' + (en.id || 'me') + '/messages', { recipient: { id: m.sender.id }, messaging_type: 'RESPONSE', message: { text: r.privado } })));
+      if (!m.message || m.message.is_echo || !m.sender || !m.message.text || String(m.sender.id) === String(en.id || '')) return;
+      tareas.push(responder(cfg, m.message.text, 'mensaje').then(r => graph('/me/messages', { recipient: { id: m.sender.id }, messaging_type: 'RESPONSE', message: { text: r.privado } })));
     });
   });
   try { await Promise.all(tareas.slice(0, 10)); } catch (e) { console.error('responde', e.message); }
