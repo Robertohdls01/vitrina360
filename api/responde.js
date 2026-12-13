@@ -5,7 +5,7 @@
 //   Mientras Meta no apruebe la app, solo funciona con la cuenta de prueba de Pro Video (RESPONDE_TOKEN + RESPONDE_CFG).
 const crypto = require('crypto');
 const t = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
-const VECES = new Map();
+const VECES = new Map(), SALUDADOS = new Map();
 const GRAPH = 'https://graph.facebook.com/v21.0';
 
 async function ia(model, system, messages, max) {
@@ -18,7 +18,7 @@ async function ia(model, system, messages, max) {
 // Config del negocio: { negocio, rubro, link, tono, info, reglas:[{palabra, respuesta}] }
 function limpiarCfg(c) {
   c = c || {};
-  return { negocio: t(c.negocio, 60) || 'el negocio', rubro: t(c.rubro, 60), link: t(c.link, 200), tono: t(c.tono, 40) || 'cálido y cercano', info: t(c.info, 2500),
+  return { negocio: t(c.negocio, 60) || 'el negocio', rubro: t(c.rubro, 60), link: t(c.link, 200), hablar: t(c.hablar, 200), saludo: t(c.saludo, 200) || 'https://www.vitrina360app.com.ar/flashy/flashy-saluda.mp4', tono: t(c.tono, 40) || 'cálido y cercano', info: t(c.info, 2500),
     reglas: (Array.isArray(c.reglas) ? c.reglas : []).slice(0, 20).map(r => ({ palabra: t(r && r.palabra, 30).toLowerCase(), respuesta: t(r && r.respuesta, 400) })).filter(r => r.palabra && r.respuesta) };
 }
 
@@ -26,7 +26,7 @@ function limpiarCfg(c) {
 async function responder(cfg, texto, tipo) {
   const tx = String(texto || '').toLowerCase();
   const regla = cfg.reglas.find(r => tx.includes(r.palabra));
-  const conLink = s => (cfg.link && !s.includes(cfg.link) ? s + '\n👉 ' + cfg.link : s);
+  const conLink = s => { if (cfg.link && !s.includes(cfg.link)) s += '\n👉 ' + cfg.link; if (cfg.hablar && !s.includes(cfg.hablar)) s += '\n🗣️ Hablá con Flashy (te responde con su voz): ' + cfg.hablar; return s; };
   if (regla) return { publico: tipo === 'comentario' ? '¡Te mandé un mensaje privado! 📩' : '', privado: conLink(regla.respuesta), via: 'palabra' };
   const sys = `Sos Flashy, la asistente de ${cfg.negocio}${cfg.rubro ? ' (' + cfg.rubro + ')' : ''}. Respondés ${tipo === 'comentario' ? 'comentarios' : 'mensajes'} de Instagram y Facebook en castellano de Argentina, con tono ${cfg.tono}.
 Reglas: respuestas cortas (1 a 3 oraciones), amables, sin inventar precios, stock ni horarios que no estén en la información. Si no sabés algo, decí que el equipo le responde a la brevedad. No pidas datos de tarjetas ni contraseñas. Invitá a entrar al link para ver productos y hablar con Flashy.
@@ -103,8 +103,15 @@ module.exports = async (req, res) => {
     });
     // mensajes directos
     (en.messaging || []).forEach(m => {
+      // primer mensaje de esa persona (en esta instancia): Flashy saluda con su video antes de contestar
+      const nuevo = m.sender && !SALUDADOS.has(String(m.sender.id));
       if (!m.message || m.message.is_echo || !m.sender || !m.message.text || String(m.sender.id) === String(en.id || '')) return;
-      tareas.push(responder(cfg, m.message.text, 'mensaje').then(r => graph('/me/messages', { recipient: { id: m.sender.id }, messaging_type: 'RESPONSE', message: { text: r.privado } })));
+      if (nuevo) { SALUDADOS.set(String(m.sender.id), 1); if (SALUDADOS.size > 5000) SALUDADOS.clear(); }
+      const para = { recipient: { id: m.sender.id }, messaging_type: 'RESPONSE' };
+      tareas.push(responder(cfg, m.message.text, 'mensaje').then(async r => {
+        if (nuevo && cfg.saludo) await graph('/me/messages', { ...para, message: { attachment: { type: /\.mp4$/i.test(cfg.saludo) ? 'video' : 'image', payload: { url: cfg.saludo, is_reusable: true } } } });
+        return graph('/me/messages', { ...para, message: { text: r.privado } });
+      }));
     });
   });
   try { await Promise.all(tareas.slice(0, 10)); } catch (e) { console.error('responde', e.message); }
