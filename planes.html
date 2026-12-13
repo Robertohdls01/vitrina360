@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Planes de Flashy · Maestra y Contigo</title>
+<meta name="description" content="Flashy Maestra y Flashy Contigo: probala gratis y elegí tu plan. Básico o Plus, con Flashy que habla, enseña y acompaña.">
+<meta property="og:title" content="Planes de Flashy">
+<meta property="og:description" content="Flashy que habla, enseña y acompaña. Probala gratis y elegí tu plan.">
+<meta property="og:image" content="/flashy/flashy-presenta.jpg">
+<meta name="theme-color" content="#2f5a48">
+<script src="/flashy/flashy.js"></script>
+<style>
+:root{--fondo:#f4f1e8;--tx:#2b2a24;--sub:#6f6a5c;--verde:#2f5a48;--linea:#e3ddcc;--oro:#f2c45a}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--tx)}
+.w{max-width:860px;margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;gap:14px;align-items:center}
+.fla{width:110px;height:146px;flex:none;position:relative}
+h1{margin:0;font-size:26px}h1 small{display:block;font-size:15px;color:var(--sub);font-weight:600;margin-top:4px}
+.prueba{background:#fff;border-radius:16px;padding:12px 14px;margin:14px 0;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.planes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plan{background:#fff;border-radius:22px;padding:18px;box-shadow:0 3px 12px rgba(0,0,0,.07);border:3px solid transparent;cursor:pointer;position:relative}
+.plan.on{border-color:var(--verde)}
+.plan.plus{background:linear-gradient(160deg,#fffaf0,#fff)}
+.plan .tag{position:absolute;top:-12px;right:14px;background:var(--oro);color:#4a3600;font:900 12px system-ui;border-radius:999px;padding:4px 10px}
+.plan h2{margin:0 0 4px;font-size:21px}
+.precio{font:900 30px system-ui;color:var(--verde);margin:6px 0 2px}.precio small{font-size:14px;color:var(--sub);font-weight:700}
+.plan ul{padding-left:18px;margin:10px 0 0;line-height:1.55;font-size:14.5px}
+.form{background:#fff;border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.form label{display:block;font-weight:800;font-size:14px;margin:10px 0 4px}
+.form input{width:100%;border:2px solid var(--linea);border-radius:12px;padding:12px;font-size:16px;background:#fffdf7}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font:900 17px system-ui;background:#009ee3;color:#fff;cursor:pointer;margin-top:14px;text-align:center;text-decoration:none}
+.btn.s{background:#efe8d8;color:var(--tx);font-size:15px;padding:12px}
+.btn:disabled{opacity:.6}
+.nota{font-size:13px;color:var(--sub);line-height:1.5}
+.ok{display:none;background:#e5f3ec;border-radius:20px;padding:18px;margin-top:14px;text-align:center}
+.ok.on{display:block}.ok h2{margin:4px 0}
+.ok a{display:inline-block;margin:8px 6px 0;background:var(--verde);color:#fff;text-decoration:none;border-radius:14px;padding:12px 16px;font-weight:800}
+.err{color:#a23a2a;font-weight:700;font-size:14px;min-height:1em;margin-top:8px}
+.ya{display:flex;gap:8px;margin-top:8px}.ya input{flex:1;min-width:0;text-transform:uppercase}
+.ya button{border:0;border-radius:12px;padding:0 14px;background:var(--verde);color:#fff;font-weight:800;cursor:pointer}
+footer{text-align:center;font-weight:900;color:#a39a82;margin-top:26px;font-size:13px}
+@media (max-width:620px){.planes{grid-template-columns:1fr}.fla{width:86px;height:114px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top"><div class="fla" id="fla"></div><div><h1>⭐ Planes de Flashy<small>Maestra que enseña con paciencia y Contigo que acompaña. Viva, que habla y te escucha.</small></h1></div></div>
+  <div class="prueba">🎁 <b>Probala gratis:</b> todos los días tenés unas respuestas de regalo para ver cómo funciona. Cuando se terminan, elegí tu plan.</div>
+
+  <div class="planes">
+    <div class="plan" data-p="flashy-basico">
+      <h2>Flashy Básico</h2>
+      <div class="precio" id="pB">$—<small> /mes</small></div>
+      <ul>
+        <li>🧑‍🏫 Flashy Maestra y 💬 Flashy Contigo</li>
+        <li>Hasta 150 respuestas por día</li>
+        <li>Clase viva, pizarrón, cuentos y rutinas</li>
+        <li>Rápida y simpática</li>
+      </ul>
+    </div>
+    <div class="plan plus on" data-p="flashy-plus">
+      <span class="tag">⭐ La más viva</span>
+      <h2>Flashy Plus</h2>
+      <div class="precio" id="pP">$—<small> /mes</small></div>
+      <ul>
+        <li>Todo lo del Básico</li>
+        <li><b>La inteligencia más avanzada</b>: más ocurrente, explica mejor y entiende más</li>
+        <li>Ideal para chicos que la usan todos los días y para secundaria</li>
+        <li>Hasta 250 respuestas por día</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="form" id="form">
+    <label for="fNom">Tu nombre</label><input id="fNom" maxlength="60" autocomplete="name" placeholder="Ej: Roberto">
+    <label for="fMail">Mail de tu cuenta de Mercado Pago</label><input id="fMail" type="email" maxlength="120" autocomplete="email" placeholder="tu@mail.com">
+    <button class="btn" id="bMP">Suscribirme con Mercado Pago</button>
+    <button class="btn s" id="bTr">Prefiero pagar por transferencia</button>
+    <div class="err" id="err"></div>
+    <p class="nota">Es una suscripción mensual: Mercado Pago te cobra una vez por mes y la podés cancelar cuando quieras desde tu cuenta de Mercado Pago. El plan queda activo en este celular.</p>
+    <label for="fYa">¿Ya tenés un código?</label>
+    <div class="ya"><input id="fYa" maxlength="12" placeholder="Tu código" autocomplete="off"><button id="bYa">Activar</button></div>
+  </div>
+
+  <div class="ok" id="ok">
+    <div style="font-size:46px">🎉</div>
+    <h2 id="okT">¡Listo, tu plan está activo!</h2>
+    <p id="okP">Ya podés usar a Flashy sin la prueba cortita.</p>
+    <p class="nota">Tu código: <b id="okC"></b> (guardalo: sirve para activar el plan en otro celular).</p>
+    <a href="/maestra">🧑‍🏫 Flashy Maestra</a><a href="/contigo">💬 Flashy Contigo</a>
+  </div>
+  <footer>Flashy · ⚡ Pro Video JSRHG</footer>
+</div>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+if(window.FLASHY_HTML) $('fla').innerHTML = FLASHY_HTML({});
+var PLAN = 'flashy-plus', WA = '5492235814437';
+function pesos(n){ return '$' + Number(n).toLocaleString('es-AR'); }
+fetch('/api/mundial?pases=1').then(function(r){ return r.json(); }).then(function(j){ var f = j.flashy || {}; if(f['flashy-basico']) $('pB').innerHTML = pesos(f['flashy-basico'].ars) + '<small> /mes</small>'; if(f['flashy-plus']) $('pP').innerHTML = pesos(f['flashy-plus'].ars) + '<small> /mes</small>'; }).catch(function(){});
+document.querySelector('.planes').onclick = function(e){ var p = e.target.closest('.plan'); if(!p) return; PLAN = p.dataset.p; [].forEach.call(this.children, function(x){ x.classList.toggle('on', x === p); }); };
+function err(t){ $('err').textContent = t || ''; }
+function pedir(metodo){
+  var nom = $('fNom').value.trim(), mail = $('fMail').value.trim();
+  if(!nom){ err('Escribí tu nombre.'); $('fNom').focus(); return; }
+  if(metodo === 'mp' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ err('Escribí el mail de tu cuenta de Mercado Pago.'); $('fMail').focus(); return; }
+  err(''); $('bMP').disabled = $('bTr').disabled = true;
+  fetch('/api/mundial?accion=suscribir', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ metodo:metodo, producto:PLAN, nombre:nom, email:mail }) })
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || 'No se pudo.'); return j; }); })
+    .then(function(j){
+      try{ localStorage.setItem('flashy-pend', j.codigo); }catch(e){}
+      if(j.url){ location.href = j.url; return; }
+      var txt = 'Hola Pro Video, quiero ' + (PLAN === 'flashy-plus' ? 'Flashy Plus' : 'Flashy Básico') + ' por transferencia. Mi código es ' + j.codigo + '. Te mando el comprobante.';
+      $('form').innerHTML = '<h2>Te falta un pasito 💚</h2><p>Tu código es <b>' + j.codigo + '</b>. Mandanos el comprobante de la transferencia por WhatsApp y te lo activamos.</p><a class="btn" style="background:#25d366" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(txt) + '">📲 Mandar por WhatsApp</a><p class="nota">Cuando esté activo, volvé a esta página y poné el código en «¿Ya tenés un código?».</p>';
+    })
+    .catch(function(e){ err(e.message); })
+    .then(function(){ var a = $('bMP'), b = $('bTr'); if(a) a.disabled = false; if(b) b.disabled = false; });
+}
+$('bMP').onclick = function(){ pedir('mp'); };
+$('bTr').onclick = function(){ pedir('transf'); };
+function activar(cod, intentos){
+  cod = String(cod || '').trim().toUpperCase(); if(!cod) return;
+  fetch('/api/mundial?codigo=' + encodeURIComponent(cod)).then(function(r){ return r.json(); }).then(function(j){
+    if(j.activo && /^flashy-|^\*$/.test(j.producto || '')){
+      try{ localStorage.setItem('flashy-plan', cod); localStorage.removeItem('flashy-pend'); }catch(e){}
+      $('okC').textContent = cod; $('okT').textContent = '¡Listo, ' + (j.producto === 'flashy-basico' ? 'Flashy Básico' : 'Flashy Plus') + ' está activo!'; $('ok').classList.add('on'); $('form').style.display = 'none';
+      return;
+    }
+    if(intentos > 0){ err('Estamos confirmando tu pago con Mercado Pago…'); setTimeout(function(){ activar(cod, intentos - 1); }, 5000); return; }
+    err(j.error || 'Ese código todavía no está activo. Si recién pagaste, esperá un ratito y probá de nuevo.');
+  }).catch(function(){ err('No me pude conectar. Probá de nuevo.'); });
+}
+$('bYa').onclick = function(){ activar($('fYa').value, 0); };
+var q = new URLSearchParams(location.search), pend = q.get('codigo') || (q.get('pagado') ? (function(){ try{ return localStorage.getItem('flashy-pend'); }catch(e){ return ''; } })() : '');
+if(pend) activar(pend, 12);
+try{ var ya = localStorage.getItem('flashy-plan'); if(ya && !pend) $('fYa').value = ya; }catch(e){}
+})();
+</script>
+</body>
+</html>

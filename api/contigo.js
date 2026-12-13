@@ -1,6 +1,23 @@
 // Flashy Contigo · acompañante por voz. La clave de Anthropic vive en Vercel (ANTHROPIC_API_KEY), nunca en la página.
 // Privacidad: el servidor NO guarda las charlas. La memoria (resumen) vive solo en el celular de la persona y viaja con cada pedido.
 const VECES = new Map();
+// qué plan tiene un código: los de prueba (PLUS_CODIGOS) o las suscripciones pagadas (se consultan en /api/mundial y se guardan 10 minutos)
+const PLANES_CACHE = new Map();
+async function planDe(cod, req) {
+  if (!cod) return '';
+  const PLUS = String(process.env.PLUS_CODIGOS || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
+  if (PLUS.includes(cod)) return 'plus';
+  if (!/^[A-Z0-9]{8}$/.test(cod)) return '';
+  const c = PLANES_CACHE.get(cod); if (c && Date.now() - c.t < 600000) return c.p;
+  let p = '';
+  try {
+    const r = await fetch('https://' + (req.headers['x-forwarded-host'] || req.headers.host) + '/api/mundial?codigo=' + cod);
+    const j = r.ok ? await r.json() : {};
+    if (j.activo) p = j.producto === 'flashy-plus' || j.producto === '*' ? 'plus' : j.producto === 'flashy-basico' ? 'basico' : '';
+  } catch (e) {}
+  PLANES_CACHE.set(cod, { p, t: Date.now() }); if (PLANES_CACHE.size > 3000) PLANES_CACHE.clear();
+  return p;
+}
 const t = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
 const MOMENTOS = ['', 'cafe', 'mate', 'dormir', 'pelicula', 'juego', 'agua', 'caminar', 'cuento'];
 // respaldo por si la IA no lo detecta: señales de riesgo → se muestran las líneas de ayuda en pantalla
@@ -65,16 +82,18 @@ module.exports = async (req, res) => {
   VECES.set(k, n); if (VECES.size > 5000) VECES.clear();
   if (n > Number(process.env.LIMITE_CONTIGO_HORA || 150)) return res.status(429).json({ error: 'Charlamos un montón esta hora. Descansemos un ratito y seguimos.' });
   let b = req.body || {}; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
-  // Flashy Plus: con un código válido usa el modelo bueno (Sonnet) y tiene un tope diario más alto
-  const PLUS = String(process.env.PLUS_CODIGOS || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
-  const esPlus = !!b.plus && PLUS.includes(String(b.plus).trim().toUpperCase());
+  // Planes: sin código = prueba cortita; Básico = Haiku con tope alto; Plus = Sonnet (las primeras 60 del día) y después Haiku
+  const plan = await planDe(String(b.plus || '').trim().toUpperCase(), req);
+  const cod = String(b.plus || '').trim().toUpperCase();
+  const kp = cod + '|' + Math.floor((Date.now() - 3 * 3600000) / 86400000), np = plan === 'plus' ? (VECES.get(kp) || 0) + 1 : 0; if (np) VECES.set(kp, np);
+  const esPlus = plan === 'plus' && np <= Number(process.env.PLUS_SONNET_DIA || 60), esPago = !!plan;
   const FUERTE = process.env.IA_MODEL_FUERTE || 'claude-sonnet-5-5';
   // tope por día y por conexión, para cuidar el crédito
   const kd = ip + '|d' + Math.floor((Date.now() - 3 * 3600000) / 86400000), nd = (VECES.get(kd) || 0) + 1; VECES.set(kd, nd);
   // sin Plus es una prueba cortita (pocas respuestas por día); con Plus, uso normal
-  if (esPlus && nd > Number(process.env.LIMITE_PLUS_DIA || 250)) return res.status(429).json({ error: '¡Por hoy charlamos un montón! Descansemos y seguimos mañana.' });
-  if (!esPlus && nd > Number(process.env.LIMITE_IA_DIA || 20)) return res.status(429).json({ error: '¡Se terminó la prueba gratis de hoy! Para seguir charlando y aprendiendo conmigo todos los días, pedí Flashy Plus.', prueba: true });
-  if (String(req.query.accion || b.accion) === 'plus') return res.status(200).json({ plus: esPlus });
+  if (esPago && nd > Number(plan === 'plus' ? (process.env.LIMITE_PLUS_DIA || 250) : (process.env.LIMITE_BASICO_DIA || 150))) return res.status(429).json({ error: '¡Por hoy charlamos un montón! Descansemos y seguimos mañana.' });
+  if (!esPago && nd > Number(process.env.LIMITE_IA_DIA || 20)) return res.status(429).json({ error: '¡Se terminó la prueba gratis de hoy! Para seguir charlando y aprendiendo conmigo todos los días, pedí Flashy Plus.', prueba: true });
+  if (String(req.query.accion || b.accion) === 'plus') return res.status(200).json({ plus: plan === 'plus', plan: plan || '' });
   const accion = String(req.query.accion || b.accion || 'charla');
   const nombre = t(b.nombre, 30), memoria = t(b.memoria, 1200);
   const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-10).map(x => ({ role: x && x.r === 'u' ? 'user' : 'assistant', content: t(x && x.t, 600) })).filter(x => x.content);

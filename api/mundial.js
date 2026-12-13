@@ -18,6 +18,8 @@ async function listar() {
 }
 const PRECIO_ARS = () => Number(process.env.MUNDIAL_PRECIO_ARS) || 5900;
 const SERV_ARS = () => Number(process.env.SERVICIOS_PRECIO_ARS) || 3900;
+// Flashy Maestra y Contigo: planes mensuales (Básico con el modelo rápido; Plus con el modelo más inteligente)
+const FLASHY = () => ({ 'flashy-basico': { titulo: 'Flashy Básico', ars: Number(process.env.FLASHY_BASICO_ARS) || 4400, usd: 3 }, 'flashy-plus': { titulo: 'Flashy Plus', ars: Number(process.env.FLASHY_PLUS_ARS) || 14500, usd: 10 } });
 const DIARIO = () => ({ ars: Number(process.env.DIARIO_PRECIO_ARS) || 2900, usd: Number(process.env.DIARIO_PRECIO_USD) || 3 });
 const okCod = c => /^[A-Z0-9]{8}$/.test(String(c || ''));
 const nuevoCod = () => Array.from(crypto.randomBytes(8), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
@@ -83,7 +85,7 @@ module.exports = async (req, res) => {
         return res.status(200).json({ dolares: L, fuente: 'DolarApi.com' });
       } catch (e) { return res.status(502).json({ error: 'No pude traer el dólar ahora.' }); }
     }
-    if (req.method === 'GET' && q.pases) return res.status(200).json({ pases: PASES(), diario: DIARIO(), datos: DATOS_PAGO });
+    if (req.method === 'GET' && q.pases) return res.status(200).json({ pases: PASES(), diario: DIARIO(), flashy: FLASHY(), datos: DATOS_PAGO });
     // ---- 🧩 Flashy Code: el cliente arma su página, la manda a revisar, Pro Video la prueba y la publica cuando paga ----
     if (q.accion && /^web-/.test(q.accion) || (req.method === 'GET' && (q.webmia || q.web || q.webadmin || q.webprecios || q.webres || q.webog || q.webimg))) {
       const W = 'mundial/webs/', b = req.method === 'POST' ? cuerpo(req) : q, H = x => crypto.createHash('sha256').update('web|' + x).digest('hex').slice(0, 20);
@@ -400,7 +402,7 @@ module.exports = async (req, res) => {
       if (guia && !dias) return res.status(400).json({ error: 'Elige un pase.' });
       const codigo = nuevoCod(), f = { codigo, metodo, email, nombre, creado: new Date().toISOString() };
       if (guia) { f.producto = 'guia'; f.dias = dias; }
-      const diario = b.producto === 'diario'; if (diario) f.producto = 'diario'; const serv = b.producto === 'servicios'; if (serv) f.producto = 'servicios';
+      const diario = b.producto === 'diario'; if (diario) f.producto = 'diario'; const fl = FLASHY()[b.producto]; if (fl) f.producto = b.producto; const serv = b.producto === 'servicios'; if (serv) f.producto = 'servicios';
       let cur = CURSOS[b.producto]; if (cur && /^web/.test(b.producto)) { const cf = (await leer('mundial/webs/_config.json')) || {}; cur = Object.assign({}, cur, { ars: ({ web: cf.primera, 'web-mant': cf.mant, 'web-mant2': cf.mant2, 'web-mant3': cf.mant3, 'web-mant4': cf.mant4, 'web-extra': cf.c2 && cf.primera && cf.c2 - cf.primera, 'web-extra3': cf.c3 && cf.c2 && cf.c3 - cf.c2, 'web-extra4': cf.c4 && cf.c3 && cf.c4 - cf.c3 })[b.producto] || cur.ars }); }
       if (cur) { f.producto = b.producto; f.dias = cur.dias; }
       if (cur && metodo === 'mp') {
@@ -426,8 +428,8 @@ module.exports = async (req, res) => {
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Escribe el mail de tu cuenta de Mercado Pago.' });
         const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host);
         try {
-          const pre = await mp('POST', '/preapproval', { reason: serv ? 'ShopServicios · suscripción mensual' : diario ? 'Mi Diario con Flashy · suscripción mensual' : 'ShopRevista Mundial · suscripción mensual', external_reference: (serv ? 'servicios:' : diario ? 'diario:' : 'mundial:') + codigo, payer_email: email, back_url: origin + (serv ? '/servicios' : diario ? '/diario' : '/mundial') + '?pagado=1&codigo=' + codigo, status: 'pending',
-            auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: serv ? SERV_ARS() : diario ? DIARIO().ars : PRECIO_ARS(), currency_id: 'ARS' } });
+          const pre = await mp('POST', '/preapproval', { reason: fl ? fl.titulo + ' · suscripción mensual' : serv ? 'ShopServicios · suscripción mensual' : diario ? 'Mi Diario con Flashy · suscripción mensual' : 'ShopRevista Mundial · suscripción mensual', external_reference: (fl ? b.producto + ':' : serv ? 'servicios:' : diario ? 'diario:' : 'mundial:') + codigo, payer_email: email, back_url: origin + (fl ? '/planes' : serv ? '/servicios' : diario ? '/diario' : '/mundial') + '?pagado=1&codigo=' + codigo, status: 'pending',
+            auto_recurring: { frequency: 1, frequency_type: 'months', transaction_amount: fl ? fl.ars : serv ? SERV_ARS() : diario ? DIARIO().ars : PRECIO_ARS(), currency_id: 'ARS' } });
           f.mpSus = pre.id; await guardar(DIR + codigo + '.json', f);
           return res.status(200).json({ codigo, url: pre.init_point });
         } catch (e) {

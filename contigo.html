@@ -308,7 +308,7 @@ function enviar(texto){
   if(texto){ detectarQuien(texto); if(QUIEN && personas().length > 1) texto = '[Habla ' + QUIEN + '] ' + texto; HIST.push({ r:'u', t:texto }); $('sub').textContent = ''; }
   HIST = HIST.slice(-16); ls('hist', HIST); ls('ult', Date.now());
   var cuenta = ls('msgs') || {}; cuenta[hoy()] = (cuenta[hoy()] || 0) + 1; ls('msgs', { [hoy()]: cuenta[hoy()] });
-  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'charla', plus:(CFG && CFG.plus) || '', nombre:(CFG && CFG.nombre) || '', memoria:MEM, hist:HIST.slice(0, texto ? -1 : undefined), texto:texto, ctx:contexto() }) })
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'charla', plus:(CFG && CFG.plus) || (function(){ try{ return localStorage.getItem('flashy-plan') || ''; }catch(e){ return ''; } })(), nombre:(CFG && CFG.nombre) || '', memoria:MEM, hist:HIST.slice(0, texto ? -1 : undefined), texto:texto, ctx:contexto() }) })
     .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || 'error'); return j; }); })
     .then(function(j){
       PIENSA = false;
@@ -318,12 +318,12 @@ function enviar(texto){
       decir(j.decir, function(){ if(j.momento === 'dormir'){ irADormir(); return; } escuchar(); });
       if(++charlas % 8 === 0) resumir();
     })
-    .catch(function(err){ PIENSA = false; decir(err.message && err.message.length < 140 ? err.message : 'Se me cortó un poquito la conexión. ¿Me lo repetís?', escuchar); });
+    .catch(function(err){ PIENSA = false; var m = err.message || ''; if(/prueba gratis/.test(m)){ cortarCharla && cortarCharla(); decir(m); $('sub').innerHTML = '🎁 Se terminó la prueba de hoy. <a href="/planes" style="color:inherit;font-weight:900">⭐ Ver los planes de Flashy</a>'; return; } decir(m && m.length < 140 ? m : 'Se me cortó un poquito la conexión. ¿Me lo repetís?', escuchar); });
 }
 var charlas = 0;
 function resumir(){
   if(HIST.length < 4) return;
-  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'resumen', plus:(CFG && CFG.plus) || '', nombre:(CFG && CFG.nombre) || '', memoria:MEM, hist:HIST }) })
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'resumen', plus:(CFG && CFG.plus) || (function(){ try{ return localStorage.getItem('flashy-plan') || ''; }catch(e){ return ''; } })(), nombre:(CFG && CFG.nombre) || '', memoria:MEM, hist:HIST }) })
     .then(function(r){ return r.json(); }).then(function(j){ if(j && typeof j.memoria === 'string' && j.memoria){ MEM = j.memoria; ls('mem', MEM); } }).catch(function(){});
 }
 document.addEventListener('visibilitychange', function(){ if(document.hidden){ resumir(); pararEscucha(); } else if(CHARLA) escuchar(); });

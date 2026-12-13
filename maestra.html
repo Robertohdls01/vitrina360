@@ -155,7 +155,7 @@ body.conAula header .fla{display:none}
     <button data-n="terciario"><span>🎓</span>Facultad</button>
   </div>
 
-  <div class="est"><span id="estrellas">⭐ 0</span><span id="tiempo" style="font-weight:600;color:var(--sub);font-size:13px"></span><button class="ib" id="bPapas">🔒 Papás</button></div>
+  <div class="est"><span id="estrellas">⭐ 0</span><span id="tiempo" style="font-weight:600;color:var(--sub);font-size:13px"></span><a class="ib" href="/planes" style="text-decoration:none;margin-left:auto;margin-right:6px">⭐ Planes</a><button class="ib" id="bPapas">🔒 Papás</button></div>
 
   <!-- AULA: Flashy grande + pizarrón blanco (primaria, secundaria, facultad y práctica del jardín) -->
   <div id="vAula">
@@ -505,7 +505,7 @@ function preguntar(t, img, inicio){
   t = String(t || '').trim(); if(!t && img) t = 'Te muestro una foto.'; if((!t && !inicio) || ESPERA) return;
   if((NIVEL === 'primaria') && !tiempoOk()) return;
   ESPERA = true; $('tTx').value = ''; if(t) HT.push({ r:'u', t:t }); $('glo').textContent = 'Flashy está pensando…';
-  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'maestra', modo:CLASE ? 'clase' : '', nivel:NIVEL || 'primaria', nombre:CFG.nombre, edad:CFG.edad, gustos:CFG.gustos || '', plus:CFG.plus || '', hist:HT.slice(t ? -12 : -11, t ? -1 : undefined), texto:t, imagen:img || '' }) })
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'maestra', modo:CLASE ? 'clase' : '', nivel:NIVEL || 'primaria', nombre:CFG.nombre, edad:CFG.edad, gustos:CFG.gustos || '', plus:CFG.plus || (function(){ try{ return localStorage.getItem('flashy-plan') || ''; }catch(e){ return ''; } })(), hist:HT.slice(t ? -12 : -11, t ? -1 : undefined), texto:t, imagen:img || '' }) })
     .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || ''); return j; }); })
     .then(function(j){
       ESPERA = false; HT.push({ r:'f', t:j.decir + (j.pizarra ? ' [pizarrón: ' + j.pizarra.slice(0, 300) + ']' : '') });
@@ -514,7 +514,7 @@ function preguntar(t, img, inicio){
       if(j.ejercicio && j.ejercicio.resp){ PR = { pide:j.ejercicio.pide || '', resp:String(j.ejercicio.resp), pista:j.ejercicio.pista || '', sol:j.pizarra || '', ia:1, int:0 }; mostrarPrac(); }
       decir(j.decir, function(){ if(j.deletreo) deletrear(j.deletreo, function(){ decir('¡Ahora escribila vos en el pizarrón!'); }); });
     })
-    .catch(function(e){ ESPERA = false; decir(e && e.message ? e.message : 'Se me cortó un poquito. ¿Me lo repetís?'); });
+    .catch(function(e){ ESPERA = false; var m = e && e.message ? e.message : 'Se me cortó un poquito. ¿Me lo repetís?'; if(/prueba gratis/.test(m)){ MANOS = false; pararEscucha(); pizarra('', '', '<span class="grande" style="font-size:26px">🎁 Se terminó la prueba de hoy</span><p style="text-align:center"><a href="/planes" style="pointer-events:auto;font-weight:900;color:#2f5a48">⭐ Ver los planes de Flashy</a></p>'); $('pbTx').style.pointerEvents = 'auto'; } decir(m); });
 }
 $('tEnv').onclick = function(){ preguntar($('tTx').value); };
 $('tTx').onkeydown = function(e){ if(e.key === 'Enter') preguntar(this.value); };
