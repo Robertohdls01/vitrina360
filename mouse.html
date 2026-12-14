@@ -146,6 +146,31 @@ body.modo-control .ayuda,body.modo-control .aviso,body.modo-control .firma{displ
 .cruz button[data-d="0,-1"]{grid-column:2;grid-row:1}.cruz button[data-d="-1,0"]{grid-column:1;grid-row:2}.cruz button[data-d="1,0"]{grid-column:3;grid-row:2}.cruz button[data-d="0,1"]{grid-column:2;grid-row:3}
 .cruz i{grid-column:2;grid-row:2;border-radius:50%;background:#1a1c25}
 body.pad-cruz .cruz{display:grid}body.pad-cruz .base{display:none}
+/* touchpad de notebook: la mitad de abajo */
+.tpad,.tbtn{display:none}
+body.pad-touch .control{grid-template-columns:1fr;grid-template-areas:"tec" "tp" "tb"}
+body.pad-touch .lado{display:none}
+body.pad-touch .tpad{display:block;grid-area:tp;position:relative;min-height:max(150px,calc(100dvh - 560px));border-radius:20px;background:linear-gradient(160deg,#252836,#181a23);box-shadow:inset 0 3px 10px rgba(0,0,0,.7),0 0 0 2px #2f3244;touch-action:none;overflow:hidden}
+body.pad-touch .tbtn{display:flex;grid-area:tb;gap:6px;align-items:center}
+.tpad span{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:10px;color:#5d6377;pointer-events:none}
+.tpad i{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:8px;background:rgba(226,85,154,.35);box-shadow:0 0 0 2px rgba(226,85,154,.5);pointer-events:none;transition:left .25s,top .25s,opacity .25s;opacity:.6}
+.tpad.toca i{transition:none;opacity:1}
+.tbtn .nb{flex:1;height:44px;border:0;border-radius:12px;font:900 14px system-ui;color:#fff;background:#e2559a;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.tbtn .nb.der{background:#4a6fd8}
+.tbtn .nb.on,.tbtn .nb:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.tbtn .gb{width:44px;height:44px;font-size:14px;flex:0 0 auto}
+body.pad-touch .c-tec .fila button{height:30px;font-size:13px}
+body.pad-touch .c-tec{gap:3px;padding:6px}
+.sug:empty{display:none}
+@media (min-aspect-ratio:4/3){body.pad-touch .control{grid-template-columns:1fr;grid-template-areas:"tec" "tp" "tb"}
+  body.pad-touch .control{padding:8px 10px;gap:6px}
+  body.pad-touch .c-tec .fila button{height:27px;font-size:12px}
+  body.pad-touch .cmis{min-height:26px}body.pad-touch .cmis button{padding:3px 9px;font-size:11px}
+  body.pad-touch .tpad{min-height:0;height:calc(100dvh - 278px);min-height:110px}
+  body.pad-touch .tbtn .nb,body.pad-touch .tbtn .gb{height:36px}
+  body.pad-touch .tbtn .gb{width:40px}
+  body.pad-touch .cmis button{padding:4px 10px}
+  body.modo-control.pad-touch .pc{left:auto;right:12px;bottom:62px;width:17%;pointer-events:none;opacity:.85}}
 .base{width:136px;height:136px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#1a1c25 0%,#101117 70%);box-shadow:inset 0 4px 12px rgba(0,0,0,.8),0 0 0 6px #2c2f3e,0 0 0 7px rgba(255,255,255,.06);position:relative;touch-action:none}
 .base::before,.base::after{content:"";position:absolute;background:rgba(255,255,255,.07);left:50%;top:50%;transform:translate(-50%,-50%)}
 .base::before{width:2px;height:70%}.base::after{height:2px;width:70%}
@@ -218,6 +243,8 @@ body.real .estado{display:inline-block}
       <div class="sug" id="csug"></div>
       <div class="fila" id="cf0"></div><div class="fila" id="cf1"></div><div class="fila" id="cf2"></div><div class="fila" id="cf3"></div>
     </div>
+    <div class="tpad" id="tpad"><i id="tpPunto"></i><span>Deslizá un dedo para mover · tocá = clic · dos dedos = bajar · toque con dos dedos = derecho</span></div>
+    <div class="tbtn"><button class="gb r" id="tUp">⏫</button><button class="nb" id="tA">CLIC</button><button class="nb der" id="tB">DERECHO</button><button class="gb c" id="tCop">📋</button><button class="gb d" id="tPeg">📥</button><button class="gb r" id="tDn">⏬</button></div>
     <div class="lado izq">
       <div class="pad">
         <div class="base" id="baseI"><div class="perilla" id="perI"></div></div>
@@ -438,9 +465,32 @@ LADOS.forEach(function(L){
     btn.addEventListener('pointerdown', function(e){ e.preventDefault(); btn.classList.add('on'); vib(8); L.V = { x:d[0], y:d[1] }; L.t0 = Date.now(); });
     ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ btn.addEventListener(ev, function(){ btn.classList.remove('on'); if(L.V && !L.V.stick && L.V.x === d[0] && L.V.y === d[1]) L.V = null; }); }); });
 });
-function padModo(c){ document.body.classList.toggle('pad-cruz', c); $('bPad').textContent = c ? '🕹️ Joysticks' : '✚ Flechas'; try{ localStorage.setItem('fmouse-pad', c ? 'cruz' : ''); }catch(e){} }
-$('bPad').onclick = function(){ vib(10); padModo(!document.body.classList.contains('pad-cruz')); };
-try{ padModo(localStorage.getItem('fmouse-pad') === 'cruz'); }catch(e){}
+var PADS = [['', '🕹️ Joysticks'], ['cruz', '✚ Flechas'], ['touch', '▭ Touchpad']], NP = 2;
+function padModo(n){ NP = n; document.body.classList.toggle('pad-cruz', PADS[n][0] === 'cruz'); document.body.classList.toggle('pad-touch', PADS[n][0] === 'touch'); $('bPad').textContent = PADS[n][1]; try{ localStorage.setItem('fmouse-pad', PADS[n][0] || 'stick'); }catch(e){} setTimeout(medir, 50); }
+$('bPad').onclick = function(){ vib(10); padModo((NP + 1) % PADS.length); toast('Mando: ' + PADS[NP][1]); };
+try{ var gp = localStorage.getItem('fmouse-pad'); padModo(gp === 'cruz' ? 1 : gp === 'stick' ? 0 : 2); }catch(e){ padModo(2); }
+
+/* --- touchpad de notebook: un dedo mueve, toque = clic, dos dedos = bajar, toque con dos = derecho --- */
+var tp = $('tpad'), punto = $('tpPunto'), DEDOS = {}, tpIni = 0, tpMov = 0, tpMax = 0, SY = 0;
+function nDedos(){ return Object.keys(DEDOS).length; }
+function clicIzq(){ $('bIzq').dispatchEvent(new PointerEvent('pointerdown', { bubbles:true })); $('bIzq').dispatchEvent(new PointerEvent('pointerup', { bubbles:true })); }
+function clicDer(){ $('bDer').dispatchEvent(new PointerEvent('pointerdown', { bubbles:true })); $('bDer').dispatchEvent(new PointerEvent('pointerup', { bubbles:true })); }
+tp.addEventListener('pointerdown', function(e){ e.preventDefault(); tp.setPointerCapture(e.pointerId); if(!nDedos()){ tpIni = Date.now(); tpMov = 0; tpMax = 0; }
+  DEDOS[e.pointerId] = { x:e.clientX, y:e.clientY }; tpMax = Math.max(tpMax, nDedos()); tp.classList.add('toca'); var r = tp.getBoundingClientRect(); punto.style.left = (e.clientX - r.left) + 'px'; punto.style.top = (e.clientY - r.top) + 'px'; });
+tp.addEventListener('pointermove', function(e){ var d = DEDOS[e.pointerId]; if(!d) return; var dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; tpMov += Math.abs(dx) + Math.abs(dy);
+  var r = tp.getBoundingClientRect(); punto.style.left = (e.clientX - r.left) + 'px'; punto.style.top = (e.clientY - r.top) + 'px';
+  if(nDedos() >= 2){ SY += dy / nDedos(); if(Math.abs(SY) > 14){ var paso = SY > 0 ? 1 : -1; SY = 0; if(REAL) enviar('sc', -paso * 120); SCROLL = Math.max(0, Math.min(texto.scrollHeight, SCROLL + paso * 16)); texto.style.transform = 'translateY(' + (-SCROLL) + 'px)'; } return; }
+  var vel = Math.sqrt(dx * dx + dy * dy), f = (vel < 3 ? 1 : vel < 8 ? 1.8 : 2.8) * SENS();
+  X += dx * f * .5; Y += dy * f * .5; pintar(); extender();
+  if(REAL){ RX += dx * f; RY += dy * f; var ix = Math.trunc(RX), iy = Math.trunc(RY); if(ix || iy){ RX -= ix; RY -= iy; enviar('mv', ix, iy); } } });
+function tpFin(e){ if(!DEDOS[e.pointerId]) return; delete DEDOS[e.pointerId];
+  if(!nDedos()){ tp.classList.remove('toca'); punto.style.left = '50%'; punto.style.top = '50%';
+    if(Date.now() - tpIni < 230 && tpMov < 10){ vib(12); if(tpMax >= 2) clicDer(); else clicIzq(); } } }
+['pointerup','pointercancel'].forEach(function(ev){ tp.addEventListener(ev, tpFin); });
+pasar($('bIzq'), $('tA')); pasar($('bDer'), $('tB'));
+$('tCop').onclick = function(){ $('gCop').onclick(); }; $('tPeg').onclick = function(){ $('gPeg').onclick(); };
+[['tUp', -1], ['tDn', 1]].forEach(function(b){ var t; $(b[0]).addEventListener('pointerdown', function(e){ e.preventDefault(); rueditaPaso(b[1]); t = setInterval(function(){ rueditaPaso(b[1]); }, 140); });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ $(b[0]).addEventListener(ev, function(){ clearInterval(t); }); }); });
 (function paso(){ var mx = 0, my = 0;
   LADOS.forEach(function(L){ if(!L.V) return; var vel;
     if(L.V.stick){ var m0 = Math.sqrt(L.V.x * L.V.x + L.V.y * L.V.y), m = m0 < .18 ? 0 : (m0 - .18) / .82; vel = m0 ? 15 * Math.pow(m, 2) * SENS() * L.f / m0 : 0; mx += L.V.x * vel; my += L.V.y * vel; }
