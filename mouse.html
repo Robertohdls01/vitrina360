@@ -236,6 +236,16 @@ body.forma-touch.real .pc{display:none}
 /* ver la pantalla de la compu adentro del celular */
 .ver{display:none;flex-shrink:0;position:relative;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #2f3244;max-height:42%;aspect-ratio:16/9;align-self:center;width:100%}
 body.viendo .ver{display:block}
+.cam{display:none;position:fixed;right:22px;top:178px;width:40%;max-width:260px;aspect-ratio:4/3;z-index:25;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 2px var(--rosa),0 8px 24px rgba(0,0,0,.6)}
+body.camara .cam{display:block}
+.cam video,.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.cam.v-cel video,.cam.v-pc img{display:block}
+.cam span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;color:#8890a4;font-size:11px;pointer-events:none}
+.cam.ok span{display:none}
+.camb{position:absolute;left:4px;right:4px;bottom:4px;display:flex;gap:4px}
+.camb button{border:0;border-radius:8px;padding:4px 7px;font:800 11px system-ui;color:#fff;background:rgba(20,20,30,.75)}
+.camb #camSw{flex:1}
+@media (min-aspect-ratio:4/3){.cam{top:auto;bottom:14px;left:16px;right:auto;width:24%}}
 .ver img{width:100%;height:100%;object-fit:contain;display:block}
 .ver span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8890a4;font-size:12px;pointer-events:none}
 .ver.ok span{display:none}
@@ -302,8 +312,10 @@ body.real .estado{display:inline-block}
   <!-- forma principal: toda la pantalla es un touchpad, con las opciones arriba -->
   <div class="tfull" id="tfull">
     <div class="tops">
-      <button data-v="abc">⌨️ Escribir</button><button data-v="num">🔢 Números</button><button data-v="mis">⭐ Botones</button><button data-v="ata">⚡ Atajos</button><button data-v="cop">📋 Copiados</button><button id="bVer">🖥️ Pantalla</button><button id="bJuego">🎮 Juego</button>
+      <button data-v="abc">⌨️ Escribir</button><button data-v="num">🔢 Números</button><button data-v="mis">⭐ Botones</button><button data-v="ata">⚡ Atajos</button><button data-v="cop">📋 Copiados</button><button id="bVer">🖥️ Pantalla</button><button id="bCam">📷 Cámara</button><button id="bJuego">🎮 Juego</button>
     </div>
+    <div class="cam" id="cam"><video id="camVid" playsinline muted autoplay></video><img id="camImg" alt=""><span id="camTxt">Prendiendo la cámara…</span>
+      <div class="camb"><button id="camSw">💻 Compu</button><button id="camX">✖</button></div></div>
     <div class="ver" id="ver"><img id="verImg" alt=""><span id="verTxt">Conectando con la pantalla…</span></div>
     <div class="hoja" id="hoja"></div>
     <div class="tbtn2"><button class="nb" id="fA">CLIC</button><div class="frueda" id="fRueda"><div class="rayas" id="fRayas"></div></div><button class="nb der" id="fB">DERECHO</button></div>
@@ -373,9 +385,9 @@ function SENS(){ return VELS[NV][1]; }
 function enviar(){ if(WS && WS.readyState === 1) WS.send([].join.call(arguments, '|')); }
 function conectar(){
   try{ WS = new WebSocket('ws://' + location.host + '/ws?t=' + TOK); }catch(e){ return; }
-  WS.onopen = function(){ var e = $('estado'); e.textContent = '🟢 Conectado a tu compu'; e.classList.add('ok'); if(document.body.classList.contains('viendo')) enviar('ver', 1); };
-  WS.onclose = function(){ JAPR = {}; document.querySelectorAll('.juego .on').forEach(function(b){ b.classList.remove('on'); }); var e = $('estado'); e.textContent = '🔴 Reconectando…'; e.classList.remove('ok'); setTimeout(conectar, 1500); };
-  WS.onmessage = function(ev){ var d = String(ev.data); if(d.indexOf('img|') === 0){ $('verImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('ver').classList.add('ok'); return; } if(d.indexOf('clip|') === 0){ var t = d.slice(5); if(t){ copiar(t); toast('📋 Copiado: ' + t.slice(0, 24)); } } };
+  WS.onopen = function(){ var e = $('estado'); e.textContent = '🟢 Conectado a tu compu'; e.classList.add('ok'); if(document.body.classList.contains('viendo')) enviar('ver', 1); if(document.body.classList.contains('camara') && CAMSRC === 'pc') enviar('cam', 1); };
+  WS.onclose = function(){ $('cam').classList.remove('ok'); JAPR = {}; document.querySelectorAll('.juego .on').forEach(function(b){ b.classList.remove('on'); }); var e = $('estado'); e.textContent = '🔴 Reconectando…'; e.classList.remove('ok'); setTimeout(conectar, 1500); };
+  WS.onmessage = function(ev){ var d = String(ev.data); if(d.indexOf('cam|') === 0){ if(CAMSRC === 'pc'){ $('camImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('cam').classList.add('ok'); } return; } if(d.indexOf('camerr|') === 0){ $('camTxt').textContent = '💻 No encontré la webcam de la compu (o la está usando otro programa)'; $('cam').classList.remove('ok'); return; } if(d.indexOf('img|') === 0){ $('verImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('ver').classList.add('ok'); return; } if(d.indexOf('clip|') === 0){ var t = d.slice(5); if(t){ copiar(t); toast('📋 Copiado: ' + t.slice(0, 24)); } } };
 }
 var vib = function(ms){ try{ navigator.vibrate && navigator.vibrate(ms || 12); }catch(e){} };
 var pc = $('pc'), cur = $('cursor'), campo = $('campo'), texto = $('texto');
@@ -648,6 +660,23 @@ document.querySelectorAll('.juego [data-k], .juego [data-m]').forEach(function(b
 hacerTouch($('jMira'), $('jmPunto'));
 document.addEventListener('visibilitychange', function(){ if(document.hidden) jSoltarTodo(); });
 window.addEventListener('blur', jSoltarTodo);
+/* 📷 cámara: cuadradito arriba con la webcam de la compu o la cámara del celular. Solo se prende cuando la persona la toca. */
+var CAMSRC = 'pc', CAMSTREAM = null;
+try{ CAMSRC = localStorage.getItem('fmouse-cam') || 'pc'; }catch(e){}
+function camApagar(){ if(CAMSTREAM){ CAMSTREAM.getTracks().forEach(function(t){ t.stop(); }); CAMSTREAM = null; } $('camVid').srcObject = null; if(REAL) enviar('cam', 0); $('cam').classList.remove('ok'); }
+function camPrender(){ var c = $('cam'); camApagar(); c.classList.toggle('v-pc', CAMSRC === 'pc'); c.classList.toggle('v-cel', CAMSRC === 'cel');
+  $('camSw').textContent = CAMSRC === 'pc' ? '💻 Compu ⇄' : '📱 Celular ⇄';
+  if(CAMSRC === 'pc'){ $('camTxt').textContent = REAL ? 'Prendiendo la webcam de la compu…' : '💻 En la versión conectada ves acá la webcam de tu compu'; if(REAL) enviar('cam', 1); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ $('camTxt').textContent = '📱 El navegador no deja usar la cámara del celular en la conexión con la compu. Usá la webcam de la compu.'; return; }
+  $('camTxt').textContent = 'Prendiendo la cámara del celular…';
+  navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment', width:{ ideal:640 } }, audio:false }).then(function(st){
+    if(!document.body.classList.contains('camara') || CAMSRC !== 'cel'){ st.getTracks().forEach(function(t){ t.stop(); }); return; }
+    CAMSTREAM = st; $('camVid').srcObject = st; $('cam').classList.add('ok'); }).catch(function(){ $('camTxt').textContent = '📱 No me dieron permiso para la cámara'; }); }
+function camara(on){ document.body.classList.toggle('camara', on); $('bCam').classList.toggle('on', on); if(on) camPrender(); else camApagar(); }
+$('bCam').onclick = function(){ vib(10); camara(!document.body.classList.contains('camara')); };
+$('camX').onclick = function(){ vib(8); camara(false); };
+$('camSw').onclick = function(){ vib(8); CAMSRC = CAMSRC === 'pc' ? 'cel' : 'pc'; try{ localStorage.setItem('fmouse-cam', CAMSRC); }catch(e){} camPrender(); };
+document.addEventListener('visibilitychange', function(){ if(!document.body.classList.contains('camara')) return; if(document.hidden) camApagar(); else camPrender(); });
 $('bForma').onclick = function(){ vib(10); forma(document.body.classList.contains('forma-touch') ? 'mouse' : 'touch'); };
 try{ forma(localStorage.getItem('fmouse-forma') || 'touch'); }catch(e){ forma('touch'); }
 

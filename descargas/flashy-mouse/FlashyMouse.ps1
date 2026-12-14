@@ -30,6 +30,10 @@ public static class FlashyMouse
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint tipo);
+    [DllImport("avicap32.dll")] static extern IntPtr capCreateCaptureWindowA(string nombre, int estilo, int x, int y, int w, int h, IntPtr padre, int id);
+    [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll", CharSet = CharSet.Ansi)] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, string l);
+    [DllImport("user32.dll")] static extern bool DestroyWindow(IntPtr h);
 
     // ---------- modo juego: solo estas teclas se pueden dejar apretadas ----------
     static readonly Dictionary<string, byte> TeclasJuego = new Dictionary<string, byte> {
@@ -126,7 +130,7 @@ public static class FlashyMouse
                 string acepta = Convert.ToBase64String(SHA1.Create().ComputeHash(Encoding.ASCII.GetBytes(clave.Trim() + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")));
                 Escribir(ns, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + acepta + "\r\n\r\n");
                 Interlocked.Increment(ref Conectados);
-                try { BucleWs(ns); } finally { Interlocked.Decrement(ref Conectados); Viendo = false; SoltarTodo(); }
+                try { BucleWs(ns); } finally { Interlocked.Decrement(ref Conectados); Viendo = false; Camara = false; SoltarTodo(); }
                 c.Close();
                 return;
             }
@@ -271,6 +275,9 @@ public static class FlashyMouse
             case "ver":
                 if (p[0] == "1") EmpezarVer(ns); else Viendo = false;
                 break;
+            case "cam":
+                if (p[0] == "1") EmpezarCam(ns); else Camara = false;
+                break;
             case "pos":
                 {
                     Rectangle b = Screen.PrimaryScreen.Bounds;
@@ -289,6 +296,66 @@ public static class FlashyMouse
                 }
                 break;
         }
+    }
+
+    // ---------- la webcam de la compu en el cuadradito del celular ----------
+    // Solo se prende cuando la persona toca "Cámara" en el celular, y se apaga al cerrarla o al cortarse.
+    static volatile bool Camara = false;
+    static int CamId = 0;
+
+    static void EmpezarCam(NetworkStream ns)
+    {
+        Camara = true;
+        int mio = Interlocked.Increment(ref CamId);
+        Thread t = new Thread(delegate ()
+        {
+            IntPtr h = IntPtr.Zero;
+            string archivo = Path.Combine(Path.GetTempPath(), "flashy-cam-" + mio + ".bmp");
+            try
+            {
+                h = capCreateCaptureWindowA("FlashyCam", unchecked((int)0x80000000), 0, 0, 640, 480, IntPtr.Zero, 0);
+                bool ok = false;
+                if (h != IntPtr.Zero)
+                    for (int d = 0; d < 4 && !ok; d++) ok = SendMessage(h, 0x40A, (IntPtr)d, IntPtr.Zero) != IntPtr.Zero;
+                if (!ok) { Marco(ns, 0x81, Encoding.UTF8.GetBytes("camerr|")); return; }
+                Console.WriteLine("   Camara de la compu prendida desde el celular");
+                while (Camara && mio == CamId)
+                {
+                    SendMessage(h, 0x43C, IntPtr.Zero, IntPtr.Zero);
+                    SendMessage(h, 0x419, IntPtr.Zero, archivo);
+                    if (File.Exists(archivo))
+                    {
+                        byte[] crudo = File.ReadAllBytes(archivo);
+                        using (MemoryStream entrada = new MemoryStream(crudo))
+                        using (Bitmap orig = new Bitmap(entrada))
+                        {
+                            int w = Math.Min(480, orig.Width), hh = Math.Max(1, orig.Height * w / Math.Max(1, orig.Width));
+                            using (Bitmap chico = new Bitmap(orig, w, hh))
+                            using (MemoryStream salida = new MemoryStream())
+                            {
+                                ImageCodecInfo jpg = null;
+                                foreach (ImageCodecInfo c in ImageCodecInfo.GetImageEncoders()) if (c.MimeType == "image/jpeg") jpg = c;
+                                EncoderParameters ep = new EncoderParameters(1);
+                                ep.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 50L);
+                                chico.Save(salida, jpg, ep);
+                                Marco(ns, 0x81, Encoding.UTF8.GetBytes("cam|" + Convert.ToBase64String(salida.ToArray())));
+                            }
+                        }
+                    }
+                    Thread.Sleep(180);
+                }
+            }
+            catch { }
+            finally
+            {
+                if (h != IntPtr.Zero) { SendMessage(h, 0x40B, IntPtr.Zero, IntPtr.Zero); DestroyWindow(h); }
+                try { File.Delete(archivo); } catch { }
+                if (mio == CamId) Console.WriteLine("   Camara de la compu apagada");
+            }
+        });
+        t.IsBackground = true;
+        t.SetApartmentState(ApartmentState.STA);
+        t.Start();
     }
 
     // ---------- la pantalla de la compu en el celular ----------
