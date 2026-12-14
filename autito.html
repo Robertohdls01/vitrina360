@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flashy maneja el autito · Pro Video JSRHG</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eef6ef">
+<style>
+:root{--fondo:#eef6ef;--tx:#2f3b33;--sub:#6b7c70;--verde:#5f9e74;--verde2:#dcefe2;--rojo:#d9534f}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--tx);padding:12px 12px calc(24px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
+.wrap{max-width:560px;margin:0 auto}
+header{display:flex;gap:10px;align-items:center}
+header img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid var(--verde2)}
+h1{font-size:20px;margin:0}.sub{color:var(--sub);font-size:14px;margin:0}
+.caja{background:#fff;border-radius:16px;padding:12px;margin-top:10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.caja h2{font-size:15px;margin:0 0 8px}
+.btn{border:0;border-radius:14px;padding:12px;font:800 16px system-ui;cursor:pointer;background:var(--verde2);color:var(--tx)}
+.btn.prin{background:var(--verde);color:#fff;width:100%}
+.estado{font-size:14px;color:var(--sub);margin:8px 0 0;text-align:center}
+.glo{background:#fff;border-radius:14px;padding:10px 12px;margin-top:10px;font-weight:600;min-height:44px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.pad button{border:0;border-radius:16px;padding:20px 0;font:900 26px system-ui;background:var(--verde2);color:var(--tx);cursor:pointer;touch-action:none}
+.pad button.on{background:var(--verde);color:#fff}
+.pad .v{visibility:hidden}
+.fila{display:flex;gap:8px;margin-top:8px}
+.fila .btn{flex:1}
+.btn.on{background:var(--verde);color:#fff}
+.parar{display:block;position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.2);width:100%;margin-top:10px;border:0;border-radius:18px;padding:16px;font:900 20px system-ui;background:var(--rojo);color:#fff;cursor:pointer}
+.cam video{width:100%;border-radius:12px;background:#000;display:block;max-height:46vh;object-fit:cover}
+.cam input,.cam select{width:100%;border:1.5px solid #d6e6da;border-radius:12px;padding:10px;font-size:16px;margin:6px 0;background:#fff}
+.log{font-size:13px;color:var(--sub);margin-top:8px;max-height:140px;overflow:auto}
+.nota{font-size:13px;color:var(--sub);margin:6px 0 0}
+.firma{text-align:center;color:var(--sub);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="/flashy/flashy-cara.jpg" alt="Flashy"><div><h1>Flashy maneja el autito</h1><p class="sub">Autitos Bluetooth de Shell · prueba</p></div></header>
+
+  <div class="caja">
+    <button class="btn prin" id="bCon">🔗 Conectar el autito</button>
+    <p class="estado" id="est">Prendé el autito y tocá Conectar. Funciona en Chrome (Android o compu); en iPhone no.</p>
+  </div>
+
+  <div class="glo" id="glo">¡Hola! Conectá el autito y lo manejamos juntos. 🚗</div>
+
+  <div class="caja">
+    <h2>🎮 Manejo (mantené apretado)</h2>
+    <div class="pad">
+      <button data-m="adelante_izq">↖</button><button data-m="adelante">⬆</button><button data-m="adelante_der">↗</button>
+      <button data-m="izquierda">⬅</button><button class="v">·</button><button data-m="derecha">➡</button>
+      <button class="v">·</button><button data-m="atras">⬇</button><button class="v">·</button>
+    </div>
+    <div class="fila"><button class="btn" id="bTurbo">⚡ Turbo</button><button class="btn" id="bLuz">💡 Luces</button><button class="btn" id="bMic">🎤 Decile a Flashy</button></div>
+    <p class="nota">Por voz: «adelante», «un poquito a la izquierda», «atrás», «derecha mucho», «pará», «turbo», «luces».</p>
+  </div>
+
+  <div class="caja cam">
+    <h2>🤖 Flashy maneja sola (despacio, paso a paso)</h2>
+    <video id="camV" playsinline muted autoplay></video>
+    <select id="vista"><option value="arriba">📱 El celular mira desde arriba (apoyalo en algo alto, mirando al piso)</option><option value="auto">📷 La cámara va arriba del autito</option></select>
+    <input id="obj" maxlength="160" placeholder="¿Qué tiene que hacer? Ej: llevar el auto hasta la pelota roja">
+    <div class="fila"><button class="btn" id="bCam">📷 Abrir cámara</button><button class="btn prin" id="bSola" style="flex:2">▶ Que maneje Flashy</button></div>
+    <div class="log" id="log"></div>
+  </div>
+
+  <button class="parar" id="bPara">✋ ¡PARÁ!</button>
+  <p class="firma">Flashy · Pro Video JSRHG</p>
+</div>
+<script>
+(function(){
+var $ = function(id){ return document.getElementById(id); };
+function glo(t){ $('glo').textContent = t; }
+function decir(t){ glo(t); try{ speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'es-AR'; u.pitch = 1.15; speechSynthesis.speak(u); }catch(e){} }
+var PLAN = (function(){ try{ return localStorage.getItem('flashy-plan') || ''; }catch(e){ return ''; } })();
+
+/* ---------- traductor del autito Shell (dos generaciones) ---------- */
+var LEG = { svc:0xfff0, chr:0xfff1 };                                                   // Shell Racing Legends ("SL-…"): 8 bytes sin cifrar
+var GEN2 = { svc:0xfff0, chr:'d44bc439-abfd-45a2-b575-925416129600' };                   // Shell Motorsport 2020 ("QCAR-…"): 16 bytes cifrados AES
+var CLAVE = new Uint8Array([0x34,0x52,0x2a,0x5b,0x7a,0x6e,0x49,0x2c,0x08,0x09,0x0a,0x9d,0x8d,0x2a,0x23,0xf8]);
+var AUTO = { dev:null, car:null, gen:'', mov:{ up:0, down:0, left:0, right:0 }, turbo:0, luz:0, timer:null, aesKey:null, ocupado:false };
+
+function aes(bloque){ // AES-128-ECB de un bloque = primer bloque de AES-CBC con IV en cero
+  var k = AUTO.aesKey ? Promise.resolve(AUTO.aesKey) : crypto.subtle.importKey('raw', CLAVE, { name:'AES-CBC' }, false, ['encrypt']).then(function(x){ return (AUTO.aesKey = x); });
+  return k.then(function(key){ return crypto.subtle.encrypt({ name:'AES-CBC', iv:new Uint8Array(16) }, key, bloque); }).then(function(b){ return new Uint8Array(b).slice(0, 16); });
+}
+function paquete(){
+  var m = AUTO.mov;
+  if(AUTO.gen === 'leg') return Promise.resolve(new Uint8Array([1, m.up, m.down, m.left, m.right, AUTO.luz, AUTO.turbo, 0]));
+  return aes(new Uint8Array([0, 0x43, 0x54, 0x4c, m.up, m.down, m.left, m.right, AUTO.turbo ? 0x64 : 0x50, 0, 0, 0, 0, 0, 0, 0]));
+}
+function enviar(){
+  if(!AUTO.car || AUTO.ocupado) return; AUTO.ocupado = true;
+  paquete().then(function(p){ return AUTO.car.writeValueWithoutResponse ? AUTO.car.writeValueWithoutResponse(p) : AUTO.car.writeValue(p); })
+    .catch(function(){}).then(function(){ AUTO.ocupado = false; });
+}
+function conectar(){
+  if(!navigator.bluetooth){ $('est').textContent = 'Este navegador no tiene Bluetooth. Usá Chrome en Android o en la compu.'; return; }
+  navigator.bluetooth.requestDevice({ filters:[{ namePrefix:'SL-' }, { namePrefix:'QCAR' }], optionalServices:[0xfff0, 0x180f] })
+    .then(function(d){ AUTO.dev = d; AUTO.gen = /^SL-/.test(d.name || '') ? 'leg' : 'gen2'; $('est').textContent = 'Conectando con ' + (d.name || 'el autito') + '…';
+      d.addEventListener('gattserverdisconnected', function(){ AUTO.car = null; clearInterval(AUTO.timer); $('est').textContent = 'Se desconectó el autito.'; $('bCon').textContent = '🔗 Conectar el autito'; });
+      return d.gatt.connect(); })
+    .then(function(g){ return g.getPrimaryService(0xfff0); })
+    .then(function(s){ return s.getCharacteristic(AUTO.gen === 'leg' ? LEG.chr : GEN2.chr); })
+    .then(function(c){ AUTO.car = c; clearInterval(AUTO.timer);
+      AUTO.timer = setInterval(enviar, AUTO.gen === 'leg' ? 120 : 20);   // los viejos piden un paquete cada ~10 ms; los nuevos alcanzan con pocos
+      $('est').textContent = '✅ Conectado: ' + (AUTO.dev.name || 'autito'); $('bCon').textContent = '🔌 Desconectar'; decir('¡Listo, ya tengo el autito! ¿Adónde vamos?'); })
+    .catch(function(e){ if(e && e.name === 'NotFoundError') $('est').textContent = 'No elegiste ningún autito.'; else $('est').textContent = 'No pude conectar: ' + ((e && e.message) || 'probá de nuevo con el autito prendido y cerca.'); });
+}
+
+/* ---------- idioma universal de órdenes (regla del proyecto) ---------- */
+var DIR = { adelante:[1,0,0,0], atras:[0,1,0,0], izquierda:[0,0,1,0], derecha:[0,0,0,1], adelante_izq:[1,0,1,0], adelante_der:[1,0,0,1] };
+var APARATOS = { autito: { capacidades:['avanzar', 'girar', 'parar', 'prender', 'apagar', 'estado'] } };
+var CORTE = null;
+function poner(d){ var v = DIR[d] || [0,0,0,0]; AUTO.mov = { up:v[0], down:v[1], left:v[2], right:v[3] }; enviar(); }
+function orden(o){
+  if(o.accion === 'parar'){ clearTimeout(CORTE); poner(''); return Promise.resolve(true); }   // parar siempre gana
+  if(!AUTO.car) return Promise.reject(new Error('Primero conectá el autito.'));
+  if(o.accion === 'avanzar' || o.accion === 'girar'){
+    clearTimeout(CORTE); poner(o.valor.dir);
+    var ms = Math.max(100, Math.min(2000, o.valor.ms || 600));
+    return new Promise(function(ok){ CORTE = setTimeout(function(){ poner(''); ok(true); }, ms); });   // nunca queda andando solo
+  }
+  if(o.accion === 'prender' || o.accion === 'apagar'){ var on = o.accion === 'prender' ? 1 : 0; if(o.valor === 'luces') AUTO.luz = on; if(o.valor === 'turbo') AUTO.turbo = on; enviar(); return Promise.resolve(true); }
+  return Promise.reject(new Error('El autito no sabe ' + o.accion + '.'));
+}
+function mover(dir, ms){ return orden({ accion: /izq|der|izquierda|derecha/.test(dir) && !/adelante/.test(dir) ? 'girar' : 'avanzar', aparato:'autito', valor:{ dir:dir, ms:ms } }); }
+function parar(){ PILOTO = false; orden({ accion:'parar', aparato:'autito' }); $('bSola').textContent = '▶ Que maneje Flashy'; document.querySelectorAll('.pad button').forEach(function(b){ b.classList.remove('on'); }); }
+
+/* ---------- botones (mantener apretado) ---------- */
+document.querySelectorAll('.pad button[data-m]').forEach(function(b){
+  var d = b.getAttribute('data-m');
+  b.addEventListener('pointerdown', function(e){ e.preventDefault(); if(!AUTO.car){ decir('Primero conectá el autito.'); return; } PILOTO = false; b.classList.add('on'); clearTimeout(CORTE); poner(d); try{ b.setPointerCapture(e.pointerId); }catch(_){} });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ b.addEventListener(ev, function(){ if(b.classList.contains('on')){ b.classList.remove('on'); poner(''); } }); });
+});
+$('bCon').onclick = function(){ if(AUTO.dev && AUTO.dev.gatt && AUTO.dev.gatt.connected){ parar(); AUTO.dev.gatt.disconnect(); return; } conectar(); };
+$('bTurbo').onclick = function(){ var on = !AUTO.turbo; orden({ accion: on ? 'prender' : 'apagar', aparato:'autito', valor:'turbo' }); this.classList.toggle('on', on); };
+$('bLuz').onclick = function(){ var on = !AUTO.luz; orden({ accion: on ? 'prender' : 'apagar', aparato:'autito', valor:'luces' }); this.classList.toggle('on', on); };
+$('bPara').onclick = function(){ parar(); decir('¡Frené!'); };
+document.addEventListener('visibilitychange', function(){ if(document.hidden) parar(); });
+
+/* ---------- voz: se entiende en el celular, sin gastar IA ---------- */
+function porVoz(t){
+  t = t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  if(/\b(para|pare|frena|frene|stop|basta|quieto)\b/.test(t)){ parar(); decir('¡Frené!'); return; }
+  if(/turbo/.test(t)){ $('bTurbo').click(); decir(AUTO.turbo ? '¡Turbo!' : 'Sin turbo.'); return; }
+  if(/luz|luces/.test(t)){ $('bLuz').click(); decir(AUTO.luz ? 'Luces prendidas.' : 'Luces apagadas.'); return; }
+  var ms = /poquito|poco|chiquito/.test(t) ? 400 : /mucho|bastante|lejos/.test(t) ? 1500 : 800;
+  var izq = /izquierda/.test(t), der = /derecha/.test(t), atr = /atras|retrocede|marcha atras/.test(t), ade = /adelante|avanza|derecho|segui/.test(t);
+  var d = atr ? 'atras' : ade && izq ? 'adelante_izq' : ade && der ? 'adelante_der' : izq ? 'izquierda' : der ? 'derecha' : ade ? 'adelante' : '';
+  if(!d){ decir('No te entendí. Decime adelante, atrás, izquierda, derecha o pará.'); return; }
+  mover(d, ms).then(function(){}, function(e){ decir(e.message); });
+  decir({ adelante:'¡Vamos para adelante!', atras:'Marcha atrás.', izquierda:'Doblo a la izquierda.', derecha:'Doblo a la derecha.', adelante_izq:'Adelante y a la izquierda.', adelante_der:'Adelante y a la derecha.' }[d]);
+}
+$('bMic').onclick = function(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR){ decir('Este navegador no escucha. Probá con Chrome.'); return; }
+  var r = new SR(); r.lang = 'es-AR'; r.interimResults = false; this.classList.add('on'); var b = this;
+  r.onresult = function(e){ porVoz(e.results[0][0].transcript); }; r.onend = function(){ b.classList.remove('on'); }; r.onerror = function(){}; try{ r.start(); }catch(e){ b.classList.remove('on'); }
+};
+
+/* ---------- Flashy maneja sola: mira, decide un paso corto, lo hace, frena y vuelve a mirar ---------- */
+var CAM = null, PILOTO = false, PASOS = [];
+function log(t){ var d = document.createElement('div'); d.textContent = t; $('log').insertBefore(d, $('log').firstChild); }
+function abrirCam(){
+  if(CAM) return Promise.resolve();
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('Este navegador no deja usar la cámara.'));
+  return navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment', width:{ ideal:960 } }, audio:false }).then(function(s){ CAM = s; $('camV').srcObject = s; $('bCam').textContent = '📷 Cerrar cámara'; });
+}
+function cerrarCam(){ if(CAM){ CAM.getTracks().forEach(function(t){ t.stop(); }); CAM = null; } $('camV').srcObject = null; $('bCam').textContent = '📷 Abrir cámara'; }
+$('bCam').onclick = function(){ if(CAM){ parar(); cerrarCam(); } else abrirCam().catch(function(e){ decir(e.message || 'No pude abrir la cámara.'); }); };
+function foto(){ var v = $('camV'), w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(v, 0, 0, w, h); return c.toDataURL('image/jpeg', 0.7); }
+function paso(n){
+  if(!PILOTO) return;
+  if(n >= 40){ parar(); decir('Hice cuarenta pasos, descanso un poco. ¿Seguimos?'); return; }
+  if(!$('camV').videoWidth){ setTimeout(function(){ paso(n); }, 400); return; }
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'piloto', plus:PLAN, imagen:foto(), objetivo:$('obj').value.trim(), vista:$('vista').value, pasos:PASOS }) })
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || ''); return j; }); })
+    .then(function(j){
+      if(!PILOTO) return;
+      if(j.decir) glo('🤖 ' + j.decir);
+      log((n + 1) + '. ' + j.mov + (j.mov !== 'parar' && j.mov !== 'llegue' ? ' ' + j.ms + ' ms' : '') + (j.decir ? ' · ' + j.decir : ''));
+      PASOS.push(j.mov);
+      if(j.mov === 'llegue'){ parar(); decir(j.decir || '¡Llegué!'); return; }
+      if(j.mov === 'parar'){ parar(); decir(j.decir || 'Frené por las dudas.'); return; }
+      mover(j.mov, j.ms).then(function(){ setTimeout(function(){ paso(n + 1); }, 350); }, function(e){ parar(); decir(e.message); });
+    })
+    .catch(function(e){ parar(); decir(e.message || 'Se cortó la conexión. Frené.'); });
+}
+$('bSola').onclick = function(){
+  if(PILOTO){ parar(); decir('Listo, dejo de manejar.'); return; }
+  if(!AUTO.car){ decir('Primero conectá el autito.'); return; }
+  abrirCam().then(function(){ PILOTO = true; PASOS = []; $('log').innerHTML = ''; $('bSola').textContent = '⏹ Dejar de manejar'; decir('¡Voy despacito! Si algo sale mal, tocá Pará.'); setTimeout(function(){ paso(0); }, 1500); })
+    .catch(function(e){ decir(e.message || 'No pude abrir la cámara.'); });
+};
+})();
+</script>
+</body>
+</html>

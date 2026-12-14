@@ -215,6 +215,24 @@ Respondé SOLO con JSON:
       return res.status(200).json({ decir, pizarra, deletreo, ejercicio: ej, alerta: !!o.alerta || alertaKid });
     }
 
+    // Flashy maneja un autito paso a paso mirando la cámara (vista desde arriba o cámara arriba del auto). Barato: Haiku y respuesta cortita.
+    if (accion === 'piloto') {
+      const im = String(b.imagen || '').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+      if (!im || im[2].length > 900000) return res.status(400).json({ error: 'Falta la foto de la cámara.' });
+      const objetivo = t(b.objetivo, 160) || 'dar una vuelta tranquila sin chocar', vista = b.vista === 'auto' ? 'auto' : 'arriba';
+      const pasos = (Array.isArray(b.pasos) ? b.pasos : []).slice(-6).map(x => t(x, 40)).join(', ');
+      const sys = `Manejás un autito de juguete a control remoto, despacio y con cuidado. ${vista === 'auto' ? 'La foto es de una cámara montada arriba del autito, mirando hacia adelante.' : 'La foto es de un celular que mira desde arriba: buscá el autito en la imagen y fijate hacia dónde apunta su frente.'}
+Objetivo: ${objetivo}.
+Elegí UN solo movimiento corto por vez: "adelante", "atras", "adelante_izq", "adelante_der", "izquierda", "derecha", "parar" o "llegue" (si ya cumpliste el objetivo). "ms" es cuánto dura el movimiento (entre 150 y 700; más corto si hay algo cerca). Si no ves el autito o hay riesgo de chocar, de caerse de una mesa o de tocar a una persona o mascota, elegí "parar" y explicá.
+"decir": una frase muy corta, en castellano rioplatense, contando lo que ves o hacés, como Flashy.
+Respondé SOLO con JSON: {"mov":"adelante","ms":400,"decir":"..."}`;
+      const raw = await ia(KEY, process.env.IA_MODEL_TEXT || 'claude-haiku-5-5', sys,
+        [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/' + im[1], data: im[2] } }, { type: 'text', text: 'Movimientos anteriores: ' + (pasos || 'ninguno') + '. ¿Qué hacés ahora?' }] }], 120);
+      let o = {}; const mm = raw.match(/\{[\s\S]*\}/); try { o = mm ? JSON.parse(mm[0]) : {}; } catch (e) { o = {}; }
+      const MOVS = ['adelante', 'atras', 'adelante_izq', 'adelante_der', 'izquierda', 'derecha', 'parar', 'llegue'];
+      return res.status(200).json({ mov: MOVS.includes(o.mov) ? o.mov : 'parar', ms: Math.max(150, Math.min(700, Number(o.ms) || 300)), decir: t(o.decir, 160) });
+    }
+
     // Charla de a tres: Flashy y Flashman charlan con la persona y entre ellos. Una sola llamada a la IA arma los turnos (más barato).
     if (accion === 'trio') {
       const QUIEN = { u: nombre || 'Persona', flashy: 'Flashy', flashman: 'Flashman' };
