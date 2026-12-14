@@ -215,6 +215,30 @@ Respondé SOLO con JSON:
       return res.status(200).json({ decir, pizarra, deletreo, ejercicio: ej, alerta: !!o.alerta || alertaKid });
     }
 
+    // Charla de a tres: Flashy y Flashman charlan con la persona y entre ellos. Una sola llamada a la IA arma los turnos (más barato).
+    if (accion === 'trio') {
+      const QUIEN = { u: nombre || 'Persona', flashy: 'Flashy', flashman: 'Flashman' };
+      const h = (Array.isArray(b.hist) ? b.hist : []).slice(-16).map(x => (QUIEN[x && x.r] || 'Persona') + ': ' + t(x && x.t, 400)).filter(x => !/:\s*$/.test(x));
+      const texto = t(b.texto, 600), solos = !!b.solos, P = nombre || 'la persona';
+      const sys = `Escribís una charla por voz entre ${P} y dos personajes con inteligencia artificial de Pro Video JSRHG, en castellano rioplatense (vos):
+- Flashy: alegre, curiosa, cálida, se ríe fácil, hace preguntas.
+- Flashman: tranquilo, con humor seco, le gustan los chistes malos y la cocina; a veces le lleva la contra a Flashy en broma.
+Son amigos entre ellos y tratan a ${P} como a un amigo más.
+Reglas:
+- Devolvés de 1 a 3 turnos cortos (1 o 2 oraciones cada uno), alternando quién habla. Suenan naturales: reaccionan a lo que dijo el otro ("¡Jaja!", "¿En serio?", "Ay, Flashman…"), retoman lo que dijo ${P} y casi siempre terminan dejándole lugar con una pregunta o un comentario para que participe.
+- Sin listas, sin emojis, sin asteriscos: se escucha en voz alta.
+- Pueden charlar de cualquier tema cotidiano, jugar (adivinanzas, trivia, "¿qué preferís?"), contar chistes o recordar lo que se dijo. Evitan la política partidaria.
+- Si ${P} cuenta algo triste o serio, los dos bajan el tono y escuchan con cariño, sin chistes. Si nombra hacerse daño o quitarse la vida, poné "crisis": true y que Flashy le diga con calma que no está solo y que puede llamar ya a una línea de ayuda o a alguien de confianza.
+- Si ${P} parece estar muy solo, de vez en cuando sugieren con cariño llamar o invitar a alguien querido.
+Respondé SOLO con JSON: {"turnos":[{"quien":"flashy","decir":"..."},{"quien":"flashman","decir":"..."}],"crisis":false}`;
+      const pedido = (h.length ? 'Charla hasta ahora:\n' + h.join('\n') + '\n\n' : '') + (solos ? '(' + P + ' está escuchando callado: sigan charlando entre ustedes de algo lindo o divertido, y al final inclúyanlo)' : texto ? P + ' dice: ' + texto : '(' + P + ' acaba de llegar: salúdenlo los dos, preséntense cortito y propongan de qué charlar o a qué jugar)');
+      const raw = await ia(KEY, model, sys, [{ role: 'user', content: pedido }], 500);
+      let o = {}; const m = raw.match(/\{[\s\S]*\}/); try { o = m ? JSON.parse(m[0]) : {}; } catch (e) { o = {}; }
+      let turnos = (Array.isArray(o.turnos) ? o.turnos : []).slice(0, 3).map(x => ({ quien: x && x.quien === 'flashman' ? 'flashman' : 'flashy', decir: t(x && x.decir, 300) })).filter(x => x.decir);
+      if (!turnos.length) turnos = [{ quien: 'flashy', decir: 'Perdón, nos distrajimos los dos. ¿Me lo repetís?' }];
+      return res.status(200).json({ turnos, crisis: !!o.crisis || RIESGO.test(texto) });
+    }
+
     if (accion === 'resumen') {
       if (!hist.length) return res.status(200).json({ memoria });
       const charla = hist.map(m => (m.role === 'user' ? (nombre || 'Persona') : 'Flashy') + ': ' + m.content).join('\n');

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Charlá con Flashy y Flashman · Pro Video JSRHG</title>
+<meta name="description" content="Una charla de a tres: Flashy y Flashman te hablan, se hablan entre ellos y juegan con vos.">
+<meta property="og:image" content="/flashy/flashy.jpg">
+<meta name="theme-color" content="#f7f3ec">
+<style>
+:root{--fondo:#f7f3ec;--tx:#2d2a24;--sub:#7a7365;--fy:#e2559a;--fm:#2f7fbf;--verde:#2f6b4f}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--tx);padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:21px;margin:2px 0 0}.sub{color:var(--sub);font-size:14px;margin:0 0 10px}
+.sala{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;border-radius:20px;overflow:hidden;background:#fff;aspect-ratio:3/4;box-shadow:0 4px 14px rgba(0,0,0,.08);border:4px solid transparent;transition:border-color .2s,transform .2s}
+.tile video{width:100%;height:100%;object-fit:cover;display:block;animation:respira 4s ease-in-out infinite}
+.tile.habla{transform:scale(1.02)}
+.tile.fy.habla{border-color:var(--fy)}.tile.fm.habla{border-color:var(--fm)}
+.tile .nom{position:absolute;left:8px;bottom:8px;color:#fff;font-weight:800;font-size:14px;border-radius:10px;padding:3px 9px}
+.tile.fy .nom{background:var(--fy)}.tile.fm .nom{background:var(--fm)}
+.tile .ondas{position:absolute;right:8px;bottom:9px;display:none;gap:3px;align-items:flex-end;height:16px}
+.tile.habla .ondas{display:flex}
+.ondas i{width:4px;background:#fff;border-radius:2px;animation:onda .8s ease-in-out infinite}
+.ondas i:nth-child(2){animation-delay:.15s}.ondas i:nth-child(3){animation-delay:.3s}
+@keyframes onda{0%,100%{height:4px}50%{height:16px}}
+@keyframes respira{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+.yo{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 6px;color:var(--sub);font-size:14px}
+.yo b{color:var(--tx)}
+.ctl{display:flex;gap:8px;margin:8px 0}
+.mic{flex:1;border:0;border-radius:18px;padding:16px;font:800 18px system-ui;background:var(--verde);color:#fff;cursor:pointer}
+.mic.on{background:#c0392b;animation:pulso 1s infinite}
+@keyframes pulso{50%{opacity:.75}}
+.b2{border:0;border-radius:14px;padding:10px 12px;font:700 14px system-ui;background:#fff;color:var(--tx);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.fila{display:flex;gap:8px;flex-wrap:wrap}
+.fila .b2{flex:1;min-width:140px}
+.esc{display:flex;gap:8px;margin:8px 0}
+.esc input{flex:1;min-width:0;border:1.5px solid #e2dccb;border-radius:14px;padding:12px;font-size:16px;background:#fff}
+.esc button{border:0;border-radius:14px;padding:0 16px;font:800 18px system-ui;background:var(--verde);color:#fff;cursor:pointer}
+.log{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:85%;border-radius:16px;padding:8px 12px;font-size:15px}
+.m small{display:block;font-weight:800;font-size:12px;margin-bottom:1px}
+.m.u{align-self:flex-end;background:#e5f0ea}
+.m.flashy{background:#fde7f1}.m.flashy small{color:var(--fy)}
+.m.flashman{background:#e3eef8}.m.flashman small{color:var(--fm)}
+.m.via{align-self:center;background:none;color:var(--sub);font-size:13px;padding:2px}
+.ayuda{display:none;background:#fff;border:2px solid #f0b9b9;border-radius:16px;padding:12px;margin-top:10px}
+.ayuda.on{display:block}
+.ayuda a{display:block;margin:6px 0;color:var(--tx);font-weight:800;text-decoration:none}
+.ayuda small{display:block;font-weight:500;color:var(--sub)}
+.pan{position:fixed;inset:0;background:rgba(30,26,20,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.pan.on{display:flex}
+.caja{background:#fffdf7;border-radius:22px;padding:20px;width:min(100%,420px)}
+.caja input{width:100%;border:1.5px solid #e2dccb;border-radius:12px;padding:12px;font-size:17px;margin:10px 0}
+.caja button{width:100%;border:0;border-radius:14px;padding:13px;font:800 17px system-ui;background:var(--verde);color:#fff;cursor:pointer}
+.firma{text-align:center;color:var(--sub);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Charlá con Flashy y Flashman</h1>
+  <p class="sub">Te hablan, se hablan entre ellos y juegan con vos.</p>
+
+  <div class="sala">
+    <div class="tile fy" id="tFy"><video id="vFy" src="/flashy/flashy-habla.mp4" poster="/flashy/flashy-cara.jpg" muted playsinline loop preload="auto"></video><span class="nom">Flashy</span><span class="ondas"><i></i><i></i><i></i></span></div>
+    <div class="tile fm" id="tFm"><video id="vFm" src="/flashy/flashman-habla.mp4" poster="/flashy/flashman-cara.jpg" muted playsinline loop preload="auto"></video><span class="nom">Flashman</span><span class="ondas"><i></i><i></i><i></i></span></div>
+  </div>
+  <div class="yo">🙂 Y vos, <b id="yoNom">…</b></div>
+
+  <div class="ctl"><button class="mic" id="bMic">🎤 Tocá y hablales</button></div>
+  <div class="esc"><input id="tx" maxlength="400" placeholder="O escribiles acá…" enterkeyhint="send"><button id="bEnv" aria-label="Enviar">➤</button></div>
+  <div class="fila">
+    <button class="b2" id="bSolos">🍿 Que charlen ellos</button>
+    <button class="b2" id="bJuego">🎲 Juguemos a algo</button>
+    <button class="b2" id="bManos">🎧 Manos libres: no</button>
+    <button class="b2" id="bPara">⏹ Pará</button>
+  </div>
+
+  <div class="ayuda" id="ayuda">
+    <b>No estás solo. Si estás pasando un momento muy difícil, hablá ahora con alguien:</b>
+    <a href="tel:08009990091">📞 0800-999-0091<small>Línea Nacional de Salud Mental · las 24 horas</small></a>
+    <a href="tel:135">📞 135<small>Centro de Asistencia al Suicida (CABA y Gran Buenos Aires)</small></a>
+    <a href="tel:08003451435">📞 0800-345-1435<small>Centro de Asistencia al Suicida · desde todo el país</small></a>
+    <a href="tel:911">🚨 911<small>Si estás en peligro ahora</small></a>
+  </div>
+
+  <div class="log" id="log"></div>
+  <p class="firma">Flashy Contigo · Pro Video JSRHG</p>
+</div>
+
+<div class="pan" id="pNom"><div class="caja">
+  <h2 style="margin:0 0 4px">¡Hola! 👋</h2>
+  <p style="color:var(--sub);margin:0">Flashy y Flashman te quieren conocer. ¿Cómo te llamás?</p>
+  <input id="iNom" maxlength="20" placeholder="Tu nombre">
+  <button id="iOk">Empezar a charlar</button>
+</div></div>
+
+<script>
+(function(){
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+function ls(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem('trio-' + k) || 'null'); localStorage.setItem('trio-' + k, JSON.stringify(v)); }catch(e){ return null; } }
+var NOMBRE = ls('nombre') || '', HIST = [], OCUP = false, HABLANDO = false, MANOS = !!ls('manos'), COLA = 0;
+var PLAN = (function(){ try{ return localStorage.getItem('flashy-plan') || ''; }catch(e){ return ''; } })();
+
+/* ---- voces: una de mujer para Flashy y una de hombre para Flashman ---- */
+var FEM = /female|mujer|femen|helena|laura|paulina|monica|mónica|sabina|elvira|dalia|lucia|lucía|camila|isabela|paloma|elena|esperanza|valeria|ximena|sofia|sofía|marisol|luciana|francisca|catalina|elsa|marta|google espa|smtf\d|x-esf|x-sfb/i;
+var MAS = /\bmale\b|hombre|mascul|jorge|diego|pablo|juan|carlos|enrique|alvaro|álvaro|raul|raúl|tomas|tomás|andres|andrés|jose|josé|daniel|david|felipe|antonio|miguel|gonzalo|alonso|smtm\d|x-esd/i;
+function voces(){ try{ return speechSynthesis.getVoices().filter(function(v){ return /^es/i.test(v.lang); }); }catch(e){ return []; } }
+function elegir(quiere){
+  var L = voces(); if(!L.length) return null;
+  var pt = function(v){ var n = v.name + ' ' + v.voiceURI, s = 0; if(quiere === 'f'){ s += FEM.test(n) ? 10 : 0; s -= MAS.test(n) ? 20 : 0; } else { s += MAS.test(n) ? 10 : 0; s -= FEM.test(n) ? 20 : 0; } return s + (/^es-(ar|419|us|mx)/i.test(v.lang) ? 2 : 0) + (/natural|neural|online|google/i.test(v.name) ? 1 : 0); };
+  return L.slice().sort(function(a, b){ return pt(b) - pt(a); })[0];
+}
+var VOZ = {};
+function prepararVoces(){ VOZ.flashy = elegir('f'); VOZ.flashman = elegir('m'); }
+try{ speechSynthesis.onvoiceschanged = prepararVoces; }catch(e){} prepararVoces();
+
+function marcar(quien){
+  ['flashy', 'flashman'].forEach(function(q){ var t = $(q === 'flashy' ? 'tFy' : 'tFm'), v = $(q === 'flashy' ? 'vFy' : 'vFm');
+    t.classList.toggle('habla', q === quien); if(q === quien){ try{ v.play(); }catch(e){} } else { v.pause(); } });
+}
+function decir(quien, texto, luego){
+  var mi = COLA; marcar(quien); HABLANDO = true;
+  var hecho = false, seg, fin = function(){ if(hecho) return; hecho = true; clearTimeout(seg); marcar(''); HABLANDO = false; if(mi === COLA) luego && luego(); };
+  if(!('speechSynthesis' in window)){ seg = setTimeout(fin, 1500 + texto.length * 60); return; }
+  var u = new SpeechSynthesisUtterance(texto), v = VOZ[quien], n = v ? v.name + ' ' + v.voiceURI : '';
+  u.lang = v ? v.lang : 'es-AR'; if(v) u.voice = v;
+  if(quien === 'flashy'){ u.pitch = FEM.test(n) ? 1.1 : 1.35; u.rate = 1.04; }
+  else { u.pitch = MAS.test(n) ? 0.95 : 0.6; u.rate = 0.96; }   // sin voz de hombre: la misma voz bien grave
+  u.onend = fin; u.onerror = fin; seg = setTimeout(fin, 6000 + texto.length * 110);
+  speechSynthesis.speak(u);
+}
+function callar(){ COLA++; try{ speechSynthesis.cancel(); }catch(e){} marcar(''); HABLANDO = false; }
+
+function agrega(cls, quien, texto){
+  var d = document.createElement('div'); d.className = 'm ' + cls;
+  d.innerHTML = (quien ? '<small>' + esc(quien) + '</small>' : '') + esc(texto);
+  var L = $('log'); L.insertBefore(d, L.firstChild); return d;
+}
+function pedir(opc){
+  if(OCUP) return; OCUP = true; callar();
+  var esp = agrega('via', '', '…');
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'trio', plus:PLAN, nombre:NOMBRE, hist:HIST.slice(-16), texto:opc.texto || '', solos:!!opc.solos }) })
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || ''); return j; }); })
+    .then(function(j){ esp.remove(); OCUP = false;
+      if(j.crisis) $('ayuda').classList.add('on');
+      var T = j.turnos || [], mi = ++COLA;
+      (function sig(k){
+        if(mi !== COLA) return;
+        if(k >= T.length){ if(MANOS) escuchar(); return; }
+        var x = T[k], nom = x.quien === 'flashman' ? 'Flashman' : 'Flashy';
+        HIST.push({ r:x.quien, t:x.decir }); agrega(x.quien, nom, x.decir);
+        decir(x.quien, x.decir, function(){ setTimeout(function(){ sig(k + 1); }, 250 + Math.random() * 350); });
+      })(0);
+      if(HIST.length > 40) HIST = HIST.slice(-40);
+    })
+    .catch(function(e){ OCUP = false; esp.textContent = e.message || 'Se cortó la conexión. Probá de nuevo.'; });
+}
+function enviar(texto){
+  texto = String(texto || '').trim(); if(!texto) return;
+  HIST.push({ r:'u', t:texto }); agrega('u', NOMBRE, texto); $('tx').value = '';
+  pedir({ texto:texto });
+}
+
+/* ---- micrófono ---- */
+var REC = null;
+function escuchar(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ agrega('via', '', 'Este navegador no escucha. Probá con Chrome, o escribiles abajo.'); return; }
+  if(REC){ try{ REC.abort(); }catch(e){} REC = null; $('bMic').classList.remove('on'); $('bMic').textContent = '🎤 Tocá y hablales'; return; }
+  callar();
+  REC = new SR(); REC.lang = 'es-AR'; REC.interimResults = false; REC.maxAlternatives = 1;
+  $('bMic').classList.add('on'); $('bMic').textContent = '👂 Te escuchamos…';
+  var dijo = '';
+  REC.onresult = function(e){ dijo = e.results[0][0].transcript; };
+  REC.onend = function(){ REC = null; $('bMic').classList.remove('on'); $('bMic').textContent = '🎤 Tocá y hablales'; if(dijo) enviar(dijo); };
+  REC.onerror = function(){};
+  try{ REC.start(); }catch(e){ REC = null; }
+}
+
+$('bMic').onclick = escuchar;
+$('bEnv').onclick = function(){ enviar($('tx').value); };
+$('tx').onkeydown = function(e){ if(e.key === 'Enter') enviar(this.value); };
+$('bSolos').onclick = function(){ agrega('via', '', '🍿 Escuchando cómo charlan…'); pedir({ solos:true }); };
+$('bJuego').onclick = function(){ enviar('¡Juguemos a algo! Propongan un juego para los tres.'); };
+$('bPara').onclick = function(){ callar(); };
+function pintarManos(){ $('bManos').textContent = '🎧 Manos libres: ' + (MANOS ? 'sí' : 'no'); }
+$('bManos').onclick = function(){ MANOS = !MANOS; ls('manos', MANOS); pintarManos(); };
+pintarManos();
+
+function arrancar(){ $('yoNom').textContent = NOMBRE; pedir({}); }
+$('iOk').onclick = function(){ var n = $('iNom').value.trim().split(' ')[0]; if(!n){ $('iNom').focus(); return; } NOMBRE = n.charAt(0).toUpperCase() + n.slice(1); ls('nombre', NOMBRE); $('pNom').classList.remove('on'); arrancar(); };
+$('iNom').onkeydown = function(e){ if(e.key === 'Enter') $('iOk').click(); };
+// el primer toque destraba la voz en los celulares: por eso siempre arranca con un botón
+if(!NOMBRE) $('pNom').classList.add('on');
+else { $('iNom').value = NOMBRE; $('pNom').classList.add('on'); $('iOk').textContent = '¡Hola de nuevo, ' + NOMBRE + '! Entrar'; }
+})();
+</script>
+</body>
+</html>
