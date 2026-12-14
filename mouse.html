@@ -42,6 +42,7 @@ h1{font-size:17px;margin:0}h1 b{color:var(--rosa)}
   box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -14px 30px rgba(0,0,0,.55),inset 10px 0 22px rgba(255,255,255,.04),0 26px 40px rgba(0,0,0,.55),0 6px 0 #101118;
   transform:rotateX(14deg);transform-style:preserve-3d;touch-action:none;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.3,1.2);will-change:transform}
 .mouse.vivo{transition:transform .06s linear}
+.mouse.vuelve{transition:transform .7s cubic-bezier(.2,.8,.3,1)}
 .sombra{width:min(60vw,240px);height:26px;margin:-18px auto 0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);transition:transform .25s;pointer-events:none}
 @keyframes flota{0%,100%{translate:0 0}50%{translate:0 -6px}}
 .escena.quieto .mouse{animation:flota 3.2s ease-in-out infinite}
@@ -249,11 +250,12 @@ $('gAta').onclick = function(e){ var b = e.target.closest('button'); if(!b) retu
 var esc = $('escena'), som = $('sombra'), T = { rx:14, ry:0, rz:0, tx:0, ty:0 }, G = { x:0, y:0 }, quieto;
 function aplicar(){ mouse.style.transform = 'translate(' + T.tx + 'px,' + T.ty + 'px) rotateX(' + (T.rx + G.y) + 'deg) rotateY(' + (T.ry + G.x) + 'deg) rotateZ(' + T.rz + 'deg)';
   som.style.transform = 'translateX(' + (T.tx * .8) + 'px) scaleX(' + (1 - Math.abs(T.ry) / 90) + ')'; }
-function reposo(){ T = { rx:14, ry:0, rz:0, tx:0, ty:0 }; mouse.classList.remove('vivo'); aplicar(); clearTimeout(quieto); quieto = setTimeout(function(){ esc.classList.add('quieto'); }, 900); }
+function reposo(){ T = { rx:14, ry:0, rz:0, tx:0, ty:0 }; mouse.classList.remove('vivo'); mouse.classList.add('vuelve'); setTimeout(function(){ mouse.classList.remove('vuelve'); }, 720); aplicar(); clearTimeout(quieto); quieto = setTimeout(function(){ esc.classList.add('quieto'); }, 900); }
 function mover(dx, dy){ esc.classList.remove('quieto'); mouse.classList.add('vivo');
-  T.tx = Math.max(-26, Math.min(26, T.tx + dx * .35)); T.ty = Math.max(-18, Math.min(18, T.ty + dy * .25));
+  var mx = Math.max(30, (innerWidth - mouse.offsetWidth) / 2 + 40), my = Math.max(30, innerHeight * .09);
+  T.tx = Math.max(-mx, Math.min(mx, T.tx + dx * .8)); T.ty = Math.max(-my, Math.min(my, T.ty + dy * .7));
   T.ry = Math.max(-16, Math.min(16, dx * 2.2)); T.rx = 14 - Math.max(-10, Math.min(10, dy * 1.6)); T.rz = Math.max(-5, Math.min(5, dx * .5)); aplicar();
-  clearTimeout(mover.t); mover.t = setTimeout(reposo, 160); }
+  clearTimeout(mover.t); mover.t = setTimeout(reposo, 450); }
 var p3 = null;
 palma.addEventListener('pointerdown', function(e){ p3 = { x:e.clientX, y:e.clientY }; });
 palma.addEventListener('pointermove', function(e){ if(!p3 || mouse.classList.contains('extra')) return; var dx = e.clientX - p3.x, dy = e.clientY - p3.y; p3 = { x:e.clientX, y:e.clientY }; mover(dx, dy); });
