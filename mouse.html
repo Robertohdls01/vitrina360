@@ -249,6 +249,13 @@ body.camara .cam{display:block}
 .ver img{width:100%;height:100%;object-fit:contain;display:block}
 .ver span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8890a4;font-size:12px;pointer-events:none}
 .ver.ok span{display:none}
+.ver{touch-action:none}
+.verb{position:absolute;right:6px;top:6px;display:flex;gap:5px;align-items:center}
+.verb button{border:0;border-radius:9px;width:36px;height:32px;font:800 15px system-ui;color:#fff;background:rgba(20,20,30,.78);box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.verb b{font:800 11px system-ui;color:#fff;background:rgba(20,20,30,.78);border-radius:8px;padding:4px 6px}
+body.vergrande .ver{max-height:72%}
+body.vergrande .hoja{display:none!important}
+@media (min-aspect-ratio:4/3){body.vergrande .ver{left:16px;right:16px;top:54px;bottom:12px;width:auto;aspect-ratio:auto;z-index:22}}
 #bVer.on{background:#3a7bd5}
 body.viendo:not(.real) .ver{display:none}
 body.viendo.forma-touch:not(.real) .pc{display:block!important;position:static;width:100%;align-self:stretch}
@@ -316,7 +323,7 @@ body.real .estado{display:inline-block}
     </div>
     <div class="cam" id="cam"><video id="camVid" playsinline muted autoplay></video><img id="camImg" alt=""><span id="camTxt">Prendiendo la cámara…</span>
       <div class="camb"><button id="camSw">💻 Compu</button><button id="camX">✖</button></div></div>
-    <div class="ver" id="ver"><img id="verImg" alt=""><span id="verTxt">Conectando con la pantalla…</span></div>
+    <div class="ver" id="ver"><img id="verImg" alt=""><span id="verTxt">Conectando con la pantalla…</span><div class="verb"><button id="vMenos">➖</button><b id="vZ">1×</b><button id="vMas">➕</button><button id="vGrande">⛶</button></div></div>
     <div class="hoja" id="hoja"></div>
     <div class="tbtn2"><button class="nb" id="fA">CLIC</button><div class="frueda" id="fRueda"><div class="rayas" id="fRayas"></div></div><button class="nb der" id="fB">DERECHO</button></div>
     <div class="juego" id="juego">
@@ -394,7 +401,7 @@ function fotoBin(blob){ blob.slice(0, 1).arrayBuffer().then(function(b){ var t =
   img.src = u; }); }
 function conectar(){
   try{ WS = new WebSocket('ws://' + location.host + '/ws?t=' + TOK); WS.binaryType = 'blob'; }catch(e){ return; }
-  WS.onopen = function(){ var e = $('estado'); e.textContent = '🟢 Conectado a tu compu'; e.classList.add('ok'); if(document.body.classList.contains('viendo')) enviar('ver', 1); if(document.body.classList.contains('camara') && CAMSRC === 'pc') enviar('cam', 1); };
+  WS.onopen = function(){ var e = $('estado'); e.textContent = '🟢 Conectado a tu compu'; e.classList.add('ok'); if(document.body.classList.contains('viendo')){ enviar('ver', 1); vMandar(); } if(document.body.classList.contains('camara') && CAMSRC === 'pc') enviar('cam', 1); };
   WS.onclose = function(){ $('cam').classList.remove('ok'); JAPR = {}; document.querySelectorAll('.juego .on').forEach(function(b){ b.classList.remove('on'); }); var e = $('estado'); e.textContent = '🔴 Reconectando…'; e.classList.remove('ok'); setTimeout(conectar, 1500); };
   WS.onmessage = function(ev){ if(typeof ev.data !== 'string'){ fotoBin(ev.data); return; } var d = String(ev.data); if(d.indexOf('cam|') === 0){ if(CAMSRC === 'pc'){ $('camImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('cam').classList.add('ok'); } return; } if(d.indexOf('camerr|') === 0){ $('camTxt').textContent = '💻 No encontré la webcam de la compu (o la está usando otro programa)'; $('cam').classList.remove('ok'); return; } if(d.indexOf('img|') === 0){ $('verImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('ver').classList.add('ok'); return; } if(d.indexOf('clip|') === 0){ var t = d.slice(5); if(t){ copiar(t); toast('📋 Copiado: ' + t.slice(0, 24)); } } };
 }
@@ -634,9 +641,33 @@ var FORMAS = [['touch', '✨ Otras formas'], ['mouse', '▭ Pantalla touch']];
 function forma(f){ document.body.classList.toggle('forma-touch', f === 'touch'); if(f !== 'touch') cerrarHoja(); $('bForma').textContent = f === 'touch' ? '✨ Otras formas' : '▭ Pantalla touch'; try{ localStorage.setItem('fmouse-forma', f); }catch(e){} setTimeout(medir, 60); }
 /* 🖥️ ver la pantalla: tocar en la imagen lleva la flecha ahí y hace clic */
 $('bVer').onclick = function(){ vib(10); var on = document.body.classList.toggle('viendo'); this.classList.toggle('on', on); this.textContent = on ? '🖥️ Ocultar' : '🖥️ Pantalla';
-  if(REAL) enviar('ver', on ? 1 : 0); else toast(on ? '🖥️ En la versión conectada ves tu monitor acá' : '🖥️ Pantalla oculta'); setTimeout(medir, 60); };
-$('verImg').addEventListener('pointerup', function(e){ var r = this.getBoundingClientRect(); var fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
-  if(fx < 0 || fx > 1 || fy < 0 || fy > 1) return; vib(12); enviar('pos', fx.toFixed(4), fy.toFixed(4)); setTimeout(function(){ enviar('cl', 'l'); }, 40); });
+  if(!on && document.body.classList.contains('vergrande')) $('vGrande').click(); if(REAL){ enviar('ver', on ? 1 : 0); if(on) vMandar(); } else toast(on ? '🖥️ En la versión conectada ves tu monitor acá' : '🖥️ Pantalla oculta'); setTimeout(medir, 60); };
+/* 🔍 acercar: pellizcar con dos dedos o ➕ ➖. La compu manda ese pedazo en alta calidad, así se lee bien.
+   Con zoom, arrastrar un dedo corre la imagen. Tocar = la flecha va ahí y hace clic. ⛶ = pantalla grande */
+var VZ = 1, VCX = .5, VCY = .5;
+function vRecorte(){ var w = 1 / VZ, x0 = Math.max(0, Math.min(1 - w, VCX - w / 2)), y0 = Math.max(0, Math.min(1 - w, VCY - w / 2)); VCX = x0 + w / 2; VCY = y0 + w / 2; return { x:x0, y:y0, w:w }; }
+function vMandar(){ $('vZ').textContent = (Math.round(VZ * 10) / 10) + '×'; vRecorte(); clearTimeout(vMandar.t);
+  vMandar.t = setTimeout(function(){ if(REAL) enviar('vz', VCX.toFixed(4), VCY.toFixed(4), VZ.toFixed(2)); }, 60); }
+function vZoom(z){ VZ = Math.max(1, Math.min(5, z)); vMandar(); }
+/* dónde está la imagen de verdad dentro del recuadro (puede tener bordes negros) */
+function vCaja(){ var im = $('verImg'), r = im.getBoundingClientRect(), nw = im.naturalWidth || 16, nh = im.naturalHeight || 9, k = Math.min(r.width / nw, r.height / nh), w = nw * k, h = nh * k;
+  return { left:r.left + (r.width - w) / 2, top:r.top + (r.height - h) / 2, width:w, height:h }; }
+$('vMas').onclick = function(e){ e.stopPropagation(); vib(8); vZoom(VZ * 1.5); };
+$('vMenos').onclick = function(e){ e.stopPropagation(); vib(8); vZoom(VZ / 1.5); };
+$('vGrande').onclick = function(e){ e.stopPropagation(); vib(10); var on = document.body.classList.toggle('vergrande'); this.textContent = on ? '🗗' : '⛶'; if(on) cerrarHoja(); if(on && innerHeight > innerWidth) toast('📱 Girá el celular de costado para verla bien grande'); setTimeout(medir, 60); };
+(function(){ var img = $('verImg'), D = {}, d0 = 0, z0 = 1, mov = 0, t0 = 0, max = 0;
+  function n(){ return Object.keys(D).length; }
+  function dist(){ var p = Object.keys(D).map(function(k){ return D[k]; }); return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
+  img.addEventListener('pointerdown', function(e){ e.preventDefault(); img.setPointerCapture(e.pointerId); if(!n()){ mov = 0; t0 = Date.now(); max = 0; }
+    D[e.pointerId] = { x:e.clientX, y:e.clientY }; max = Math.max(max, n()); if(n() === 2){ d0 = dist(); z0 = VZ; } });
+  img.addEventListener('pointermove', function(e){ var d = D[e.pointerId]; if(!d) return; var dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; mov += Math.abs(dx) + Math.abs(dy);
+    if(n() >= 2){ if(d0 > 10) vZoom(z0 * dist() / d0); return; }
+    if(VZ > 1){ var c = vCaja(); VCX -= dx / c.width / VZ; VCY -= dy / c.height / VZ; vMandar(); } });
+  function fin(e){ if(!D[e.pointerId]) return; var d = D[e.pointerId]; delete D[e.pointerId]; if(n()) return;
+    if(max === 1 && mov < 10 && Date.now() - t0 < 400){ var c = vCaja(), fx = (d.x - c.left) / c.width, fy = (d.y - c.top) / c.height;
+      if(fx < 0 || fx > 1 || fy < 0 || fy > 1) return; var rc = vRecorte(); fx = rc.x + fx * rc.w; fy = rc.y + fy * rc.w;
+      vib(12); enviar('pos', fx.toFixed(4), fy.toFixed(4)); setTimeout(function(){ enviar('cl', 'l'); }, 40); } }
+  ['pointerup','pointercancel'].forEach(function(ev){ img.addEventListener(ev, fin); }); })();
 document.addEventListener('visibilitychange', function(){ if(REAL && document.body.classList.contains('viendo')) enviar('ver', document.hidden ? 0 : 1); });
 /* 🎮 modo juego (extra): mantener apretado = tecla apretada en la compu */
 var JMODO = 'wasd', JAPR = {};

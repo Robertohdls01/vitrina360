@@ -276,6 +276,13 @@ public static class FlashyMouse
                 if (p[0] == "1") EmpezarVer(ns); else Viendo = false;
                 break;
             case "vok": VerListo.Set(); break;
+            case "vz":
+                {
+                    var ci = System.Globalization.CultureInfo.InvariantCulture;
+                    double z = Math.Max(1, Math.Min(5, double.Parse(p[2], ci)));
+                    lock (ZoomLock) { ZoomCx = double.Parse(p[0], ci); ZoomCy = double.Parse(p[1], ci); Zoom = z; }
+                    break;
+                }
             case "cok": CamListo.Set(); break;
             case "cam":
                 if (p[0] == "1") EmpezarCam(ns); else Camara = false;
@@ -379,6 +386,8 @@ public static class FlashyMouse
 
     // ---------- la pantalla de la compu en el celular ----------
     static volatile bool Viendo = false;
+    static readonly object ZoomLock = new object();
+    static double Zoom = 1, ZoomCx = 0.5, ZoomCy = 0.5;
     static int VerId = 0;
 
     static void EmpezarVer(NetworkStream ns)
@@ -409,9 +418,18 @@ public static class FlashyMouse
                         int cx = c.X - b.X, cy = c.Y - b.Y, r = Math.Max(8, b.Width / 160);
                         g.FillEllipse(new SolidBrush(Color.FromArgb(200, 226, 85, 154)), cx - r, cy - r, r * 2, r * 2);
                         g.DrawEllipse(new Pen(Color.White, 2), cx - r, cy - r, r * 2, r * 2);
-                        using (Bitmap chica = new Bitmap(full, new Size(ancho, alto)))
+                        // el pedazo que se está mirando (con zoom), en buena calidad
+                        double z, zx, zy;
+                        lock (ZoomLock) { z = Zoom; zx = ZoomCx; zy = ZoomCy; }
+                        int rw = (int)(b.Width / z), rh = (int)(b.Height / z);
+                        int rx = Math.Max(0, Math.Min(b.Width - rw, (int)(zx * b.Width) - rw / 2));
+                        int ry = Math.Max(0, Math.Min(b.Height - rh, (int)(zy * b.Height) - rh / 2));
+                        using (Bitmap chica = new Bitmap(ancho, alto))
+                        using (Graphics g2 = Graphics.FromImage(chica))
                         using (MemoryStream ms = new MemoryStream())
                         {
+                            g2.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBilinear;
+                            g2.DrawImage(full, new Rectangle(0, 0, ancho, alto), new Rectangle(rx, ry, rw, rh), GraphicsUnit.Pixel);
                             chica.Save(ms, jpg, calidad);
                             MandarFoto(ns, 'S', ms.ToArray());
                         }
