@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Charlá con Flashy y Flashman · Pro Video JSRHG</title>
-<meta name="description" content="Una charla de a tres: Flashy y Flashman te hablan, se hablan entre ellos y juegan con vos.">
+<title>Charlá con la familia Flashy · Pro Video JSRHG</title>
+<meta name="description" content="Charlá con Flashy, Flashman, Chispa, Rayo, el Abuelo Tito, la Abuela Rosa y Mamá Lucía: te hablan, se hablan entre ellos y juegan con vos.">
 <meta property="og:image" content="/flashy/flashy.jpg">
 <meta name="theme-color" content="#f7f3ec">
 <style>
@@ -14,12 +14,21 @@ body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-seri
 .wrap{max-width:640px;margin:0 auto}
 h1{font-size:21px;margin:2px 0 0}.sub{color:var(--sub);font-size:14px;margin:0 0 10px}
 .sala{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sala.n1{grid-template-columns:1fr;max-width:340px;margin:0 auto}
+.sala.n3 .tile:last-child{grid-column:1 / -1;width:calc(50% - 5px);justify-self:center}
+.elige{display:none;background:#fff;border-radius:16px;padding:10px;margin-top:8px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.elige.on{display:block}
+.elige p{margin:0 0 8px;font-size:13px;color:var(--sub)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.chip{border:3px solid transparent;border-radius:14px;padding:6px 4px;background:#f6f2ea;cursor:pointer;font:700 12px system-ui;color:var(--tx);text-align:center}
+.chip img{width:52px;height:52px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 4px}
+.chip.on{border-color:var(--c);background:#fff}
 .tile{position:relative;border-radius:20px;overflow:hidden;background:#fff;aspect-ratio:3/4;box-shadow:0 4px 14px rgba(0,0,0,.08);border:4px solid transparent;transition:border-color .2s,transform .2s}
 .tile video{width:100%;height:100%;object-fit:cover;display:block;animation:respira 4s ease-in-out infinite}
 .tile.habla{transform:scale(1.02)}
-.tile.fy.habla{border-color:var(--fy)}.tile.fm.habla{border-color:var(--fm)}
+.tile.habla{border-color:var(--c)}
 .tile .nom{position:absolute;left:8px;bottom:8px;color:#fff;font-weight:800;font-size:14px;border-radius:10px;padding:3px 9px}
-.tile.fy .nom{background:var(--fy)}.tile.fm .nom{background:var(--fm)}
+.tile .nom{background:var(--c)}
 .tile .ondas{position:absolute;right:8px;bottom:9px;display:none;gap:3px;align-items:flex-end;height:16px}
 .tile.habla .ondas{display:flex}
 .ondas i{width:4px;background:#fff;border-radius:2px;animation:onda .8s ease-in-out infinite}
@@ -42,8 +51,10 @@ h1{font-size:21px;margin:2px 0 0}.sub{color:var(--sub);font-size:14px;margin:0 0
 .m{max-width:85%;border-radius:16px;padding:8px 12px;font-size:15px}
 .m small{display:block;font-weight:800;font-size:12px;margin-bottom:1px}
 .m.u{align-self:flex-end;background:#e5f0ea}
-.m.flashy{background:#fde7f1}.m.flashy small{color:var(--fy)}
-.m.flashman{background:#e3eef8}.m.flashman small{color:var(--fm)}
+.m.pj{background:#f3efe7}.m.pj small{color:var(--c)}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1;border:0;border-radius:12px;padding:9px;font:800 14px system-ui;cursor:pointer;background:#f1ede4;color:var(--sub)}
+.tabs button.on{background:var(--verde);color:#fff}
 .m.via{align-self:center;background:none;color:var(--sub);font-size:13px;padding:2px}
 .lista{display:none;background:#fff;border-radius:16px;padding:12px;margin-top:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .lista.on{display:block}
@@ -76,24 +87,24 @@ h1{font-size:21px;margin:2px 0 0}.sub{color:var(--sub);font-size:14px;margin:0 0
 </head>
 <body>
 <div class="wrap">
-  <h1>Charlá con Flashy y Flashman</h1>
-  <p class="sub">Te hablan, se hablan entre ellos y juegan con vos.</p>
+  <h1>Charlá con la familia Flashy</h1>
+  <p class="sub">Elegí con quién charlar (hasta 4). Te hablan, se hablan entre ellos y juegan con vos.</p>
 
-  <div class="sala">
-    <div class="tile fy" id="tFy"><video id="vFy" src="/flashy/flashy-habla.mp4" poster="/flashy/flashy-cara.jpg" muted playsinline loop preload="auto"></video><span class="nom">Flashy</span><span class="ondas"><i></i><i></i><i></i></span></div>
-    <div class="tile fm" id="tFm"><video id="vFm" src="/flashy/flashman-habla.mp4" poster="/flashy/flashman-cara.jpg" muted playsinline loop preload="auto"></video><span class="nom">Flashman</span><span class="ondas"><i></i><i></i><i></i></span></div>
-  </div>
+  <div class="sala" id="sala"></div>
   <div class="yo">🙂 Y vos, <b id="yoNom">…</b></div>
 
   <div class="ctl"><button class="mic" id="bMic">🎤 Tocá y hablales</button></div>
   <div class="esc"><input id="tx" maxlength="400" placeholder="O escribiles acá…" enterkeyhint="send"><button id="bEnv" aria-label="Enviar">➤</button></div>
   <div class="fila">
+    <button class="b2" id="bElige">👥 Elegir personajes</button>
     <button class="b2" id="bSolos">🍿 Que charlen ellos</button>
     <button class="b2" id="bJuego">🎲 Juguemos a algo</button>
     <button class="b2" id="bMira">👀 Miren esto</button>
     <button class="b2" id="bManos">🎧 Manos libres: no</button>
     <button class="b2" id="bPara">⏹ Pará</button>
   </div>
+
+  <div class="elige" id="elige"><p>Tocá para sumar o sacar (de 1 a 4). Los cambios se guardan en este celular.</p><div class="chips" id="chips"></div></div>
 
   <div class="cam" id="cam">
     <video id="camV" playsinline muted autoplay></video>
@@ -102,7 +113,7 @@ h1{font-size:21px;margin:2px 0 0}.sub{color:var(--sub);font-size:14px;margin:0 0
   </div>
 
   <div class="lista" id="lista">
-    <h3>🛒 Tu lista</h3>
+    <div class="tabs"><button data-l="compras" class="on">🛒 Compras</button><button data-l="ideas">💡 Ideas</button></div>
     <ul id="listaUl"></ul>
     <div class="acc"><a class="wa" id="lWa" href="#" target="_blank" rel="noopener">📲 Mandar por WhatsApp</a><button class="cp" id="lCp">📋 Copiar</button><button class="cp" id="lSh">💾 Guardar o compartir</button><button class="bo" id="lBo">🗑️ Borrar</button></div>
   </div>
@@ -121,7 +132,7 @@ h1{font-size:21px;margin:2px 0 0}.sub{color:var(--sub);font-size:14px;margin:0 0
 
 <div class="pan" id="pNom"><div class="caja">
   <h2 style="margin:0 0 4px">¡Hola! 👋</h2>
-  <p style="color:var(--sub);margin:0">Flashy y Flashman te quieren conocer. ¿Cómo te llamás?</p>
+  <p style="color:var(--sub);margin:0">La familia Flashy te quiere conocer. ¿Cómo te llamás?</p>
   <input id="iNom" maxlength="20" placeholder="Tu nombre">
   <button id="iOk">Empezar a charlar</button>
 </div></div>
@@ -131,7 +142,19 @@ h1{font-size:21px;margin:2px 0 0}.sub{color:var(--sub);font-size:14px;margin:0 0
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
 function ls(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem('trio-' + k) || 'null'); localStorage.setItem('trio-' + k, JSON.stringify(v)); }catch(e){ return null; } }
-var LISTA = ls('lista') || [], NOMBRE = ls('nombre') || '', HIST = [], OCUP = false, HABLANDO = false, MANOS = !!ls('manos'), COLA = 0;
+var PJ = {
+  flashy:   { n:'Flashy',      c:'#e2559a', v:'f', p:1.1,  r:1.04 },
+  flashman: { n:'Flashman',    c:'#2f7fbf', v:'m', p:0.95, r:0.96 },
+  chispa:   { n:'Chispa',      c:'#1c9bc4', v:'f', p:1.3,  r:1.08 },
+  rayo:     { n:'Rayo',        c:'#3a62c4', v:'m', p:0.85, r:0.98 },
+  tito:     { n:'Abuelo Tito', c:'#8a6a3d', v:'m', p:0.75, r:0.86 },
+  rosa:     { n:'Abuela Rosa', c:'#9466b0', v:'f', p:0.95, r:0.86 },
+  lucia:    { n:'Mamá Lucía',  c:'#2f9a8a', v:'f', p:1.0,  r:1.0 }
+};
+var QUIENES = (ls('quienes') || ['flashy', 'flashman']).filter(function(q, i, a){ return PJ[q] && a.indexOf(q) === i; }).slice(0, 4);
+if(!QUIENES.length) QUIENES = ['flashy', 'flashman'];
+var LISTAS = ls('listas') || { compras: ls('lista') || [], ideas: [] }, ACT = 'compras';
+var NOMBRE = ls('nombre') || '', HIST = [], OCUP = false, HABLANDO = false, MANOS = !!ls('manos'), COLA = 0;
 var PLAN = (function(){ try{ return localStorage.getItem('flashy-plan') || ''; }catch(e){ return ''; } })();
 
 /* ---- voces: una de mujer para Flashy y una de hombre para Flashman ---- */
@@ -144,21 +167,29 @@ function elegir(quiere){
   return L.slice().sort(function(a, b){ return pt(b) - pt(a); })[0];
 }
 var VOZ = {};
-function prepararVoces(){ VOZ.flashy = elegir('f'); VOZ.flashman = elegir('m'); }
+function prepararVoces(){ VOZ.f = elegir('f'); VOZ.m = elegir('m'); }
 try{ speechSynthesis.onvoiceschanged = prepararVoces; }catch(e){} prepararVoces();
 
+function pintarSala(){
+  var s = $('sala'); s.className = 'sala n' + QUIENES.length;
+  s.innerHTML = QUIENES.map(function(q){ var p = PJ[q];
+    return '<div class="tile" data-q="' + q + '" style="--c:' + p.c + '"><video src="/flashy/' + q + '-habla.mp4" poster="/flashy/' + q + '-cara.jpg" muted playsinline loop preload="auto"></video><span class="nom">' + esc(p.n) + '</span><span class="ondas"><i></i><i></i><i></i></span></div>'; }).join('');
+  $('chips').innerHTML = Object.keys(PJ).map(function(q){ var p = PJ[q];
+    return '<button class="chip' + (QUIENES.indexOf(q) >= 0 ? ' on' : '') + '" data-q="' + q + '" style="--c:' + p.c + '"><img src="/flashy/' + q + '-cara.jpg" alt="">' + esc(p.n) + '</button>'; }).join('');
+}
 function marcar(quien){
-  ['flashy', 'flashman'].forEach(function(q){ var t = $(q === 'flashy' ? 'tFy' : 'tFm'), v = $(q === 'flashy' ? 'vFy' : 'vFm');
+  document.querySelectorAll('#sala .tile').forEach(function(t){ var q = t.getAttribute('data-q'), v = t.querySelector('video');
     t.classList.toggle('habla', q === quien); if(q === quien){ try{ v.play(); }catch(e){} } else { v.pause(); } });
 }
 function decir(quien, texto, luego){
   var mi = COLA; marcar(quien); HABLANDO = true;
   var hecho = false, seg, fin = function(){ if(hecho) return; hecho = true; clearTimeout(seg); marcar(''); HABLANDO = false; if(mi === COLA) luego && luego(); };
   if(!('speechSynthesis' in window)){ seg = setTimeout(fin, 1500 + texto.length * 60); return; }
-  var u = new SpeechSynthesisUtterance(texto), v = VOZ[quien], n = v ? v.name + ' ' + v.voiceURI : '';
+  var pj = PJ[quien] || PJ.flashy, u = new SpeechSynthesisUtterance(texto), v = VOZ[pj.v], n = v ? v.name + ' ' + v.voiceURI : '';
   u.lang = v ? v.lang : 'es-AR'; if(v) u.voice = v;
-  if(quien === 'flashy'){ u.pitch = FEM.test(n) ? 1.1 : 1.35; u.rate = 1.04; }
-  else { u.pitch = MAS.test(n) ? 0.95 : 0.6; u.rate = 0.96; }   // sin voz de hombre: la misma voz bien grave
+  // cada personaje con su tono; si el celular no tiene voz de hombre (o de mujer), se ajusta el tono de la que hay
+  var ok = pj.v === 'm' ? MAS.test(n) : !MAS.test(n);
+  u.pitch = Math.max(0.1, Math.min(2, ok ? pj.p : pj.v === 'm' ? pj.p * 0.65 : pj.p * 1.25)); u.rate = pj.r;
   u.onend = fin; u.onerror = fin; seg = setTimeout(fin, 6000 + texto.length * 110);
   speechSynthesis.speak(u);
 }
@@ -166,28 +197,33 @@ function callar(){ COLA++; try{ speechSynthesis.cancel(); }catch(e){} marcar('')
 
 /* ---- lista (queda guardada en este celular) ---- */
 var norm = function(x){ return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); };
-function textoLista(){ return '🛒 Lista' + (NOMBRE ? ' de ' + NOMBRE : '') + ':\n' + LISTA.map(function(x){ return '• ' + x; }).join('\n'); }
+var TIT = { compras:'🛒 Compras', ideas:'💡 Ideas' };
+function textoLista(){ return TIT[ACT] + (NOMBRE ? ' de ' + NOMBRE : '') + ':\n' + LISTAS[ACT].map(function(x){ return '• ' + x; }).join('\n'); }
 function pintarLista(){
-  ls('lista', LISTA); $('lista').classList.toggle('on', LISTA.length > 0);
-  $('listaUl').innerHTML = LISTA.map(function(x, i){ return '<li><span>• ' + esc(x) + '</span><button data-i="' + i + '" aria-label="Sacar">✕</button></li>'; }).join('');
+  ls('listas', LISTAS); $('lista').classList.toggle('on', LISTAS.compras.length + LISTAS.ideas.length > 0);
+  document.querySelectorAll('.tabs button').forEach(function(b){ var k = b.getAttribute('data-l'); b.classList.toggle('on', k === ACT); b.textContent = TIT[k] + (LISTAS[k].length ? ' (' + LISTAS[k].length + ')' : ''); });
+  $('listaUl').innerHTML = LISTAS[ACT].length ? LISTAS[ACT].map(function(x, i){ return '<li><span>• ' + esc(x) + '</span><button data-i="' + i + '" aria-label="Sacar">✕</button></li>'; }).join('') : '<li><span style="color:var(--sub)">Vacía. Pedíselo a la familia Flashy: «anotá…»</span></li>';
   $('lWa').href = 'https://wa.me/?text=' + encodeURIComponent(textoLista());
 }
-function cambiarLista(c){
-  if(!c) return;
-  if(c.borrar) LISTA = [];
-  (c.quitar || []).forEach(function(q){ var n = norm(q); LISTA = LISTA.filter(function(x){ var m = norm(x); return m !== n && m.indexOf(n) < 0; }); });
-  (c.agregar || []).forEach(function(a){ if(!LISTA.some(function(x){ return norm(x) === norm(a); })) LISTA.push(a); });
-  LISTA = LISTA.slice(0, 60); pintarLista();
+function cambiarLista(todo){
+  if(!todo) return;
+  ['compras', 'ideas'].forEach(function(k){ var c = todo[k]; if(!c) return; var L = LISTAS[k], antes = L.length;
+    if(c.borrar) L = [];
+    (c.quitar || []).forEach(function(q){ var n = norm(q); L = L.filter(function(x){ var m = norm(x); return m !== n && m.indexOf(n) < 0; }); });
+    (c.agregar || []).forEach(function(a){ if(!L.some(function(x){ return norm(x) === norm(a); })) L.push(a); });
+    LISTAS[k] = L.slice(0, 60); if((c.agregar || []).length) ACT = k; });
+  pintarLista();
 }
-$('listaUl').onclick = function(e){ var b = e.target.closest('[data-i]'); if(!b) return; LISTA.splice(+b.getAttribute('data-i'), 1); pintarLista(); };
+document.querySelector('.tabs').onclick = function(e){ var b = e.target.closest('[data-l]'); if(!b) return; ACT = b.getAttribute('data-l'); pintarLista(); };
+$('listaUl').onclick = function(e){ var b = e.target.closest('[data-i]'); if(!b) return; LISTAS[ACT].splice(+b.getAttribute('data-i'), 1); pintarLista(); };
 $('lCp').onclick = function(){ var t = textoLista(), b = this; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ b.textContent = '✅ Copiada'; setTimeout(function(){ b.textContent = '📋 Copiar'; }, 1800); }).catch(function(){ window.prompt('Copiá la lista:', t); }); };
 // guardar o pasar a otra app (notas, Drive, correo…); si el navegador no puede, se descarga como archivo de texto
 $('lSh').onclick = function(){
   var t = textoLista();
-  if(navigator.share){ navigator.share({ title:'Mi lista', text:t }).catch(function(){}); return; }
-  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type:'text/plain;charset=utf-8' })); a.download = 'Mi lista.txt'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  if(navigator.share){ navigator.share({ title:TIT[ACT], text:t }).catch(function(){}); return; }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type:'text/plain;charset=utf-8' })); a.download = (ACT === 'ideas' ? 'Mis ideas' : 'Mis compras') + '.txt'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 };
-$('lBo').onclick = function(){ if(confirm('¿Borrar toda la lista?')){ LISTA = []; pintarLista(); } };
+$('lBo').onclick = function(){ if(confirm('¿Borrar toda la lista de ' + (ACT === 'ideas' ? 'ideas' : 'compras') + '?')){ LISTAS[ACT] = []; pintarLista(); } };
 pintarLista();
 
 /* ---- aparatos (regla "Flashy universal": un idioma de órdenes y un traductor por aparato) ---- */
@@ -225,23 +261,23 @@ $('camSaca').onclick = function(){
 document.addEventListener('visibilitychange', function(){ if(document.hidden) cerrarCam(); });
 
 function agrega(cls, quien, texto){
-  var d = document.createElement('div'); d.className = 'm ' + cls;
+  var d = document.createElement('div'); d.className = 'm ' + (PJ[cls] ? 'pj' : cls); if(PJ[cls]) d.style.setProperty('--c', PJ[cls].c);
   d.innerHTML = (quien ? '<small>' + esc(quien) + '</small>' : '') + esc(texto);
   var L = $('log'); L.insertBefore(d, L.firstChild); return d;
 }
 function pedir(opc){
   if(OCUP) return; OCUP = true; callar();
   var esp = agrega('via', '', '…');
-  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'trio', plus:PLAN, nombre:NOMBRE, hist:HIST.slice(-16), texto:opc.texto || '', solos:!!opc.solos, lista:LISTA, imagen:opc.imagen || '' }) })
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'trio', plus:PLAN, nombre:NOMBRE, hist:HIST.slice(-16), texto:opc.texto || '', solos:!!opc.solos, listas:LISTAS, quienes:QUIENES, cambio:!!opc.cambio, imagen:opc.imagen || '' }) })
     .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || ''); return j; }); })
     .then(function(j){ esp.remove(); OCUP = false;
       if(j.crisis) $('ayuda').classList.add('on');
-      cambiarLista(j.lista);
+      cambiarLista(j.listas);
       var T = j.turnos || [], mi = ++COLA;
       (function sig(k){
         if(mi !== COLA) return;
         if(k >= T.length){ if(MANOS) escuchar(); return; }
-        var x = T[k], nom = x.quien === 'flashman' ? 'Flashman' : 'Flashy';
+        var x = T[k], nom = (PJ[x.quien] || PJ.flashy).n;
         HIST.push({ r:x.quien, t:x.decir }); agrega(x.quien, nom, x.decir);
         decir(x.quien, x.decir, function(){ setTimeout(function(){ sig(k + 1); }, 250 + Math.random() * 350); });
       })(0);
@@ -275,11 +311,21 @@ $('bMic').onclick = escuchar;
 $('bEnv').onclick = function(){ enviar($('tx').value); };
 $('tx').onkeydown = function(e){ if(e.key === 'Enter') enviar(this.value); };
 $('bSolos').onclick = function(){ agrega('via', '', '🍿 Escuchando cómo charlan…'); pedir({ solos:true }); };
-$('bJuego').onclick = function(){ enviar('¡Juguemos a algo! Propongan un juego para los tres.'); };
+$('bJuego').onclick = function(){ enviar('¡Juguemos a algo! Propongan un juego para todos.'); };
+$('bElige').onclick = function(){ $('elige').classList.toggle('on'); };
+$('chips').onclick = function(e){
+  var b = e.target.closest('[data-q]'); if(!b) return; var q = b.getAttribute('data-q'), i = QUIENES.indexOf(q);
+  if(i >= 0){ if(QUIENES.length === 1){ agrega('via', '', 'Tiene que quedar al menos uno 🙂'); return; } QUIENES.splice(i, 1); }
+  else { if(QUIENES.length >= 4){ agrega('via', '', 'Máximo 4 a la vez. Sacá a alguno primero.'); return; } QUIENES.push(q); }
+  ls('quienes', QUIENES); pintarSala();
+  clearTimeout(CAMBIO); CAMBIO = setTimeout(function(){ if(NOMBRE && !$('pNom').classList.contains('on')) pedir({ cambio:true }); }, 1500);   // esperan un toque por si sigue eligiendo
+};
+var CAMBIO = null;
 $('bPara').onclick = function(){ callar(); };
 function pintarManos(){ $('bManos').textContent = '🎧 Manos libres: ' + (MANOS ? 'sí' : 'no'); }
 $('bManos').onclick = function(){ MANOS = !MANOS; ls('manos', MANOS); pintarManos(); };
 pintarManos();
+pintarSala();
 
 function arrancar(){ $('yoNom').textContent = NOMBRE; pedir({}); }
 $('iOk').onclick = function(){ var n = $('iNom').value.trim().split(' ')[0]; if(!n){ $('iNom').focus(); return; } NOMBRE = n.charAt(0).toUpperCase() + n.slice(1); ls('nombre', NOMBRE); $('pNom').classList.remove('on'); arrancar(); };

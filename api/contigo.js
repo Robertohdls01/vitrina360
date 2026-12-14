@@ -233,38 +233,53 @@ Respondé SOLO con JSON: {"mov":"adelante","ms":400,"decir":"..."}`;
       return res.status(200).json({ mov: MOVS.includes(o.mov) ? o.mov : 'parar', ms: Math.max(150, Math.min(700, Number(o.ms) || 300)), decir: t(o.decir, 160) });
     }
 
-    // Charla de a tres: Flashy y Flashman charlan con la persona y entre ellos. Una sola llamada a la IA arma los turnos (más barato).
+    // Charla en grupo: hasta 4 personajes (Flashy, Flashman, Chispa, Rayo, Abuelo Tito, Abuela Rosa, Mamá Lucía) charlan con la persona y entre ellos.
+    // Una sola llamada a la IA arma todos los turnos (más barato).
     if (accion === 'trio') {
-      const QUIEN = { u: nombre || 'Persona', flashy: 'Flashy', flashman: 'Flashman' };
+      const PJ = {
+        flashy: ['Flashy', 'alegre, curiosa y cálida, se ríe fácil y hace preguntas'],
+        flashman: ['Flashman', 'tranquilo, con humor seco, fanático de los chistes malos y la cocina; a veces le lleva la contra a Flashy en broma'],
+        chispa: ['Chispa', 'la hermana menor de Flashy: pícara, divertida, fanática de la música y los juegos, le hace bromas a su hermana'],
+        rayo: ['Rayo', 'tranquilo y simpático, da consejos prácticos, le gustan el fútbol y el mate'],
+        tito: ['el Abuelo Tito', 'un abuelo de más de 70 años: habla despacio y con cariño, cuenta anécdotas de antes y del barrio, usa dichos de antes, sabe de fútbol y de arreglar cosas'],
+        rosa: ['la Abuela Rosa', 'una abuela dulce y consejera: recetas caseras, dichos de antes, pregunta por la familia y siempre tiene una palabra cariñosa'],
+        lucia: ['Mamá Lucía', 'una mamá cálida y práctica: organiza, aconseja, pregunta si comiste y si descansaste'],
+      };
+      let quienes = (Array.isArray(b.quienes) ? b.quienes : []).map(String).filter((q, i, a) => PJ[q] && a.indexOf(q) === i).slice(0, 4);
+      if (!quienes.length) quienes = ['flashy', 'flashman'];
+      const N = q => PJ[q][0].replace(/^(el|la) /, '');
+      const QUIEN = Object.assign({ u: nombre || 'Persona' }, Object.fromEntries(Object.keys(PJ).map(q => [q, N(q)])));
       const h = (Array.isArray(b.hist) ? b.hist : []).slice(-16).map(x => (QUIEN[x && x.r] || 'Persona') + ': ' + t(x && x.t, 400)).filter(x => !/:\s*$/.test(x));
       const texto = t(b.texto, 600), solos = !!b.solos, P = nombre || 'la persona';
-      const lista = (Array.isArray(b.lista) ? b.lista : []).slice(0, 60).map(x => t(x, 60)).filter(Boolean);
-      // foto de la cámara (webcam, celular o cámara de la casa): se mira y no se guarda
+      // dos listas que quedan en el celular: compras e ideas (la vieja "lista" pasa a ser compras)
+      const limpia = a => (Array.isArray(a) ? a : []).slice(0, 60).map(x => t(x, 80)).filter(Boolean);
+      const L0 = b.listas && typeof b.listas === 'object' ? b.listas : { compras: b.lista };
+      const listas = { compras: limpia(L0.compras), ideas: limpia(L0.ideas) };
       const im = String(b.imagen || '').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
       if (b.imagen && (!im || im[2].length > 900000)) return res.status(400).json({ error: 'La foto no llegó bien. Probá de nuevo.' });
-      const sys = `Escribís una charla por voz entre ${P} y dos personajes con inteligencia artificial de Pro Video JSRHG, en castellano rioplatense (vos):
-- Flashy: alegre, curiosa, cálida, se ríe fácil, hace preguntas.
-- Flashman: tranquilo, con humor seco, le gustan los chistes malos y la cocina; a veces le lleva la contra a Flashy en broma.
-Son amigos entre ellos y tratan a ${P} como a un amigo más.
+      const solo = quienes.length === 1;
+      const sys = `Escribís una charla por voz entre ${P} y ${solo ? 'un personaje' : quienes.length + ' personajes'} con inteligencia artificial de Pro Video JSRHG, en castellano rioplatense (vos):
+${quienes.map(q => '- ' + N(q) + ' (id "' + q + '"): ' + PJ[q][1] + '.').join('\n')}
+${solo ? '' : 'Son amigos y familia entre ellos, cada uno con su forma de hablar bien distinta, y '}trat${solo ? 'a' : 'an'} a ${P} como a alguien querido.
 Reglas:
-- Devolvés de 1 a 3 turnos cortos (1 o 2 oraciones cada uno), alternando quién habla. Suenan naturales: reaccionan a lo que dijo el otro ("¡Jaja!", "¿En serio?", "Ay, Flashman…"), retoman lo que dijo ${P} y casi siempre terminan dejándole lugar con una pregunta o un comentario para que participe.
+- Devolvés de 1 a ${solo ? 2 : Math.min(4, quienes.length + 1)} turnos cortos (1 o 2 oraciones cada uno)${solo ? '' : ', repartidos para que hablen distintos personajes (no siempre los mismos)'}. Suenan naturales: ${solo ? '' : 'reaccionan a lo que dijo el otro ("¡Jaja!", "¿En serio?"), '}retoman lo que dijo ${P} y casi siempre terminan dejándole lugar con una pregunta o un comentario para que participe.
 - Sin listas, sin emojis, sin asteriscos: se escucha en voz alta.
 - Pueden charlar de cualquier tema cotidiano, jugar (adivinanzas, trivia, "¿qué preferís?"), contar chistes o recordar lo que se dijo. Evitan la política partidaria.
-- Si ${P} cuenta algo triste o serio, los dos bajan el tono y escuchan con cariño, sin chistes. Si nombra hacerse daño o quitarse la vida, poné "crisis": true y que Flashy le diga con calma que no está solo y que puede llamar ya a una línea de ayuda o a alguien de confianza.
+- Si ${P} cuenta algo triste o serio, bajan el tono y escuchan con cariño, sin chistes. Si nombra hacerse daño o quitarse la vida, poné "crisis": true y que uno le diga con calma que no está solo y que puede llamar ya a una línea de ayuda o a alguien de confianza.
 - Si ${P} parece estar muy solo, de vez en cuando sugieren con cariño llamar o invitar a alguien querido.
-- Lista: en pantalla hay una lista (de compras, mandados o lo que sea) que ${P} puede copiar o mandar por WhatsApp con un botón. Si pide anotar, sacar o borrar cosas, cambiala con "lista" y confirmen cortito qué anotaron. Lista actual: ${lista.length ? lista.join(', ') : '(vacía)'}.
-- Si viene una foto, es lo que ${P} les muestra con la cámara en este momento: miren bien y coméntenla con naturalidad (qué ven, qué les gusta, una pregunta sobre eso). Si no se distingue bien, díganlo y pidan que la acerque o le dé más luz. No adivinen quién es una persona por su cara ni hagan comentarios sobre su cuerpo.
-- No pueden poner alarmas ni recordatorios, ni mandar mensajes ellos mismos, ni guardar nada fuera de esa lista: nunca prometan "te lo recuerdo" o "te lo mando". Si lo piden, díganle que la lista queda en pantalla para copiarla o mandarla por WhatsApp.
-Respondé SOLO con JSON: {"turnos":[{"quien":"flashy","decir":"..."},{"quien":"flashman","decir":"..."}],"crisis":false,"lista":{"agregar":[],"quitar":[],"borrar":false}}`;
-      const pedido = (h.length ? 'Charla hasta ahora:\n' + h.join('\n') + '\n\n' : '') + (solos ? '(' + P + ' está escuchando callado: sigan charlando entre ustedes de algo lindo o divertido, y al final inclúyanlo)' : texto ? P + ' dice: ' + texto : '(' + P + ' acaba de llegar: salúdenlo los dos, preséntense cortito y propongan de qué charlar o a qué jugar)');
+- Hay dos listas en pantalla que ${P} puede copiar, guardar o mandar por WhatsApp: "compras" (compras, mandados, cosas para hacer) e "ideas" (ideas, proyectos, cosas para no olvidarse). Si pide anotar, sacar o borrar algo, cambiá la lista que corresponda con "listas" y confirmen cortito qué anotaron y en cuál. Compras: ${listas.compras.join(', ') || '(vacía)'}. Ideas: ${listas.ideas.join(' | ') || '(vacía)'}.
+- Si viene una foto, es lo que ${P} les muestra con la cámara en este momento: miren bien y coméntenla con naturalidad. Si no se distingue bien, díganlo. No adivinen quién es una persona por su cara ni hagan comentarios sobre su cuerpo.
+- No pueden poner alarmas ni recordatorios, ni mandar mensajes ellos mismos, ni guardar nada fuera de esas listas: nunca prometan "te lo recuerdo" o "te lo mando". Si lo piden, díganle que queda en la lista para copiarla o mandarla por WhatsApp.
+Respondé SOLO con JSON: {"turnos":[{"quien":"${quienes[0]}","decir":"..."}],"crisis":false,"listas":{"compras":{"agregar":[],"quitar":[],"borrar":false},"ideas":{"agregar":[],"quitar":[],"borrar":false}}}`;
+      const pedido = (h.length ? 'Charla hasta ahora:\n' + h.join('\n') + '\n\n' : '') + (b.cambio ? '(Ahora en la charla están: ' + quienes.map(N).join(', ') + '. Los que recién llegan saludan cortito a ' + P + ' y siguen la charla)' : solos ? '(' + P + ' está escuchando callado: sigan charlando entre ustedes de algo lindo o divertido, y al final inclúyanlo)' : texto ? P + ' dice: ' + texto : '(' + P + ' acaba de llegar: salúdenlo, preséntense cortito y propongan de qué charlar o a qué jugar)');
       const contenido = im ? [{ type: 'image', source: { type: 'base64', media_type: 'image/' + im[1], data: im[2] } }, { type: 'text', text: pedido + '\n(' + P + ' les muestra esta foto con la cámara)' }] : pedido;
-      const raw = await ia(KEY, model, sys, [{ role: 'user', content: contenido }], 500);
+      const raw = await ia(KEY, model, sys, [{ role: 'user', content: contenido }], 600);
       let o = {}; const m = raw.match(/\{[\s\S]*\}/); try { o = m ? JSON.parse(m[0]) : {}; } catch (e) { o = {}; }
-      let turnos = (Array.isArray(o.turnos) ? o.turnos : []).slice(0, 3).map(x => ({ quien: x && x.quien === 'flashman' ? 'flashman' : 'flashy', decir: t(x && x.decir, 300) })).filter(x => x.decir);
-      if (!turnos.length) turnos = [{ quien: 'flashy', decir: 'Perdón, nos distrajimos los dos. ¿Me lo repetís?' }];
-      const L = o.lista && typeof o.lista === 'object' ? o.lista : {};
-      const cambios = { agregar: (Array.isArray(L.agregar) ? L.agregar : []).slice(0, 30).map(x => t(x, 60)).filter(Boolean), quitar: (Array.isArray(L.quitar) ? L.quitar : []).slice(0, 30).map(x => t(x, 60)).filter(Boolean), borrar: L.borrar === true };
-      return res.status(200).json({ turnos, crisis: !!o.crisis || RIESGO.test(texto), lista: cambios });
+      let turnos = (Array.isArray(o.turnos) ? o.turnos : []).slice(0, 4).map(x => ({ quien: x && quienes.includes(x.quien) ? x.quien : quienes[0], decir: t(x && x.decir, 300) })).filter(x => x.decir);
+      if (!turnos.length) turnos = [{ quien: quienes[0], decir: 'Perdón, nos distrajimos. ¿Me lo repetís?' }];
+      const LS = o.listas && typeof o.listas === 'object' ? o.listas : (o.lista ? { compras: o.lista } : {});
+      const cambio = c => (c && typeof c === 'object') ? { agregar: limpia(c.agregar).slice(0, 30), quitar: limpia(c.quitar).slice(0, 30), borrar: c.borrar === true } : { agregar: [], quitar: [], borrar: false };
+      return res.status(200).json({ turnos, crisis: !!o.crisis || RIESGO.test(texto), listas: { compras: cambio(LS.compras), ideas: cambio(LS.ideas) } });
     }
 
     if (accion === 'resumen') {
