@@ -181,6 +181,36 @@ body.pad-touch .c-tec{gap:3px;padding:6px}
 .gb.a{background:#e2559a}.gb.b{background:#4a6fd8}.gb.c{background:#3b8f6a;width:54px;height:54px;font-size:14px}.gb.d{background:#8a6a3d;width:54px;height:54px;font-size:14px}
 .gb.r{background:#30334a;width:54px;height:44px;border-radius:14px;font-size:18px}
 .modo{border:0;border-radius:999px;padding:5px 11px;font:700 12px system-ui;background:#2b2e3d;color:#fff;margin-left:6px}
+/* forma principal: pantalla touch completa */
+.tfull{display:none;width:100%;flex:1;flex-direction:column;gap:8px;min-height:0}
+body.forma-touch .tfull{display:flex}
+body.forma-touch .escena,body.forma-touch .sombra,body.forma-touch .control,body.forma-touch #bTam,body.forma-touch #bModo,body.forma-touch #bPad,body.forma-touch .ayuda,body.forma-touch .aviso,body.forma-touch .firma{display:none!important}
+body.forma-touch .wrap{height:100dvh;min-height:0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.tops{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.tbtn2,.hoja{flex-shrink:0}
+.tops::-webkit-scrollbar{display:none}
+.tops button{flex:1 0 auto;border:0;border-radius:12px;padding:9px 12px;font:800 13px system-ui;background:#2b2e3d;color:#fff}
+.tops button.on{background:var(--rosa)}
+.hoja{display:none;height:46%;min-height:170px;background:#11121a;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(226,85,154,.35);padding:6px}
+.hoja.on{display:flex}
+.hoja .panel{position:static;display:flex;flex:1;inset:auto;background:none;box-shadow:none;padding:0}
+.hoja .panel .tabs{display:none}
+.tzona{flex:1;min-height:120px;position:relative;border-radius:22px;background:linear-gradient(160deg,#242735,#16171f);box-shadow:inset 0 3px 12px rgba(0,0,0,.7),0 0 0 2px #2f3244;touch-action:none;overflow:hidden}
+.tzona span{position:absolute;left:10px;right:10px;bottom:10px;text-align:center;font-size:11px;color:#5d6377;pointer-events:none}
+.tzona i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:9px;background:rgba(226,85,154,.3);box-shadow:0 0 0 2px rgba(226,85,154,.5);pointer-events:none;transition:left .25s,top .25s,opacity .25s;opacity:.5}
+.tzona.toca i{transition:none;opacity:1}
+.tbtn2{display:flex;gap:8px}
+.tbtn2 .nb{flex:1;height:48px;border:0;border-radius:14px;font:900 15px system-ui;color:#fff;background:#e2559a;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.tbtn2 .nb.der{background:#4a6fd8}
+.tbtn2 .nb.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.tbtn2{align-items:stretch}
+.frueda{flex:0 0 64px;height:58px;border-radius:16px;position:relative;overflow:hidden;touch-action:none;background:linear-gradient(90deg,#0f1016 0%,#3b3f50 50%,#0f1016 100%);box-shadow:inset 0 0 0 2px #0c0d12,0 0 0 3px rgba(0,0,0,.35)}
+.frueda .rayas{position:absolute;inset:-50% 0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 2px,transparent 2px 9px)}
+.frueda.on{box-shadow:inset 0 0 0 2px var(--rosa),0 0 12px rgba(226,85,154,.6)}
+.tbtn2 .nb{height:58px}
+body.forma-touch .pc{width:46%;align-self:flex-end;border-width:3px;margin-bottom:-4px}
+body.forma-touch.real .pc{display:none}
+@media (min-aspect-ratio:4/3){.frueda,.tbtn2 .nb{height:44px}body.forma-touch .hoja{height:46%;min-height:0}body.forma-touch .wrap{gap:5px;padding-top:4px}body.forma-touch .top h1{font-size:14px}.tops button{padding:6px 10px;font-size:12px}.tbtn2 .nb{height:38px}.tzona{min-height:70px}body.forma-touch .hoja .fila button{font-size:12px}body.forma-touch .pc{position:fixed;right:10px;bottom:70px;width:22%;z-index:20;pointer-events:none;opacity:.9}}
 /* modo real: conectado a la compu */
 body.real .pc,body.real #bTam,body.real .demo{display:none}
 .estado{display:none;font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;background:#3a2330;color:#ffb3cf}
@@ -190,7 +220,7 @@ body.real .estado{display:inline-block}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><div><span class="demo">DEMO</span><span class="estado" id="estado">🔴 Conectando…</span><button class="modo" id="bVel">🐇 Normal</button><button class="modo" id="bPad">✚ Flechas</button><button class="modo" id="bModo">🎮 Control</button><button class="tam" id="bTam">🔍 Mouse grande</button></div></div>
+  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><div><span class="demo">DEMO</span><span class="estado" id="estado">🔴 Conectando…</span><button class="modo" id="bForma">✨ Otras formas</button><button class="modo" id="bVel">🐇 Normal</button><button class="modo" id="bPad">✚ Flechas</button><button class="modo" id="bModo">🎮 Control</button><button class="tam" id="bTam">🔍 Mouse grande</button></div></div>
 
   <!-- pantalla de muestra: lo que pasaría en tu compu -->
   <div class="pc" id="pc">
@@ -235,6 +265,16 @@ body.real .estado{display:inline-block}
     </div>
   </div>
   <div class="sombra" id="sombra"></div>
+
+  <!-- forma principal: toda la pantalla es un touchpad, con las opciones arriba -->
+  <div class="tfull" id="tfull">
+    <div class="tops">
+      <button data-v="abc">⌨️ Escribir</button><button data-v="num">🔢 Números</button><button data-v="mis">⭐ Botones</button><button data-v="ata">⚡ Atajos</button><button data-v="cop">📋 Copiados</button>
+    </div>
+    <div class="hoja" id="hoja"></div>
+    <div class="tbtn2"><button class="nb" id="fA">CLIC</button><div class="frueda" id="fRueda"><div class="rayas" id="fRayas"></div></div><button class="nb der" id="fB">DERECHO</button></div>
+    <div class="tzona" id="tzona"><i id="tzPunto"></i><span>Deslizá un dedo para mover la flecha · tocá = clic · dos dedos = subir y bajar · toque con dos dedos = clic derecho</span></div>
+  </div>
 
   <!-- forma de control de videojuego -->
   <div class="control" id="control">
@@ -357,7 +397,7 @@ function alternar(){ var on = mouse.classList.toggle('extra'); T = { rx:14, ry:0
   $('ayuda').innerHTML = on ? '<b>Modo extra:</b> 📋 copiados (deslizá y tocá Pegar) · 🔢 números · 🔤 letras · ⚡ atajos · <b>🖱️</b> o dos toques para volver al mouse' : 'Deslizá en la <b>parte de abajo</b> para mover la flecha · tocá los <b>botones de arriba</b> para hacer clic · deslizá la <b>ruedita</b> para bajar · <b>dos toques en la ruedita</b> para abrir copiados, números, letras y atajos'; }
 
 /* --- pestañas --- */
-$('tabs').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; vib(8); if(b.id === 'bVolver'){ alternar(); return; }
+$('tabs').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; vib(8); if(b.id === 'bVolver'){ if(document.body.classList.contains('forma-touch')) cerrarHoja(); else alternar(); return; }
   document.querySelectorAll('#tabs button').forEach(function(x){ x.classList.toggle('on', x === b); });
   document.querySelectorAll('.vista').forEach(function(v){ v.classList.toggle('on', v.id === 'v-' + b.getAttribute('data-v')); }); };
 
@@ -471,10 +511,10 @@ $('bPad').onclick = function(){ vib(10); padModo((NP + 1) % PADS.length); toast(
 try{ var gp = localStorage.getItem('fmouse-pad'); padModo(gp === 'cruz' ? 1 : gp === 'stick' ? 0 : 2); }catch(e){ padModo(2); }
 
 /* --- touchpad de notebook: un dedo mueve, toque = clic, dos dedos = bajar, toque con dos = derecho --- */
-var tp = $('tpad'), punto = $('tpPunto'), DEDOS = {}, tpIni = 0, tpMov = 0, tpMax = 0, SY = 0;
-function nDedos(){ return Object.keys(DEDOS).length; }
 function clicIzq(){ $('bIzq').dispatchEvent(new PointerEvent('pointerdown', { bubbles:true })); $('bIzq').dispatchEvent(new PointerEvent('pointerup', { bubbles:true })); }
 function clicDer(){ $('bDer').dispatchEvent(new PointerEvent('pointerdown', { bubbles:true })); $('bDer').dispatchEvent(new PointerEvent('pointerup', { bubbles:true })); }
+function hacerTouch(tp, punto){ var DEDOS = {}, tpIni = 0, tpMov = 0, tpMax = 0, SY = 0;
+function nDedos(){ return Object.keys(DEDOS).length; }
 tp.addEventListener('pointerdown', function(e){ e.preventDefault(); tp.setPointerCapture(e.pointerId); if(!nDedos()){ tpIni = Date.now(); tpMov = 0; tpMax = 0; }
   DEDOS[e.pointerId] = { x:e.clientX, y:e.clientY }; tpMax = Math.max(tpMax, nDedos()); tp.classList.add('toca'); var r = tp.getBoundingClientRect(); punto.style.left = (e.clientX - r.left) + 'px'; punto.style.top = (e.clientY - r.top) + 'px'; });
 tp.addEventListener('pointermove', function(e){ var d = DEDOS[e.pointerId]; if(!d) return; var dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; tpMov += Math.abs(dx) + Math.abs(dy);
@@ -486,7 +526,8 @@ tp.addEventListener('pointermove', function(e){ var d = DEDOS[e.pointerId]; if(!
 function tpFin(e){ if(!DEDOS[e.pointerId]) return; delete DEDOS[e.pointerId];
   if(!nDedos()){ tp.classList.remove('toca'); punto.style.left = '50%'; punto.style.top = '50%';
     if(Date.now() - tpIni < 230 && tpMov < 10){ vib(12); if(tpMax >= 2) clicDer(); else clicIzq(); } } }
-['pointerup','pointercancel'].forEach(function(ev){ tp.addEventListener(ev, tpFin); });
+['pointerup','pointercancel'].forEach(function(ev){ tp.addEventListener(ev, tpFin); }); }
+hacerTouch($('tpad'), $('tpPunto'));
 pasar($('bIzq'), $('tA')); pasar($('bDer'), $('tB'));
 $('tCop').onclick = function(){ $('gCop').onclick(); }; $('tPeg').onclick = function(){ $('gPeg').onclick(); };
 [['tUp', -1], ['tDn', 1]].forEach(function(b){ var t; $(b[0]).addEventListener('pointerdown', function(e){ e.preventDefault(); rueditaPaso(b[1]); t = setInterval(function(){ rueditaPaso(b[1]); }, 140); });
@@ -505,6 +546,26 @@ function rueditaPaso(d){ if(REAL) enviar('sc', d > 0 ? -120 : 120); SCROLL = Mat
   ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ $(b[0]).addEventListener(ev, function(){ clearInterval(t); }); }); });
 $('gCop').onclick = function(){ $('gAta').querySelector('[data-i="0"]').click(); };
 $('gPeg').onclick = function(){ if(REAL) $('gAta').querySelector('[data-i="1"]').click(); else { escribir(COP[0]); toast('📋 Pegado'); } };
+
+/* ---------- forma principal: pantalla touch + hoja de opciones arriba ---------- */
+hacerTouch($('tzona'), $('tzPunto'));
+/* ruedita de arriba: deslizar para subir y bajar */
+(function(){ var r = $('fRueda'), y0 = null, acc = 0, gir = 0;
+  r.addEventListener('pointerdown', function(e){ e.preventDefault(); r.setPointerCapture(e.pointerId); y0 = e.clientY; r.classList.add('on'); vib(6); });
+  r.addEventListener('pointermove', function(e){ if(y0 === null) return; var d = e.clientY - y0; y0 = e.clientY; acc += d; gir += d; $('fRayas').style.transform = 'translateY(' + (gir % 9) + 'px)';
+    if(Math.abs(acc) > 10){ var paso = acc > 0 ? 1 : -1; acc = 0; vib(4); if(REAL) enviar('sc', -paso * 120); SCROLL = Math.max(0, Math.min(texto.scrollHeight, SCROLL + paso * 16)); texto.style.transform = 'translateY(' + (-SCROLL) + 'px)'; } });
+  ['pointerup','pointercancel'].forEach(function(ev){ r.addEventListener(ev, function(){ y0 = null; r.classList.remove('on'); }); }); })();
+pasar($('bIzq'), $('fA')); pasar($('bDer'), $('fB'));
+var panel = $('panel'), casaPanel = panel.parentNode, HOJA = '';
+function abrirHoja(v){ var h = $('hoja'); if(HOJA === v){ cerrarHoja(); return; } HOJA = v; h.appendChild(panel); h.classList.add('on');
+  document.querySelectorAll('.tops button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-v') === v); });
+  var t = document.querySelector('#tabs button[data-v="' + v + '"]'); if(t) t.click(); }
+function cerrarHoja(){ HOJA = ''; $('hoja').classList.remove('on'); casaPanel.appendChild(panel); document.querySelectorAll('.tops button').forEach(function(x){ x.classList.remove('on'); }); }
+document.querySelector('.tops').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; vib(8); abrirHoja(b.getAttribute('data-v')); };
+var FORMAS = [['touch', '✨ Otras formas'], ['mouse', '▭ Pantalla touch']];
+function forma(f){ document.body.classList.toggle('forma-touch', f === 'touch'); if(f !== 'touch') cerrarHoja(); $('bForma').textContent = f === 'touch' ? '✨ Otras formas' : '▭ Pantalla touch'; try{ localStorage.setItem('fmouse-forma', f); }catch(e){} setTimeout(medir, 60); }
+$('bForma').onclick = function(){ vib(10); forma(document.body.classList.contains('forma-touch') ? 'mouse' : 'touch'); };
+try{ forma(localStorage.getItem('fmouse-forma') || 'touch'); }catch(e){ forma('touch'); }
 
 if(REAL){ document.body.classList.add('real'); tam(true); conectar(); }
 
