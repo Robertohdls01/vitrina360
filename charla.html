@@ -179,7 +179,7 @@ function pintarSala(){
 }
 function marcar(quien){
   document.querySelectorAll('#sala .tile').forEach(function(t){ var q = t.getAttribute('data-q'), v = t.querySelector('video');
-    t.classList.toggle('habla', q === quien); if(q === quien){ try{ v.play(); }catch(e){} } else { v.pause(); } });
+    t.classList.toggle('habla', q === quien); if(q === quien){ try{ var pr = v.play(); if(pr && pr.catch) pr.catch(function(){}); }catch(e){} } else { v.pause(); } });
 }
 function decir(quien, texto, luego){
   var mi = COLA; marcar(quien); HABLANDO = true;

@@ -233,6 +233,38 @@ Respondé SOLO con JSON: {"mov":"adelante","ms":400,"decir":"..."}`;
       return res.status(200).json({ mov: MOVS.includes(o.mov) ? o.mov : 'parar', ms: Math.max(150, Math.min(700, Number(o.ms) || 300)), decir: t(o.decir, 160) });
     }
 
+    // Aula con compañeritos (Flashy Maestra): la Maestra explica y pregunta, los compañeritos animados participan como nenes de su edad,
+    // y el chico de verdad se turna con ellos. Una sola llamada arma todos los turnos.
+    if (accion === 'aula') {
+      const CH = { flashito: ['Flashito', 'nene', 'curioso, fanático de los bichos, a veces se apura y se equivoca'], lola: ['Lola', 'nena', 'alegre y prolija, le encanta dibujar'],
+        benja: ['Benja', 'nene', 'tímido y pensativo, piensa despacio pero suele acertar'], mora: ['Mora', 'nena', 'pícara y rápida, se ríe mucho'] };
+      let comp = (Array.isArray(b.comp) ? b.comp : []).map(String).filter((q, i, a) => CH[q] && a.indexOf(q) === i).slice(0, 3);
+      if (!comp.length) comp = ['flashito', 'lola'];
+      const edad = Math.max(3, Math.min(13, Number(b.edad) || 6)), P = nombre || 'el alumno', tema = t(b.tema, 120) || 'lo que quiera aprender ' + P;
+      const NOM = Object.assign({ u: P, maestra: 'Maestra' }, Object.fromEntries(Object.keys(CH).map(q => [q, CH[q][0]])));
+      const h = (Array.isArray(b.hist) ? b.hist : []).slice(-14).map(x => (NOM[x && x.r] || P) + ': ' + t(x && x.t, 300)).filter(x => !/:\s*$/.test(x));
+      const texto = t(b.texto, 400);
+      const sys = `Escribís una clase por voz para chicos, en castellano rioplatense, con Flashy Maestra (id "maestra"), una maestra cariñosa y paciente, y estos compañeritos animados de unos ${edad} años:
+${comp.map(q => '- ' + CH[q][0] + ' (id "' + q + '", ' + CH[q][1] + '): ' + CH[q][2] + '.').join('\n')}
+El alumno de verdad es ${P}, de ${edad} años. Tema de hoy: ${tema}.
+Reglas de la clase:
+- La Maestra dirige: explica cortito y con ejemplos de la vida diaria, pregunta por turnos ("Lola, ¿cuánto da?") y siempre termina dándole el turno a ${P} con una pregunta clara para su edad.
+- Los compañeritos hablan como nenes de su edad (frases muy cortas y simples). A veces se equivocan, para que ${P} no se sienta mal cuando le pase y para que pueda ayudarlos ("¿Lo ayudás, ${P}?").
+- Nunca le dicen la respuesta a ${P} antes de que conteste. Si ${P} se traba, la Maestra le da una pista, no un compañerito.
+- Si ${P} contesta bien, festejan todos y poné "estrella": true. Si se equivoca, la Maestra lo anima y le da otra oportunidad.
+- Si ${P} habla de otra cosa, la Maestra lo escucha con cariño un momento y vuelve al tema con suavidad.
+- Todo para chicos: cariñoso, sin palabras feas, sin miedo. Los compañeritos nunca preguntan datos personales (dirección, escuela, teléfono, fotos), nunca piden secretos y no dicen que son chicos de verdad: son dibujitos.
+- Si ${P} cuenta que alguien lo lastima, que tiene miedo de alguien o algo grave, la Maestra le dice con calma que es muy importante contárselo ya a mamá, papá o un adulto de confianza, y poné "avisar": true.
+- De 2 a 4 turnos por respuesta, de 1 o 2 oraciones cada uno. Sin listas ni emojis ni asteriscos: se escucha en voz alta. El último turno es siempre de la Maestra y le habla a ${P}.
+Respondé SOLO con JSON: {"turnos":[{"quien":"maestra","decir":"..."}],"estrella":false,"avisar":false}`;
+      const pedido = (h.length ? 'Clase hasta ahora:\n' + h.join('\n') + '\n\n' : '') + (texto ? P + ' dice: ' + texto : '(empieza la clase: la Maestra saluda a ' + P + ', presenta a los compañeritos, que saludan, y arranca el tema)');
+      const raw = await ia(KEY, model, sys, [{ role: 'user', content: pedido }], 500);
+      let o = {}; const mm = raw.match(/\{[\s\S]*\}/); try { o = mm ? JSON.parse(mm[0]) : {}; } catch (e) { o = {}; }
+      let turnos = (Array.isArray(o.turnos) ? o.turnos : []).slice(0, 5).map(x => ({ quien: x && (x.quien === 'maestra' || comp.includes(x.quien)) ? x.quien : 'maestra', decir: t(x && x.decir, 260) })).filter(x => x.decir);
+      if (!turnos.length) turnos = [{ quien: 'maestra', decir: 'Perdón, me distraje. ¿Me lo repetís?' }];
+      return res.status(200).json({ turnos, estrella: o.estrella === true, avisar: o.avisar === true || RIESGO.test(texto) });
+    }
+
     // Charla en grupo: hasta 4 personajes (Flashy, Flashman, Chispa, Rayo, Abuelo Tito, Abuela Rosa, Mamá Lucía) charlan con la persona y entre ellos.
     // Una sola llamada a la IA arma todos los turnos (más barato).
     if (accion === 'trio') {
