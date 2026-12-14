@@ -89,7 +89,23 @@ h1{font-size:17px;margin:0}h1 b{color:var(--rosa)}
 .fila button{flex:1;font-size:12px;padding:0}
 .sug{display:flex;gap:4px;min-height:26px}
 .sug button{flex:1;border:0;border-radius:8px;background:#353a50;color:#fff;font-size:11px;font-weight:700}
-.atajos{grid-template-columns:1fr 1fr}
+.atajos{grid-template-columns:1fr 1fr;overflow-y:auto;align-content:start;grid-auto-rows:42px}
+.mis{grid-template-columns:1fr 1fr;overflow-y:auto;align-content:start;grid-auto-rows:46px}
+.mis button{font-size:12px;padding:4px}
+.mis button.mas{background:#1f3a2b;color:#9ff0c0}
+.cmis{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;min-height:32px}
+.cmis::-webkit-scrollbar{display:none}
+.cmis button{flex:0 0 auto;border:0;border-radius:999px;padding:6px 11px;font:700 12px system-ui;background:#353a50;color:#fff}
+.cmis button.mas{background:#1f3a2b;color:#9ff0c0}
+.fondo{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.fondo.on{display:flex}
+.caja{background:#1f2130;border-radius:18px;padding:16px;width:min(100%,380px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.caja h3{margin:0 0 4px;font-size:17px}.caja p{margin:0 0 10px;font-size:12px;color:var(--sub)}
+.caja input{width:100%;border:1px solid #3a3d50;background:#14151c;color:#fff;border-radius:10px;padding:10px;font-size:15px;margin-bottom:8px;user-select:text;-webkit-user-select:text}
+.caja .ideas{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.caja .ideas button{border:0;border-radius:999px;padding:5px 9px;font-size:12px;background:#2b2e3d;color:#fff}
+.caja .acc{display:flex;gap:8px}.caja .acc button{flex:1;border:0;border-radius:12px;padding:11px;font:800 14px system-ui;color:#fff;background:#3a3d50}
+.caja .acc .ok{background:var(--rosa)}
 .atajos button{font-size:12px;padding:6px 2px}
 .ayuda{width:100%;font-size:12px;color:var(--sub);text-align:center;line-height:1.5}
 .ayuda b{color:var(--tx)}
@@ -111,10 +127,10 @@ body.grande .ayuda,body.grande .aviso{display:none}
 body.modo-control .control{display:grid}
 body.modo-control .escena,body.modo-control .sombra,body.modo-control #bTam{display:none}
 @media (min-aspect-ratio:4/3){.control{grid-template-columns:160px 1fr 160px;grid-template-areas:"stick tec bot";align-items:center;padding:10px 12px}.wrap{max-width:1000px;padding-top:4px;gap:6px}
-  body.modo-control .pc{position:fixed;left:50%;transform:translateX(-50%);bottom:6px;width:24%;z-index:20;border-width:3px;opacity:.96}
+  body.modo-control .pc{position:fixed;left:8px;bottom:6px;width:21%;z-index:20;border-width:3px;opacity:.96}
   body.modo-control .top h1{font-size:14px}}
 body.modo-control .ayuda,body.modo-control .aviso,body.modo-control .firma{display:none}
-.c-tec{grid-area:tec;display:flex;flex-direction:column;gap:4px;background:rgba(10,11,16,.75);border-radius:18px;padding:8px;box-shadow:inset 0 0 0 1px rgba(226,85,154,.3)}
+.c-tec{grid-area:tec;min-width:0;display:flex;flex-direction:column;gap:4px;background:rgba(10,11,16,.75);border-radius:18px;padding:8px;box-shadow:inset 0 0 0 1px rgba(226,85,154,.3)}
 .c-tec .fila button{height:38px;font-size:14px}
 .c-stick{grid-area:stick;display:flex;flex-direction:column;align-items:center;gap:6px}
 .base{width:136px;height:136px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#1a1c25 0%,#101117 70%);box-shadow:inset 0 4px 12px rgba(0,0,0,.8),0 0 0 6px #2c2f3e,0 0 0 7px rgba(255,255,255,.06);position:relative;touch-action:none}
@@ -170,12 +186,14 @@ body.real .estado{display:inline-block}
           <button data-v="num" aria-label="Números">🔢</button>
           <button data-v="abc" aria-label="Letras">🔤</button>
           <button data-v="ata" aria-label="Atajos">⚡</button>
+          <button data-v="mis" aria-label="Mis botones">⭐</button>
           <button class="volver" id="bVolver" aria-label="Volver al mouse">🖱️</button>
         </div>
         <div class="vista col on" id="v-cop"><div class="carrusel" id="carrusel"></div><div class="puntos" id="puntos"></div></div>
         <div class="vista" id="v-num"><div class="grilla num" id="gNum"></div></div>
         <div class="vista col" id="v-abc"><div class="sug" id="sug"></div><div class="fila" id="f1"></div><div class="fila" id="f2"></div><div class="fila" id="f3"></div></div>
         <div class="vista" id="v-ata"><div class="grilla atajos" id="gAta"></div></div>
+        <div class="vista" id="v-mis"><div class="grilla mis" id="gMis"></div></div>
       </div>
       <div class="luz"></div>
     </div>
@@ -185,6 +203,7 @@ body.real .estado{display:inline-block}
   <!-- forma de control de videojuego -->
   <div class="control" id="control">
     <div class="c-tec">
+      <div class="cmis" id="cMis"></div>
       <div class="sug" id="csug"></div>
       <div class="fila" id="cf0"></div><div class="fila" id="cf1"></div><div class="fila" id="cf2"></div><div class="fila" id="cf3"></div>
     </div>
@@ -200,6 +219,13 @@ body.real .estado{display:inline-block}
   <p class="ayuda" id="ayuda">Deslizá en la <b>parte de abajo</b> para mover la flecha · tocá los <b>botones de arriba</b> para hacer clic · deslizá la <b>ruedita</b> para bajar · <b>clic</b> sobre una palabra la pinta de azul (<b>mantenelo</b> y deslizá para elegir más, <b>doble clic</b> = toda la línea) · <b>derecho → Copiar</b> · <b>dos toques en la ruedita</b> para copiados, números, letras y atajos</p>
   <div class="aviso">🧪 <b>Esto es una demo:</b> la pantallita de arriba muestra lo que pasaría en tu compu. Para manejar tu computadora de verdad hará falta un programita chiquito de <b>Flashy Escritorio</b> (próximamente).</div>
   <div class="firma">Pro Video JSRHG</div>
+<div class="fondo" id="pMis"><div class="caja">
+  <h3>⭐ Nuevo botón</h3><p>Ponele un nombre y el link. Al tocarlo, se abre en tu compu.</p>
+  <div class="ideas" id="ideas"></div>
+  <input id="misNom" maxlength="24" placeholder="Nombre (ej: Facebook)">
+  <input id="misUrl" maxlength="300" placeholder="Link (ej: facebook.com)" inputmode="url">
+  <div class="acc"><button id="misNo">Cancelar</button><button class="ok" id="misOk">Guardar</button></div>
+</div></div>
 </div>
 
 <script>
@@ -304,12 +330,39 @@ $('sug').onclick = function(e){ var b = e.target.closest('button'); if(!b) retur
 var ATA = [['📋 Copiar', function(){ var sel = textoSel() || campo.textContent; if(!sel){ toast('Primero seleccioná algo'); return; } copiar(sel); toast('📋 Copiado: ' + sel.slice(0, 22)); }], ['📥 Pegar', function(){ escribir(COP[0]); toast('📋 Pegado'); }],
   ['↩️ Deshacer', function(){ campo.textContent = campo.textContent.replace(/\S+\s*$/, ''); toast('↩️ Deshecho'); }], ['📸 Captura', function(){ var f = $('flash'); f.style.transition = 'none'; f.style.opacity = .9; setTimeout(function(){ f.style.transition = 'opacity .4s'; f.style.opacity = 0; }, 60); toast('📸 Captura guardada'); }],
   ['🔊 Volumen +', function(){ toast('🔊 Volumen 70%'); }], ['🔉 Volumen −', function(){ toast('🔉 Volumen 50%'); }],
-  ['📊 Abrir planilla', function(){ toast('Abriendo Planilla…'); }], ['🎤 Flashy', function(){ toast('🎤 "Decime qué hago" (próximamente)'); }]];
+  ['📊 Abrir planilla', function(){ toast('Abriendo Planilla…'); }], ['🎤 Flashy', function(){ toast('🎤 "Decime qué hago" (próximamente)'); }],
+  ['🔍 Buscar', function(){ toast('🔍 Buscar en la compu'); }], ['🗂️ Cambiar ventana', function(){ toast('🗂️ Cambiando de ventana'); }],
+  ['🖥️ Escritorio', function(){ toast('🖥️ Mostrando el escritorio'); }], ['🔒 Bloquear', function(){ toast('🔒 Compu bloqueada'); }],
+  ['➕ Agrandar', function(){ toast('🔎 Más grande'); }], ['➖ Achicar', function(){ toast('🔎 Más chico'); }],
+  ['💾 Guardar', function(){ toast('💾 Guardado'); }], ['🖨️ Imprimir', function(){ toast('🖨️ Imprimiendo…'); }],
+  ['↵ Enter', function(){ escribir(' ⏎ '); }], ['🌐 Navegador', function(){ toast('🌐 Abriendo el navegador'); }]];
 $('gAta').innerHTML = ATA.map(function(a, i){ return '<button data-i="' + i + '">' + a[0] + '</button>'; }).join('');
-var ATA_REAL = ['copy', 'paste', 'undo', 'shot', 'volup', 'voldown', 'planilla', ''];
+var ATA_REAL = ['copy', 'paste', 'undo', 'shot', 'volup', 'voldown', 'planilla', '', 'search', 'alttab', 'desk', 'lock', 'zin', 'zout', 'save', 'print', 'enter', 'browser'];
 $('gAta').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; vib(10); var i = +b.getAttribute('data-i');
   if(REAL && ATA_REAL[i]){ if(ATA_REAL[i] === 'copy') enviar('copy'); else enviar('key', ATA_REAL[i]); toast(ATA[i][0]); return; }
   ATA[i][1](); };
+
+/* --- ⭐ Mis botones: cada uno carga los suyos (redes, páginas, lo que quiera) --- */
+var MIS_DEF = [['📘 Facebook','https://www.facebook.com'],['📸 Instagram','https://www.instagram.com'],['💬 WhatsApp','https://web.whatsapp.com'],['▶️ YouTube','https://www.youtube.com'],['✉️ Gmail','https://mail.google.com'],['⚡ Pro Video','https://www.vitrina360app.com.ar/provideo']];
+var IDEAS = [['🎵 TikTok','https://www.tiktok.com'],['🛒 Mercado Libre','https://www.mercadolibre.com.ar'],['🗺️ Maps','https://maps.google.com'],['📰 Noticias','https://news.google.com'],['🏦 Mi banco',''],['🎬 Netflix','https://www.netflix.com']];
+var MIS; try{ MIS = JSON.parse(localStorage.getItem('fmouse-mis') || 'null'); }catch(e){} if(!Array.isArray(MIS)) MIS = MIS_DEF.slice();
+function guardarMis(){ try{ localStorage.setItem('fmouse-mis', JSON.stringify(MIS)); }catch(e){} }
+function escHtml(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function pintarMis(){ var h = MIS.map(function(m, i){ return '<button data-i="' + i + '">' + escHtml(m[0]) + '</button>'; }).join('') + '<button class="mas">➕ Agregar</button>';
+  $('gMis').innerHTML = h; $('cMis').innerHTML = h; }
+function abrirMis(i){ var m = MIS[i]; if(!m) return; vib(10); if(REAL) enviar('url', m[1]); toast('🌐 Abriendo ' + m[0] + '…'); }
+var largo;
+function tocarMis(e){ var b = e.target.closest('button'); if(!b) return; if(b.classList.contains('mas')){ nuevoMis(); return; } abrirMis(+b.getAttribute('data-i')); }
+function apretarMis(e){ var b = e.target.closest('button[data-i]'); if(!b) return; largo = setTimeout(function(){ var i = +b.getAttribute('data-i'); if(confirmar('¿Borrar el botón ' + MIS[i][0] + '?')){ MIS.splice(i, 1); guardarMis(); pintarMis(); } largo = 'hecho'; }, 700); }
+function soltarMis(){ if(largo !== 'hecho') clearTimeout(largo); }
+function confirmar(t){ try{ return window.confirm(t); }catch(e){ return false; } }
+['gMis','cMis'].forEach(function(id){ var el = $(id); el.addEventListener('click', function(e){ if(largo === 'hecho'){ largo = null; return; } tocarMis(e); }); el.addEventListener('pointerdown', apretarMis); ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ el.addEventListener(ev, soltarMis); }); });
+function nuevoMis(){ $('misNom').value = ''; $('misUrl').value = ''; $('ideas').innerHTML = MIS_DEF.concat(IDEAS).filter(function(x){ return !MIS.some(function(m){ return m[1] && m[1] === x[1]; }); }).map(function(x, i){ return '<button data-n="' + escHtml(x[0]) + '" data-u="' + escHtml(x[1]) + '">' + escHtml(x[0]) + '</button>'; }).join(''); $('pMis').classList.add('on'); }
+$('ideas').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; $('misNom').value = b.getAttribute('data-n'); $('misUrl').value = b.getAttribute('data-u'); if(!$('misUrl').value) $('misUrl').focus(); };
+$('misNo').onclick = function(){ $('pMis').classList.remove('on'); };
+$('misOk').onclick = function(){ var n = $('misNom').value.trim(), u = $('misUrl').value.trim(); if(!n || !u){ toast('Falta el nombre o el link'); return; }
+  if(!/^https?:\/\//i.test(u)) u = 'https://' + u; MIS.push([n, u]); guardarMis(); pintarMis(); $('pMis').classList.remove('on'); toast('⭐ Botón agregado'); };
+pintarMis();
 
 /* --- movimiento 3D: el mouse se inclina y se desplaza como uno de verdad --- */
 var esc = $('escena'), som = $('sombra'), T = { rx:14, ry:0, rz:0, tx:0, ty:0 }, G = { x:0, y:0 }, quieto;

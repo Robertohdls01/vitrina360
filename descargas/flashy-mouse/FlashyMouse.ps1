@@ -23,6 +23,7 @@ public static class FlashyMouse
     [DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, int data, UIntPtr extra);
     [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
     [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] inputs, int size);
+    [DllImport("user32.dll")] static extern bool LockWorkStation();
 
     [StructLayout(LayoutKind.Sequential)]
     struct MOUSEINPUT { public int dx; public int dy; public uint mouseData; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
@@ -219,6 +220,15 @@ public static class FlashyMouse
                 Marco(ns, 0x81, Encoding.UTF8.GetBytes("clip|" + LeerPortapapeles()));
                 break;
             case "key": Atajo(p[0]); break;
+            case "url":
+                // solo abre páginas web (http o https), nunca programas ni comandos
+                if (resto.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || resto.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                {
+                    Uri u;
+                    if (Uri.TryCreate(resto, UriKind.Absolute, out u) && (u.Scheme == "http" || u.Scheme == "https"))
+                        try { Process.Start(u.AbsoluteUri); } catch { }
+                }
+                break;
         }
     }
 
@@ -233,6 +243,15 @@ public static class FlashyMouse
             case "shot": Tecla(0x5B, 0x10, 0x53); break;
             case "volup": Tecla(0xAF); Tecla(0xAF); break;
             case "voldown": Tecla(0xAE); Tecla(0xAE); break;
+            case "search": Tecla(0x5B, 0x53); break;
+            case "alttab": Tecla(0x12, 0x09); break;
+            case "desk": Tecla(0x5B, 0x44); break;
+            case "lock": LockWorkStation(); break;
+            case "zin": Tecla(0x11, 0xBB); break;
+            case "zout": Tecla(0x11, 0xBD); break;
+            case "save": Tecla(0x11, 0x53); break;
+            case "print": Tecla(0x11, 0x50); break;
+            case "browser": try { Process.Start("https://www.google.com"); } catch { } break;
             case "planilla":
                 try { Process.Start("excel.exe"); }
                 catch { try { Process.Start("https://sheets.new"); } catch { } }
