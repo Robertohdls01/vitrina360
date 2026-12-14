@@ -8,6 +8,7 @@ $Host.UI.RawUI.WindowTitle = 'Flashy Mouse'
 
 $codigo = @'
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
@@ -28,6 +29,35 @@ public static class FlashyMouse
     [DllImport("user32.dll")] static extern bool LockWorkStation();
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint tipo);
+
+    // ---------- modo juego: solo estas teclas se pueden dejar apretadas ----------
+    static readonly Dictionary<string, byte> TeclasJuego = new Dictionary<string, byte> {
+        {"w",0x57},{"a",0x41},{"s",0x53},{"d",0x44},{"e",0x45},{"q",0x51},{"r",0x52},{"f",0x46},
+        {"space",0x20},{"shift",0xA0},{"ctrl",0xA2},{"tab",0x09},{"esc",0x1B},{"enter",0x0D},
+        {"up",0x26},{"down",0x28},{"left",0x25},{"right",0x27}
+    };
+    static readonly HashSet<byte> Apretadas = new HashSet<byte>();
+    static readonly object JuegoLock = new object();
+
+    static void TeclaJuego(byte vk, bool abajo)
+    {
+        bool extendida = vk >= 0x25 && vk <= 0x28;
+        uint flags = (abajo ? 0u : 2u) | (extendida ? 1u : 0u);
+        keybd_event(vk, (byte)MapVirtualKey(vk, 0), flags, UIntPtr.Zero);
+    }
+
+    // si se corta la conexión, no queda nada apretado
+    static void SoltarTodo()
+    {
+        lock (JuegoLock)
+        {
+            foreach (byte vk in Apretadas) TeclaJuego(vk, false);
+            Apretadas.Clear();
+        }
+        mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero);
+        mouse_event(0x0010, 0, 0, 0, UIntPtr.Zero);
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     struct MOUSEINPUT { public int dx; public int dy; public uint mouseData; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
@@ -96,7 +126,7 @@ public static class FlashyMouse
                 string acepta = Convert.ToBase64String(SHA1.Create().ComputeHash(Encoding.ASCII.GetBytes(clave.Trim() + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")));
                 Escribir(ns, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + acepta + "\r\n\r\n");
                 Interlocked.Increment(ref Conectados);
-                try { BucleWs(ns); } finally { Interlocked.Decrement(ref Conectados); Viendo = false; }
+                try { BucleWs(ns); } finally { Interlocked.Decrement(ref Conectados); Viendo = false; SoltarTodo(); }
                 c.Close();
                 return;
             }
@@ -225,6 +255,19 @@ public static class FlashyMouse
                 Marco(ns, 0x81, Encoding.UTF8.GetBytes("clip|" + LeerPortapapeles()));
                 break;
             case "key": Atajo(p[0]); break;
+            case "kd":
+            case "ku":
+                {
+                    byte vk;
+                    if (!TeclasJuego.TryGetValue(p[0], out vk)) break;
+                    bool abajo = cmd == "kd";
+                    lock (JuegoLock)
+                    {
+                        if (abajo) { if (Apretadas.Add(vk)) TeclaJuego(vk, true); }
+                        else if (Apretadas.Remove(vk)) TeclaJuego(vk, false);
+                    }
+                    break;
+                }
             case "ver":
                 if (p[0] == "1") EmpezarVer(ns); else Viendo = false;
                 break;
@@ -359,7 +402,7 @@ public static class FlashyMouse
 }
 '@
 
-Add-Type -TypeDefinition $codigo -ReferencedAssemblies System.Windows.Forms, System.Drawing
+Add-Type -TypeDefinition $codigo -ReferencedAssemblies System.Windows.Forms, System.Drawing, System.Core
 
 $carpeta = Split-Path -Parent $MyInvocation.MyCommand.Path
 $archivo = Join-Path $carpeta 'mouse.html'

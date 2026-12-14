@@ -195,6 +195,28 @@ body.forma-touch .wrap{height:100dvh;min-height:0;padding-bottom:calc(8px + env(
 .hoja.on{display:flex}
 .hoja .panel{position:static;display:flex;flex:1;inset:auto;background:none;box-shadow:none;padding:0}
 .hoja .panel .tabs{display:none}
+.juego{display:none;flex:1;min-height:0;flex-direction:column;gap:6px}
+body.jugando .juego{display:flex}
+body.jugando .hoja,body.jugando .tbtn2,body.jugando .tzona{display:none!important}
+.jbar{display:flex;gap:6px}
+.jbar button{flex:1;border:0;border-radius:10px;padding:8px 4px;font:800 12px system-ui;background:#2b2e3d;color:#fff}
+.jbar #jSalir{background:#3a2531}
+.jcuerpo{flex:1;min-height:0;display:flex;gap:8px}
+.jpad{flex:0 0 38%;position:relative;border-radius:50%;align-self:center;aspect-ratio:1;max-height:100%;background:radial-gradient(circle,#2a2d3c,#15161e);box-shadow:inset 0 3px 12px rgba(0,0,0,.7),0 0 0 2px #2f3244;touch-action:none}
+.jpad b{position:absolute;font-size:18px;color:#5d6377;transition:color .1s}
+.jpad b.on{color:var(--rosa)}
+.jpad .u{left:50%;top:6%;transform:translateX(-50%)}.jpad .d{left:50%;bottom:6%;transform:translateX(-50%)}
+.jpad .l{left:7%;top:50%;transform:translateY(-50%)}.jpad .r{right:7%;top:50%;transform:translateY(-50%)}
+.jpad i{position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;border-radius:50%;background:rgba(226,85,154,.35);box-shadow:0 0 0 2px rgba(226,85,154,.6);pointer-events:none}
+.jmira{flex:1;position:relative;border-radius:18px;background:linear-gradient(160deg,#242735,#16171f);box-shadow:inset 0 3px 12px rgba(0,0,0,.7),0 0 0 2px #2f3244;touch-action:none;overflow:hidden}
+.jmira span{position:absolute;left:6px;right:6px;bottom:8px;text-align:center;font-size:10px;color:#5d6377;pointer-events:none}
+.jmira i{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:8px;background:rgba(226,85,154,.3);pointer-events:none;opacity:.5}
+.jbots{flex:0 0 36%;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:center}
+.jbots button{border:0;border-radius:14px;min-height:46px;font:900 17px system-ui;color:#fff;background:#2f3346;box-shadow:0 4px 0 rgba(0,0,0,.45);touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.jbots button small{font:700 9px system-ui;color:#c9cbe0}
+.jbots .jr small,.jbots .ja small,.jbots .jz small{color:#fff}.jbots .jr{background:#e2559a}.jbots .ja{background:#3f8d5c}.jbots .jz{background:#4a6fd8}
+.jbots button.on,.jbar button.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45);filter:brightness(1.25)}
+@media (max-aspect-ratio:1/1){.jcuerpo{flex-wrap:wrap}.jpad{flex-basis:46%}.jbots{flex-basis:48%}.jmira{flex:1 1 100%;order:3;min-height:90px}}
 .tzona{flex:1;min-height:120px;position:relative;border-radius:22px;background:linear-gradient(160deg,#242735,#16171f);box-shadow:inset 0 3px 12px rgba(0,0,0,.7),0 0 0 2px #2f3244;touch-action:none;overflow:hidden}
 .tzona span{position:absolute;left:10px;right:10px;bottom:10px;text-align:center;font-size:11px;color:#5d6377;pointer-events:none}
 .tzona i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:9px;background:rgba(226,85,154,.3);box-shadow:0 0 0 2px rgba(226,85,154,.5);pointer-events:none;transition:left .25s,top .25s,opacity .25s;opacity:.5}
@@ -280,11 +302,24 @@ body.real .estado{display:inline-block}
   <!-- forma principal: toda la pantalla es un touchpad, con las opciones arriba -->
   <div class="tfull" id="tfull">
     <div class="tops">
-      <button data-v="abc">⌨️ Escribir</button><button data-v="num">🔢 Números</button><button data-v="mis">⭐ Botones</button><button data-v="ata">⚡ Atajos</button><button data-v="cop">📋 Copiados</button><button id="bVer">🖥️ Pantalla</button>
+      <button data-v="abc">⌨️ Escribir</button><button data-v="num">🔢 Números</button><button data-v="mis">⭐ Botones</button><button data-v="ata">⚡ Atajos</button><button data-v="cop">📋 Copiados</button><button id="bVer">🖥️ Pantalla</button><button id="bJuego">🎮 Juego</button>
     </div>
     <div class="ver" id="ver"><img id="verImg" alt=""><span id="verTxt">Conectando con la pantalla…</span></div>
     <div class="hoja" id="hoja"></div>
     <div class="tbtn2"><button class="nb" id="fA">CLIC</button><div class="frueda" id="fRueda"><div class="rayas" id="fRayas"></div></div><button class="nb der" id="fB">DERECHO</button></div>
+    <div class="juego" id="juego">
+      <div class="jbar"><button data-k="esc">Esc</button><button data-k="tab">Tab</button><button data-k="enter">Enter</button><button id="jModo">WASD</button><button id="jSalir">✖ Salir</button></div>
+      <div class="jcuerpo">
+        <div class="jpad" id="jPad"><b class="u">▲</b><b class="l">◀</b><b class="r">▶</b><b class="d">▼</b><i id="jPunto"></i></div>
+        <div class="jmira" id="jMira"><i id="jmPunto"></i><span>Deslizá para mirar / apuntar</span></div>
+        <div class="jbots">
+          <button data-m="l" class="jr">💥<small>Disparar</small></button><button data-k="space" class="ja">⬆️<small>Saltar</small></button>
+          <button data-m="r" class="jz">🎯<small>Apuntar</small></button><button data-k="e">E<small>Acción</small></button>
+          <button data-k="shift">⇧<small>Correr</small></button><button data-k="ctrl">⬇<small>Agacharse</small></button>
+          <button data-k="r">R<small>Recargar</small></button><button data-k="q">Q<small>Otro</small></button>
+        </div>
+      </div>
+    </div>
     <div class="tzona" id="tzona"><i id="tzPunto"></i><span>Deslizá un dedo para mover la flecha · tocá = clic · dos dedos = subir y bajar · toque con dos dedos = clic derecho</span></div>
   </div>
 
@@ -339,7 +374,7 @@ function enviar(){ if(WS && WS.readyState === 1) WS.send([].join.call(arguments,
 function conectar(){
   try{ WS = new WebSocket('ws://' + location.host + '/ws?t=' + TOK); }catch(e){ return; }
   WS.onopen = function(){ var e = $('estado'); e.textContent = '🟢 Conectado a tu compu'; e.classList.add('ok'); if(document.body.classList.contains('viendo')) enviar('ver', 1); };
-  WS.onclose = function(){ var e = $('estado'); e.textContent = '🔴 Reconectando…'; e.classList.remove('ok'); setTimeout(conectar, 1500); };
+  WS.onclose = function(){ JAPR = {}; document.querySelectorAll('.juego .on').forEach(function(b){ b.classList.remove('on'); }); var e = $('estado'); e.textContent = '🔴 Reconectando…'; e.classList.remove('ok'); setTimeout(conectar, 1500); };
   WS.onmessage = function(ev){ var d = String(ev.data); if(d.indexOf('img|') === 0){ $('verImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('ver').classList.add('ok'); return; } if(d.indexOf('clip|') === 0){ var t = d.slice(5); if(t){ copiar(t); toast('📋 Copiado: ' + t.slice(0, 24)); } } };
 }
 var vib = function(ms){ try{ navigator.vibrate && navigator.vibrate(ms || 12); }catch(e){} };
@@ -582,6 +617,37 @@ $('bVer').onclick = function(){ vib(10); var on = document.body.classList.toggle
 $('verImg').addEventListener('pointerup', function(e){ var r = this.getBoundingClientRect(); var fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
   if(fx < 0 || fx > 1 || fy < 0 || fy > 1) return; vib(12); enviar('pos', fx.toFixed(4), fy.toFixed(4)); setTimeout(function(){ enviar('cl', 'l'); }, 40); });
 document.addEventListener('visibilitychange', function(){ if(REAL && document.body.classList.contains('viendo')) enviar('ver', document.hidden ? 0 : 1); });
+/* 🎮 modo juego (extra): mantener apretado = tecla apretada en la compu */
+var JMODO = 'wasd', JAPR = {};
+try{ JMODO = localStorage.getItem('fmouse-jmodo') || 'wasd'; }catch(e){}
+function jTecla(k, abajo){ if(!!JAPR[k] === abajo) return; if(abajo) JAPR[k] = 1; else delete JAPR[k]; if(REAL) enviar(abajo ? 'kd' : 'ku', k); }
+function jSoltarTodo(){ Object.keys(JAPR).forEach(function(k){ if(k.indexOf('m:') === 0){ delete JAPR[k]; if(REAL) enviar('bu', k.slice(2)); } else jTecla(k, false); });
+  document.querySelectorAll('.juego .on').forEach(function(b){ b.classList.remove('on'); }); }
+function jModoPintar(){ $('jModo').textContent = JMODO === 'wasd' ? 'WASD' : '⬆ Flechas'; }
+jModoPintar();
+$('jModo').onclick = function(){ vib(8); jSoltarTodo(); JMODO = JMODO === 'wasd' ? 'flechas' : 'wasd'; jModoPintar(); try{ localStorage.setItem('fmouse-jmodo', JMODO); }catch(e){} toast(JMODO === 'wasd' ? '🎮 Caminás con W A S D' : '🎮 Caminás con las flechas'); };
+function jugar(on){ jSoltarTodo(); document.body.classList.toggle('jugando', on); $('bJuego').classList.toggle('on', on); if(on){ cerrarHoja(); toast(REAL ? '🎮 Modo juego' : '🎮 Modo juego · en la versión conectada mueve tu juego'); } setTimeout(medir, 60); }
+$('bJuego').onclick = function(){ vib(10); jugar(!document.body.classList.contains('jugando')); };
+$('jSalir').onclick = function(){ vib(8); jugar(false); };
+/* botones: mientras el dedo está apoyado, la tecla queda apretada */
+document.querySelectorAll('.juego [data-k], .juego [data-m]').forEach(function(b){ var k = b.getAttribute('data-k'), m = b.getAttribute('data-m');
+  b.addEventListener('pointerdown', function(e){ e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(x){} b.classList.add('on'); vib(8);
+    if(m){ JAPR['m:' + m] = 1; if(REAL) enviar('bd', m); } else jTecla(k, true); });
+  ['pointerup','pointercancel'].forEach(function(ev){ b.addEventListener(ev, function(){ b.classList.remove('on');
+    if(m){ if(JAPR['m:' + m]){ delete JAPR['m:' + m]; if(REAL) enviar('bu', m); } } else jTecla(k, false); }); }); });
+/* cruz para caminar: permite diagonales */
+(function(){ var p = $('jPad'), dot = $('jPunto'), id = null;
+  var TEC = { wasd:{ u:'w', d:'s', l:'a', r:'d' }, flechas:{ u:'up', d:'down', l:'left', r:'right' } };
+  function dirs(x, y){ var o = {}; if(Math.sqrt(x * x + y * y) < .22) return o; if(y < -.38) o.u = 1; if(y > .38) o.d = 1; if(x < -.38) o.l = 1; if(x > .38) o.r = 1; return o; }
+  function aplicar(o){ ['u','d','l','r'].forEach(function(d){ p.querySelector('.' + d).classList.toggle('on', !!o[d]); jTecla(TEC[JMODO][d], !!o[d]); }); }
+  function mover(e){ var r = p.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+    var m = Math.sqrt(x * x + y * y); if(m > 1){ x /= m; y /= m; } dot.style.left = (50 + x * 35) + '%'; dot.style.top = (50 + y * 35) + '%'; aplicar(dirs(x, y)); }
+  p.addEventListener('pointerdown', function(e){ e.preventDefault(); if(id !== null) return; id = e.pointerId; p.setPointerCapture(id); vib(6); mover(e); });
+  p.addEventListener('pointermove', function(e){ if(e.pointerId === id) mover(e); });
+  ['pointerup','pointercancel'].forEach(function(ev){ p.addEventListener(ev, function(e){ if(e.pointerId !== id) return; id = null; dot.style.left = '50%'; dot.style.top = '50%'; aplicar({}); }); }); })();
+hacerTouch($('jMira'), $('jmPunto'));
+document.addEventListener('visibilitychange', function(){ if(document.hidden) jSoltarTodo(); });
+window.addEventListener('blur', jSoltarTodo);
 $('bForma').onclick = function(){ vib(10); forma(document.body.classList.contains('forma-touch') ? 'mouse' : 'touch'); };
 try{ forma(localStorage.getItem('fmouse-forma') || 'touch'); }catch(e){ forma('touch'); }
 
