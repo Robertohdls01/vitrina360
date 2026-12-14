@@ -123,23 +123,34 @@ body.grande .mouse{width:min(90vw,calc((100dvh - 190px) * 290 / 470),460px)}
 body.grande .sombra{width:min(76vw,360px)}
 body.grande .ayuda,body.grande .aviso{display:none}
 /* modo control de videojuego */
-.control{display:none;width:100%;gap:12px;padding:14px 12px;border-radius:34px;background:radial-gradient(120% 90% at 50% 0%,#3a3e52 0%,#22242f 55%,#191a22 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -10px 24px rgba(0,0,0,.5),0 18px 34px rgba(0,0,0,.5);grid-template-columns:1fr 1fr;grid-template-areas:"tec tec" "stick bot";touch-action:none}
+.control{display:none;width:100%;gap:12px;padding:14px 12px;border-radius:34px;background:radial-gradient(120% 90% at 50% 0%,#3a3e52 0%,#22242f 55%,#191a22 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -10px 24px rgba(0,0,0,.5),0 18px 34px rgba(0,0,0,.5);grid-template-columns:1fr 1fr;grid-template-areas:"tec tec" "izq der";touch-action:none}
 body.modo-control .control{display:grid}
 body.modo-control .escena,body.modo-control .sombra,body.modo-control #bTam{display:none}
-@media (min-aspect-ratio:4/3){.control{grid-template-columns:160px 1fr 160px;grid-template-areas:"stick tec bot";align-items:center;padding:10px 12px}.wrap{max-width:1000px;padding-top:4px;gap:6px}
+#bPad{display:none}body.modo-control #bPad{display:inline-block}
+@media (min-aspect-ratio:4/3){.control{grid-template-columns:170px 1fr 170px;grid-template-areas:"izq tec der";align-items:center;padding:10px 12px}.wrap{max-width:1000px;padding-top:4px;gap:6px}
   body.modo-control .pc{position:fixed;left:8px;bottom:6px;width:21%;z-index:20;border-width:3px;opacity:.96}
   body.modo-control .top h1{font-size:14px}}
 body.modo-control .ayuda,body.modo-control .aviso,body.modo-control .firma{display:none}
 .c-tec{grid-area:tec;min-width:0;display:flex;flex-direction:column;gap:4px;background:rgba(10,11,16,.75);border-radius:18px;padding:8px;box-shadow:inset 0 0 0 1px rgba(226,85,154,.3)}
 .c-tec .fila button{height:38px;font-size:14px}
-.c-stick{grid-area:stick;display:flex;flex-direction:column;align-items:center;gap:6px}
+.lado{display:flex;flex-direction:column;align-items:center;gap:5px}
+.lado.izq{grid-area:izq}.lado.der{grid-area:der}
+.pad{position:relative}
+.lado small{font-size:10px;color:var(--sub);margin-top:-2px}
+.mini{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.mini .gb,.mini .gb.c,.mini .gb.d{width:44px;height:44px;font-size:12px}
+.mini .gb.r{width:52px;height:40px;font-size:16px}
+.cruz{display:none;width:136px;height:136px;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px}
+.cruz button{border:0;border-radius:12px;background:linear-gradient(#3a3e52,#272a38);color:#fff;font-size:20px;box-shadow:0 4px 0 rgba(0,0,0,.45);touch-action:none}
+.cruz button.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45);background:#e2559a}
+.cruz button[data-d="0,-1"]{grid-column:2;grid-row:1}.cruz button[data-d="-1,0"]{grid-column:1;grid-row:2}.cruz button[data-d="1,0"]{grid-column:3;grid-row:2}.cruz button[data-d="0,1"]{grid-column:2;grid-row:3}
+.cruz i{grid-column:2;grid-row:2;border-radius:50%;background:#1a1c25}
+body.pad-cruz .cruz{display:grid}body.pad-cruz .base{display:none}
 .base{width:136px;height:136px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#1a1c25 0%,#101117 70%);box-shadow:inset 0 4px 12px rgba(0,0,0,.8),0 0 0 6px #2c2f3e,0 0 0 7px rgba(255,255,255,.06);position:relative;touch-action:none}
 .base::before,.base::after{content:"";position:absolute;background:rgba(255,255,255,.07);left:50%;top:50%;transform:translate(-50%,-50%)}
 .base::before{width:2px;height:70%}.base::after{height:2px;width:70%}
 .perilla{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#5a5f78 0%,#30334a 55%,#1d1f2b 100%);box-shadow:0 6px 12px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.2);transition:transform .12s ease-out;pointer-events:none}
 .perilla.mueve{transition:none}
-.c-stick small,.c-bot small{font-size:10px;color:var(--sub)}
-.c-bot{grid-area:bot;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:center;justify-items:center}
 .gb{width:62px;height:62px;border-radius:50%;border:0;font:900 16px system-ui;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.25)}
 .gb:active,.gb.on{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
 .gb.a{background:#e2559a}.gb.b{background:#4a6fd8}.gb.c{background:#3b8f6a;width:54px;height:54px;font-size:14px}.gb.d{background:#8a6a3d;width:54px;height:54px;font-size:14px}
@@ -154,7 +165,7 @@ body.real .estado{display:inline-block}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><div><span class="demo">DEMO</span><span class="estado" id="estado">🔴 Conectando…</span><button class="modo" id="bModo">🎮 Control</button><button class="tam" id="bTam">🔍 Mouse grande</button></div></div>
+  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><div><span class="demo">DEMO</span><span class="estado" id="estado">🔴 Conectando…</span><button class="modo" id="bVel">🐇 Normal</button><button class="modo" id="bPad">✚ Flechas</button><button class="modo" id="bModo">🎮 Control</button><button class="tam" id="bTam">🔍 Mouse grande</button></div></div>
 
   <!-- pantalla de muestra: lo que pasaría en tu compu -->
   <div class="pc" id="pc">
@@ -207,13 +218,23 @@ body.real .estado{display:inline-block}
       <div class="sug" id="csug"></div>
       <div class="fila" id="cf0"></div><div class="fila" id="cf1"></div><div class="fila" id="cf2"></div><div class="fila" id="cf3"></div>
     </div>
-    <div class="c-stick"><div class="base" id="base"><div class="perilla" id="perilla"></div></div><small>Mover la flecha</small></div>
-    <div class="c-bot">
-      <button class="gb a" id="gA">CLIC</button><button class="gb b" id="gB">DER</button>
-      <button class="gb r" id="gUp">▲</button><button class="gb r" id="gDn">▼</button>
-      <button class="gb c" id="gCop">📋</button><button class="gb d" id="gPeg">📥</button>
-      <small>clic · derecho</small><small>copiar · pegar</small>
+    <div class="lado izq">
+      <div class="pad">
+        <div class="base" id="baseI"><div class="perilla" id="perI"></div></div>
+        <div class="cruz" id="cruzI"><button data-d="0,-1">▲</button><button data-d="-1,0">◀</button><i></i><button data-d="1,0">▶</button><button data-d="0,1">▼</button></div>
+      </div>
+      <small>rápido</small>
+      <div class="mini"><button class="gb r" id="gUp">⏫</button><button class="gb r" id="gDn">⏬</button></div>
     </div>
+    <div class="lado der">
+      <div class="pad">
+        <div class="base" id="baseD"><div class="perilla" id="perD"></div></div>
+        <div class="cruz" id="cruzD"><button data-d="0,-1">▲</button><button data-d="-1,0">◀</button><i></i><button data-d="1,0">▶</button><button data-d="0,1">▼</button></div>
+      </div>
+      <small>fino</small>
+      <div class="mini"><button class="gb a" id="gA">CLIC</button><button class="gb b" id="gB">DER</button><button class="gb c" id="gCop">📋</button><button class="gb d" id="gPeg">📥</button></div>
+    </div>
+  </div>
   </div>
 
   <p class="ayuda" id="ayuda">Deslizá en la <b>parte de abajo</b> para mover la flecha · tocá los <b>botones de arriba</b> para hacer clic · deslizá la <b>ruedita</b> para bajar · <b>clic</b> sobre una palabra la pinta de azul (<b>mantenelo</b> y deslizá para elegir más, <b>doble clic</b> = toda la línea) · <b>derecho → Copiar</b> · <b>dos toques en la ruedita</b> para copiados, números, letras y atajos</p>
@@ -233,6 +254,8 @@ body.real .estado{display:inline-block}
 var $ = function(id){ return document.getElementById(id); };
 /* --- modo real: si la página la abrió el programita de la compu, manda todo por wifi --- */
 var TOK = new URLSearchParams(location.search).get('t'), REAL = !!TOK, WS = null;
+var VELS = [['🐢 Lenta', .55], ['🐇 Normal', .8], ['🚀 Rápida', 1.15]], NV = 1; try{ var gv = localStorage.getItem('fmouse-vel'); if(gv !== null) NV = +gv; }catch(e){}
+function SENS(){ return VELS[NV][1]; }
 function enviar(){ if(WS && WS.readyState === 1) WS.send([].join.call(arguments, '|')); }
 function conectar(){
   try{ WS = new WebSocket('ws://' + location.host + '/ws?t=' + TOK); }catch(e){ return; }
@@ -290,7 +313,7 @@ var palma = $('palma'), ult = null;
 palma.addEventListener('pointerdown', function(e){ if(mouse.classList.contains('extra')) return; ult = { x:e.clientX, y:e.clientY }; palma.setPointerCapture(e.pointerId); });
 var RX = 0, RY = 0;
 palma.addEventListener('pointermove', function(e){ if(!ult) return; var dx = e.clientX - ult.x, dy = e.clientY - ult.y; X += dx * 1.6; Y += dy * 1.6; ult = { x:e.clientX, y:e.clientY }; pintar(); extender();
-  if(REAL){ var vel = Math.sqrt(dx * dx + dy * dy), f = vel < 3 ? 1.1 : vel < 8 ? 1.8 : 2.6; RX += dx * f; RY += dy * f; var ix = Math.trunc(RX), iy = Math.trunc(RY); if(ix || iy){ RX -= ix; RY -= iy; enviar('mv', ix, iy); } } });
+  if(REAL){ var vel = Math.sqrt(dx * dx + dy * dy), f = (vel < 3 ? .9 : vel < 8 ? 1.6 : 2.4) * SENS(); RX += dx * f; RY += dy * f; var ix = Math.trunc(RX), iy = Math.trunc(RY); if(ix || iy){ RX -= ix; RY -= iy; enviar('mv', ix, iy); } } });
 ['pointerup','pointercancel'].forEach(function(ev){ palma.addEventListener(ev, function(){ ult = null; }); });
 
 /* --- ruedita: deslizar para bajar, doble toque para el modo extra --- */
@@ -398,17 +421,32 @@ filas('cf0', '1234567890'); filas('cf1', 'qwertyuiop'); filas('cf2', 'asdfghjkl�
 ['cf0','cf1','cf2','cf3'].forEach(function(id){ $(id).onclick = $('f1').onclick; });
 $('csug').onclick = $('sug').onclick;
 function modo(c){ document.body.classList.toggle('modo-control', c); $('bModo').textContent = c ? '🖱️ Mouse' : '🎮 Control'; try{ localStorage.setItem('fmouse-modo', c ? 'control' : ''); }catch(e){} setTimeout(medir, 50); }
+function pintarVel(){ $('bVel').textContent = VELS[NV][0]; }
+$('bVel').onclick = function(){ NV = (NV + 1) % VELS.length; try{ localStorage.setItem('fmouse-vel', NV); }catch(e){} pintarVel(); vib(10); toast('Velocidad: ' + VELS[NV][0]); };
+pintarVel();
 $('bModo').onclick = function(){ vib(10); modo(!document.body.classList.contains('modo-control')); };
 try{ if(localStorage.getItem('fmouse-modo') === 'control') modo(true); }catch(e){}
-var base = $('base'), per = $('perilla'), V = null, JX = 0, JY = 0;
-function stick(e){ var r = base.getBoundingClientRect(), R = r.width / 2 - 18, ox = e.clientX - (r.left + r.width / 2), oy = e.clientY - (r.top + r.height / 2), d = Math.sqrt(ox * ox + oy * oy);
-  if(d > R){ ox *= R / d; oy *= R / d; } per.style.transform = 'translate(' + ox + 'px,' + oy + 'px)'; V = { x:ox / R, y:oy / R }; }
-base.addEventListener('pointerdown', function(e){ e.preventDefault(); base.setPointerCapture(e.pointerId); per.classList.add('mueve'); vib(8); stick(e); });
-base.addEventListener('pointermove', function(e){ if(V) stick(e); });
-['pointerup','pointercancel'].forEach(function(ev){ base.addEventListener(ev, function(){ V = null; per.classList.remove('mueve'); per.style.transform = ''; }); });
-(function paso(){ if(V){ var m = Math.sqrt(V.x * V.x + V.y * V.y), vel = 16 * Math.pow(m, 1.7);
-    X += V.x * vel * .45; Y += V.y * vel * .45; pintar(); extender();
-    if(REAL){ JX += V.x * vel; JY += V.y * vel; var ix = Math.trunc(JX), iy = Math.trunc(JY); if(ix || iy){ JX -= ix; JY -= iy; enviar('mv', ix, iy); } } }
+/* dos lados: el izquierdo mueve rápido, el derecho fino. Cada lado puede ser joystick o cruz de flechas */
+var LADOS = [{ base:$('baseI'), per:$('perI'), cruz:$('cruzI'), f:1, V:null, t0:0 }, { base:$('baseD'), per:$('perD'), cruz:$('cruzD'), f:.35, V:null, t0:0 }], JX = 0, JY = 0;
+LADOS.forEach(function(L){
+  function stick(e){ var r = L.base.getBoundingClientRect(), R = r.width / 2 - 18, ox = e.clientX - (r.left + r.width / 2), oy = e.clientY - (r.top + r.height / 2), d = Math.sqrt(ox * ox + oy * oy);
+    if(d > R){ ox *= R / d; oy *= R / d; } L.per.style.transform = 'translate(' + ox + 'px,' + oy + 'px)'; L.V = { x:ox / R, y:oy / R, stick:true }; }
+  L.base.addEventListener('pointerdown', function(e){ e.preventDefault(); L.base.setPointerCapture(e.pointerId); L.per.classList.add('mueve'); vib(8); stick(e); });
+  L.base.addEventListener('pointermove', function(e){ if(L.V) stick(e); });
+  ['pointerup','pointercancel'].forEach(function(ev){ L.base.addEventListener(ev, function(){ L.V = null; L.per.classList.remove('mueve'); L.per.style.transform = ''; }); });
+  L.cruz.querySelectorAll('button').forEach(function(btn){ var d = btn.getAttribute('data-d').split(',').map(Number);
+    btn.addEventListener('pointerdown', function(e){ e.preventDefault(); btn.classList.add('on'); vib(8); L.V = { x:d[0], y:d[1] }; L.t0 = Date.now(); });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ btn.addEventListener(ev, function(){ btn.classList.remove('on'); if(L.V && !L.V.stick && L.V.x === d[0] && L.V.y === d[1]) L.V = null; }); }); });
+});
+function padModo(c){ document.body.classList.toggle('pad-cruz', c); $('bPad').textContent = c ? '🕹️ Joysticks' : '✚ Flechas'; try{ localStorage.setItem('fmouse-pad', c ? 'cruz' : ''); }catch(e){} }
+$('bPad').onclick = function(){ vib(10); padModo(!document.body.classList.contains('pad-cruz')); };
+try{ padModo(localStorage.getItem('fmouse-pad') === 'cruz'); }catch(e){}
+(function paso(){ var mx = 0, my = 0;
+  LADOS.forEach(function(L){ if(!L.V) return; var vel;
+    if(L.V.stick){ var m0 = Math.sqrt(L.V.x * L.V.x + L.V.y * L.V.y), m = m0 < .18 ? 0 : (m0 - .18) / .82; vel = m0 ? 15 * Math.pow(m, 2) * SENS() * L.f / m0 : 0; mx += L.V.x * vel; my += L.V.y * vel; }
+    else { var t = (Date.now() - L.t0) / 1000; vel = (2 + Math.min(10, t * 9)) * SENS() * L.f; mx += L.V.x * vel; my += L.V.y * vel; } });
+  if(mx || my){ X += mx * .45; Y += my * .45; pintar(); extender();
+    if(REAL){ JX += mx; JY += my; var ix = Math.trunc(JX), iy = Math.trunc(JY); if(ix || iy){ JX -= ix; JY -= iy; enviar('mv', ix, iy); } } }
   requestAnimationFrame(paso); })();
 function pasar(el, desde){ ['pointerdown','pointerup','pointercancel'].forEach(function(ev){ desde.addEventListener(ev, function(e){ e.preventDefault(); desde.classList.toggle('on', ev === 'pointerdown'); el.dispatchEvent(new PointerEvent(ev, { bubbles:true })); }); }); }
 pasar($('bIzq'), $('gA')); pasar($('bDer'), $('gB'));
