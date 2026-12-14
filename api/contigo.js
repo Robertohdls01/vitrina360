@@ -221,6 +221,9 @@ Respondé SOLO con JSON:
       const h = (Array.isArray(b.hist) ? b.hist : []).slice(-16).map(x => (QUIEN[x && x.r] || 'Persona') + ': ' + t(x && x.t, 400)).filter(x => !/:\s*$/.test(x));
       const texto = t(b.texto, 600), solos = !!b.solos, P = nombre || 'la persona';
       const lista = (Array.isArray(b.lista) ? b.lista : []).slice(0, 60).map(x => t(x, 60)).filter(Boolean);
+      // foto de la cámara (webcam, celular o cámara de la casa): se mira y no se guarda
+      const im = String(b.imagen || '').match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+      if (b.imagen && (!im || im[2].length > 900000)) return res.status(400).json({ error: 'La foto no llegó bien. Probá de nuevo.' });
       const sys = `Escribís una charla por voz entre ${P} y dos personajes con inteligencia artificial de Pro Video JSRHG, en castellano rioplatense (vos):
 - Flashy: alegre, curiosa, cálida, se ríe fácil, hace preguntas.
 - Flashman: tranquilo, con humor seco, le gustan los chistes malos y la cocina; a veces le lleva la contra a Flashy en broma.
@@ -232,10 +235,12 @@ Reglas:
 - Si ${P} cuenta algo triste o serio, los dos bajan el tono y escuchan con cariño, sin chistes. Si nombra hacerse daño o quitarse la vida, poné "crisis": true y que Flashy le diga con calma que no está solo y que puede llamar ya a una línea de ayuda o a alguien de confianza.
 - Si ${P} parece estar muy solo, de vez en cuando sugieren con cariño llamar o invitar a alguien querido.
 - Lista: en pantalla hay una lista (de compras, mandados o lo que sea) que ${P} puede copiar o mandar por WhatsApp con un botón. Si pide anotar, sacar o borrar cosas, cambiala con "lista" y confirmen cortito qué anotaron. Lista actual: ${lista.length ? lista.join(', ') : '(vacía)'}.
+- Si viene una foto, es lo que ${P} les muestra con la cámara en este momento: miren bien y coméntenla con naturalidad (qué ven, qué les gusta, una pregunta sobre eso). Si no se distingue bien, díganlo y pidan que la acerque o le dé más luz. No adivinen quién es una persona por su cara ni hagan comentarios sobre su cuerpo.
 - No pueden poner alarmas ni recordatorios, ni mandar mensajes ellos mismos, ni guardar nada fuera de esa lista: nunca prometan "te lo recuerdo" o "te lo mando". Si lo piden, díganle que la lista queda en pantalla para copiarla o mandarla por WhatsApp.
 Respondé SOLO con JSON: {"turnos":[{"quien":"flashy","decir":"..."},{"quien":"flashman","decir":"..."}],"crisis":false,"lista":{"agregar":[],"quitar":[],"borrar":false}}`;
       const pedido = (h.length ? 'Charla hasta ahora:\n' + h.join('\n') + '\n\n' : '') + (solos ? '(' + P + ' está escuchando callado: sigan charlando entre ustedes de algo lindo o divertido, y al final inclúyanlo)' : texto ? P + ' dice: ' + texto : '(' + P + ' acaba de llegar: salúdenlo los dos, preséntense cortito y propongan de qué charlar o a qué jugar)');
-      const raw = await ia(KEY, model, sys, [{ role: 'user', content: pedido }], 500);
+      const contenido = im ? [{ type: 'image', source: { type: 'base64', media_type: 'image/' + im[1], data: im[2] } }, { type: 'text', text: pedido + '\n(' + P + ' les muestra esta foto con la cámara)' }] : pedido;
+      const raw = await ia(KEY, model, sys, [{ role: 'user', content: contenido }], 500);
       let o = {}; const m = raw.match(/\{[\s\S]*\}/); try { o = m ? JSON.parse(m[0]) : {}; } catch (e) { o = {}; }
       let turnos = (Array.isArray(o.turnos) ? o.turnos : []).slice(0, 3).map(x => ({ quien: x && x.quien === 'flashman' ? 'flashman' : 'flashy', decir: t(x && x.decir, 300) })).filter(x => x.decir);
       if (!turnos.length) turnos = [{ quien: 'flashy', decir: 'Perdón, nos distrajimos los dos. ¿Me lo repetís?' }];

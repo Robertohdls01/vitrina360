@@ -55,6 +55,13 @@ h1{font-size:21px;margin:2px 0 0}.sub{color:var(--sub);font-size:14px;margin:0 0
 .lista .acc{display:flex;gap:8px;flex-wrap:wrap}
 .lista .acc button,.lista .acc a{flex:1;min-width:110px;border:0;border-radius:12px;padding:10px;font:700 14px system-ui;cursor:pointer;text-align:center;text-decoration:none}
 .lista .wa{background:#25d366;color:#fff}.lista .cp{background:#e5f0ea;color:var(--tx)}.lista .bo{background:#f1ede4;color:var(--sub)}
+.cam{display:none;background:#fff;border-radius:16px;padding:10px;margin-top:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.cam.on{display:block}
+.cam video{width:100%;max-height:50vh;object-fit:cover;border-radius:12px;background:#000;display:block}
+.cam .acc{display:flex;gap:8px;margin-top:8px}
+.cam .acc button{flex:1;border:0;border-radius:12px;padding:11px;font:800 15px system-ui;cursor:pointer;background:#f1ede4;color:var(--tx)}
+.cam .acc .sacar{background:var(--verde);color:#fff;flex:2}
+.cam small{display:block;color:var(--sub);font-size:12px;margin-top:6px;text-align:center}
 .ayuda{display:none;background:#fff;border:2px solid #f0b9b9;border-radius:16px;padding:12px;margin-top:10px}
 .ayuda.on{display:block}
 .ayuda a{display:block;margin:6px 0;color:var(--tx);font-weight:800;text-decoration:none}
@@ -83,8 +90,15 @@ h1{font-size:21px;margin:2px 0 0}.sub{color:var(--sub);font-size:14px;margin:0 0
   <div class="fila">
     <button class="b2" id="bSolos">🍿 Que charlen ellos</button>
     <button class="b2" id="bJuego">🎲 Juguemos a algo</button>
+    <button class="b2" id="bMira">👀 Miren esto</button>
     <button class="b2" id="bManos">🎧 Manos libres: no</button>
     <button class="b2" id="bPara">⏹ Pará</button>
+  </div>
+
+  <div class="cam" id="cam">
+    <video id="camV" playsinline muted autoplay></video>
+    <div class="acc"><button id="camGira" aria-label="Cambiar de cámara">🔄</button><button class="sacar" id="camSaca">📸 ¡Miren!</button><button id="camNo">✕</button></div>
+    <small>La cámara mira solo cuando tocás «¡Miren!». La foto no se guarda.</small>
   </div>
 
   <div class="lista" id="lista">
@@ -176,6 +190,40 @@ $('lSh').onclick = function(){
 $('lBo').onclick = function(){ if(confirm('¿Borrar toda la lista?')){ LISTA = []; pintarLista(); } };
 pintarLista();
 
+/* ---- aparatos (regla "Flashy universal": un idioma de órdenes y un traductor por aparato) ---- */
+var APARATOS = {
+  // cámara de esta compu o celular (webcam, frontal o trasera)
+  camara: {
+    capacidades: ['prender', 'apagar', 'mirar'], st: null, frente: true,
+    prender: function(){ var me = this; this.apagar();
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('Este navegador no deja usar la cámara.'));
+      return navigator.mediaDevices.getUserMedia({ video:{ facingMode: me.frente ? 'user' : 'environment', width:{ ideal:960 } }, audio:false }).then(function(st){ me.st = st; $('camV').srcObject = st; return true; }); },
+    apagar: function(){ if(this.st){ this.st.getTracks().forEach(function(t){ t.stop(); }); this.st = null; } $('camV').srcObject = null; return Promise.resolve(true); },
+    mirar: function(){ var v = $('camV'); if(!this.st || !v.videoWidth) return Promise.reject(new Error('La cámara todavía no arrancó.'));
+      var w = Math.min(768, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth), c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(v, 0, 0, w, h); return Promise.resolve(c.toDataURL('image/jpeg', 0.72)); }
+  }
+  // acá se suman después las cámaras de la casa (Smart Life / Tuya) con su propio traductor
+};
+function orden(o){ var a = APARATOS[o.aparato]; if(!a || a.capacidades.indexOf(o.accion) < 0) return Promise.reject(new Error('Ese aparato no sabe ' + o.accion + '.')); return a[o.accion](o.valor); }
+
+$('bMira').onclick = function(){
+  if($('cam').classList.contains('on')){ cerrarCam(); return; }
+  $('cam').classList.add('on'); callar();
+  orden({ accion:'prender', aparato:'camara' }).catch(function(e){ agrega('via', '', '📷 ' + (e.message && /Permission|NotAllowed/i.test(e.name + e.message) ? 'No diste permiso para la cámara. Tocá el candadito de arriba y permitilo.' : (e.message || 'No pude abrir la cámara.'))); cerrarCam(); });
+};
+function cerrarCam(){ orden({ accion:'apagar', aparato:'camara' }); $('cam').classList.remove('on'); }
+$('camNo').onclick = cerrarCam;
+$('camGira').onclick = function(){ APARATOS.camara.frente = !APARATOS.camara.frente; orden({ accion:'prender', aparato:'camara' }).catch(function(){}); };
+$('camSaca').onclick = function(){
+  orden({ accion:'mirar', aparato:'camara' }).then(function(foto){
+    var tx = $('tx').value.trim(); $('tx').value = '';
+    HIST.push({ r:'u', t:(tx ? tx + ' ' : '') + '(les mostró una foto con la cámara)' }); agrega('u', NOMBRE, (tx ? tx + ' ' : '') + '📸');
+    pedir({ texto:tx || 'Miren esto', imagen:foto });
+  }).catch(function(e){ agrega('via', '', e.message); });
+};
+document.addEventListener('visibilitychange', function(){ if(document.hidden) cerrarCam(); });
+
 function agrega(cls, quien, texto){
   var d = document.createElement('div'); d.className = 'm ' + cls;
   d.innerHTML = (quien ? '<small>' + esc(quien) + '</small>' : '') + esc(texto);
@@ -184,7 +232,7 @@ function agrega(cls, quien, texto){
 function pedir(opc){
   if(OCUP) return; OCUP = true; callar();
   var esp = agrega('via', '', '…');
-  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'trio', plus:PLAN, nombre:NOMBRE, hist:HIST.slice(-16), texto:opc.texto || '', solos:!!opc.solos, lista:LISTA }) })
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'trio', plus:PLAN, nombre:NOMBRE, hist:HIST.slice(-16), texto:opc.texto || '', solos:!!opc.solos, lista:LISTA, imagen:opc.imagen || '' }) })
     .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || ''); return j; }); })
     .then(function(j){ esp.remove(); OCUP = false;
       if(j.crisis) $('ayuda').classList.add('on');
