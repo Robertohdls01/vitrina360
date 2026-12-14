@@ -76,6 +76,18 @@ body.viva #temas,body.viva #prChips,body.viva #chips,body.viva .herr .col,body.v
 .rut button{border:0;border-radius:16px;padding:10px 12px;font:800 14px system-ui;background:#fff;color:var(--tx);box-shadow:0 2px 6px rgba(0,0,0,.07);cursor:pointer}
 .rut button.hecha{background:#e5f6ea;color:var(--verde)}
 /* paneles */
+.jun{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:132px;border-radius:14px;overflow:hidden;z-index:40;box-shadow:0 6px 18px rgba(0,0,0,.25);background:#000;display:none}
+.jun.on{display:block}
+.jun video,.junG video{width:100%;display:block;transform:scaleX(-1)}
+.jun .tags,.junG .tags{position:absolute;inset:0;pointer-events:none}
+.tags span{position:absolute;transform:translate(-50%,-100%);background:#1f8a55;color:#fff;font:800 11px system-ui;border-radius:8px;padding:2px 6px;white-space:nowrap}
+.tags span.nn{background:#e0a33a}
+.jun .turno{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font:800 11px system-ui;text-align:center;padding:3px}
+.jun .x{position:absolute;top:3px;right:3px;border:0;border-radius:50%;width:22px;height:22px;background:rgba(0,0,0,.5);color:#fff;font-size:12px;cursor:pointer}
+.junG{position:relative;border-radius:16px;overflow:hidden;background:#000;margin:8px 0}
+.junN{display:flex;gap:8px;align-items:center;margin:6px 0}
+.junN b{flex:none;background:#e0a33a;color:#fff;border-radius:8px;padding:4px 8px;font-size:13px}
+.junN input{flex:1}
 .pan{position:fixed;inset:0;background:rgba(30,26,20,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .pan.on{display:flex}
 .caja{background:#fffdf7;width:min(100%,560px);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
@@ -170,6 +182,7 @@ body.conAula header .fla{display:none}
       <button class="hb mic2" id="hMic">🎤 Hablarle a Flashy</button>
       <button class="hb" id="hVer" style="background:#cfe6ff">👀 Flashy, mirá el pizarrón</button>
       <button class="hb" id="hBorra">🧽 Borrar lo mío</button>
+      <button class="hb" id="hJun" style="background:#e5f0ea">👥 Estudiamos juntos</button>
       <button class="hb" id="hMas">🧰 Más opciones</button>
       <button class="hb" id="hLimpia">🗑️ Pizarrón limpio</button>
       <span class="esc">✍️ Escribí con el dedo</span>
@@ -246,6 +259,17 @@ body.conAula header .fla{display:none}
   <button class="ok" id="iGo">Empezar</button>
   <div class="aviso">🔒 No pedimos apellido, dirección ni colegio, y no guardamos las charlas en ningún servidor: todo queda en este celular.</div>
 </div></div>
+
+<div class="pan" id="pJun"><div class="caja">
+  <h2>👥 Estudiamos juntos</h2>
+  <p id="junTx">Flashy mira con la cámara quién está estudiando y les habla a cada uno por su nombre. <b>Las caras se recuerdan solo en este celular</b>: no se suben a internet ni se le mandan a la IA. Las podés borrar cuando quieras.</p>
+  <div class="junG" id="junG"><video id="junV" playsinline muted></video><div class="tags" id="junTagsG"></div></div>
+  <div id="junNoms"></div>
+  <button class="ok" id="junOk">✅ ¡Listo, a estudiar!</button>
+  <button class="sec" id="junOlv" style="width:100%;margin-top:8px">🗑️ Olvidar las caras</button>
+  <button class="sec" id="junNo" style="width:100%;margin-top:8px">✕ Cerrar</button>
+</div></div>
+<div class="jun" id="jun"><div style="position:relative"><div id="junMini"></div><div class="tags" id="junTags"></div></div><div class="turno" id="junTurno"></div><button class="x" id="junX" aria-label="Apagar cámara">✕</button></div>
 
 <div class="pan" id="pPin"><div class="caja">
   <h2>🔒 Solo para papás</h2>
@@ -376,7 +400,7 @@ document.addEventListener('visibilitychange', function(){ if(document.hidden) pa
 function estrellas(n){ var e = (ls('est') || 0) + (n || 0); ls('est', e); $('estrellas').textContent = '⭐ ' + e; return e; }
 function festejo(){ var c = $('confe'), em = ['⭐', '🌟', '✨', '🎉', '💛']; for(var i = 0; i < 18; i++){ var x = document.createElement('i'); x.textContent = rnd(em); x.style.left = Math.random() * 100 + '%'; x.style.animationDelay = Math.random() * .5 + 's'; c.appendChild(x); setTimeout(function(n){ return function(){ n.remove(); }; }(x), 2300); } }
 var BIEN = ['¡Muy bien, NOMBRE!', '¡Excelente, NOMBRE!', '¡Genial! ¡Lo dijiste perfecto!', '¡Bravo, NOMBRE!', '¡Sos un genio, NOMBRE!'];
-function bien(){ return rnd(BIEN).replace('NOMBRE', (CFG && CFG.nombre) || ''); }
+function bien(){ return rnd(BIEN).replace('NOMBRE', (JUN.activo && JUN.turno) || (CFG && CFG.nombre) || ''); }
 
 /* ================= JARDÍN: lecciones ================= */
 var LETRAS = [['A','a','abeja','🐝'],['B','be','ballena','🐳'],['C','ce','casa','🏠'],['D','de','dado','🎲'],['E','e','elefante','🐘'],['F','efe','flor','🌸'],['G','ge','gato','🐱'],['H','hache','helado','🍦'],['I','i','isla','🏝️'],['J','jota','jirafa','🦒'],['K','ka','kiwi','🥝'],['L','ele','luna','🌙'],['M','eme','manzana','🍎'],['N','ene','nube','☁️'],['Ñ','eñe','ñandú','🐦'],['O','o','oso','🐻'],['P','pe','perro','🐶'],['Q','cu','queso','🧀'],['R','erre','ratón','🐭'],['S','ese','sol','☀️'],['T','te','tortuga','🐢'],['U','u','uva','🍇'],['V','ve','vaca','🐮'],['W','doble ve','wafle','🧇'],['X','equis','xilofón','🎹'],['Y','ye','yate','⛵'],['Z','zeta','zapato','👟']];
@@ -599,7 +623,9 @@ function nuevoEj(){
   var e = armarEj(PR_TIPO); if(!e) return;
   PR = { pide:e.pide, resp:e.resp, pista:e.pista || '', pista2:e.pista2 || '', juntos:e.juntos || '', int:0, calco:e.calco, tec:e.tec };
   if(e.html) pizarra('', '', e.html); else pizarra((e.form ? e.form + '\n\n' : '') + e.pide + (/\?/.test(e.pide) ? '' : ' = ?'));
-  mostrarPrac(); decir(e.voz);
+  mostrarPrac();
+  if(JUN.activo && JUN.presentes().length > 1){ var tn = JUN.siguiente(); $('pq').textContent = '👉 Le toca a ' + tn + '. ' + $('pq').textContent; decir('Le toca a ' + tn + '. ' + e.voz); }
+  else decir(e.voz);
 }
 function mostrarPrac(){
   $('prac').classList.add('on');
@@ -792,6 +818,84 @@ $('iGo').onclick = function(){
   ls('cfg', CFG); $('pIni').classList.remove('on');
   elegirNivel(edad <= 5 ? 'jardin' : edad <= 12 ? 'primaria' : edad <= 17 ? 'secundaria' : 'terciario', true);
 };
+
+/* ---- Estudiamos juntos: reconoce las caras SOLO en este celular (face-api, sin internet después de bajar el modelo) ---- */
+var JUN = { activo:false, turno:'', stream:null, timer:null, caras:[], vistos:{}, faltan:{}, ultimos:[], t:0, idx:-1,
+  presentes:function(){ var a = []; for(var n in this.vistos) if(Date.now() - this.vistos[n] < 8000) a.push(n); return a.sort(); },
+  siguiente:function(){ var p = this.presentes(); if(!p.length) return (CFG && CFG.nombre) || ''; this.idx = (this.idx + 1) % p.length; this.turno = p[this.idx]; $('junTurno').textContent = '👉 Turno de ' + this.turno; return this.turno; } };
+var FAPI = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/';
+function junCargar(){
+  if(window.faceapi && JUN.listo) return Promise.resolve();
+  return new Promise(function(ok, mal){ if(window.faceapi) return ok(); var sc = document.createElement('script'); sc.src = FAPI + 'dist/face-api.js'; sc.onload = ok; sc.onerror = mal; document.head.appendChild(sc); })
+    .then(function(){ var M = FAPI + 'model/'; return Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(M), faceapi.nets.faceLandmark68TinyNet.loadFromUri(M), faceapi.nets.faceRecognitionNet.loadFromUri(M)]); })
+    .then(function(){ JUN.listo = true; });
+}
+function junCarasGuardadas(){ var a = ls('caras') || []; return a.filter(function(x){ return x && x.n && x.d && x.d.length === 128; }); }
+function junQuien(desc){
+  var mejor = null, dm = 0.55;
+  JUN.caras.forEach(function(c){ var d = 0; for(var i = 0; i < 128; i++){ var r = c.d[i] - desc[i]; d += r * r; } d = Math.sqrt(d); if(d < dm){ dm = d; mejor = c.n; } });
+  return mejor;
+}
+function junDetectar(video){
+  var op = new faceapi.TinyFaceDetectorOptions({ inputSize:320, scoreThreshold:0.5 });
+  return faceapi.detectAllFaces(video, op).withFaceLandmarks(true).withFaceDescriptors().then(function(r){
+    return r.sort(function(a, b){ return b.detection.box.x - a.detection.box.x; }) // en espejo: el de la izquierda en pantalla primero
+      .map(function(x){ var b = x.detection.box, W = video.videoWidth || 1, H = video.videoHeight || 1; return { d:Array.from(x.descriptor), cx:1 - (b.x + b.width / 2) / W, top:b.y / H }; });
+  });
+}
+function junEtiquetas(cont, lista){ cont.innerHTML = lista.map(function(f, i){ return '<span class="' + (f.n ? '' : 'nn') + '" style="left:' + (f.cx * 100) + '%;top:' + Math.max(f.top * 100, 12) + '%">' + esc(f.n || ('Chico ' + (i + 1))) + '</span>'; }).join(''); }
+function junCamara(){
+  if(JUN.stream) return Promise.resolve(JUN.stream);
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('sin cámara'));
+  return navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:{ ideal:640 }, height:{ ideal:480 } }, audio:false }).then(function(st){ JUN.stream = st; return st; });
+}
+function junApagar(){
+  clearInterval(JUN.timer); JUN.timer = null; JUN.activo = false; JUN.turno = '';
+  if(JUN.stream){ JUN.stream.getTracks().forEach(function(t){ t.stop(); }); JUN.stream = null; }
+  $('jun').classList.remove('on'); $('junMini').innerHTML = ''; $('junV').srcObject = null;
+}
+function junAbrir(){
+  $('pJun').classList.add('on'); $('junNoms').innerHTML = '<p>⏳ Preparando la cámara… (la primera vez tarda un poquito)</p>';
+  JUN.caras = junCarasGuardadas();
+  $('junG').insertBefore($('junV'), $('junTagsG')); JUN_FORM = '';
+  Promise.all([junCargar(), junCamara()]).then(function(){
+    var v = $('junV'); v.srcObject = JUN.stream; v.play();
+    clearInterval(JUN.timer);
+    JUN.timer = setInterval(function(){ if(!$('pJun').classList.contains('on') || !v.videoWidth) return;
+      junDetectar(v).then(function(L){ L.forEach(function(f){ f.n = junQuien(f.d); }); JUN.ultimos = L; junEtiquetas($('junTagsG'), L); junFormulario(L); }); }, 1200);
+  }).catch(function(e){ $('junNoms').innerHTML = '<p>No pude abrir la cámara. Revisá que le diste permiso a la página (el candadito de arriba).</p>'; });
+}
+var JUN_FORM = '';
+function junFormulario(L){
+  var clave = L.map(function(f){ return f.n || '?'; }).join('|'); if(clave === JUN_FORM) return; JUN_FORM = clave;
+  if(!L.length){ $('junNoms').innerHTML = '<p>🙈 No veo a nadie todavía. Pónganse frente a la cámara, con buena luz.</p>'; return; }
+  var h = '<p>Veo ' + (L.length === 1 ? 'a una persona' : 'a ' + L.length + ' personas') + '. ' + (L.some(function(f){ return !f.n; }) ? '¿Cómo se llama cada uno?' : '¡Ya los conozco a todos! 🙂') + '</p>';
+  L.forEach(function(f, i){ h += '<div class="junN"><b>' + (i === 0 ? '⬅️ ' : i === L.length - 1 && L.length > 1 ? '➡️ ' : '') + 'Chico ' + (i + 1) + '</b><input data-i="' + i + '" maxlength="20" placeholder="Nombre" value="' + esc(f.n || '') + '"></div>'; });
+  $('junNoms').innerHTML = h;
+}
+$('hJun').onclick = function(){ if(JUN.activo){ junApagar(); decir('Listo, apagué la cámara.'); return; } pedirPin(junAbrir); };
+$('junNo').onclick = function(){ $('pJun').classList.remove('on'); if(!JUN.activo) junApagar(); };
+$('junOlv').onclick = function(){ ls('caras', []); JUN.caras = []; JUN.vistos = {}; JUN_FORM = ''; decir('Listo, me olvidé de todas las caras.'); };
+$('junX').onclick = function(){ junApagar(); decir('Listo, apagué la cámara.'); };
+$('junOk').onclick = function(){
+  var ins = $('junNoms').querySelectorAll('input[data-i]'), nuevos = 0;
+  ins.forEach(function(inp){ var f = JUN.ultimos[+inp.getAttribute('data-i')], n = inp.value.trim().split(' ')[0]; if(!f || !n) return;
+    JUN.caras = JUN.caras.filter(function(c){ return c.n.toLowerCase() !== n.toLowerCase(); }).concat([{ n:n.charAt(0).toUpperCase() + n.slice(1), d:f.d.map(function(x){ return Math.round(x * 1e4) / 1e4; }) }]); nuevos++; });
+  if(!JUN.caras.length){ decir('Escribí el nombre de cada uno, así los reconozco.'); return; }
+  ls('caras', JUN.caras.slice(-8));
+  $('pJun').classList.remove('on'); JUN.activo = true; JUN.vistos = {}; JUN.faltan = {};
+  var v = $('junV'); $('junMini').appendChild(v); $('jun').classList.add('on');
+  var noms = JUN.caras.map(function(c){ return c.n; });
+  decir('¡Hola ' + (noms.length > 1 ? noms.slice(0, -1).join(', ') + ' y ' + noms[noms.length - 1] : noms[0]) + '! Hoy estudiamos juntos. Cuando practiquemos, se van turnando.');
+  clearInterval(JUN.timer);
+  JUN.timer = setInterval(function(){ if(!v.videoWidth) return;
+    junDetectar(v).then(function(L){ var ahora = Date.now();
+      L.forEach(function(f){ f.n = junQuien(f.d); if(f.n){ if(JUN.faltan[f.n]){ delete JUN.faltan[f.n]; decir('¡Volviste, ' + f.n + '!'); } JUN.vistos[f.n] = ahora; } });
+      junEtiquetas($('junTags'), L);
+      for(var n in JUN.vistos) if(ahora - JUN.vistos[n] > 25000 && !JUN.faltan[n]){ JUN.faltan[n] = 1; decir('¿Y ' + n + '? ¡Lo estamos esperando para seguir!'); }
+    }).catch(function(){}); }, 1500);
+};
+document.addEventListener('visibilitychange', function(){ if(document.hidden && JUN.stream && !JUN.activo) junApagar(); });
 
 /* arranque */
 estrellas(0);
