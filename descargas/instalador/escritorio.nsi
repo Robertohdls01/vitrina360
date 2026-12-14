@@ -3,7 +3,7 @@ Unicode true
 !include "MUI2.nsh"
 
 !define NOMBRE "Flashy Escritorio"
-!define VERSION "1"
+!define VERSION "2"
 !define EMPRESA "Pro Video JSRHG"
 !define DESINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\FlashyEscritorio"
 !define ICONO "..\flashy-escritorio\flashy-escritorio.ico"

@@ -2,7 +2,7 @@
 # Abre a Flashy en la compu. Se cierra desde el iconito de Flashy al lado del reloj.
 $carpeta = Split-Path -Parent $MyInvocation.MyCommand.Path
 try {
-    Add-Type -Path (Join-Path $carpeta 'FlashyEscritorio.cs') -ReferencedAssemblies System.Windows.Forms, System.Drawing
+    Add-Type -Path (Join-Path $carpeta 'FlashyEscritorio.cs') -ReferencedAssemblies System.Windows.Forms, System.Drawing, System.Web.Extensions
     [FlashyEscritorio]::Run($carpeta)
 } catch {
     Add-Type -AssemblyName System.Windows.Forms

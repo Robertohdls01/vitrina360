@@ -1,6 +1,8 @@
 ﻿// Flashy Escritorio · Pro Video JSRHG
 // Flashy vive en la compu: suelta en un costado (la tocás para hablarle) o siguiendo a la flecha.
 // Parte 1: órdenes comunes, sin IA. Solo abre páginas y programas de una lista fija; nunca ejecuta comandos.
+// Parte 2: con IA. Mira la pantalla SOLO cuando le preguntás, te dice el paso y señala dónde tocar.
+//   Si le das el ok ("Hacelo vos"), lleva la flecha y hace ese clic. Los pasos delicados (enviar, pagar, borrar) los hacés vos.
 // Nada se hace sola: todo pasa porque la persona se lo pidió.
 using System;
 using System.Collections.Generic;
@@ -8,6 +10,8 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.Net;
+using System.Web.Script.Serialization;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -33,6 +37,13 @@ public static class FlashyEscritorio
     public static bool Sigue = false;
     static object Voz;                 // SpeechSynthesizer si está
     static string Esperando = "";      // "nombre", "google", "youtube", "maps"
+    public static string Codigo = "";
+    static bool AvisoVisto = false;
+    const string API = "https://www.vitrina360app.com.ar/api/escritorio";
+    static List<Dictionary<string, string>> Hist = new List<Dictionary<string, string>>();
+    public static bool Pensando = false;
+    static string PreguntaGuardada = "";
+    static PointF? UltimoPunto = null;
 
     public static void Run(string carpeta)
     {
@@ -96,6 +107,8 @@ public static class FlashyEscritorio
                 if (k == "sigue") Sigue = v == "1";
                 if (k == "x") Avatar.GuardX = int.Parse(v);
                 if (k == "y") Avatar.GuardY = int.Parse(v);
+                if (k == "codigo") Codigo = v;
+                if (k == "aviso") AvisoVisto = v == "1";
             }
         }
         catch { }
@@ -107,7 +120,7 @@ public static class FlashyEscritorio
         {
             File.WriteAllLines(Config, new string[] {
                 "nombre=" + Nombre, "sigue=" + (Sigue ? "1" : "0"),
-                "x=" + Avatar.GuardX, "y=" + Avatar.GuardY }, Encoding.UTF8);
+                "x=" + Avatar.GuardX, "y=" + Avatar.GuardY, "codigo=" + Codigo, "aviso=" + (AvisoVisto ? "1" : "0") }, Encoding.UTF8);
         }
         catch { }
     }
@@ -161,6 +174,7 @@ public static class FlashyEscritorio
     }
 
     public static void Abrir() { Globo.Mostrar(null, 0); Globo.Escribir(); }
+    static void Escribir() { Globo.Escribir(); }
 
     static void CambiarSigue(bool sigue, bool avisar)
     {
@@ -274,10 +288,19 @@ public static class FlashyEscritorio
                 Decir("¡Encantada, " + Nombre + "! Pedime cosas como \"abrime Google\", \"poneme YouTube\" o \"subí el volumen\". Para hablarme, tocame o apretá Ctrl + Espacio.");
                 return;
             }
+            if (q == "aviso") { if (nada) Decir("Dale, no miro nada. Cuando quieras, preguntame.", 4000); else Preguntar(PreguntaGuardada); return; }
             if (q == "google") { if (nada) { Decir("Ahí tenés Google" + N() + ".", 4000); AbrirWeb("https://www.google.com"); } else { Decir("Busco \"" + original.Trim() + "\".", 4000); AbrirWeb("https://www.google.com/search?q=" + E(original)); } return; }
             if (q == "youtube") { if (nada) { Decir("Ahí tenés YouTube.", 4000); AbrirWeb("https://www.youtube.com"); } else { Decir("Te busco \"" + original.Trim() + "\" en YouTube.", 4000); AbrirWeb("https://www.youtube.com/results?search_query=" + E(original)); } return; }
             if (q == "maps") { if (nada) { AbrirWeb("https://www.google.com/maps"); Decir("Ahí está el mapa.", 4000); } else { Decir("Te muestro \"" + original.Trim() + "\" en el mapa.", 4000); AbrirWeb("https://www.google.com/maps/search/" + E(original)); } return; }
         }
+
+        // ---- código de la versión completa ----
+        if (t.StartsWith("mi codigo es ") || t.StartsWith("codigo "))
+        {
+            string c = original.Trim().Split(' ')[original.Trim().Split(' ').Length - 1].Trim('.', ' ').ToUpperInvariant();
+            Codigo = c; GuardarConfig(); Decir("¡Gracias! Guardé tu código.", 3500); return;
+        }
+        if (Tiene(t, "y ahora", "siguiente", "que sigue", "listo ya esta", "ya lo hice") && Hist.Count > 0) { Preguntar("Ya lo hice. ¿Cuál es el siguiente paso?"); return; }
 
         // ---- Flashy misma ----
         if (Tiene(t, "seguime", "sigueme", "acompaname")) { CambiarSigue(true, true); return; }
@@ -377,7 +400,178 @@ public static class FlashyEscritorio
         if (Tiene(t, "baja la pagina", "bajala", "baja", "abajo")) { Globo.Ocultar(); for (int i = 0; i < 6; i++) { mouse_event(0x0800, 0, 0, unchecked((uint)-120), UIntPtr.Zero); Thread.Sleep(25); } return; }
         if (Tiene(t, "subi la pagina", "subila", "arriba")) { Globo.Ocultar(); for (int i = 0; i < 6; i++) { mouse_event(0x0800, 0, 0, 120, UIntPtr.Zero); Thread.Sleep(25); } return; }
 
-        Decir("Eso todavía no lo sé hacer" + N() + ". Muy pronto, con inteligencia artificial, te voy a poder ayudar con todo. Decime \"ayuda\" y te cuento lo que sé.");
+        // ---- todo lo demás: lo piensa con IA mirando la pantalla ----
+        Preguntar(original.Trim());
+    }
+
+    // ================= parte 2: con IA =================
+    public static void Preguntar(string pregunta)
+    {
+        if (Pensando) return;
+        if (!AvisoVisto)
+        {
+            // la primera vez avisa y espera el sí
+            AvisoVisto = true; GuardarConfig();
+            PreguntaGuardada = pregunta; Esperando = "aviso";
+            Decir("Para ayudarte con eso voy a mirar tu pantalla. Solo la miro cuando me preguntás. Si tenés abierto el banco o alguna contraseña, cerralo antes. ¿Miro? Decime sí.");
+            Escribir();
+            return;
+        }
+        Pensando = true;
+        Puntero.Sacar();
+        // sacar la foto sin Flashy ni el globito adelante
+        Globo.Ocultar(); Cara.Opacity = 0; Application.DoEvents(); Thread.Sleep(120);
+        string foto; int w, h;
+        try { foto = FotoPantalla(out w, out h); }
+        catch { Cara.Opacity = 1; Pensando = false; Decir("No pude ver tu pantalla. Probá de nuevo."); return; }
+        Cara.Opacity = 1;
+        Decir("Dejame mirar…");
+        Globo.Botones(false, false);
+        Cara.Hablando(4000);
+
+        Dictionary<string, object> cuerpo = new Dictionary<string, object>();
+        cuerpo["pregunta"] = pregunta; cuerpo["imagen"] = "data:image/jpeg;base64," + foto;
+        cuerpo["ancho"] = w; cuerpo["alto"] = h; cuerpo["nombre"] = Nombre; cuerpo["codigo"] = Codigo;
+        cuerpo["hist"] = Hist.ToArray();
+        string json = new JavaScriptSerializer() { MaxJsonLength = int.MaxValue }.Serialize(cuerpo);
+        Agregar("u", pregunta);
+
+        Thread hilo = new Thread(delegate ()
+        {
+            string resp = null;
+            try
+            {
+                ServicePointManager.SecurityProtocol = ServicePointManager.SecurityProtocol | (SecurityProtocolType)3072;
+                HttpWebRequest r = (HttpWebRequest)WebRequest.Create(API);
+                r.Method = "POST"; r.ContentType = "application/json"; r.Timeout = 60000;
+                byte[] d = Encoding.UTF8.GetBytes(json);
+                using (Stream s = r.GetRequestStream()) s.Write(d, 0, d.Length);
+                HttpWebResponse rr;
+                try { rr = (HttpWebResponse)r.GetResponse(); } catch (WebException we) { rr = we.Response as HttpWebResponse; if (rr == null) throw; }
+                using (StreamReader sr = new StreamReader(rr.GetResponseStream(), Encoding.UTF8)) resp = sr.ReadToEnd();
+            }
+            catch { resp = null; }
+            Cara.BeginInvoke((MethodInvoker)delegate { Respuesta(resp, w, h); });
+        });
+        hilo.IsBackground = true; hilo.Start();
+    }
+
+    static void Agregar(string quien, string texto)
+    {
+        Dictionary<string, string> m = new Dictionary<string, string>(); m["r"] = quien; m["t"] = texto; Hist.Add(m);
+        while (Hist.Count > 8) Hist.RemoveAt(0);
+    }
+
+    static void Respuesta(string resp, int w, int h)
+    {
+        Pensando = false;
+        if (resp == null) { Decir("No me pude conectar. Fijate que la compu tenga internet y probá de nuevo."); return; }
+        Dictionary<string, object> o;
+        try { o = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(resp); } catch { o = new Dictionary<string, object>(); }
+        string decir = o.ContainsKey("decir") && o["decir"] != null ? o["decir"].ToString() : "Perdón, no te entendí. ¿Me lo decís de otra forma?";
+        bool seguir = o.ContainsKey("seguir") && o["seguir"] is bool && (bool)o["seguir"];
+        bool sensible = o.ContainsKey("sensible") && o["sensible"] is bool && (bool)o["sensible"];
+        UltimoPunto = null;
+        Dictionary<string, object> p = o.ContainsKey("punto") ? o["punto"] as Dictionary<string, object> : null;
+        if (p != null)
+        {
+            try
+            {
+                float fx = Convert.ToSingle(p["x"], System.Globalization.CultureInfo.InvariantCulture), fy = Convert.ToSingle(p["y"], System.Globalization.CultureInfo.InvariantCulture);
+                if (fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1) UltimoPunto = new PointF(fx, fy);
+            }
+            catch { }
+        }
+        Agregar("a", decir);
+        if (UltimoPunto.HasValue)
+        {
+            Rectangle b = Screen.PrimaryScreen.Bounds;
+            Point a = new Point(b.Left + (int)(UltimoPunto.Value.X * b.Width), b.Top + (int)(UltimoPunto.Value.Y * b.Height));
+            Puntero.Mostrar(a);
+            Cara.IrCerca(a);
+        }
+        if (sensible) decir += " Este paso hacelo vos, y revisá bien antes de tocar.";
+        Decir(decir);
+        Globo.Botones(UltimoPunto.HasValue && !sensible, seguir);
+    }
+
+    // "Hacelo vos": Flashy lleva la flecha al lugar señalado y hace ese clic (solo porque la persona lo pidió)
+    public static void HacerloYo()
+    {
+        if (!UltimoPunto.HasValue) return;
+        Rectangle b = Screen.PrimaryScreen.Bounds;
+        Point a = new Point(b.Left + (int)(UltimoPunto.Value.X * b.Width), b.Top + (int)(UltimoPunto.Value.Y * b.Height));
+        UltimoPunto = null;
+        Globo.Ocultar(); Puntero.Sacar();
+        Llevar(a.X, a.Y); Thread.Sleep(120); Clic(false);
+        Decir("Listo. ¿Seguimos?", 0);
+        Globo.Botones(false, true);
+    }
+
+    static string FotoPantalla(out int w, out int h)
+    {
+        Rectangle b = Screen.PrimaryScreen.Bounds;
+        using (Bitmap full = new Bitmap(b.Width, b.Height))
+        {
+            using (Graphics g = Graphics.FromImage(full)) g.CopyFromScreen(b.Location, Point.Empty, b.Size);
+            w = Math.Min(1280, b.Width); h = Math.Max(1, b.Height * w / b.Width);
+            using (Bitmap chica = new Bitmap(w, h))
+            using (Graphics g2 = Graphics.FromImage(chica))
+            using (MemoryStream ms = new MemoryStream())
+            {
+                g2.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g2.DrawImage(full, 0, 0, w, h);
+                System.Drawing.Imaging.ImageCodecInfo jpg = null;
+                foreach (System.Drawing.Imaging.ImageCodecInfo c in System.Drawing.Imaging.ImageCodecInfo.GetImageEncoders()) if (c.MimeType == "image/jpeg") jpg = c;
+                System.Drawing.Imaging.EncoderParameters ep = new System.Drawing.Imaging.EncoderParameters(1);
+                ep.Param[0] = new System.Drawing.Imaging.EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 65L);
+                chica.Save(ms, jpg, ep);
+                return Convert.ToBase64String(ms.ToArray());
+            }
+        }
+    }
+
+    // ================= el señalador rosa: un círculo que late donde hay que tocar =================
+    public class Puntero : Form
+    {
+        static Puntero yo;
+        System.Windows.Forms.Timer reloj;
+        int vida;
+        const int L = 120;
+
+        public static void Mostrar(Point centro)
+        {
+            Sacar();
+            yo = new Puntero();
+            yo.Location = new Point(centro.X - L / 2, centro.Y - L / 2);
+            yo.Show();
+        }
+
+        public static void Sacar() { if (yo != null) { try { yo.Close(); } catch { } yo = null; } }
+
+        Puntero()
+        {
+            FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; TopMost = true;
+            StartPosition = FormStartPosition.Manual; Size = new Size(L, L);
+            BackColor = Color.FromArgb(255, 1, 255); TransparencyKey = BackColor; DoubleBuffered = true;
+            reloj = new System.Windows.Forms.Timer(); reloj.Interval = 33;
+            reloj.Tick += delegate { vida++; Invalidate(); if (vida > 30 * 25) Sacar(); };
+            reloj.Start();
+        }
+
+        protected override bool ShowWithoutActivation { get { return true; } }
+        protected override CreateParams CreateParams { get { CreateParams c = base.CreateParams; c.ExStyle |= 0x80 | 0x20 | 0x08000000 | 0x00080000; return c; } }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
+            double f = (vida % 30) / 30.0;
+            int r1 = 14 + (int)(f * 40);
+            using (Pen p = new Pen(Color.FromArgb(226, 85, 154), 5)) g.DrawEllipse(p, L / 2 - r1, L / 2 - r1, r1 * 2, r1 * 2);
+            using (Pen p2 = new Pen(Color.FromArgb(240, 120, 180), 4)) g.DrawEllipse(p2, L / 2 - 12, L / 2 - 12, 24, 24);
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e) { reloj.Stop(); base.OnFormClosed(e); }
     }
 
     // ================= la carita de Flashy =================
@@ -453,10 +647,14 @@ public static class FlashyEscritorio
             if (!atraviesa) { px = Left; py = Top; }
         }
 
-        public void Acompanar(bool si) { acompanando = si; Postura(); if (!si && !Sigue) { volviendo = true; } }
+        public void Acompanar(bool si) { acompanando = si; cerca = null; Postura(); if (!si && !Sigue) { volviendo = true; } }
         bool volviendo;
 
         public void Hablando(int ms) { habla = Math.Max(habla, ms / 16); }
+
+        // Flashy vuela al lado del lugar que señala, y después vuelve a su costado
+        Point? cerca = null; int cercaVida = 0;
+        public void IrCerca(Point a) { if (Sigue) return; cerca = new Point(a.X + 40, a.Y + 30); cercaVida = 60 * 12; }
 
         void Paso()
         {
@@ -469,6 +667,14 @@ public static class FlashyEscritorio
                 if (ty + T > r.Bottom) ty = c.Y - T - 12;
                 px += (tx - px) * .28; py += (ty - py) * .28;
                 Location = new Point((int)px, (int)py);
+            }
+            else if (cerca.HasValue)
+            {
+                Rectangle r = Screen.FromPoint(cerca.Value).WorkingArea;
+                double tx = Math.Min(r.Right - T, cerca.Value.X), ty = Math.Min(r.Bottom - T, cerca.Value.Y);
+                px += (tx - px) * .15; py += (ty - py) * .15;
+                Location = new Point((int)px, (int)py);
+                if (--cercaVida <= 0) { cerca = null; volviendo = true; }
             }
             else if (volviendo)
             {
@@ -499,7 +705,8 @@ public static class FlashyEscritorio
     {
         Label dice;
         TextBox caja;
-        Button hacer, mic, cerrar;
+        Button hacer, mic, cerrar, hacelo, ahora;
+        bool verHacelo, verAhora;
         System.Windows.Forms.Timer auto;
         const int HOTKEY = 7071;
 
@@ -540,6 +747,12 @@ public static class FlashyEscritorio
             cerrar.Click += delegate { Ocultar(); };
             Controls.Add(cerrar); cerrar.BringToFront();
 
+            hacelo = Boton("👉 Hacelo vos", 14, 150, Color.FromArgb(63, 141, 92));
+            hacelo.Click += delegate { HacerloYo(); };
+            ahora = Boton("✅ Listo, ¿y ahora?", 170, 156, Color.FromArgb(74, 111, 216));
+            ahora.Click += delegate { Preguntar("Ya lo hice. ¿Cuál es el siguiente paso?"); };
+            hacelo.Visible = ahora.Visible = false;
+
             auto = new System.Windows.Forms.Timer();
             auto.Tick += delegate { auto.Stop(); if (!caja.Focused || caja.Text == "") Ocultar(); };
             Deactivate += delegate { if (caja.Text == "" && Esperando == "") { auto.Interval = 2500; auto.Start(); } };
@@ -570,6 +783,13 @@ public static class FlashyEscritorio
                 dice.Height = Math.Max(24, (int)s.Height + 6);
             }
             int y = dice.Bottom + 12;
+            hacelo.Visible = verHacelo; ahora.Visible = verAhora;
+            if (verHacelo || verAhora)
+            {
+                hacelo.Top = y; ahora.Top = y;
+                ahora.Left = verHacelo ? 170 : 14;
+                y += 40;
+            }
             caja.Top = y + 2; mic.Top = y; hacer.Top = y;
             Height = y + 46;
             if (!Visible) Show();
@@ -577,6 +797,12 @@ public static class FlashyEscritorio
             auto.Stop();
             if (cerrarEn > 0) { auto.Interval = cerrarEn; auto.Start(); }
             Invalidate();
+        }
+
+        public void Botones(bool hacerlo, bool siguiente)
+        {
+            verHacelo = hacerlo; verAhora = siguiente;
+            if (Visible) Mostrar(dice.Text, 0);
         }
 
         public void Escribir() { Activate(); SetForegroundWindow(Handle); caja.Focus(); }
@@ -597,6 +823,7 @@ public static class FlashyEscritorio
             string t = caja.Text.Trim(); caja.Text = "";
             if (t == "") return;
             dice.Text = "…";
+            verHacelo = verAhora = false;
             Orden(t);
         }
 
