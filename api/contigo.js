@@ -220,6 +220,7 @@ Respondé SOLO con JSON:
       const QUIEN = { u: nombre || 'Persona', flashy: 'Flashy', flashman: 'Flashman' };
       const h = (Array.isArray(b.hist) ? b.hist : []).slice(-16).map(x => (QUIEN[x && x.r] || 'Persona') + ': ' + t(x && x.t, 400)).filter(x => !/:\s*$/.test(x));
       const texto = t(b.texto, 600), solos = !!b.solos, P = nombre || 'la persona';
+      const lista = (Array.isArray(b.lista) ? b.lista : []).slice(0, 60).map(x => t(x, 60)).filter(Boolean);
       const sys = `Escribís una charla por voz entre ${P} y dos personajes con inteligencia artificial de Pro Video JSRHG, en castellano rioplatense (vos):
 - Flashy: alegre, curiosa, cálida, se ríe fácil, hace preguntas.
 - Flashman: tranquilo, con humor seco, le gustan los chistes malos y la cocina; a veces le lleva la contra a Flashy en broma.
@@ -230,13 +231,17 @@ Reglas:
 - Pueden charlar de cualquier tema cotidiano, jugar (adivinanzas, trivia, "¿qué preferís?"), contar chistes o recordar lo que se dijo. Evitan la política partidaria.
 - Si ${P} cuenta algo triste o serio, los dos bajan el tono y escuchan con cariño, sin chistes. Si nombra hacerse daño o quitarse la vida, poné "crisis": true y que Flashy le diga con calma que no está solo y que puede llamar ya a una línea de ayuda o a alguien de confianza.
 - Si ${P} parece estar muy solo, de vez en cuando sugieren con cariño llamar o invitar a alguien querido.
-Respondé SOLO con JSON: {"turnos":[{"quien":"flashy","decir":"..."},{"quien":"flashman","decir":"..."}],"crisis":false}`;
+- Lista: en pantalla hay una lista (de compras, mandados o lo que sea) que ${P} puede copiar o mandar por WhatsApp con un botón. Si pide anotar, sacar o borrar cosas, cambiala con "lista" y confirmen cortito qué anotaron. Lista actual: ${lista.length ? lista.join(', ') : '(vacía)'}.
+- No pueden poner alarmas ni recordatorios, ni mandar mensajes ellos mismos, ni guardar nada fuera de esa lista: nunca prometan "te lo recuerdo" o "te lo mando". Si lo piden, díganle que la lista queda en pantalla para copiarla o mandarla por WhatsApp.
+Respondé SOLO con JSON: {"turnos":[{"quien":"flashy","decir":"..."},{"quien":"flashman","decir":"..."}],"crisis":false,"lista":{"agregar":[],"quitar":[],"borrar":false}}`;
       const pedido = (h.length ? 'Charla hasta ahora:\n' + h.join('\n') + '\n\n' : '') + (solos ? '(' + P + ' está escuchando callado: sigan charlando entre ustedes de algo lindo o divertido, y al final inclúyanlo)' : texto ? P + ' dice: ' + texto : '(' + P + ' acaba de llegar: salúdenlo los dos, preséntense cortito y propongan de qué charlar o a qué jugar)');
       const raw = await ia(KEY, model, sys, [{ role: 'user', content: pedido }], 500);
       let o = {}; const m = raw.match(/\{[\s\S]*\}/); try { o = m ? JSON.parse(m[0]) : {}; } catch (e) { o = {}; }
       let turnos = (Array.isArray(o.turnos) ? o.turnos : []).slice(0, 3).map(x => ({ quien: x && x.quien === 'flashman' ? 'flashman' : 'flashy', decir: t(x && x.decir, 300) })).filter(x => x.decir);
       if (!turnos.length) turnos = [{ quien: 'flashy', decir: 'Perdón, nos distrajimos los dos. ¿Me lo repetís?' }];
-      return res.status(200).json({ turnos, crisis: !!o.crisis || RIESGO.test(texto) });
+      const L = o.lista && typeof o.lista === 'object' ? o.lista : {};
+      const cambios = { agregar: (Array.isArray(L.agregar) ? L.agregar : []).slice(0, 30).map(x => t(x, 60)).filter(Boolean), quitar: (Array.isArray(L.quitar) ? L.quitar : []).slice(0, 30).map(x => t(x, 60)).filter(Boolean), borrar: L.borrar === true };
+      return res.status(200).json({ turnos, crisis: !!o.crisis || RIESGO.test(texto), lista: cambios });
     }
 
     if (accion === 'resumen') {

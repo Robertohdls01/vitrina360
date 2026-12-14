@@ -45,6 +45,16 @@ h1{font-size:21px;margin:2px 0 0}.sub{color:var(--sub);font-size:14px;margin:0 0
 .m.flashy{background:#fde7f1}.m.flashy small{color:var(--fy)}
 .m.flashman{background:#e3eef8}.m.flashman small{color:var(--fm)}
 .m.via{align-self:center;background:none;color:var(--sub);font-size:13px;padding:2px}
+.lista{display:none;background:#fff;border-radius:16px;padding:12px;margin-top:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.lista.on{display:block}
+.lista h3{margin:0 0 6px;font-size:16px}
+.lista ul{margin:0 0 10px;padding:0;list-style:none}
+.lista li{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid #f0ebe0;font-size:16px}
+.lista li span{flex:1}
+.lista li button{border:0;background:none;font-size:16px;cursor:pointer;color:var(--sub)}
+.lista .acc{display:flex;gap:8px;flex-wrap:wrap}
+.lista .acc button,.lista .acc a{flex:1;min-width:110px;border:0;border-radius:12px;padding:10px;font:700 14px system-ui;cursor:pointer;text-align:center;text-decoration:none}
+.lista .wa{background:#25d366;color:#fff}.lista .cp{background:#e5f0ea;color:var(--tx)}.lista .bo{background:#f1ede4;color:var(--sub)}
 .ayuda{display:none;background:#fff;border:2px solid #f0b9b9;border-radius:16px;padding:12px;margin-top:10px}
 .ayuda.on{display:block}
 .ayuda a{display:block;margin:6px 0;color:var(--tx);font-weight:800;text-decoration:none}
@@ -77,6 +87,12 @@ h1{font-size:21px;margin:2px 0 0}.sub{color:var(--sub);font-size:14px;margin:0 0
     <button class="b2" id="bPara">⏹ Pará</button>
   </div>
 
+  <div class="lista" id="lista">
+    <h3>🛒 Tu lista</h3>
+    <ul id="listaUl"></ul>
+    <div class="acc"><a class="wa" id="lWa" href="#" target="_blank" rel="noopener">📲 Mandar por WhatsApp</a><button class="cp" id="lCp">📋 Copiar</button><button class="cp" id="lSh">💾 Guardar o compartir</button><button class="bo" id="lBo">🗑️ Borrar</button></div>
+  </div>
+
   <div class="ayuda" id="ayuda">
     <b>No estás solo. Si estás pasando un momento muy difícil, hablá ahora con alguien:</b>
     <a href="tel:08009990091">📞 0800-999-0091<small>Línea Nacional de Salud Mental · las 24 horas</small></a>
@@ -101,7 +117,7 @@ h1{font-size:21px;margin:2px 0 0}.sub{color:var(--sub);font-size:14px;margin:0 0
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
 function ls(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem('trio-' + k) || 'null'); localStorage.setItem('trio-' + k, JSON.stringify(v)); }catch(e){ return null; } }
-var NOMBRE = ls('nombre') || '', HIST = [], OCUP = false, HABLANDO = false, MANOS = !!ls('manos'), COLA = 0;
+var LISTA = ls('lista') || [], NOMBRE = ls('nombre') || '', HIST = [], OCUP = false, HABLANDO = false, MANOS = !!ls('manos'), COLA = 0;
 var PLAN = (function(){ try{ return localStorage.getItem('flashy-plan') || ''; }catch(e){ return ''; } })();
 
 /* ---- voces: una de mujer para Flashy y una de hombre para Flashman ---- */
@@ -134,6 +150,32 @@ function decir(quien, texto, luego){
 }
 function callar(){ COLA++; try{ speechSynthesis.cancel(); }catch(e){} marcar(''); HABLANDO = false; }
 
+/* ---- lista (queda guardada en este celular) ---- */
+var norm = function(x){ return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); };
+function textoLista(){ return '🛒 Lista' + (NOMBRE ? ' de ' + NOMBRE : '') + ':\n' + LISTA.map(function(x){ return '• ' + x; }).join('\n'); }
+function pintarLista(){
+  ls('lista', LISTA); $('lista').classList.toggle('on', LISTA.length > 0);
+  $('listaUl').innerHTML = LISTA.map(function(x, i){ return '<li><span>• ' + esc(x) + '</span><button data-i="' + i + '" aria-label="Sacar">✕</button></li>'; }).join('');
+  $('lWa').href = 'https://wa.me/?text=' + encodeURIComponent(textoLista());
+}
+function cambiarLista(c){
+  if(!c) return;
+  if(c.borrar) LISTA = [];
+  (c.quitar || []).forEach(function(q){ var n = norm(q); LISTA = LISTA.filter(function(x){ var m = norm(x); return m !== n && m.indexOf(n) < 0; }); });
+  (c.agregar || []).forEach(function(a){ if(!LISTA.some(function(x){ return norm(x) === norm(a); })) LISTA.push(a); });
+  LISTA = LISTA.slice(0, 60); pintarLista();
+}
+$('listaUl').onclick = function(e){ var b = e.target.closest('[data-i]'); if(!b) return; LISTA.splice(+b.getAttribute('data-i'), 1); pintarLista(); };
+$('lCp').onclick = function(){ var t = textoLista(), b = this; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ b.textContent = '✅ Copiada'; setTimeout(function(){ b.textContent = '📋 Copiar'; }, 1800); }).catch(function(){ window.prompt('Copiá la lista:', t); }); };
+// guardar o pasar a otra app (notas, Drive, correo…); si el navegador no puede, se descarga como archivo de texto
+$('lSh').onclick = function(){
+  var t = textoLista();
+  if(navigator.share){ navigator.share({ title:'Mi lista', text:t }).catch(function(){}); return; }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type:'text/plain;charset=utf-8' })); a.download = 'Mi lista.txt'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+};
+$('lBo').onclick = function(){ if(confirm('¿Borrar toda la lista?')){ LISTA = []; pintarLista(); } };
+pintarLista();
+
 function agrega(cls, quien, texto){
   var d = document.createElement('div'); d.className = 'm ' + cls;
   d.innerHTML = (quien ? '<small>' + esc(quien) + '</small>' : '') + esc(texto);
@@ -142,10 +184,11 @@ function agrega(cls, quien, texto){
 function pedir(opc){
   if(OCUP) return; OCUP = true; callar();
   var esp = agrega('via', '', '…');
-  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'trio', plus:PLAN, nombre:NOMBRE, hist:HIST.slice(-16), texto:opc.texto || '', solos:!!opc.solos }) })
+  fetch('/api/contigo', { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ accion:'trio', plus:PLAN, nombre:NOMBRE, hist:HIST.slice(-16), texto:opc.texto || '', solos:!!opc.solos, lista:LISTA }) })
     .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error || ''); return j; }); })
     .then(function(j){ esp.remove(); OCUP = false;
       if(j.crisis) $('ayuda').classList.add('on');
+      cambiarLista(j.lista);
       var T = j.turnos || [], mi = ++COLA;
       (function sig(k){
         if(mi !== COLA) return;
