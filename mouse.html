@@ -25,6 +25,8 @@ h1{font-size:17px;margin:0}h1 b{color:var(--rosa)}
 .doc{position:absolute;left:52px;right:8px;top:26px;bottom:8px;background:#fff;border-radius:6px;padding:6px 8px;color:#222;font-size:11px;overflow:hidden}
 .doc .campo{border:1px dashed #c8cfdc;border-radius:4px;padding:3px 5px;min-height:18px;font-weight:700;color:#1d3a6b;word-break:break-all}
 .doc .texto{margin-top:5px;color:#555;line-height:1.5;transition:transform .1s}
+.texto .w{border-radius:2px}
+.texto .w.sel{background:#2f6fe4;color:#fff}
 .cursor{position:absolute;left:50%;top:50%;width:14px;height:20px;pointer-events:none;z-index:5;transform:translate(-1px,-1px)}
 .cursor svg{width:100%;height:100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .onda{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid var(--rosa);animation:onda .45s ease-out forwards;pointer-events:none;z-index:4}
@@ -136,7 +138,7 @@ h1{font-size:17px;margin:0}h1 b{color:var(--rosa)}
   </div>
   <div class="sombra" id="sombra"></div>
 
-  <p class="ayuda" id="ayuda">Deslizá en la <b>parte de abajo</b> para mover la flecha · tocá los <b>botones de arriba</b> para hacer clic · deslizá la <b>ruedita</b> para bajar · <b>dos toques en la ruedita</b> para abrir copiados, números, letras y atajos</p>
+  <p class="ayuda" id="ayuda">Deslizá en la <b>parte de abajo</b> para mover la flecha · tocá los <b>botones de arriba</b> para hacer clic · deslizá la <b>ruedita</b> para bajar · <b>clic</b> sobre una palabra la pinta de azul (<b>mantenelo</b> y deslizá para elegir más, <b>doble clic</b> = toda la línea) · <b>derecho → Copiar</b> · <b>dos toques en la ruedita</b> para copiados, números, letras y atajos</p>
   <div class="aviso">🧪 <b>Esto es una demo:</b> la pantallita de arriba muestra lo que pasaría en tu compu. Para manejar tu computadora de verdad hará falta un programita chiquito de <b>Flashy Escritorio</b> (próximamente).</div>
   <div class="firma">Pro Video JSRHG</div>
 </div>
@@ -161,16 +163,37 @@ $('carrusel').onclick = function(e){ var b = e.target.closest('button'); if(!b) 
 function copiar(t){ t = String(t || '').trim(); if(!t) return; COP = [t].concat(COP.filter(function(x){ return x !== t; })).slice(0, 10); pintarCop(); }
 function escribir(t){ campo.textContent += t; }
 
+/* --- texto seleccionable: cada palabra es un pedacito --- */
+var PALS = [];
+(function(){ var lineas = texto.innerHTML.split('<br>'), html = [], n = 0;
+  lineas.forEach(function(l, li){ html.push(l.split(' ').map(function(w){ PALS.push(w); return '<span class="w" data-i="' + (n++) + '">' + w + '</span>'; }).join(' ')); });
+  texto.innerHTML = html.join('<br>'); })();
+var SEL = null, ANCLA = null, MANTIENE = false;
+function palabraBajo(){ var p = pc.getBoundingClientRect(); cur.style.display = 'none'; var el = document.elementFromPoint(p.left + X + 1, p.top + Y + 1); cur.style.display = '';
+  return el && el.classList && el.classList.contains('w') ? +el.getAttribute('data-i') : null; }
+function marcarSel(){ texto.querySelectorAll('.w').forEach(function(w){ var i = +w.getAttribute('data-i'); w.classList.toggle('sel', !!SEL && i >= SEL[0] && i <= SEL[1]); }); }
+function textoSel(){ return SEL ? PALS.slice(SEL[0], SEL[1] + 1).join(' ') : ''; }
+function extender(){ if(!MANTIENE || ANCLA === null) return; var i = palabraBajo(); if(i === null) return; SEL = [Math.min(ANCLA, i), Math.max(ANCLA, i)]; marcarSel(); }
+
 /* --- botones del mouse --- */
 function boton(el, fn){ el.addEventListener('pointerdown', function(e){ e.preventDefault(); el.classList.add('on'); vib(10); fn(); }); ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ el.addEventListener(ev, function(){ el.classList.remove('on'); }); }); }
-boton($('bIzq'), function(){ $('menu').style.display = 'none'; onda(); var s = document.querySelector('.ico.sel'); if(s) toast('Abriendo ' + s.getAttribute('data-n') + '…'); });
+boton($('bIzq'), function(){ $('menu').style.display = 'none'; onda(); var s = document.querySelector('.ico.sel'); if(s){ toast('Abriendo ' + s.getAttribute('data-n') + '…'); return; }
+  var i = palabraBajo(); MANTIENE = true;
+  if(i === null){ SEL = null; ANCLA = null; marcarSel(); return; }
+  var ahora = Date.now();
+  if(boton.ult && ahora - boton.ult < 380 && SEL){ // doble clic: toda la línea
+    var w = texto.querySelector('.w[data-i="' + i + '"]'), y0 = w.offsetTop, ids = [].filter.call(texto.querySelectorAll('.w'), function(x){ return x.offsetTop === y0; }).map(function(x){ return +x.getAttribute('data-i'); });
+    SEL = [ids[0], ids[ids.length - 1]]; MANTIENE = false;
+  } else { ANCLA = i; SEL = [i, i]; }
+  boton.ult = ahora; marcarSel(); toast('🟦 Seleccionado · mantené apretado y deslizá abajo para elegir más'); });
+['pointerup','pointercancel','pointerleave'].forEach(function(ev){ $('bIzq').addEventListener(ev, function(){ MANTIENE = false; }); });
 boton($('bDer'), function(){ var m = $('menu'); m.style.left = Math.min(X, W - 80) + 'px'; m.style.top = Math.min(Y, H - 60) + 'px'; m.style.display = 'block'; });
-$('menu').onclick = function(e){ var t = e.target.textContent; this.style.display = 'none'; if(t === 'Copiar'){ var linea = texto.innerText.split('\n')[Math.max(0, Math.round(SCROLL / 16))] || ''; copiar(linea); toast('📋 Copiado: ' + linea.slice(0, 22)); } else if(t === 'Pegar'){ escribir(COP[0]); toast('📋 Pegado'); } };
+$('menu').onclick = function(e){ var t = e.target.textContent; this.style.display = 'none'; if(t === 'Copiar'){ var sel = textoSel(); if(!sel){ toast('Primero seleccioná con clic izquierdo'); return; } copiar(sel); toast('📋 Copiado: ' + sel.slice(0, 24)); } else if(t === 'Pegar'){ escribir(COP[0]); toast('📋 Pegado'); } };
 
 /* --- palma: se desliza como touchpad --- */
 var palma = $('palma'), ult = null;
 palma.addEventListener('pointerdown', function(e){ if(mouse.classList.contains('extra')) return; ult = { x:e.clientX, y:e.clientY }; palma.setPointerCapture(e.pointerId); });
-palma.addEventListener('pointermove', function(e){ if(!ult) return; X += (e.clientX - ult.x) * 1.6; Y += (e.clientY - ult.y) * 1.6; ult = { x:e.clientX, y:e.clientY }; pintar(); });
+palma.addEventListener('pointermove', function(e){ if(!ult) return; X += (e.clientX - ult.x) * 1.6; Y += (e.clientY - ult.y) * 1.6; ult = { x:e.clientX, y:e.clientY }; pintar(); extender(); });
 ['pointerup','pointercancel'].forEach(function(ev){ palma.addEventListener(ev, function(){ ult = null; }); });
 
 /* --- ruedita: deslizar para bajar, doble toque para el modo extra --- */
@@ -205,7 +228,7 @@ function sugerir(){ var p = palabraActual(); var s = p ? PAL.filter(function(w){
 $('sug').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; vib(10); var p = palabraActual(); campo.textContent = campo.textContent.slice(0, campo.textContent.length - p.length) + b.textContent + ' '; sugerir(); };
 
 /* --- atajos --- */
-var ATA = [['📋 Copiar', function(){ copiar(campo.textContent || 'texto de ejemplo'); toast('📋 Copiado'); }], ['📥 Pegar', function(){ escribir(COP[0]); toast('📋 Pegado'); }],
+var ATA = [['📋 Copiar', function(){ var sel = textoSel() || campo.textContent; if(!sel){ toast('Primero seleccioná algo'); return; } copiar(sel); toast('📋 Copiado: ' + sel.slice(0, 22)); }], ['📥 Pegar', function(){ escribir(COP[0]); toast('📋 Pegado'); }],
   ['↩️ Deshacer', function(){ campo.textContent = campo.textContent.replace(/\S+\s*$/, ''); toast('↩️ Deshecho'); }], ['📸 Captura', function(){ var f = $('flash'); f.style.transition = 'none'; f.style.opacity = .9; setTimeout(function(){ f.style.transition = 'opacity .4s'; f.style.opacity = 0; }, 60); toast('📸 Captura guardada'); }],
   ['🔊 Volumen +', function(){ toast('🔊 Volumen 70%'); }], ['🔉 Volumen −', function(){ toast('🔉 Volumen 50%'); }],
   ['📊 Abrir planilla', function(){ toast('Abriendo Planilla…'); }], ['🎤 Flashy', function(){ toast('🎤 "Decime qué hago" (próximamente)'); }]];
