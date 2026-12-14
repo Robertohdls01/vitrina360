@@ -275,6 +275,8 @@ public static class FlashyMouse
             case "ver":
                 if (p[0] == "1") EmpezarVer(ns); else Viendo = false;
                 break;
+            case "vok": VerListo.Set(); break;
+            case "cok": CamListo.Set(); break;
             case "cam":
                 if (p[0] == "1") EmpezarCam(ns); else Camara = false;
                 break;
@@ -319,8 +321,11 @@ public static class FlashyMouse
                     for (int d = 0; d < 4 && !ok; d++) ok = SendMessage(h, 0x40A, (IntPtr)d, IntPtr.Zero) != IntPtr.Zero;
                 if (!ok) { Marco(ns, 0x81, Encoding.UTF8.GetBytes("camerr|")); return; }
                 Console.WriteLine("   Camara de la compu prendida desde el celular");
+                CamListo.Set();
                 while (Camara && mio == CamId)
                 {
+                    CamListo.WaitOne(1000);
+                    if (!(Camara && mio == CamId)) break;
                     SendMessage(h, 0x43C, IntPtr.Zero, IntPtr.Zero);
                     SendMessage(h, 0x419, IntPtr.Zero, archivo);
                     if (File.Exists(archivo))
@@ -338,11 +343,11 @@ public static class FlashyMouse
                                 EncoderParameters ep = new EncoderParameters(1);
                                 ep.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 50L);
                                 chico.Save(salida, jpg, ep);
-                                Marco(ns, 0x81, Encoding.UTF8.GetBytes("cam|" + Convert.ToBase64String(salida.ToArray())));
+                                MandarFoto(ns, 'C', salida.ToArray());
                             }
                         }
                     }
-                    Thread.Sleep(180);
+                    Thread.Sleep(80);
                 }
             }
             catch { }
@@ -355,8 +360,22 @@ public static class FlashyMouse
         });
         t.IsBackground = true;
         t.SetApartmentState(ApartmentState.STA);
+        t.Priority = ThreadPriority.BelowNormal;
         t.Start();
     }
+
+    // imagen en binario (sin base64): 1 byte de tipo ('S' pantalla, 'C' cámara) + el JPEG
+    static void MandarFoto(NetworkStream ns, char tipo, byte[] jpg)
+    {
+        byte[] d = new byte[jpg.Length + 1];
+        d[0] = (byte)tipo;
+        Buffer.BlockCopy(jpg, 0, d, 1, jpg.Length);
+        Marco(ns, 0x82, d);
+    }
+
+    // el celular avisa cuando terminó de mostrar una imagen; recién ahí mandamos la siguiente (así no se atora el wifi)
+    static readonly AutoResetEvent VerListo = new AutoResetEvent(true);
+    static readonly AutoResetEvent CamListo = new AutoResetEvent(true);
 
     // ---------- la pantalla de la compu en el celular ----------
     static volatile bool Viendo = false;
@@ -371,13 +390,17 @@ public static class FlashyMouse
             ImageCodecInfo jpg = null;
             foreach (ImageCodecInfo c in ImageCodecInfo.GetImageEncoders()) if (c.MimeType == "image/jpeg") jpg = c;
             EncoderParameters calidad = new EncoderParameters(1);
-            calidad.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 45L);
+            calidad.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 40L);
+            VerListo.Set();
             while (Viendo && mio == VerId)
             {
+                // esperar a que el celular muestre la anterior (máximo 1 segundo)
+                VerListo.WaitOne(1000);
+                if (!(Viendo && mio == VerId)) break;
                 try
                 {
                     Rectangle b = Screen.PrimaryScreen.Bounds;
-                    int ancho = Math.Min(960, b.Width), alto = (int)((long)b.Height * ancho / b.Width);
+                    int ancho = Math.Min(800, b.Width), alto = (int)((long)b.Height * ancho / b.Width);
                     using (Bitmap full = new Bitmap(b.Width, b.Height))
                     using (Graphics g = Graphics.FromImage(full))
                     {
@@ -390,15 +413,16 @@ public static class FlashyMouse
                         using (MemoryStream ms = new MemoryStream())
                         {
                             chica.Save(ms, jpg, calidad);
-                            Marco(ns, 0x81, Encoding.ASCII.GetBytes("img|" + Convert.ToBase64String(ms.ToArray())));
+                            MandarFoto(ns, 'S', ms.ToArray());
                         }
                     }
                 }
                 catch { Viendo = false; break; }
-                Thread.Sleep(220);
+                Thread.Sleep(60);
             }
         });
         t.IsBackground = true;
+        t.Priority = ThreadPriority.BelowNormal; // el mouse siempre primero
         t.Start();
     }
 

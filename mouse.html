@@ -383,11 +383,20 @@ var TOK = new URLSearchParams(location.search).get('t'), REAL = !!TOK, WS = null
 var VELS = [['🐢 Lenta', .55], ['🐇 Normal', .8], ['🚀 Rápida', 1.15]], NV = 1; try{ var gv = localStorage.getItem('fmouse-vel'); if(gv !== null) NV = +gv; }catch(e){}
 function SENS(){ return VELS[NV][1]; }
 function enviar(){ if(WS && WS.readyState === 1) WS.send([].join.call(arguments, '|')); }
+/* imágenes en binario: 1er byte S = pantalla, C = cámara. Al terminar de mostrarla, avisamos para que mande la siguiente */
+var URLS = {};
+function fotoBin(blob){ blob.slice(0, 1).arrayBuffer().then(function(b){ var t = String.fromCharCode(new Uint8Array(b)[0]);
+  var img = t === 'S' ? $('verImg') : $('camImg'), ok = t === 'S' ? 'vok' : 'cok';
+  if(t === 'C' && (CAMSRC !== 'pc' || !document.body.classList.contains('camara'))) return;
+  if(t === 'S' && !document.body.classList.contains('viendo')) return;
+  var u = URL.createObjectURL(blob.slice(1, blob.size, 'image/jpeg'));
+  img.onload = img.onerror = function(){ if(URLS[t]) URL.revokeObjectURL(URLS[t]); URLS[t] = u; (t === 'S' ? $('ver') : $('cam')).classList.add('ok'); enviar(ok); };
+  img.src = u; }); }
 function conectar(){
-  try{ WS = new WebSocket('ws://' + location.host + '/ws?t=' + TOK); }catch(e){ return; }
+  try{ WS = new WebSocket('ws://' + location.host + '/ws?t=' + TOK); WS.binaryType = 'blob'; }catch(e){ return; }
   WS.onopen = function(){ var e = $('estado'); e.textContent = '🟢 Conectado a tu compu'; e.classList.add('ok'); if(document.body.classList.contains('viendo')) enviar('ver', 1); if(document.body.classList.contains('camara') && CAMSRC === 'pc') enviar('cam', 1); };
   WS.onclose = function(){ $('cam').classList.remove('ok'); JAPR = {}; document.querySelectorAll('.juego .on').forEach(function(b){ b.classList.remove('on'); }); var e = $('estado'); e.textContent = '🔴 Reconectando…'; e.classList.remove('ok'); setTimeout(conectar, 1500); };
-  WS.onmessage = function(ev){ var d = String(ev.data); if(d.indexOf('cam|') === 0){ if(CAMSRC === 'pc'){ $('camImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('cam').classList.add('ok'); } return; } if(d.indexOf('camerr|') === 0){ $('camTxt').textContent = '💻 No encontré la webcam de la compu (o la está usando otro programa)'; $('cam').classList.remove('ok'); return; } if(d.indexOf('img|') === 0){ $('verImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('ver').classList.add('ok'); return; } if(d.indexOf('clip|') === 0){ var t = d.slice(5); if(t){ copiar(t); toast('📋 Copiado: ' + t.slice(0, 24)); } } };
+  WS.onmessage = function(ev){ if(typeof ev.data !== 'string'){ fotoBin(ev.data); return; } var d = String(ev.data); if(d.indexOf('cam|') === 0){ if(CAMSRC === 'pc'){ $('camImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('cam').classList.add('ok'); } return; } if(d.indexOf('camerr|') === 0){ $('camTxt').textContent = '💻 No encontré la webcam de la compu (o la está usando otro programa)'; $('cam').classList.remove('ok'); return; } if(d.indexOf('img|') === 0){ $('verImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('ver').classList.add('ok'); return; } if(d.indexOf('clip|') === 0){ var t = d.slice(5); if(t){ copiar(t); toast('📋 Copiado: ' + t.slice(0, 24)); } } };
 }
 var vib = function(ms){ try{ navigator.vibrate && navigator.vibrate(ms || 12); }catch(e){} };
 var pc = $('pc'), cur = $('cursor'), campo = $('campo'), texto = $('texto');
