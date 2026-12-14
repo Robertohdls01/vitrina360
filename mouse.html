@@ -91,11 +91,21 @@ h1{font-size:17px;margin:0}h1 b{color:var(--rosa)}
 .aviso{width:100%;background:#1f2130;border:1px solid #34374a;border-radius:12px;padding:9px 11px;font-size:12px;color:var(--sub)}
 .aviso b{color:var(--tx)}
 .firma{font-size:11px;color:#6d7385;margin-top:auto}
+.tam{border:0;border-radius:999px;padding:5px 11px;font:700 12px system-ui;background:#2b2e3d;color:#fff;margin-left:6px}
+/* modo grande: el mouse ocupa casi todo el celular y la pantallita de muestra queda chiquita */
+body.grande .wrap{gap:6px;padding-top:6px}
+body.grande .pc{width:52%;align-self:flex-end;border-width:3px;border-radius:8px;margin-bottom:-6px}
+body.grande .pc .doc{font-size:8px;left:40px;padding:4px 5px}
+body.grande .pc .ico{font-size:14px;width:26px}
+body.grande .pc .ico small{font-size:6px}
+body.grande .mouse{width:min(90vw,calc((100dvh - 190px) * 290 / 470),460px)}
+body.grande .sombra{width:min(76vw,360px)}
+body.grande .ayuda,body.grande .aviso{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><span class="demo">DEMO</span></div>
+  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><div><span class="demo">DEMO</span><button class="tam" id="bTam">🔍 Mouse grande</button></div></div>
 
   <!-- pantalla de muestra: lo que pasaría en tu compu -->
   <div class="pc" id="pc">
@@ -256,6 +266,11 @@ function giro(e){ if(e.gamma == null) return; G.x = Math.max(-12, Math.min(12, e
 function activarGiro(){ try{ if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'){ DeviceOrientationEvent.requestPermission().then(function(r){ if(r === 'granted') addEventListener('deviceorientation', giro); }).catch(function(){}); } else addEventListener('deviceorientation', giro); }catch(e){} }
 document.addEventListener('pointerdown', function una(){ activarGiro(); document.removeEventListener('pointerdown', una); });
 aplicar();
+
+/* --- tamaño: mouse grande o normal (se recuerda) --- */
+function tam(g){ document.body.classList.toggle('grande', g); $('bTam').textContent = g ? '↩ Ver demo' : '🔍 Mouse grande'; try{ localStorage.setItem('fmouse-grande', g ? '1' : ''); }catch(e){} setTimeout(medir, 50); }
+$('bTam').onclick = function(){ vib(10); tam(!document.body.classList.contains('grande')); };
+try{ if(localStorage.getItem('fmouse-grande')) tam(true); }catch(e){}
 
 pintarCop();
 })();
