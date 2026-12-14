@@ -1,0 +1,343 @@
+﻿# Flashy Mouse para Windows · Pro Video JSRHG
+# Convierte tu celular en el mouse y el teclado de esta compu, por el wifi de tu casa.
+# No instala nada: usa el PowerShell que ya trae Windows. Para cerrarlo, cerrá esta ventana.
+
+$ErrorActionPreference = 'Stop'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$Host.UI.RawUI.WindowTitle = 'Flashy Mouse'
+
+$codigo = @'
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using System.Windows.Forms;
+
+public static class FlashyMouse
+{
+    [DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, int data, UIntPtr extra);
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+    [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] inputs, int size);
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct MOUSEINPUT { public int dx; public int dy; public uint mouseData; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct KEYBDINPUT { public ushort wVk; public ushort wScan; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
+    [StructLayout(LayoutKind.Explicit)]
+    struct INPUTUNION { [FieldOffset(0)] public MOUSEINPUT mi; [FieldOffset(0)] public KEYBDINPUT ki; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct INPUT { public uint type; public INPUTUNION u; }
+
+    static string Token, Page, QrPage;
+    static readonly object EnvioLock = new object();
+    public static int Conectados = 0;
+
+    public static string LocalIP()
+    {
+        try
+        {
+            using (Socket s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp))
+            {
+                s.Connect("8.8.8.8", 65530);
+                return ((IPEndPoint)s.LocalEndPoint).Address.ToString();
+            }
+        }
+        catch { return "127.0.0.1"; }
+    }
+
+    public static void Start(int port, string token, string page, string qrPage)
+    {
+        Token = token; Page = page; QrPage = qrPage;
+        TcpListener l = new TcpListener(IPAddress.Any, port);
+        l.Start();
+        Thread t = new Thread(delegate ()
+        {
+            while (true)
+            {
+                TcpClient c = l.AcceptTcpClient();
+                Thread th = new Thread(delegate () { Atender(c); });
+                th.IsBackground = true;
+                th.Start();
+            }
+        });
+        t.IsBackground = true;
+        t.Start();
+    }
+
+    // ---------- HTTP y WebSocket ----------
+    static void Atender(TcpClient c)
+    {
+        try
+        {
+            c.NoDelay = true;
+            NetworkStream ns = c.GetStream();
+            string head = LeerCabecera(ns);
+            if (head == null) { c.Close(); return; }
+            string primera = head.Split('\n')[0];
+            string[] partes = primera.Split(' ');
+            string ruta = partes.Length > 1 ? partes[1] : "/";
+            string clave = Cabecera(head, "Sec-WebSocket-Key");
+            bool local = IPAddress.IsLoopback(((IPEndPoint)c.Client.RemoteEndPoint).Address);
+
+            if (clave != null)
+            {
+                if (ruta.IndexOf("t=" + Token) < 0) { Escribir(ns, "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n"); c.Close(); return; }
+                string acepta = Convert.ToBase64String(SHA1.Create().ComputeHash(Encoding.ASCII.GetBytes(clave.Trim() + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")));
+                Escribir(ns, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + acepta + "\r\n\r\n");
+                Interlocked.Increment(ref Conectados);
+                try { BucleWs(ns); } finally { Interlocked.Decrement(ref Conectados); }
+                c.Close();
+                return;
+            }
+            if (ruta.StartsWith("/qr") && local) Html(ns, QrPage);
+            else if (ruta == "/" || ruta.StartsWith("/?")) Html(ns, Page);
+            else Escribir(ns, "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            c.Close();
+        }
+        catch { try { c.Close(); } catch { } }
+    }
+
+    static string LeerCabecera(NetworkStream ns)
+    {
+        MemoryStream ms = new MemoryStream();
+        int b, a1 = 0, a2 = 0, a3 = 0;
+        while (ms.Length < 16384 && (b = ns.ReadByte()) != -1)
+        {
+            ms.WriteByte((byte)b);
+            if (a3 == '\r' && a2 == '\n' && a1 == '\r' && b == '\n') return Encoding.ASCII.GetString(ms.ToArray());
+            a3 = a2; a2 = a1; a1 = b;
+        }
+        return null;
+    }
+
+    static string Cabecera(string head, string nombre)
+    {
+        foreach (string linea in head.Split('\n'))
+        {
+            int i = linea.IndexOf(':');
+            if (i > 0 && string.Equals(linea.Substring(0, i).Trim(), nombre, StringComparison.OrdinalIgnoreCase))
+                return linea.Substring(i + 1).Trim();
+        }
+        return null;
+    }
+
+    static void Escribir(NetworkStream ns, string s) { byte[] b = Encoding.ASCII.GetBytes(s); ns.Write(b, 0, b.Length); }
+
+    static void Html(NetworkStream ns, string html)
+    {
+        byte[] cuerpo = Encoding.UTF8.GetBytes(html);
+        Escribir(ns, "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Length: " + cuerpo.Length + "\r\nConnection: close\r\n\r\n");
+        ns.Write(cuerpo, 0, cuerpo.Length);
+    }
+
+    static byte[] LeerExacto(NetworkStream ns, int n)
+    {
+        byte[] b = new byte[n];
+        int leidos = 0;
+        while (leidos < n)
+        {
+            int r = ns.Read(b, leidos, n - leidos);
+            if (r <= 0) throw new IOException("cerrado");
+            leidos += r;
+        }
+        return b;
+    }
+
+    static void BucleWs(NetworkStream ns)
+    {
+        while (true)
+        {
+            byte[] h = LeerExacto(ns, 2);
+            int op = h[0] & 0x0F;
+            bool conMascara = (h[1] & 0x80) != 0;
+            long largo = h[1] & 0x7F;
+            if (largo == 126) { byte[] e = LeerExacto(ns, 2); largo = (e[0] << 8) | e[1]; }
+            else if (largo == 127) { byte[] e = LeerExacto(ns, 8); largo = 0; for (int i = 0; i < 8; i++) largo = (largo << 8) | e[i]; }
+            if (largo > 1000000) return;
+            byte[] mascara = conMascara ? LeerExacto(ns, 4) : null;
+            byte[] datos = LeerExacto(ns, (int)largo);
+            if (conMascara) for (int i = 0; i < datos.Length; i++) datos[i] ^= mascara[i % 4];
+            if (op == 8) return;
+            if (op == 9) { Marco(ns, 0x8A, datos); continue; }
+            if (op == 1)
+            {
+                try { Orden(ns, Encoding.UTF8.GetString(datos)); } catch { }
+            }
+        }
+    }
+
+    static void Marco(NetworkStream ns, byte tipo, byte[] datos)
+    {
+        lock (EnvioLock)
+        {
+            MemoryStream ms = new MemoryStream();
+            ms.WriteByte(tipo);
+            if (datos.Length < 126) ms.WriteByte((byte)datos.Length);
+            else if (datos.Length < 65536) { ms.WriteByte(126); ms.WriteByte((byte)(datos.Length >> 8)); ms.WriteByte((byte)datos.Length); }
+            else { ms.WriteByte(127); for (int i = 7; i >= 0; i--) ms.WriteByte((byte)((long)datos.Length >> (8 * i))); }
+            ms.Write(datos, 0, datos.Length);
+            byte[] todo = ms.ToArray();
+            ns.Write(todo, 0, todo.Length);
+        }
+    }
+
+    // ---------- lo que llega del celular ----------
+    static void Orden(NetworkStream ns, string msg)
+    {
+        int i = msg.IndexOf('|');
+        string cmd = i < 0 ? msg : msg.Substring(0, i);
+        string resto = i < 0 ? "" : msg.Substring(i + 1);
+        string[] p = resto.Split('|');
+        switch (cmd)
+        {
+            case "mv": mouse_event(0x0001, int.Parse(p[0]), int.Parse(p[1]), 0, UIntPtr.Zero); break;
+            case "bd": mouse_event(p[0] == "r" ? 0x0008u : 0x0002u, 0, 0, 0, UIntPtr.Zero); break;
+            case "bu": mouse_event(p[0] == "r" ? 0x0010u : 0x0004u, 0, 0, 0, UIntPtr.Zero); break;
+            case "cl":
+                if (p[0] == "r") { mouse_event(0x0008, 0, 0, 0, UIntPtr.Zero); mouse_event(0x0010, 0, 0, 0, UIntPtr.Zero); }
+                else { mouse_event(0x0002, 0, 0, 0, UIntPtr.Zero); mouse_event(0x0004, 0, 0, 0, UIntPtr.Zero); }
+                break;
+            case "sc": mouse_event(0x0800, 0, 0, int.Parse(p[0]), UIntPtr.Zero); break;
+            case "txt": Escribir(resto); break;
+            case "sug":
+                {
+                    int j = resto.IndexOf('|');
+                    int borrar = int.Parse(resto.Substring(0, j));
+                    for (int k = 0; k < borrar; k++) Tecla(0x08);
+                    Escribir(resto.Substring(j + 1));
+                    break;
+                }
+            case "paste": PonerPortapapeles(resto); Thread.Sleep(60); Tecla(0x11, 0x56); break;
+            case "copy":
+                Tecla(0x11, 0x43);
+                Thread.Sleep(250);
+                Marco(ns, 0x81, Encoding.UTF8.GetBytes("clip|" + LeerPortapapeles()));
+                break;
+            case "key": Atajo(p[0]); break;
+        }
+    }
+
+    static void Atajo(string nombre)
+    {
+        switch (nombre)
+        {
+            case "back": Tecla(0x08); break;
+            case "enter": Tecla(0x0D); break;
+            case "paste": Tecla(0x11, 0x56); break;
+            case "undo": Tecla(0x11, 0x5A); break;
+            case "shot": Tecla(0x5B, 0x10, 0x53); break;
+            case "volup": Tecla(0xAF); Tecla(0xAF); break;
+            case "voldown": Tecla(0xAE); Tecla(0xAE); break;
+            case "planilla":
+                try { Process.Start("excel.exe"); }
+                catch { try { Process.Start("https://sheets.new"); } catch { } }
+                break;
+        }
+    }
+
+    static void Tecla(params byte[] teclas)
+    {
+        foreach (byte t in teclas) keybd_event(t, 0, 0, UIntPtr.Zero);
+        for (int i = teclas.Length - 1; i >= 0; i--) keybd_event(teclas[i], 0, 2, UIntPtr.Zero);
+    }
+
+    static void Escribir(string texto)
+    {
+        if (string.IsNullOrEmpty(texto)) return;
+        INPUT[] lista = new INPUT[texto.Length * 2];
+        for (int i = 0; i < texto.Length; i++)
+        {
+            lista[2 * i].type = 1;
+            lista[2 * i].u.ki.wScan = texto[i];
+            lista[2 * i].u.ki.dwFlags = 0x0004;
+            lista[2 * i + 1].type = 1;
+            lista[2 * i + 1].u.ki.wScan = texto[i];
+            lista[2 * i + 1].u.ki.dwFlags = 0x0004 | 0x0002;
+        }
+        SendInput((uint)lista.Length, lista, Marshal.SizeOf(typeof(INPUT)));
+    }
+
+    static string LeerPortapapeles()
+    {
+        string r = "";
+        Thread th = new Thread(delegate () { try { if (Clipboard.ContainsText()) r = Clipboard.GetText(); } catch { } });
+        th.SetApartmentState(ApartmentState.STA);
+        th.Start(); th.Join();
+        return r;
+    }
+
+    static void PonerPortapapeles(string s)
+    {
+        Thread th = new Thread(delegate () { try { Clipboard.SetText(s); } catch { } });
+        th.SetApartmentState(ApartmentState.STA);
+        th.Start(); th.Join();
+    }
+}
+'@
+
+Add-Type -TypeDefinition $codigo -ReferencedAssemblies System.Windows.Forms
+
+$carpeta = Split-Path -Parent $MyInvocation.MyCommand.Path
+$archivo = Join-Path $carpeta 'mouse.html'
+try {
+    Invoke-WebRequest -Uri 'https://www.vitrina360app.com.ar/mouse.html' -UseBasicParsing -OutFile $archivo -TimeoutSec 15
+} catch {
+    if (-not (Test-Path $archivo)) {
+        Write-Host 'No pude bajar la pagina del mouse. Fijate que la compu tenga internet y volve a abrirlo.' -ForegroundColor Red
+        Read-Host 'Enter para salir'; exit
+    }
+}
+$pagina = [IO.File]::ReadAllText($archivo, [Text.Encoding]::UTF8)
+
+$puerto = 8765
+$codigoSeguro = -join ((1..6) | ForEach-Object { Get-Random -Minimum 0 -Maximum 10 })
+$ip = [FlashyMouse]::LocalIP()
+$link = "http://${ip}:${puerto}/?t=$codigoSeguro"
+
+$qr = @"
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Flashy Mouse · Escaneá con el celular</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#14151c;color:#eef0f5;font:16px system-ui,Segoe UI,sans-serif}
+.c{text-align:center;max-width:520px;padding:24px}h1{margin:0 0 6px}h1 b{color:#e2559a}#qr{background:#fff;border-radius:18px;padding:16px;display:inline-block;margin:16px 0}
+#qr img{width:280px;height:280px;image-rendering:pixelated}code{background:#262836;border-radius:8px;padding:6px 10px;display:inline-block;margin-top:6px;word-break:break-all}
+p{color:#a7adbd;line-height:1.5}.f{margin-top:20px;font-size:12px;color:#6d7385}</style></head><body><div class="c">
+<h1>&#9889; <b>Flashy</b> Mouse</h1><p>Escaneá este código con la cámara del celular.<br>El celular tiene que estar en el <b>mismo wifi</b> que esta compu.</p>
+<div id="qr"></div><p>O escribí esto en el navegador del celular:<br><code>$link</code></p>
+<p>Para apagarlo, cerrá la ventana negra de Flashy Mouse.</p><div class="f">Pro Video JSRHG</div></div>
+<script>var q=qrcode(0,'M');q.addData('$link');q.make();document.getElementById('qr').innerHTML=q.createImgTag(8,0);</script></body></html>
+"@
+
+try {
+    [FlashyMouse]::Start($puerto, $codigoSeguro, $pagina, $qr)
+} catch {
+    Write-Host "No pude abrir el puerto $puerto. Puede que Flashy Mouse ya este abierto en otra ventana." -ForegroundColor Red
+    Read-Host 'Enter para salir'; exit
+}
+
+Clear-Host
+Write-Host ''
+Write-Host '   FLASHY MOUSE esta prendido' -ForegroundColor Magenta
+Write-Host ''
+Write-Host '   1) Escanea el QR que se abrio en el navegador con el celular.'
+Write-Host "   2) O escribi en el celular:  $link" -ForegroundColor Cyan
+Write-Host '   3) Si Windows pregunta por el firewall, marca "Redes privadas" y toca Permitir.'
+Write-Host ''
+Write-Host '   Para apagarlo, cerra esta ventana.' -ForegroundColor DarkGray
+Write-Host ''
+Start-Process "http://localhost:$puerto/qr"
+
+$antes = -1
+while ($true) {
+    $ahora = [FlashyMouse]::Conectados
+    if ($ahora -ne $antes) {
+        if ($ahora -gt 0) { Write-Host "   Celular conectado ($ahora)" -ForegroundColor Green }
+        elseif ($antes -gt 0) { Write-Host '   Celular desconectado' -ForegroundColor Yellow }
+        $antes = $ahora
+    }
+    Start-Sleep -Milliseconds 500
+}
