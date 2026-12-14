@@ -211,6 +211,17 @@ body.forma-touch .wrap{height:100dvh;min-height:0;padding-bottom:calc(8px + env(
 body.forma-touch .pc{width:46%;align-self:flex-end;border-width:3px;margin-bottom:-4px}
 body.forma-touch.real .pc{display:none}
 @media (min-aspect-ratio:4/3){.frueda,.tbtn2 .nb{height:44px}body.forma-touch .hoja{height:46%;min-height:0}body.forma-touch .wrap{gap:5px;padding-top:4px}body.forma-touch .top h1{font-size:14px}.tops button{padding:6px 10px;font-size:12px}.tbtn2 .nb{height:38px}.tzona{min-height:70px}body.forma-touch .hoja .fila button{font-size:12px}body.forma-touch .pc{position:fixed;right:10px;bottom:70px;width:22%;z-index:20;pointer-events:none;opacity:.9}}
+/* ver la pantalla de la compu adentro del celular */
+.ver{display:none;flex-shrink:0;position:relative;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #2f3244;max-height:42%;aspect-ratio:16/9;align-self:center;width:100%}
+body.viendo .ver{display:block}
+.ver img{width:100%;height:100%;object-fit:contain;display:block}
+.ver span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8890a4;font-size:12px;pointer-events:none}
+.ver.ok span{display:none}
+#bVer.on{background:#3a7bd5}
+body.viendo:not(.real) .ver{display:none}
+body.viendo.forma-touch:not(.real) .pc{display:block!important;position:static;width:100%;align-self:stretch}
+@media (min-aspect-ratio:4/3){.ver{position:fixed;right:16px;bottom:14px;width:36%;max-height:none;z-index:15}}
+body.viendo .tzona{min-height:90px}
 /* modo real: conectado a la compu */
 body.real .pc,body.real #bTam,body.real .demo{display:none}
 .estado{display:none;font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;background:#3a2330;color:#ffb3cf}
@@ -269,8 +280,9 @@ body.real .estado{display:inline-block}
   <!-- forma principal: toda la pantalla es un touchpad, con las opciones arriba -->
   <div class="tfull" id="tfull">
     <div class="tops">
-      <button data-v="abc">⌨️ Escribir</button><button data-v="num">🔢 Números</button><button data-v="mis">⭐ Botones</button><button data-v="ata">⚡ Atajos</button><button data-v="cop">📋 Copiados</button>
+      <button data-v="abc">⌨️ Escribir</button><button data-v="num">🔢 Números</button><button data-v="mis">⭐ Botones</button><button data-v="ata">⚡ Atajos</button><button data-v="cop">📋 Copiados</button><button id="bVer">🖥️ Pantalla</button>
     </div>
+    <div class="ver" id="ver"><img id="verImg" alt=""><span id="verTxt">Conectando con la pantalla…</span></div>
     <div class="hoja" id="hoja"></div>
     <div class="tbtn2"><button class="nb" id="fA">CLIC</button><div class="frueda" id="fRueda"><div class="rayas" id="fRayas"></div></div><button class="nb der" id="fB">DERECHO</button></div>
     <div class="tzona" id="tzona"><i id="tzPunto"></i><span>Deslizá un dedo para mover la flecha · tocá = clic · dos dedos = subir y bajar · toque con dos dedos = clic derecho</span></div>
@@ -326,9 +338,9 @@ function SENS(){ return VELS[NV][1]; }
 function enviar(){ if(WS && WS.readyState === 1) WS.send([].join.call(arguments, '|')); }
 function conectar(){
   try{ WS = new WebSocket('ws://' + location.host + '/ws?t=' + TOK); }catch(e){ return; }
-  WS.onopen = function(){ var e = $('estado'); e.textContent = '🟢 Conectado a tu compu'; e.classList.add('ok'); };
+  WS.onopen = function(){ var e = $('estado'); e.textContent = '🟢 Conectado a tu compu'; e.classList.add('ok'); if(document.body.classList.contains('viendo')) enviar('ver', 1); };
   WS.onclose = function(){ var e = $('estado'); e.textContent = '🔴 Reconectando…'; e.classList.remove('ok'); setTimeout(conectar, 1500); };
-  WS.onmessage = function(ev){ var d = String(ev.data); if(d.indexOf('clip|') === 0){ var t = d.slice(5); if(t){ copiar(t); toast('📋 Copiado: ' + t.slice(0, 24)); } } };
+  WS.onmessage = function(ev){ var d = String(ev.data); if(d.indexOf('img|') === 0){ $('verImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('ver').classList.add('ok'); return; } if(d.indexOf('clip|') === 0){ var t = d.slice(5); if(t){ copiar(t); toast('📋 Copiado: ' + t.slice(0, 24)); } } };
 }
 var vib = function(ms){ try{ navigator.vibrate && navigator.vibrate(ms || 12); }catch(e){} };
 var pc = $('pc'), cur = $('cursor'), campo = $('campo'), texto = $('texto');
@@ -561,9 +573,15 @@ function abrirHoja(v){ var h = $('hoja'); if(HOJA === v){ cerrarHoja(); return; 
   document.querySelectorAll('.tops button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-v') === v); });
   var t = document.querySelector('#tabs button[data-v="' + v + '"]'); if(t) t.click(); }
 function cerrarHoja(){ HOJA = ''; $('hoja').classList.remove('on'); casaPanel.appendChild(panel); document.querySelectorAll('.tops button').forEach(function(x){ x.classList.remove('on'); }); }
-document.querySelector('.tops').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; vib(8); abrirHoja(b.getAttribute('data-v')); };
+document.querySelector('.tops').onclick = function(e){ var b = e.target.closest('button[data-v]'); if(!b) return; vib(8); abrirHoja(b.getAttribute('data-v')); };
 var FORMAS = [['touch', '✨ Otras formas'], ['mouse', '▭ Pantalla touch']];
 function forma(f){ document.body.classList.toggle('forma-touch', f === 'touch'); if(f !== 'touch') cerrarHoja(); $('bForma').textContent = f === 'touch' ? '✨ Otras formas' : '▭ Pantalla touch'; try{ localStorage.setItem('fmouse-forma', f); }catch(e){} setTimeout(medir, 60); }
+/* 🖥️ ver la pantalla: tocar en la imagen lleva la flecha ahí y hace clic */
+$('bVer').onclick = function(){ vib(10); var on = document.body.classList.toggle('viendo'); this.classList.toggle('on', on); this.textContent = on ? '🖥️ Ocultar' : '🖥️ Pantalla';
+  if(REAL) enviar('ver', on ? 1 : 0); else toast(on ? '🖥️ En la versión conectada ves tu monitor acá' : '🖥️ Pantalla oculta'); setTimeout(medir, 60); };
+$('verImg').addEventListener('pointerup', function(e){ var r = this.getBoundingClientRect(); var fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  if(fx < 0 || fx > 1 || fy < 0 || fy > 1) return; vib(12); enviar('pos', fx.toFixed(4), fy.toFixed(4)); setTimeout(function(){ enviar('cl', 'l'); }, 40); });
+document.addEventListener('visibilitychange', function(){ if(REAL && document.body.classList.contains('viendo')) enviar('ver', document.hidden ? 0 : 1); });
 $('bForma').onclick = function(){ vib(10); forma(document.body.classList.contains('forma-touch') ? 'mouse' : 'touch'); };
 try{ forma(localStorage.getItem('fmouse-forma') || 'touch'); }catch(e){ forma('touch'); }
 

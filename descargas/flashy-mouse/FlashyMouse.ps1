@@ -17,6 +17,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
+using System.Drawing;
+using System.Drawing.Imaging;
 
 public static class FlashyMouse
 {
@@ -24,6 +26,8 @@ public static class FlashyMouse
     [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
     [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] inputs, int size);
     [DllImport("user32.dll")] static extern bool LockWorkStation();
+    [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
 
     [StructLayout(LayoutKind.Sequential)]
     struct MOUSEINPUT { public int dx; public int dy; public uint mouseData; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
@@ -54,6 +58,7 @@ public static class FlashyMouse
     public static void Start(int port, string token, string page, string qrPage)
     {
         Token = token; Page = page; QrPage = qrPage;
+        try { SetProcessDPIAware(); } catch { }
         TcpListener l = new TcpListener(IPAddress.Any, port);
         l.Start();
         Thread t = new Thread(delegate ()
@@ -91,7 +96,7 @@ public static class FlashyMouse
                 string acepta = Convert.ToBase64String(SHA1.Create().ComputeHash(Encoding.ASCII.GetBytes(clave.Trim() + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")));
                 Escribir(ns, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + acepta + "\r\n\r\n");
                 Interlocked.Increment(ref Conectados);
-                try { BucleWs(ns); } finally { Interlocked.Decrement(ref Conectados); }
+                try { BucleWs(ns); } finally { Interlocked.Decrement(ref Conectados); Viendo = false; }
                 c.Close();
                 return;
             }
@@ -220,6 +225,17 @@ public static class FlashyMouse
                 Marco(ns, 0x81, Encoding.UTF8.GetBytes("clip|" + LeerPortapapeles()));
                 break;
             case "key": Atajo(p[0]); break;
+            case "ver":
+                if (p[0] == "1") EmpezarVer(ns); else Viendo = false;
+                break;
+            case "pos":
+                {
+                    Rectangle b = Screen.PrimaryScreen.Bounds;
+                    double fx = double.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture);
+                    double fy = double.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture);
+                    SetCursorPos(b.X + (int)(fx * b.Width), b.Y + (int)(fy * b.Height));
+                    break;
+                }
             case "url":
                 // solo abre páginas web (http o https), nunca programas ni comandos
                 if (resto.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || resto.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
@@ -230,6 +246,50 @@ public static class FlashyMouse
                 }
                 break;
         }
+    }
+
+    // ---------- la pantalla de la compu en el celular ----------
+    static volatile bool Viendo = false;
+    static int VerId = 0;
+
+    static void EmpezarVer(NetworkStream ns)
+    {
+        Viendo = true;
+        int mio = Interlocked.Increment(ref VerId);
+        Thread t = new Thread(delegate ()
+        {
+            ImageCodecInfo jpg = null;
+            foreach (ImageCodecInfo c in ImageCodecInfo.GetImageEncoders()) if (c.MimeType == "image/jpeg") jpg = c;
+            EncoderParameters calidad = new EncoderParameters(1);
+            calidad.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, 45L);
+            while (Viendo && mio == VerId)
+            {
+                try
+                {
+                    Rectangle b = Screen.PrimaryScreen.Bounds;
+                    int ancho = Math.Min(960, b.Width), alto = (int)((long)b.Height * ancho / b.Width);
+                    using (Bitmap full = new Bitmap(b.Width, b.Height))
+                    using (Graphics g = Graphics.FromImage(full))
+                    {
+                        g.CopyFromScreen(b.X, b.Y, 0, 0, b.Size);
+                        Point c = Cursor.Position;
+                        int cx = c.X - b.X, cy = c.Y - b.Y, r = Math.Max(8, b.Width / 160);
+                        g.FillEllipse(new SolidBrush(Color.FromArgb(200, 226, 85, 154)), cx - r, cy - r, r * 2, r * 2);
+                        g.DrawEllipse(new Pen(Color.White, 2), cx - r, cy - r, r * 2, r * 2);
+                        using (Bitmap chica = new Bitmap(full, new Size(ancho, alto)))
+                        using (MemoryStream ms = new MemoryStream())
+                        {
+                            chica.Save(ms, jpg, calidad);
+                            Marco(ns, 0x81, Encoding.ASCII.GetBytes("img|" + Convert.ToBase64String(ms.ToArray())));
+                        }
+                    }
+                }
+                catch { Viendo = false; break; }
+                Thread.Sleep(220);
+            }
+        });
+        t.IsBackground = true;
+        t.Start();
     }
 
     static void Atajo(string nombre)
@@ -299,7 +359,7 @@ public static class FlashyMouse
 }
 '@
 
-Add-Type -TypeDefinition $codigo -ReferencedAssemblies System.Windows.Forms
+Add-Type -TypeDefinition $codigo -ReferencedAssemblies System.Windows.Forms, System.Drawing
 
 $carpeta = Split-Path -Parent $MyInvocation.MyCommand.Path
 $archivo = Join-Path $carpeta 'mouse.html'
