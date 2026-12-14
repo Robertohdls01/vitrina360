@@ -38,7 +38,11 @@ h1{font-size:17px;margin:0}h1 b{color:var(--rosa)}
 .mouse{position:relative;width:min(74vw,290px);aspect-ratio:290/470;border-radius:48% 48% 44% 44% / 30% 30% 58% 58%;
   background:radial-gradient(90% 55% at 38% 22%,#4a4e62 0%,#2a2d3a 45%,#1b1d26 100%);
   box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -14px 30px rgba(0,0,0,.55),inset 10px 0 22px rgba(255,255,255,.04),0 26px 40px rgba(0,0,0,.55),0 6px 0 #101118;
-  transform:rotateX(14deg);transform-style:preserve-3d;touch-action:none;overflow:hidden}
+  transform:rotateX(14deg);transform-style:preserve-3d;touch-action:none;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.3,1.2);will-change:transform}
+.mouse.vivo{transition:transform .06s linear}
+.sombra{width:min(60vw,240px);height:26px;margin:-18px auto 0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);transition:transform .25s;pointer-events:none}
+@keyframes flota{0%,100%{translate:0 0}50%{translate:0 -6px}}
+.escena.quieto .mouse{animation:flota 3.2s ease-in-out infinite}
 .mouse::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 35%);pointer-events:none}
 .btn{position:absolute;top:0;height:36%;width:50%;transition:background .08s,box-shadow .08s}
 .btn.izq{left:0;border-right:1.5px solid rgba(0,0,0,.55)}
@@ -109,7 +113,7 @@ h1{font-size:17px;margin:0}h1 b{color:var(--rosa)}
     <div class="toast" id="toast"></div>
   </div>
 
-  <div class="escena">
+  <div class="escena quieto" id="escena">
     <div class="mouse" id="mouse">
       <div class="btn izq" id="bIzq"><span>CLIC</span></div>
       <div class="btn der" id="bDer"><span>DERECHO</span></div>
@@ -130,6 +134,7 @@ h1{font-size:17px;margin:0}h1 b{color:var(--rosa)}
       <div class="luz"></div>
     </div>
   </div>
+  <div class="sombra" id="sombra"></div>
 
   <p class="ayuda" id="ayuda">Deslizá en la <b>parte de abajo</b> para mover la flecha · tocá los <b>botones de arriba</b> para hacer clic · deslizá la <b>ruedita</b> para bajar · <b>dos toques en la ruedita</b> para abrir copiados, números, letras y atajos</p>
   <div class="aviso">🧪 <b>Esto es una demo:</b> la pantallita de arriba muestra lo que pasaría en tu compu. Para manejar tu computadora de verdad hará falta un programita chiquito de <b>Flashy Escritorio</b> (próximamente).</div>
@@ -206,6 +211,28 @@ var ATA = [['📋 Copiar', function(){ copiar(campo.textContent || 'texto de eje
   ['📊 Abrir planilla', function(){ toast('Abriendo Planilla…'); }], ['🎤 Flashy', function(){ toast('🎤 "Decime qué hago" (próximamente)'); }]];
 $('gAta').innerHTML = ATA.map(function(a, i){ return '<button data-i="' + i + '">' + a[0] + '</button>'; }).join('');
 $('gAta').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; vib(10); ATA[+b.getAttribute('data-i')][1](); };
+
+/* --- movimiento 3D: el mouse se inclina y se desplaza como uno de verdad --- */
+var esc = $('escena'), som = $('sombra'), T = { rx:14, ry:0, rz:0, tx:0, ty:0 }, G = { x:0, y:0 }, quieto;
+function aplicar(){ mouse.style.transform = 'translate(' + T.tx + 'px,' + T.ty + 'px) rotateX(' + (T.rx + G.y) + 'deg) rotateY(' + (T.ry + G.x) + 'deg) rotateZ(' + T.rz + 'deg)';
+  som.style.transform = 'translateX(' + (T.tx * .8) + 'px) scaleX(' + (1 - Math.abs(T.ry) / 90) + ')'; }
+function reposo(){ T = { rx:14, ry:0, rz:0, tx:0, ty:0 }; mouse.classList.remove('vivo'); aplicar(); clearTimeout(quieto); quieto = setTimeout(function(){ esc.classList.add('quieto'); }, 900); }
+function mover(dx, dy){ esc.classList.remove('quieto'); mouse.classList.add('vivo');
+  T.tx = Math.max(-26, Math.min(26, T.tx + dx * .35)); T.ty = Math.max(-18, Math.min(18, T.ty + dy * .25));
+  T.ry = Math.max(-16, Math.min(16, dx * 2.2)); T.rx = 14 - Math.max(-10, Math.min(10, dy * 1.6)); T.rz = Math.max(-5, Math.min(5, dx * .5)); aplicar();
+  clearTimeout(mover.t); mover.t = setTimeout(reposo, 160); }
+var p3 = null;
+palma.addEventListener('pointerdown', function(e){ p3 = { x:e.clientX, y:e.clientY }; });
+palma.addEventListener('pointermove', function(e){ if(!p3 || mouse.classList.contains('extra')) return; var dx = e.clientX - p3.x, dy = e.clientY - p3.y; p3 = { x:e.clientX, y:e.clientY }; mover(dx, dy); });
+['pointerup','pointercancel'].forEach(function(ev){ palma.addEventListener(ev, function(){ p3 = null; }); });
+/* al apretar un botón, el mouse "cede" hacia ese lado */
+[['bIzq', -1], ['bDer', 1]].forEach(function(b){ $(b[0]).addEventListener('pointerdown', function(){ esc.classList.remove('quieto'); T.rx = 20; T.ry = 6 * b[1]; aplicar(); setTimeout(reposo, 140); }); });
+rueda.addEventListener('pointerdown', function(){ esc.classList.remove('quieto'); T.rx = 19; aplicar(); setTimeout(reposo, 160); });
+/* inclinar el celular también mueve el mouse (giroscopio) */
+function giro(e){ if(e.gamma == null) return; G.x = Math.max(-12, Math.min(12, e.gamma / 3)); G.y = Math.max(-8, Math.min(8, (e.beta - 40) / 5)); aplicar(); }
+function activarGiro(){ try{ if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'){ DeviceOrientationEvent.requestPermission().then(function(r){ if(r === 'granted') addEventListener('deviceorientation', giro); }).catch(function(){}); } else addEventListener('deviceorientation', giro); }catch(e){} }
+document.addEventListener('pointerdown', function una(){ activarGiro(); document.removeEventListener('pointerdown', una); });
+aplicar();
 
 pintarCop();
 })();
