@@ -46,6 +46,7 @@ h1{font-size:17px;margin:0}h1 b{color:var(--rosa)}
 .sombra{width:min(60vw,240px);height:26px;margin:-18px auto 0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);transition:transform .25s;pointer-events:none}
 @keyframes flota{0%,100%{translate:0 0}50%{translate:0 -6px}}
 .escena.quieto .mouse{animation:flota 3.2s ease-in-out infinite}
+.escena .mouse.extra{animation:none}
 .mouse::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 35%);pointer-events:none}
 .btn{position:absolute;top:0;height:36%;width:50%;transition:background .08s,box-shadow .08s}
 .btn.izq{left:0;border-right:1.5px solid rgba(0,0,0,.55)}
@@ -62,6 +63,9 @@ h1{font-size:17px;margin:0}h1 b{color:var(--rosa)}
 /* panel extra (doble toque en la ruedita) */
 .panel{position:absolute;left:8%;right:8%;top:31%;bottom:14%;border-radius:18px;background:rgba(12,13,18,.92);box-shadow:inset 0 0 0 1px rgba(226,85,154,.35);display:none;flex-direction:column;padding:8px;gap:6px;z-index:4}
 .mouse.extra .panel{display:flex}
+.mouse.extra .panel{top:7%;bottom:8%;left:7%;right:7%;padding:16px 10px 10px;border-radius:44% 44% 30% 30% / 14% 14% 12% 12%;z-index:6}
+.mouse.extra .tabs{padding:0 6%}
+.tabs button.volver{background:#3a3d50;flex:.8}
 .mouse.extra .palma .logo{display:none}
 .tabs{display:flex;gap:4px}
 .tabs button{flex:1;border:0;border-radius:10px;padding:6px 0;font-size:16px;background:#232633;color:#fff}
@@ -102,6 +106,29 @@ body.grande .pc .ico small{font-size:6px}
 body.grande .mouse{width:min(90vw,calc((100dvh - 190px) * 290 / 470),460px)}
 body.grande .sombra{width:min(76vw,360px)}
 body.grande .ayuda,body.grande .aviso{display:none}
+/* modo control de videojuego */
+.control{display:none;width:100%;gap:12px;padding:14px 12px;border-radius:34px;background:radial-gradient(120% 90% at 50% 0%,#3a3e52 0%,#22242f 55%,#191a22 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -10px 24px rgba(0,0,0,.5),0 18px 34px rgba(0,0,0,.5);grid-template-columns:1fr 1fr;grid-template-areas:"tec tec" "stick bot";touch-action:none}
+body.modo-control .control{display:grid}
+body.modo-control .escena,body.modo-control .sombra,body.modo-control #bTam{display:none}
+@media (min-aspect-ratio:4/3){.control{grid-template-columns:160px 1fr 160px;grid-template-areas:"stick tec bot";align-items:center;padding:10px 12px}.wrap{max-width:1000px;padding-top:4px;gap:6px}
+  body.modo-control .pc{position:fixed;left:50%;transform:translateX(-50%);bottom:6px;width:24%;z-index:20;border-width:3px;opacity:.96}
+  body.modo-control .top h1{font-size:14px}}
+body.modo-control .ayuda,body.modo-control .aviso,body.modo-control .firma{display:none}
+.c-tec{grid-area:tec;display:flex;flex-direction:column;gap:4px;background:rgba(10,11,16,.75);border-radius:18px;padding:8px;box-shadow:inset 0 0 0 1px rgba(226,85,154,.3)}
+.c-tec .fila button{height:38px;font-size:14px}
+.c-stick{grid-area:stick;display:flex;flex-direction:column;align-items:center;gap:6px}
+.base{width:136px;height:136px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#1a1c25 0%,#101117 70%);box-shadow:inset 0 4px 12px rgba(0,0,0,.8),0 0 0 6px #2c2f3e,0 0 0 7px rgba(255,255,255,.06);position:relative;touch-action:none}
+.base::before,.base::after{content:"";position:absolute;background:rgba(255,255,255,.07);left:50%;top:50%;transform:translate(-50%,-50%)}
+.base::before{width:2px;height:70%}.base::after{height:2px;width:70%}
+.perilla{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#5a5f78 0%,#30334a 55%,#1d1f2b 100%);box-shadow:0 6px 12px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.2);transition:transform .12s ease-out;pointer-events:none}
+.perilla.mueve{transition:none}
+.c-stick small,.c-bot small{font-size:10px;color:var(--sub)}
+.c-bot{grid-area:bot;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:center;justify-items:center}
+.gb{width:62px;height:62px;border-radius:50%;border:0;font:900 16px system-ui;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.25)}
+.gb:active,.gb.on{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.gb.a{background:#e2559a}.gb.b{background:#4a6fd8}.gb.c{background:#3b8f6a;width:54px;height:54px;font-size:14px}.gb.d{background:#8a6a3d;width:54px;height:54px;font-size:14px}
+.gb.r{background:#30334a;width:54px;height:44px;border-radius:14px;font-size:18px}
+.modo{border:0;border-radius:999px;padding:5px 11px;font:700 12px system-ui;background:#2b2e3d;color:#fff;margin-left:6px}
 /* modo real: conectado a la compu */
 body.real .pc,body.real #bTam,body.real .demo{display:none}
 .estado{display:none;font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;background:#3a2330;color:#ffb3cf}
@@ -111,7 +138,7 @@ body.real .estado{display:inline-block}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><div><span class="demo">DEMO</span><span class="estado" id="estado">🔴 Conectando…</span><button class="tam" id="bTam">🔍 Mouse grande</button></div></div>
+  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><div><span class="demo">DEMO</span><span class="estado" id="estado">🔴 Conectando…</span><button class="modo" id="bModo">🎮 Control</button><button class="tam" id="bTam">🔍 Mouse grande</button></div></div>
 
   <!-- pantalla de muestra: lo que pasaría en tu compu -->
   <div class="pc" id="pc">
@@ -143,6 +170,7 @@ body.real .estado{display:inline-block}
           <button data-v="num" aria-label="Números">🔢</button>
           <button data-v="abc" aria-label="Letras">🔤</button>
           <button data-v="ata" aria-label="Atajos">⚡</button>
+          <button class="volver" id="bVolver" aria-label="Volver al mouse">🖱️</button>
         </div>
         <div class="vista col on" id="v-cop"><div class="carrusel" id="carrusel"></div><div class="puntos" id="puntos"></div></div>
         <div class="vista" id="v-num"><div class="grilla num" id="gNum"></div></div>
@@ -153,6 +181,21 @@ body.real .estado{display:inline-block}
     </div>
   </div>
   <div class="sombra" id="sombra"></div>
+
+  <!-- forma de control de videojuego -->
+  <div class="control" id="control">
+    <div class="c-tec">
+      <div class="sug" id="csug"></div>
+      <div class="fila" id="cf0"></div><div class="fila" id="cf1"></div><div class="fila" id="cf2"></div><div class="fila" id="cf3"></div>
+    </div>
+    <div class="c-stick"><div class="base" id="base"><div class="perilla" id="perilla"></div></div><small>Mover la flecha</small></div>
+    <div class="c-bot">
+      <button class="gb a" id="gA">CLIC</button><button class="gb b" id="gB">DER</button>
+      <button class="gb r" id="gUp">▲</button><button class="gb r" id="gDn">▼</button>
+      <button class="gb c" id="gCop">📋</button><button class="gb d" id="gPeg">📥</button>
+      <small>clic · derecho</small><small>copiar · pegar</small>
+    </div>
+  </div>
 
   <p class="ayuda" id="ayuda">Deslizá en la <b>parte de abajo</b> para mover la flecha · tocá los <b>botones de arriba</b> para hacer clic · deslizá la <b>ruedita</b> para bajar · <b>clic</b> sobre una palabra la pinta de azul (<b>mantenelo</b> y deslizá para elegir más, <b>doble clic</b> = toda la línea) · <b>derecho → Copiar</b> · <b>dos toques en la ruedita</b> para copiados, números, letras y atajos</p>
   <div class="aviso">🧪 <b>Esto es una demo:</b> la pantallita de arriba muestra lo que pasaría en tu compu. Para manejar tu computadora de verdad hará falta un programita chiquito de <b>Flashy Escritorio</b> (próximamente).</div>
@@ -221,7 +264,7 @@ var palma = $('palma'), ult = null;
 palma.addEventListener('pointerdown', function(e){ if(mouse.classList.contains('extra')) return; ult = { x:e.clientX, y:e.clientY }; palma.setPointerCapture(e.pointerId); });
 var RX = 0, RY = 0;
 palma.addEventListener('pointermove', function(e){ if(!ult) return; var dx = e.clientX - ult.x, dy = e.clientY - ult.y; X += dx * 1.6; Y += dy * 1.6; ult = { x:e.clientX, y:e.clientY }; pintar(); extender();
-  if(REAL){ RX += dx * 2.2; RY += dy * 2.2; var ix = Math.trunc(RX), iy = Math.trunc(RY); if(ix || iy){ RX -= ix; RY -= iy; enviar('mv', ix, iy); } } });
+  if(REAL){ var vel = Math.sqrt(dx * dx + dy * dy), f = vel < 3 ? 1.1 : vel < 8 ? 1.8 : 2.6; RX += dx * f; RY += dy * f; var ix = Math.trunc(RX), iy = Math.trunc(RY); if(ix || iy){ RX -= ix; RY -= iy; enviar('mv', ix, iy); } } });
 ['pointerup','pointercancel'].forEach(function(ev){ palma.addEventListener(ev, function(){ ult = null; }); });
 
 /* --- ruedita: deslizar para bajar, doble toque para el modo extra --- */
@@ -234,11 +277,11 @@ rueda.addEventListener('pointermove', function(e){ if(rIni === null) return; var
 rueda.addEventListener('pointerup', function(){ rueda.classList.remove('on'); var ahora = Date.now();
   if(rMov < 8){ if(ahora - ultToque < 380){ alternar(); ultToque = 0; } else ultToque = ahora; } rIni = null; });
 rueda.addEventListener('pointercancel', function(){ rIni = null; rueda.classList.remove('on'); });
-function alternar(){ var on = mouse.classList.toggle('extra'); vib(on ? [12, 40, 12] : 20); toast(on ? '✨ Modo extra' : '🖱️ Modo mouse');
-  $('ayuda').innerHTML = on ? '<b>Modo extra:</b> 📋 copiados (deslizá y tocá Pegar) · 🔢 números · 🔤 letras · ⚡ atajos · <b>dos toques en la ruedita</b> para volver al mouse' : 'Deslizá en la <b>parte de abajo</b> para mover la flecha · tocá los <b>botones de arriba</b> para hacer clic · deslizá la <b>ruedita</b> para bajar · <b>dos toques en la ruedita</b> para abrir copiados, números, letras y atajos'; }
+function alternar(){ var on = mouse.classList.toggle('extra'); T = { rx:14, ry:0, rz:0, tx:0, ty:0 }; aplicar(); vib(on ? [12, 40, 12] : 20); toast(on ? '✨ Modo extra' : '🖱️ Modo mouse');
+  $('ayuda').innerHTML = on ? '<b>Modo extra:</b> 📋 copiados (deslizá y tocá Pegar) · 🔢 números · 🔤 letras · ⚡ atajos · <b>🖱️</b> o dos toques para volver al mouse' : 'Deslizá en la <b>parte de abajo</b> para mover la flecha · tocá los <b>botones de arriba</b> para hacer clic · deslizá la <b>ruedita</b> para bajar · <b>dos toques en la ruedita</b> para abrir copiados, números, letras y atajos'; }
 
 /* --- pestañas --- */
-$('tabs').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; vib(8);
+$('tabs').onclick = function(e){ var b = e.target.closest('button'); if(!b) return; vib(8); if(b.id === 'bVolver'){ alternar(); return; }
   document.querySelectorAll('#tabs button').forEach(function(x){ x.classList.toggle('on', x === b); });
   document.querySelectorAll('.vista').forEach(function(v){ v.classList.toggle('on', v.id === 'v-' + b.getAttribute('data-v')); }); };
 
@@ -251,7 +294,7 @@ var PAL = ['presupuesto','pedido','producto','precio','proveedor','página','pag
 function filas(id, letras){ $(id).innerHTML = letras.split('').map(function(c){ return '<button>' + c + '</button>'; }).join(''); }
 filas('f1', 'qwertyuiop'); filas('f2', 'asdfghjklñ'); filas('f3', 'zxcvbnm'); $('f3').innerHTML += '<button>␣</button><button>⌫</button>';
 function palabraActual(){ var m = campo.textContent.match(/([a-záéíóúñ]+)$/i); return m ? m[1].toLowerCase() : ''; }
-function sugerir(){ var p = palabraActual(); var s = p ? PAL.filter(function(w){ return w.indexOf(p) === 0 && w !== p; }).slice(0, 3) : []; $('sug').innerHTML = s.map(function(w){ return '<button>' + w + '</button>'; }).join(''); }
+function sugerir(){ var p = palabraActual(); var s = p ? PAL.filter(function(w){ return w.indexOf(p) === 0 && w !== p; }).slice(0, 3) : []; $('sug').innerHTML = $('csug').innerHTML = s.map(function(w){ return '<button>' + w + '</button>'; }).join(''); }
 ['f1','f2','f3'].forEach(function(id){ $(id).onclick = function(e){ var b = e.target.closest('button'); if(!b) return; vib(8); var k = b.textContent;
   if(REAL){ if(k === '⌫') enviar('key', 'back'); else enviar('txt', k === '␣' ? ' ' : k); }
   if(k === '⌫') campo.textContent = campo.textContent.slice(0, -1); else if(k === '␣') escribir(' '); else escribir(k); sugerir(); }; });
@@ -270,7 +313,8 @@ $('gAta').onclick = function(e){ var b = e.target.closest('button'); if(!b) retu
 
 /* --- movimiento 3D: el mouse se inclina y se desplaza como uno de verdad --- */
 var esc = $('escena'), som = $('sombra'), T = { rx:14, ry:0, rz:0, tx:0, ty:0 }, G = { x:0, y:0 }, quieto;
-function aplicar(){ mouse.style.transform = 'translate(' + T.tx + 'px,' + T.ty + 'px) rotateX(' + (T.rx + G.y) + 'deg) rotateY(' + (T.ry + G.x) + 'deg) rotateZ(' + T.rz + 'deg)';
+function aplicar(){ if(mouse.classList.contains('extra')){ mouse.style.transform = 'rotateX(4deg)'; som.style.transform = ''; return; }
+  mouse.style.transform = 'translate(' + T.tx + 'px,' + T.ty + 'px) rotateX(' + (T.rx + G.y) + 'deg) rotateY(' + (T.ry + G.x) + 'deg) rotateZ(' + T.rz + 'deg)';
   som.style.transform = 'translateX(' + (T.tx * .8) + 'px) scaleX(' + (1 - Math.abs(T.ry) / 90) + ')'; }
 function reposo(){ T = { rx:14, ry:0, rz:0, tx:0, ty:0 }; mouse.classList.remove('vivo'); mouse.classList.add('vuelve'); setTimeout(function(){ mouse.classList.remove('vuelve'); }, 720); aplicar(); clearTimeout(quieto); quieto = setTimeout(function(){ esc.classList.add('quieto'); }, 900); }
 function mover(dx, dy){ esc.classList.remove('quieto'); mouse.classList.add('vivo');
@@ -295,6 +339,31 @@ aplicar();
 function tam(g){ document.body.classList.toggle('grande', g); $('bTam').textContent = g ? '↩ Ver demo' : '🔍 Mouse grande'; try{ localStorage.setItem('fmouse-grande', g ? '1' : ''); }catch(e){} setTimeout(medir, 50); }
 $('bTam').onclick = function(){ vib(10); tam(!document.body.classList.contains('grande')); };
 try{ if(localStorage.getItem('fmouse-grande')) tam(true); }catch(e){}
+
+/* ---------- forma de control (joystick a un lado, botones al otro, letras en el medio) ---------- */
+filas('cf0', '1234567890'); filas('cf1', 'qwertyuiop'); filas('cf2', 'asdfghjklñ'); filas('cf3', 'zxcvbnm'); $('cf3').innerHTML += '<button>␣</button><button>⌫</button>';
+['cf0','cf1','cf2','cf3'].forEach(function(id){ $(id).onclick = $('f1').onclick; });
+$('csug').onclick = $('sug').onclick;
+function modo(c){ document.body.classList.toggle('modo-control', c); $('bModo').textContent = c ? '🖱️ Mouse' : '🎮 Control'; try{ localStorage.setItem('fmouse-modo', c ? 'control' : ''); }catch(e){} setTimeout(medir, 50); }
+$('bModo').onclick = function(){ vib(10); modo(!document.body.classList.contains('modo-control')); };
+try{ if(localStorage.getItem('fmouse-modo') === 'control') modo(true); }catch(e){}
+var base = $('base'), per = $('perilla'), V = null, JX = 0, JY = 0;
+function stick(e){ var r = base.getBoundingClientRect(), R = r.width / 2 - 18, ox = e.clientX - (r.left + r.width / 2), oy = e.clientY - (r.top + r.height / 2), d = Math.sqrt(ox * ox + oy * oy);
+  if(d > R){ ox *= R / d; oy *= R / d; } per.style.transform = 'translate(' + ox + 'px,' + oy + 'px)'; V = { x:ox / R, y:oy / R }; }
+base.addEventListener('pointerdown', function(e){ e.preventDefault(); base.setPointerCapture(e.pointerId); per.classList.add('mueve'); vib(8); stick(e); });
+base.addEventListener('pointermove', function(e){ if(V) stick(e); });
+['pointerup','pointercancel'].forEach(function(ev){ base.addEventListener(ev, function(){ V = null; per.classList.remove('mueve'); per.style.transform = ''; }); });
+(function paso(){ if(V){ var m = Math.sqrt(V.x * V.x + V.y * V.y), vel = 16 * Math.pow(m, 1.7);
+    X += V.x * vel * .45; Y += V.y * vel * .45; pintar(); extender();
+    if(REAL){ JX += V.x * vel; JY += V.y * vel; var ix = Math.trunc(JX), iy = Math.trunc(JY); if(ix || iy){ JX -= ix; JY -= iy; enviar('mv', ix, iy); } } }
+  requestAnimationFrame(paso); })();
+function pasar(el, desde){ ['pointerdown','pointerup','pointercancel'].forEach(function(ev){ desde.addEventListener(ev, function(e){ e.preventDefault(); desde.classList.toggle('on', ev === 'pointerdown'); el.dispatchEvent(new PointerEvent(ev, { bubbles:true })); }); }); }
+pasar($('bIzq'), $('gA')); pasar($('bDer'), $('gB'));
+function rueditaPaso(d){ if(REAL) enviar('sc', d > 0 ? -120 : 120); SCROLL = Math.max(0, Math.min(texto.scrollHeight, SCROLL + d * 18)); texto.style.transform = 'translateY(' + (-SCROLL) + 'px)'; vib(5); }
+[['gUp', -1], ['gDn', 1]].forEach(function(b){ var t; $(b[0]).addEventListener('pointerdown', function(e){ e.preventDefault(); rueditaPaso(b[1]); t = setInterval(function(){ rueditaPaso(b[1]); }, 140); });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ $(b[0]).addEventListener(ev, function(){ clearInterval(t); }); }); });
+$('gCop').onclick = function(){ $('gAta').querySelector('[data-i="0"]').click(); };
+$('gPeg').onclick = function(){ if(REAL) $('gAta').querySelector('[data-i="1"]').click(); else { escribir(COP[0]); toast('📋 Pegado'); } };
 
 if(REAL){ document.body.classList.add('real'); tam(true); conectar(); }
 
