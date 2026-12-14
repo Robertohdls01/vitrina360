@@ -194,7 +194,8 @@ function enviar(tx){
         agrega('✉️ Y le llega este mensaje privado:', 'via');
       }
       agrega(linkear(j.privado), 'bur ella');
-      agrega(j.via === 'palabra' ? '🔑 Respuesta por palabra clave (no gasta IA)' : '⚡ Respondió Flashy con IA', 'via');
+      agrega(j.via === 'palabra' ? '🔑 Respuesta por palabra clave (no gasta IA)' : j.via === 'persona' ? '🙋 Pidió hablar con una persona (no gasta IA)' : '⚡ Respondió Flashy con IA', 'via');
+      if (j.derivar) agrega('📲 Y al dueño le suena el celular: "Te necesitan"' + (j.motivo ? ' · ' + j.motivo : ''), 'via');
     })
     .catch(function(e){ esp.textContent = e.message || 'No me pude conectar. Probá de nuevo.'; })
     .then(function(){ OCUP = false; });

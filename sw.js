@@ -11,6 +11,20 @@ self.addEventListener('fetch', e => {
 
 // Avisos de los boliches (ShopEventos): llega un "toque" vacío; buscamos el aviso nuevo y lo mostramos con el nombre del boliche.
 self.addEventListener('push', e => e.waitUntil((async () => {
+  // Flashy Responde: "Te necesitan" (Flashy no supo qué contestar o piden hablar con el dueño)
+  try {
+    const c = await caches.open('v360-push'), p = await c.match('/_resp');
+    if (p) {
+      const info = await p.json(), j = await (await fetch('/api/responde?accion=pendientes&k=' + encodeURIComponent(info.k), { cache: 'no-store' })).json();
+      const visto = await c.match('/_resp_visto').then(r => r ? r.json() : []).catch(() => []);
+      const nuevos = (j.items || []).filter(x => !x.listo && !visto.includes(x.id) && Date.now() - x.t < 30 * 60e3);
+      if (nuevos.length) {
+        await c.put('/_resp_visto', new Response(JSON.stringify(visto.concat(nuevos.map(x => x.id)).slice(-200))));
+        for (const x of nuevos.slice(0, 3)) await self.registration.showNotification('🙋 Te necesitan en ' + x.canal, { body: (x.quien ? x.quien + ': ' : '') + '"' + x.texto + '"', icon: '/flashy/flashy-cara.jpg', badge: '/icons/emprende-192.png', tag: 'rs-' + x.id, renotify: true, requireInteraction: true, vibrate: [300, 100, 300, 100, 600], data: { url: '/responde-dueno?k=' + encodeURIComponent(info.k) } });
+        return;
+      }
+    }
+  } catch (err) {}
   // ShopMenu: avisos para mozos y caja ("Mesa 2 te llama"), también se ven en el reloj
   try {
     const c = await caches.open('v360-push'), ks = (await c.keys()).filter(k => k.url.includes('/_menu/'));
