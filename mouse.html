@@ -401,11 +401,11 @@ body.real .estado{display:inline-block}
   <!-- forma principal: toda la pantalla es un touchpad, con las opciones arriba -->
   <div class="tfull" id="tfull">
     <div class="tops">
-      <button data-v="abc">⌨️ Escribir</button><button data-v="num">🔢 Números</button><button data-v="mis">⭐ Botones</button><button data-v="ata">⚡ Atajos</button><button data-v="cop">📋 Copiados</button><button id="bCompu">📱 Tu compu en el celu</button><button id="bVer">🖥️ Pantalla</button><button id="bCam">📷 Cámara</button><button id="bJuego">🎮 Juego</button>
+      <button data-v="abc">⌨️ Escribir</button><button data-v="num">🔢 Números</button><button data-v="mis">⭐ Botones</button><button data-v="ata">⚡ Atajos</button><button data-v="cop">📋 Copiados</button><button id="bCompu">📱 Tu compu en el celu</button><button id="bSon">🔊 Sonido</button><button id="bVer">🖥️ Pantalla</button><button id="bCam">📷 Cámara</button><button id="bJuego">🎮 Juego</button>
     </div>
     <div class="cam" id="cam"><video id="camVid" playsinline muted autoplay></video><img id="camImg" alt=""><span id="camTxt">Prendiendo la cámara…</span>
       <div class="camb"><button id="camSw">💻 Compu</button><button id="camX">✖</button></div></div>
-    <div class="ver" id="ver"><img id="verImg" alt=""><span id="verTxt">Conectando con la pantalla…</span><i id="vMarca"></i><div class="cbar"><button id="cTec">⌨️</button><button id="cMenos">➖</button><button id="cMas">➕</button><button id="cFlashy">🤖</button><button id="cSalir">✖ Salir</button></div><input id="cTxt" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Teclado"><div class="verb"><button id="vMenos">➖</button><b id="vZ">1×</b><button id="vMas">➕</button><button id="vGrande">⛶</button></div></div>
+    <div class="ver" id="ver"><img id="verImg" alt=""><span id="verTxt">Conectando con la pantalla…</span><i id="vMarca"></i><div class="cbar"><button id="cTec">⌨️</button><button id="cSon">🔊</button><button id="cMenos">➖</button><button id="cMas">➕</button><button id="cFlashy">🤖</button><button id="cSalir">✖ Salir</button></div><input id="cTxt" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Teclado"><div class="verb"><button id="vMenos">➖</button><b id="vZ">1×</b><button id="vMas">➕</button><button id="vGrande">⛶</button></div></div>
     <div class="hoja" id="hoja"></div>
     <div class="tbtn2"><button class="nb" id="fA">CLIC</button><div class="frueda" id="fRueda"><div class="rayas" id="fRayas"></div></div><button class="nb der" id="fB">DERECHO</button></div>
     <div class="juego" id="juego">
@@ -479,6 +479,7 @@ function enviar(){ if(WS && WS.readyState === 1) WS.send([].join.call(arguments,
 /* imágenes en binario: 1er byte S = pantalla, C = cámara. Al terminar de mostrarla, avisamos para que mande la siguiente */
 var URLS = {};
 function fotoBin(blob){ blob.slice(0, 1).arrayBuffer().then(function(b){ var t = String.fromCharCode(new Uint8Array(b)[0]);
+  if(t === 'A'){ if(SON.on) blob.slice(1).arrayBuffer().then(sonTocar); return; }
   var img = t === 'S' ? $('verImg') : $('camImg'), ok = t === 'S' ? 'vok' : 'cok';
   if(t === 'C' && (CAMSRC !== 'pc' || !document.body.classList.contains('camara'))) return;
   if(t === 'S' && !document.body.classList.contains('viendo')) return;
@@ -487,9 +488,9 @@ function fotoBin(blob){ blob.slice(0, 1).arrayBuffer().then(function(b){ var t =
   img.src = u; }); }
 function conectar(){
   try{ WS = new WebSocket('ws://' + location.host + '/ws?t=' + TOK); WS.binaryType = 'blob'; }catch(e){ return; }
-  WS.onopen = function(){ flConectado(); var e = $('estado'); e.textContent = '🟢 Conectado a tu compu'; e.classList.add('ok'); if(document.body.classList.contains('viendo')){ enviar('ver', 1); vMandar(); } if(document.body.classList.contains('camara') && CAMSRC === 'pc') enviar('cam', 1); };
+  WS.onopen = function(){ flConectado(); if(SON.on) enviar('son', 1); var e = $('estado'); e.textContent = '🟢 Conectado a tu compu'; e.classList.add('ok'); if(document.body.classList.contains('viendo')){ enviar('ver', 1); vMandar(); } if(document.body.classList.contains('camara') && CAMSRC === 'pc') enviar('cam', 1); };
   WS.onclose = function(){ $('cam').classList.remove('ok'); JAPR = {}; document.querySelectorAll('.juego .on').forEach(function(b){ b.classList.remove('on'); }); var e = $('estado'); e.textContent = '🔴 Reconectando…'; e.classList.remove('ok'); setTimeout(conectar, 1500); };
-  WS.onmessage = function(ev){ if(typeof ev.data !== 'string'){ fotoBin(ev.data); return; } var d = String(ev.data); if(d.indexOf('cam|') === 0){ if(CAMSRC === 'pc'){ $('camImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('cam').classList.add('ok'); } return; } if(d.indexOf('camerr|') === 0){ $('camTxt').textContent = '💻 No encontré la webcam de la compu (o la está usando otro programa)'; $('cam').classList.remove('ok'); return; } if(d.indexOf('img|') === 0){ $('verImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('ver').classList.add('ok'); return; } if(d.indexOf('clip|') === 0){ var t = d.slice(5); if(t){ copiar(t); toast('📋 Copiado: ' + t.slice(0, 24)); } } };
+  WS.onmessage = function(ev){ if(typeof ev.data !== 'string'){ fotoBin(ev.data); return; } var d = String(ev.data); if(d.indexOf('cam|') === 0){ if(CAMSRC === 'pc'){ $('camImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('cam').classList.add('ok'); } return; } if(d.indexOf('sonerr|') === 0){ sonPrender(false); toast('🔇 No pude tomar el sonido de la compu'); return; } if(d.indexOf('camerr|') === 0){ $('camTxt').textContent = '💻 No encontré la webcam de la compu (o la está usando otro programa)'; $('cam').classList.remove('ok'); return; } if(d.indexOf('img|') === 0){ $('verImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('ver').classList.add('ok'); return; } if(d.indexOf('clip|') === 0){ var t = d.slice(5); if(t){ copiar(t); toast('📋 Copiado: ' + t.slice(0, 24)); } } };
 }
 var vib = function(ms){ try{ navigator.vibrate && navigator.vibrate(ms || 12); }catch(e){} };
 var pc = $('pc'), cur = $('cursor'), campo = $('campo'), texto = $('texto');
@@ -773,6 +774,20 @@ function vPunto(x, y){ var c = vCaja(), fx = (x - c.left) / c.width, fy = (y - c
     enviar('pos', p.x.toFixed(4), p.y.toFixed(4)); setTimeout(function(){ enviar('cl', 'l'); }, 40); }
   ['pointerup','pointercancel'].forEach(function(ev){ img.addEventListener(ev, fin); }); })();
 
+/* 🔊 el sonido de la compu en el celular: llega en pedacitos y se van tocando uno atrás del otro */
+var SON = { on:false, ctx:null, prox:0 };
+function sonTocar(buf){ var c = SON.ctx; if(!c) return; var d = new Int16Array(buf), n = d.length; if(!n) return;
+  var b = c.createBuffer(1, n, 24000), f = b.getChannelData(0); for(var i = 0; i < n; i++) f[i] = d[i] / 32768;
+  var ahora = c.currentTime; if(SON.prox < ahora + .04 || SON.prox > ahora + .6) SON.prox = ahora + .12;
+  var s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(SON.prox); SON.prox += n / 24000; }
+function sonPrender(on){ SON.on = on;
+  if(on){ try{ SON.ctx = SON.ctx || new (window.AudioContext || window.webkitAudioContext)({ sampleRate:24000 }); }catch(e){ try{ SON.ctx = new (window.AudioContext || window.webkitAudioContext)(); }catch(x){} }
+    if(SON.ctx && SON.ctx.resume) SON.ctx.resume(); SON.prox = 0; }
+  if(REAL) enviar('son', on ? 1 : 0); else if(on) toast('🔊 En la versión conectada escuchás acá el sonido de tu compu');
+  ['bSon','cSon'].forEach(function(id){ $(id).classList.toggle('on', on); }); $('bSon').textContent = on ? '🔊 Sonido: sí' : '🔊 Sonido';
+  if(on && REAL) toast('🔊 Ahora escuchás la compu en el celu'); }
+$('bSon').onclick = function(){ vib(10); sonPrender(!SON.on); };
+$('cSon').onclick = function(){ vib(8); sonPrender(!SON.on); };
 /* 📱 Tu compu en el celu: la pantalla de la compu ocupa todo el celular y la manejás tocando directo */
 function compu(on){
   document.body.classList.toggle('compu', on);

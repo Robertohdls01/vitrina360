@@ -3,7 +3,7 @@ Unicode true
 !include "MUI2.nsh"
 
 !define NOMBRE "Flashy Mouse"
-!define VERSION "8"
+!define VERSION "9"
 !define EMPRESA "Pro Video JSRHG"
 !define DESINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\FlashyMouse"
 

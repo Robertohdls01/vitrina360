@@ -130,7 +130,7 @@ public static class FlashyMouse
                 string acepta = Convert.ToBase64String(SHA1.Create().ComputeHash(Encoding.ASCII.GetBytes(clave.Trim() + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")));
                 Escribir(ns, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + acepta + "\r\n\r\n");
                 Interlocked.Increment(ref Conectados);
-                try { BucleWs(ns); } finally { Interlocked.Decrement(ref Conectados); Viendo = false; Camara = false; SoltarTodo(); }
+                try { BucleWs(ns); } finally { Interlocked.Decrement(ref Conectados); Viendo = false; Camara = false; Sonido = false; SoltarTodo(); }
                 c.Close();
                 return;
             }
@@ -284,6 +284,9 @@ public static class FlashyMouse
                     break;
                 }
             case "cok": CamListo.Set(); break;
+            case "son":
+                if (p[0] == "1") EmpezarSonido(ns); else Sonido = false;
+                break;
             case "cam":
                 if (p[0] == "1") EmpezarCam(ns); else Camara = false;
                 break;
@@ -305,6 +308,130 @@ public static class FlashyMouse
                 }
                 break;
         }
+    }
+
+    // ---------- el sonido de la compu en el celular (lo que suena en los parlantes) ----------
+    // Se escucha "lo que sale" de la compu (WASAPI loopback). Solo mientras la persona tiene prendido 🔊 en el celular.
+    [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IMMDeviceEnumerator
+    {
+        int EnumAudioEndpoints(int flujo, int estado, out IntPtr lista);
+        int GetDefaultAudioEndpoint(int flujo, int rol, out IMMDevice disp);
+    }
+    [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IMMDevice
+    {
+        int Activate(ref Guid iid, int ctx, IntPtr param, [MarshalAs(UnmanagedType.IUnknown)] out object obj);
+    }
+    [ComImport, Guid("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioClient
+    {
+        int Initialize(int modo, int flags, long buffer, long periodo, IntPtr formato, IntPtr sesion);
+        int GetBufferSize(out int frames);
+        int GetStreamLatency(out long lat);
+        int GetCurrentPadding(out int pad);
+        int IsFormatSupported(int modo, IntPtr formato, out IntPtr cercano);
+        int GetMixFormat(out IntPtr formato);
+        int GetDevicePeriod(out long def, out long min);
+        int Start();
+        int Stop();
+        int Reset();
+        int SetEventHandle(IntPtr h);
+        int GetService(ref Guid iid, [MarshalAs(UnmanagedType.IUnknown)] out object obj);
+    }
+    [ComImport, Guid("C8ADBD64-E71E-48a0-A4DE-185C395CD317"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioCaptureClient
+    {
+        int GetBuffer(out IntPtr datos, out int frames, out int flags, out long pos, out long qpc);
+        int ReleaseBuffer(int frames);
+        int GetNextPacketSize(out int frames);
+    }
+
+    static volatile bool Sonido = false;
+    static int SonidoId = 0;
+
+    static void EmpezarSonido(NetworkStream ns)
+    {
+        Sonido = true;
+        int mio = Interlocked.Increment(ref SonidoId);
+        Thread t = new Thread(delegate ()
+        {
+            IAudioClient cliente = null;
+            try
+            {
+                IMMDeviceEnumerator en = (IMMDeviceEnumerator)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")));
+                IMMDevice disp; Marshal.ThrowExceptionForHR(en.GetDefaultAudioEndpoint(0, 0, out disp));
+                Guid iidCliente = typeof(IAudioClient).GUID; object o;
+                Marshal.ThrowExceptionForHR(disp.Activate(ref iidCliente, 23, IntPtr.Zero, out o));
+                cliente = (IAudioClient)o;
+                IntPtr fmt; Marshal.ThrowExceptionForHR(cliente.GetMixFormat(out fmt));
+                int canales = Marshal.ReadInt16(fmt, 2), tasa = Marshal.ReadInt32(fmt, 4), bloque = Marshal.ReadInt16(fmt, 12), bits = Marshal.ReadInt16(fmt, 14);
+                Marshal.ThrowExceptionForHR(cliente.Initialize(0, 0x00020000, 2000000, 0, fmt, IntPtr.Zero));
+                Guid iidCap = typeof(IAudioCaptureClient).GUID; object oc;
+                Marshal.ThrowExceptionForHR(cliente.GetService(ref iidCap, out oc));
+                IAudioCaptureClient cap = (IAudioCaptureClient)oc;
+                Marshal.ThrowExceptionForHR(cliente.Start());
+                Console.WriteLine("   Sonido de la compu mandandose al celular");
+                // al celular va en mono, 24000 por segundo, 16 bits (liviano para el wifi)
+                const int SALIDA = 24000;
+                double paso = (double)tasa / SALIDA, acum = 0;
+                List<byte> junto = new List<byte>(4096);
+                byte[] crudo = new byte[0];
+                while (Sonido && mio == SonidoId)
+                {
+                    int n; cap.GetNextPacketSize(out n);
+                    while (n > 0)
+                    {
+                        IntPtr datos; int frames, flags; long pos, qpc;
+                        if (cap.GetBuffer(out datos, out frames, out flags, out pos, out qpc) != 0) break;
+                        int largo = frames * bloque;
+                        if (crudo.Length < largo) crudo = new byte[largo];
+                        bool silencio = (flags & 2) != 0;
+                        if (!silencio) Marshal.Copy(datos, crudo, 0, largo);
+                        cap.ReleaseBuffer(frames);
+                        for (int f = 0; f < frames; f++)
+                        {
+                            acum += 1;
+                            if (acum < paso) continue;
+                            acum -= paso;
+                            float v = 0;
+                            if (!silencio)
+                            {
+                                for (int c = 0; c < canales; c++)
+                                {
+                                    int i = f * bloque + c * (bits / 8);
+                                    v += bits == 32 ? BitConverter.ToSingle(crudo, i) : BitConverter.ToInt16(crudo, i) / 32768f;
+                                }
+                                v /= canales;
+                            }
+                            short m = (short)(Math.Max(-1f, Math.Min(1f, v)) * 32767);
+                            junto.Add((byte)(m & 0xFF)); junto.Add((byte)((m >> 8) & 0xFF));
+                        }
+                        cap.GetNextPacketSize(out n);
+                    }
+                    if (junto.Count >= 1920) // unos 40 ms de sonido
+                    {
+                        byte[] d = new byte[junto.Count + 1];
+                        d[0] = (byte)'A';
+                        junto.CopyTo(d, 1);
+                        junto.Clear();
+                        Marco(ns, 0x82, d);
+                    }
+                    Thread.Sleep(10);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("   No pude tomar el sonido: " + ex.Message);
+                try { Marco(ns, 0x81, Encoding.UTF8.GetBytes("sonerr|")); } catch { }
+            }
+            finally
+            {
+                if (cliente != null) { try { cliente.Stop(); } catch { } }
+            }
+        });
+        t.IsBackground = true;
+        t.Start();
     }
 
     // ---------- la webcam de la compu en el cuadradito del celular ----------
