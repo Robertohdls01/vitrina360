@@ -53,7 +53,7 @@ h1{font-size:20px;margin:0}.sub{color:var(--sub);font-size:14px;margin:0}
       <button data-m="izquierda">⬅</button><button class="v">·</button><button data-m="derecha">➡</button>
       <button class="v">·</button><button data-m="atras">⬇</button><button class="v">·</button>
     </div>
-    <div class="fila"><button class="btn" id="bTurbo">⚡ Turbo</button><button class="btn" id="bLuz">💡 Luces</button><button class="btn" id="bMic">🎤 Decile a Flashy</button></div>
+    <div class="fila"><select id="selModo" class="btn" title="Modo de manejo"><option value="0">Modo 0</option><option value="1">Modo 1</option><option value="2">Modo 2</option><option value="3">Modo 3</option><option value="4">Modo 4</option></select> <button class="btn" id="bTurbo">⚡ Turbo</button><button class="btn" id="bLuz">💡 Luces</button><button class="btn" id="bMic">🎤 Decile a Flashy</button></div>
     <p class="nota">Por voz: «adelante», «un poquito a la izquierda», «atrás», «derecha mucho», «pará», «turbo», «luces».</p>
   </div>
 
@@ -80,6 +80,7 @@ var PLAN = (function(){ try{ return localStorage.getItem('flashy-plan') || ''; }
 var LEG = { svc:0xfff0, chr:0xfff1 };                                                   // Shell Racing Legends ("SL-…"): 8 bytes sin cifrar
 var GEN2 = { svc:0xfff0, chr:'d44bc439-abfd-45a2-b575-925416129600' };                   // Shell Motorsport 2020 ("QCAR-…"): 16 bytes cifrados AES
 var CLAVE = new Uint8Array([0x34,0x52,0x2a,0x5b,0x7a,0x6e,0x49,0x2c,0x08,0x09,0x0a,0x9d,0x8d,0x2a,0x23,0xf8]);
+var MODO = 1; try{ MODO = Number(localStorage.getItem('autito-modo')) || 1; }catch(e){}
 var FUERZA = 70; /* adentro de la casa, no a fondo (regla de seguridad); con Turbo va a 100 */
 var AUTO = { dev:null, car:null, gen:'', mov:{ up:0, down:0, left:0, right:0 }, turbo:0, luz:0, timer:null, aesKey:null, ocupado:false };
 
@@ -91,7 +92,7 @@ function paquete(){
   var m = AUTO.mov;
   // en los "SL-" el valor de adelante/atrás es la FUERZA del motor (0 a 100): con 1 apenas zumba
   var F = AUTO.turbo ? 100 : FUERZA;
-  if(AUTO.gen === 'leg') return Promise.resolve(new Uint8Array([1, m.up ? F : 0, m.down ? F : 0, m.left, m.right, AUTO.luz, AUTO.turbo, 0]));
+  if(AUTO.gen === 'leg') return Promise.resolve(new Uint8Array([MODO, m.up, m.down, m.left, m.right, AUTO.luz, AUTO.turbo, 0]));
   return aes(new Uint8Array([0, 0x43, 0x54, 0x4c, m.up, m.down, m.left, m.right, AUTO.turbo ? 0x64 : 0x50, 0, 0, 0, 0, 0, 0, 0]));
 }
 function enviar(){
@@ -108,7 +109,7 @@ function conectar(){
     .then(function(g){ return g.getPrimaryService(0xfff0); })
     .then(function(s){ return s.getCharacteristic(AUTO.gen === 'leg' ? LEG.chr : GEN2.chr); })
     .then(function(c){ AUTO.car = c; clearInterval(AUTO.timer);
-      AUTO.timer = setInterval(enviar, 10);   // el motor necesita la orden repetida cada ~10 ms; si llega más espaciada, solo da tironcitos
+      AUTO.timer = setInterval(enviar, 40);   // el motor necesita la orden repetida cada ~10 ms; si llega más espaciada, solo da tironcitos
       $('est').textContent = '✅ Conectado: ' + (AUTO.dev.name || 'autito'); $('bCon').textContent = '🔌 Desconectar'; decir('¡Listo, ya tengo el autito! ¿Adónde vamos?'); })
     .catch(function(e){ if(e && e.name === 'NotFoundError') $('est').textContent = 'No elegiste ningún autito.'; else $('est').textContent = 'No pude conectar: ' + ((e && e.message) || 'probá de nuevo con el autito prendido y cerca.'); });
 }
@@ -139,6 +140,7 @@ document.querySelectorAll('.pad button[data-m]').forEach(function(b){
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ b.addEventListener(ev, function(){ if(b.classList.contains('on')){ b.classList.remove('on'); poner(''); } }); });
 });
 $('bCon').onclick = function(){ if(AUTO.dev && AUTO.dev.gatt && AUTO.dev.gatt.connected){ parar(); AUTO.dev.gatt.disconnect(); return; } conectar(); };
+$('selModo').value = String(MODO); $('selModo').onchange = function(){ MODO = Number(this.value); try{ localStorage.setItem('autito-modo', MODO); }catch(e){} $('est').textContent = 'Probando modo ' + MODO + ': mantené apretado adelante.'; };
 $('bTurbo').onclick = function(){ var on = !AUTO.turbo; orden({ accion: on ? 'prender' : 'apagar', aparato:'autito', valor:'turbo' }); this.classList.toggle('on', on); };
 $('bLuz').onclick = function(){ var on = !AUTO.luz; orden({ accion: on ? 'prender' : 'apagar', aparato:'autito', valor:'luces' }); this.classList.toggle('on', on); };
 $('bPara').onclick = function(){ parar(); decir('¡Frené!'); };
