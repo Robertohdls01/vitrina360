@@ -234,6 +234,25 @@ body.forma-touch .pc{width:46%;align-self:flex-end;border-width:3px;margin-botto
 body.forma-touch.real .pc{display:none}
 @media (min-aspect-ratio:4/3){.frueda,.tbtn2 .nb{height:44px}body.forma-touch .hoja{height:46%;min-height:0}body.forma-touch .wrap{gap:5px;padding-top:4px}body.forma-touch .top h1{font-size:14px}.tops button{padding:6px 10px;font-size:12px}.tbtn2 .nb{height:38px}.tzona{min-height:70px}body.forma-touch .hoja .fila button{font-size:12px}body.forma-touch .pc{position:fixed;right:10px;bottom:70px;width:22%;z-index:20;pointer-events:none;opacity:.9}}
 /* ver la pantalla de la compu adentro del celular */
+/* 🤖 Flashy adentro del mouse */
+.flb{position:fixed;right:14px;bottom:16px;width:58px;height:58px;border-radius:50%;overflow:hidden;z-index:40;box-shadow:0 0 0 3px #e889b8,0 6px 16px rgba(0,0,0,.55);background:#2a2c3a;animation:flflota 3s ease-in-out infinite}
+.flb video{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.flb.habla{animation:flsalta .35s ease-in-out infinite}
+@keyframes flflota{50%{transform:translateY(-4px)}} @keyframes flsalta{50%{transform:translateY(-3px) scale(1.04)}}
+.flc{display:none;position:fixed;left:10px;right:84px;bottom:14px;z-index:41;background:#262836;color:#f1f2f7;border-radius:16px;padding:11px 12px;box-shadow:0 0 0 2px #e889b8,0 10px 30px rgba(0,0,0,.5);font:14px/1.45 system-ui;max-height:60vh;overflow:auto}
+body.flabierta .flc{display:block}
+.flx{position:absolute;top:4px;right:6px;border:0;background:none;color:#9aa0b5;font-size:15px;padding:4px}
+.fld{margin-right:18px;white-space:pre-wrap}
+.fla{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.fla:empty{display:none}
+.fla button,.flf button{border:0;border-radius:10px;padding:8px 10px;font:800 13px system-ui;color:#fff}
+.fla .hac{background:#3f8d5c}.fla .seg{background:#4a6fd8}.fla .otr{background:#454a66}
+.flf{display:flex;gap:6px;margin-top:9px}
+.flf input{flex:1;min-width:0;border:1px solid #444862;background:#32354a;color:#fff;border-radius:10px;padding:9px 10px;font-size:15px;outline:none}
+.flf button{background:#c4558c}
+.flp{margin-top:5px;font-size:10px;color:#7c8299}
+#vMarca{display:none;position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:4px solid #e889b8;border-radius:50%;box-shadow:0 0 0 5px rgba(232,137,184,.35);pointer-events:none;animation:flmarca 1s ease-in-out infinite}
+@keyframes flmarca{50%{transform:scale(1.35)}}
+@media (min-aspect-ratio:4/3){.flc{left:auto;width:52%;right:84px}}
 .ver{display:none;flex-shrink:0;position:relative;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #2f3244;max-height:42%;aspect-ratio:16/9;align-self:center;width:100%}
 body.viendo .ver{display:block}
 .cam{display:none;position:fixed;right:22px;top:178px;width:40%;max-width:260px;aspect-ratio:4/3;z-index:25;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 2px var(--rosa),0 8px 24px rgba(0,0,0,.6)}
@@ -323,7 +342,7 @@ body.real .estado{display:inline-block}
     </div>
     <div class="cam" id="cam"><video id="camVid" playsinline muted autoplay></video><img id="camImg" alt=""><span id="camTxt">Prendiendo la cámara…</span>
       <div class="camb"><button id="camSw">💻 Compu</button><button id="camX">✖</button></div></div>
-    <div class="ver" id="ver"><img id="verImg" alt=""><span id="verTxt">Conectando con la pantalla…</span><div class="verb"><button id="vMenos">➖</button><b id="vZ">1×</b><button id="vMas">➕</button><button id="vGrande">⛶</button></div></div>
+    <div class="ver" id="ver"><img id="verImg" alt=""><span id="verTxt">Conectando con la pantalla…</span><i id="vMarca"></i><div class="verb"><button id="vMenos">➖</button><b id="vZ">1×</b><button id="vMas">➕</button><button id="vGrande">⛶</button></div></div>
     <div class="hoja" id="hoja"></div>
     <div class="tbtn2"><button class="nb" id="fA">CLIC</button><div class="frueda" id="fRueda"><div class="rayas" id="fRayas"></div></div><button class="nb der" id="fB">DERECHO</button></div>
     <div class="juego" id="juego">
@@ -382,6 +401,10 @@ body.real .estado{display:inline-block}
 </div></div>
 </div>
 
+<div class="flb" id="flb" title="Flashy"><video id="flVid" muted playsinline loop preload="auto" poster="https://www.vitrina360app.com.ar/flashy/flashy-cara.jpg" src="https://www.vitrina360app.com.ar/flashy/flashy-habla.mp4"></video></div>
+<div class="flc" id="flc"><button class="flx" id="flX">✕</button><div class="fld" id="flDice"></div><div class="fla" id="flAcc"></div>
+  <div class="flf"><input id="flIn" maxlength="300" placeholder="Pedile algo a Flashy…" enterkeyhint="send"><button id="flDale">Dale</button></div>
+  <div class="flp">Para hablarle, tocá el 🎤 de tu teclado</div></div>
 <script>
 (function(){
 var $ = function(id){ return document.getElementById(id); };
@@ -397,11 +420,11 @@ function fotoBin(blob){ blob.slice(0, 1).arrayBuffer().then(function(b){ var t =
   if(t === 'C' && (CAMSRC !== 'pc' || !document.body.classList.contains('camara'))) return;
   if(t === 'S' && !document.body.classList.contains('viendo')) return;
   var u = URL.createObjectURL(blob.slice(1, blob.size, 'image/jpeg'));
-  img.onload = img.onerror = function(){ if(URLS[t]) URL.revokeObjectURL(URLS[t]); URLS[t] = u; (t === 'S' ? $('ver') : $('cam')).classList.add('ok'); enviar(ok); };
+  img.onload = img.onerror = function(){ if(t === 'S' && img.naturalWidth){ VNW = img.naturalWidth; VNH = img.naturalHeight; } if(URLS[t]) URL.revokeObjectURL(URLS[t]); URLS[t] = u; (t === 'S' ? $('ver') : $('cam')).classList.add('ok'); enviar(ok); };
   img.src = u; }); }
 function conectar(){
   try{ WS = new WebSocket('ws://' + location.host + '/ws?t=' + TOK); WS.binaryType = 'blob'; }catch(e){ return; }
-  WS.onopen = function(){ var e = $('estado'); e.textContent = '🟢 Conectado a tu compu'; e.classList.add('ok'); if(document.body.classList.contains('viendo')){ enviar('ver', 1); vMandar(); } if(document.body.classList.contains('camara') && CAMSRC === 'pc') enviar('cam', 1); };
+  WS.onopen = function(){ flConectado(); var e = $('estado'); e.textContent = '🟢 Conectado a tu compu'; e.classList.add('ok'); if(document.body.classList.contains('viendo')){ enviar('ver', 1); vMandar(); } if(document.body.classList.contains('camara') && CAMSRC === 'pc') enviar('cam', 1); };
   WS.onclose = function(){ $('cam').classList.remove('ok'); JAPR = {}; document.querySelectorAll('.juego .on').forEach(function(b){ b.classList.remove('on'); }); var e = $('estado'); e.textContent = '🔴 Reconectando…'; e.classList.remove('ok'); setTimeout(conectar, 1500); };
   WS.onmessage = function(ev){ if(typeof ev.data !== 'string'){ fotoBin(ev.data); return; } var d = String(ev.data); if(d.indexOf('cam|') === 0){ if(CAMSRC === 'pc'){ $('camImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('cam').classList.add('ok'); } return; } if(d.indexOf('camerr|') === 0){ $('camTxt').textContent = '💻 No encontré la webcam de la compu (o la está usando otro programa)'; $('cam').classList.remove('ok'); return; } if(d.indexOf('img|') === 0){ $('verImg').src = 'data:image/jpeg;base64,' + d.slice(4); $('ver').classList.add('ok'); return; } if(d.indexOf('clip|') === 0){ var t = d.slice(5); if(t){ copiar(t); toast('📋 Copiado: ' + t.slice(0, 24)); } } };
 }
@@ -650,7 +673,8 @@ function vMandar(){ $('vZ').textContent = (Math.round(VZ * 10) / 10) + '×'; vRe
   vMandar.t = setTimeout(function(){ if(REAL) enviar('vz', VCX.toFixed(4), VCY.toFixed(4), VZ.toFixed(2)); }, 60); }
 function vZoom(z){ VZ = Math.max(1, Math.min(5, z)); vMandar(); }
 /* dónde está la imagen de verdad dentro del recuadro (puede tener bordes negros) */
-function vCaja(){ var im = $('verImg'), r = im.getBoundingClientRect(), nw = im.naturalWidth || 16, nh = im.naturalHeight || 9, k = Math.min(r.width / nw, r.height / nh), w = nw * k, h = nh * k;
+var VNW = 0, VNH = 0; /* último tamaño bueno de la imagen (mientras carga la siguiente, el navegador da 0) */
+function vCaja(){ var im = $('verImg'), r = im.getBoundingClientRect(), nw = im.naturalWidth || VNW || 16, nh = im.naturalHeight || VNH || 9, k = Math.min(r.width / nw, r.height / nh), w = nw * k, h = nh * k;
   return { left:r.left + (r.width - w) / 2, top:r.top + (r.height - h) / 2, width:w, height:h }; }
 $('vMas').onclick = function(e){ e.stopPropagation(); vib(8); vZoom(VZ * 1.5); };
 $('vMenos').onclick = function(e){ e.stopPropagation(); vib(8); vZoom(VZ / 1.5); };
@@ -723,6 +747,127 @@ try{ forma(localStorage.getItem('fmouse-forma') || 'touch'); }catch(e){ forma('t
 if(REAL){ document.body.classList.add('real'); tam(true); conectar(); }
 
 pintarCop();
+
+/* ================= 🤖 Flashy adentro del mouse =================
+   Te saluda, te habla (y mueve la boca), hace lo que le pedís en la compu y, con IA, mira la pantalla
+   y te marca dónde tocar. Nada se hace sola: solo lo que la persona le pide. */
+var FL = { nombre:'', codigo:'', espera:'', hist:[], punto:null, pensando:false, saludo:false };
+try{ FL.nombre = localStorage.getItem('fmouse-nombre') || ''; FL.codigo = localStorage.getItem('fmouse-codigo') || ''; }catch(e){}
+var FL_API = 'https://www.vitrina360app.com.ar/api/escritorio', flVoz = null;
+function flElegirVoz(){ var vs = speechSynthesis.getVoices(), pref = ['es-AR','es-419','es-US','es-MX','es-ES'];
+  for(var i = 0; i < pref.length; i++){ for(var j = 0; j < vs.length; j++){ if(vs[j].lang.replace('_','-') === pref[i]){ flVoz = vs[j]; return; } } }
+  for(var k = 0; k < vs.length; k++) if(/^es/i.test(vs[k].lang)){ flVoz = vs[k]; return; } }
+try{ speechSynthesis.onvoiceschanged = flElegirVoz; flElegirVoz(); }catch(e){}
+function flBoca(on){ var b = $('flb'), v = $('flVid'); b.classList.toggle('habla', on); if(on){ var p = v.play(); if(p && p.catch) p.catch(function(){}); } else { v.pause(); try{ v.currentTime = 0; }catch(e){} } }
+function flHablar(t){ try{ speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/["“”]/g, ''));
+    u.lang = flVoz ? flVoz.lang : 'es-AR'; if(flVoz) u.voice = flVoz; u.rate = 1.05;
+    u.onstart = function(){ flBoca(true); }; u.onend = u.onerror = function(){ flBoca(false); };
+    speechSynthesis.speak(u); setTimeout(function(){ if(!speechSynthesis.speaking) flBoca(false); }, 500 + t.length * 75);
+  }catch(e){ flBoca(true); setTimeout(function(){ flBoca(false); }, 500 + t.length * 60); } }
+function flDecir(t, botones, cerrarEn){ document.body.classList.add('flabierta'); $('flDice').textContent = t; var a = $('flAcc'); a.innerHTML = '';
+  (botones || []).forEach(function(b){ var x = document.createElement('button'); x.className = b[0]; x.textContent = b[1]; x.onclick = function(){ vib(10); b[2](); }; a.appendChild(x); });
+  flHablar(t); clearTimeout(flDecir.t); if(cerrarEn) flDecir.t = setTimeout(function(){ if(!$('flIn').value && document.activeElement !== $('flIn')) document.body.classList.remove('flabierta'); }, cerrarEn); }
+function flN(){ return FL.nombre ? ', ' + FL.nombre : ''; }
+function flConectado(){ if(FL.saludo) return; FL.saludo = true;
+  setTimeout(function(){ if(!FL.nombre){ FL.espera = 'nombre'; flDecir('¡Hola! Soy Flashy y vivo adentro de tu mouse. Ya estás conectado a la compu. ¿Cómo te llamás?'); }
+    else flDecir('¡Hola' + flN() + '! Mouse activado. ¿Qué hacemos hoy?', null, 6000); }, 600); }
+$('flb').onclick = function(){ vib(10); if(document.body.classList.contains('flabierta')){ document.body.classList.remove('flabierta'); speechSynthesis.cancel(); flBoca(false); return; }
+  if(!FL.nombre) FL.espera = 'nombre';
+  flDecir(FL.nombre ? '¿Qué hacemos' + flN() + '?' : '¡Hola! Soy Flashy. ¿Cómo te llamás?'); setTimeout(function(){ $('flIn').focus(); }, 80); };
+$('flX').onclick = function(){ document.body.classList.remove('flabierta'); speechSynthesis.cancel(); flBoca(false); $('vMarca').style.display = 'none'; };
+function flMandar(){ var v = $('flIn').value.trim(); $('flIn').value = ''; if(v) flOrden(v); }
+$('flDale').onclick = flMandar;
+$('flIn').addEventListener('keydown', function(e){ e.stopPropagation(); if(e.key === 'Enter'){ e.preventDefault(); flMandar(); } });
+['keyup','keypress','input'].forEach(function(ev){ $('flIn').addEventListener(ev, function(e){ e.stopPropagation(); }); });
+
+/* --- órdenes comunes (sin IA, gratis): se hacen en la compu con lo que el mouse ya sabe hacer --- */
+function flNorm(t){ return ' ' + t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim() + ' '; }
+function flTiene(t){ for(var i = 1; i < arguments.length; i++) if(t.indexOf(' ' + arguments[i] + ' ') >= 0) return true; return false; }
+function flDespues(t){ for(var i = 1; i < arguments.length; i++){ var k = t.indexOf(' ' + arguments[i] + ' '); if(k >= 0) return t.slice(k + arguments[i].length + 2).trim(); } return ''; }
+function flAbrir(url, dice){ if(REAL){ enviar('url', url); flDecir(dice, null, 4500); } else flDecir(dice + ' (En la versión conectada se abre en tu compu.)', null, 5000); }
+function flTecla(k, dice, veces){ if(REAL) for(var i = 0; i < (veces || 1); i++) enviar('key', k); flDecir(REAL ? dice : dice + ' (En la versión conectada lo hago en tu compu.)', null, 3500); }
+function flOrden(original){
+  var t = flNorm(original);
+  if(FL.espera === 'nombre' && (t.trim().split(' ').length > 4 || /^ (escribi|escribime|abri|abrime|busca|buscame|pone|poneme|subi|baja|bajale|como|que) /.test(t))) FL.espera = '';
+  if(FL.espera){ var q = FL.espera; FL.espera = '';
+    if(q === 'nombre'){ var n = original.replace(/^(me llamo|soy|mi nombre es)\s+/i, '').replace(/[.!,]/g, '').trim().slice(0, 30); if(n) n = n.charAt(0).toUpperCase() + n.slice(1);
+      FL.nombre = n; try{ localStorage.setItem('fmouse-nombre', n); }catch(e){}
+      return flDecir('¡Encantada, ' + n + '! Pedime cosas como "abrime YouTube", "buscá recetas de pizza", "escribí hola" o "subí el volumen". Y si no sabés cómo hacer algo en la compu, preguntame y te marco dónde tocar.'); }
+    if(q === 'google') return flTiene(t, 'nada', 'no') ? flAbrir('https://www.google.com', 'Ahí tenés Google.') : flAbrir('https://www.google.com/search?q=' + encodeURIComponent(original), 'Busco "' + original.trim() + '".');
+    if(q === 'youtube') return flTiene(t, 'nada', 'no') ? flAbrir('https://www.youtube.com', 'Ahí tenés YouTube.') : flAbrir('https://www.youtube.com/results?search_query=' + encodeURIComponent(original), 'Te busco "' + original.trim() + '" en YouTube.');
+  }
+  if(/^ (mi )?codigo (es )?/.test(t)){ FL.codigo = original.trim().split(/\s+/).pop().toUpperCase(); try{ localStorage.setItem('fmouse-codigo', FL.codigo); }catch(e){} return flDecir('¡Gracias! Guardé tu código.', null, 4000); }
+  if(flTiene(t, 'me llamo')){ FL.espera = 'nombre'; return flOrden(original); }
+  if(flTiene(t, 'y ahora', 'siguiente', 'que sigue', 'seguimos', 'ya lo hice') && FL.hist.length) return flPreguntar('Listo, ya lo hice. ¿Cuál es el siguiente paso?');
+  if(/^ (escribi|escribime|escribir|tipea) /.test(t)){ var orig = original.replace(/^\s*(escrib[ií](me)?|escribir|tipe[aá])\s*:?\s*/i, ''); if(REAL) enviar('txt', orig); return flDecir(REAL ? 'Listo, escribí "' + orig + '".' : 'Escribiría "' + orig + '" en tu compu.', null, 3500); }
+  if(flTiene(t, 'hora') && t.split(' ').length < 7) return flDecir('Son las ' + new Date().toLocaleTimeString('es-AR', { hour:'2-digit', minute:'2-digit', hour12:false }) + '.', null, 3500);
+  if(/\?/.test(original) || /^ (como|que|donde|cual|cuales|por que|para que|cuando|explicame|ayudame) /.test(t)){ if(!flTiene(t, 'hola', 'ayuda', 'que sabes', 'que podes')) return flPreguntar(original.trim()); }
+  if(flTiene(t, 'hola', 'buenas', 'buen dia')) return flDecir('¡Hola' + flN() + '! ¿Qué hacemos?');
+  if(flTiene(t, 'gracias')) return flDecir('¡De nada' + flN() + '!', null, 3000);
+  if(flTiene(t, 'ayuda', 'que sabes', 'que podes')) return flDecir('Puedo abrirte Google, YouTube, WhatsApp, Facebook, Instagram o Gmail en la compu, buscar cosas, escribir lo que me digas, subir o bajar el volumen, sacar una captura y mostrarte la pantalla. Y si me preguntás cómo hacer algo, miro la pantalla de tu compu y te marco dónde tocar.');
+  var busca = flDespues(t, 'busca', 'buscame', 'buscar', 'googlea');
+  if(busca && !flTiene(t, 'youtube')) return flAbrir('https://www.google.com/search?q=' + encodeURIComponent(busca.replace(/ en google$/, '')), 'Ahí vamos' + flN() + '. Busco "' + busca + '".');
+  if(/^ ((abri|abrime|abrir|pone|poneme|anda a|ir a) )?google $/.test(t)){ FL.espera = 'google'; return flDecir('Ahí vamos' + flN() + '. ¿Qué querés buscar?'); }
+  if(flTiene(t, 'youtube')){ var v = flDespues(t, 'busca', 'buscame', 'poneme', 'pone', 'mostrame').replace(/ ?(en )?youtube ?/g, ' ').trim();
+    if(v) return flAbrir('https://www.youtube.com/results?search_query=' + encodeURIComponent(v), 'Te busco "' + v + '" en YouTube.');
+    if(t.trim().split(' ').length <= 3){ FL.espera = 'youtube'; return flDecir('¡Dale' + flN() + '! ¿Qué querés ver?'); } }
+  var sitios = [[['whatsapp','wasap'], 'https://web.whatsapp.com', 'WhatsApp'], [['facebook','face'], 'https://www.facebook.com', 'Facebook'], [['instagram','insta'], 'https://www.instagram.com', 'Instagram'], [['gmail','mail','correo'], 'https://mail.google.com', 'tu correo'], [['drive'], 'https://drive.google.com', 'Google Drive'], [['mercado libre'], 'https://www.mercadolibre.com.ar', 'Mercado Libre'], [['mapa','maps'], 'https://www.google.com/maps', 'el mapa'], [['planilla','excel'], 'https://sheets.new', 'una planilla nueva'], [['documento','word'], 'https://docs.new', 'un documento nuevo']];
+  if(t.trim().split(' ').length <= 4) for(var i = 0; i < sitios.length; i++) if(flTiene.apply(null, [t].concat(sitios[i][0]))) return flAbrir(sitios[i][1], 'Te abro ' + sitios[i][2] + ' en la compu.');
+  if(flTiene(t, 'volumen', 'sonido')){ var baja = flTiene(t, 'baja', 'bajale', 'bajar', 'menos'); return flTecla(baja ? 'voldown' : 'volup', baja ? 'Bajé el volumen.' : 'Subí el volumen.', 4); }
+  if(flTiene(t, 'captura', 'pantallazo')) return flTecla('shot', 'Elegí en la compu la parte que querés guardar.');
+  if(flTiene(t, 'escritorio')) return flTecla('desk', 'Ahí está el escritorio.');
+  if(flTiene(t, 'bloquea', 'bloquear')) return flTecla('lock', 'Bloqueé la compu.');
+  if(flTiene(t, 'copia', 'copiar')){ if(REAL) enviar('copy'); return flDecir('Copiado.', null, 2500); }
+  if(flTiene(t, 'pega', 'pegar')) return flTecla('paste', 'Pegado.');
+  if(flTiene(t, 'deshace', 'deshacer')) return flTecla('undo', 'Lo deshice.');
+  if(flTiene(t, 'guarda', 'guardar')) return flTecla('save', 'Guardado.');
+  if(flTiene(t, 'enter')) return flTecla('enter', 'Listo.');
+  if(flTiene(t, 'pantalla', 'monitor')){ if(!document.body.classList.contains('viendo')) $('bVer').click(); return flDecir('Ahí tenés la pantalla de la compu.', null, 3000); }
+  if(flTiene(t, 'camara')){ if(!document.body.classList.contains('camara')) $('bCam').click(); return flDecir('Prendí la cámara.', null, 3000); }
+  if(flTiene(t, 'juego', 'jugar')){ if(!document.body.classList.contains('jugando')) $('bJuego').click(); return flDecir('¡Modo juego! A divertirse.', null, 3000); }
+  if(flTiene(t, 'hora')) return flDecir('Son las ' + new Date().toLocaleTimeString('es-AR', { hour:'2-digit', minute:'2-digit', hour12:false }) + '.', null, 3500);
+  return flPreguntar(original.trim());
+}
+
+/* --- con IA: mira la pantalla de la compu (solo cuando le preguntás) y te marca dónde tocar --- */
+function flFoto(listo){
+  var img = $('verImg'), espera = 0;
+  if(!document.body.classList.contains('viendo')) $('bVer').click();
+  (function mirar(){ if($('ver').classList.contains('ok') && img.naturalWidth){
+      var w = Math.min(1280, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth), c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h); return listo(c.toDataURL('image/jpeg', .7), w, h); }
+    if(++espera > 40) return listo(null); setTimeout(mirar, 100); })();
+}
+function flMarca(p){ var m = $('vMarca'); if(!p){ m.style.display = 'none'; return; }
+  var r = vRecorte(), fx = (p.x - r.x) / r.w, fy = (p.y - r.y) / r.w; if(fx < 0 || fx > 1 || fy < 0 || fy > 1){ m.style.display = 'none'; return; }
+  var c = vCaja(), v = $('ver').getBoundingClientRect(); m.style.left = (c.left - v.left + fx * c.width) + 'px'; m.style.top = (c.top - v.top + fy * c.height) + 'px'; m.style.display = 'block'; }
+function flSeguir(){ flPreguntar('Listo, ya lo hice. ¿Cuál es el siguiente paso?'); }
+function flPreguntar(q){
+  if(FL.pensando) return;
+  if(!REAL) return flDecir('Eso lo hago con inteligencia artificial, mirando la pantalla de tu compu, en la versión conectada. ¡Probalo cuando conectes el mouse!');
+  FL.pensando = true; flMarca(null); flDecir('Dejame mirar la pantalla…'); flBoca(true);
+  flFoto(function(img, w, h){
+    if(!img){ FL.pensando = false; flBoca(false); return flDecir('No pude ver la pantalla de la compu. ¿Está abierto el programa de Flashy Mouse?'); }
+    var hist = FL.hist.slice(-8); FL.hist.push({ r:'u', t:q });
+    fetch(FL_API, { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ pregunta:q, imagen:img, ancho:w, alto:h, nombre:FL.nombre, codigo:FL.codigo, hist:hist }) })
+      .then(function(r){ return r.json(); }).catch(function(){ return { decir:'No me pude conectar. Fijate que el celular tenga internet.' }; })
+      .then(function(r){
+        FL.pensando = false; flBoca(false); r = r || {}; var dice = r.decir || 'Perdón, no te entendí.'; FL.hist.push({ r:'a', t:dice }); FL.hist = FL.hist.slice(-8);
+        var bot = []; FL.punto = null;
+        if(r.punto && isFinite(r.punto.x) && isFinite(r.punto.y)){
+          var rc = vRecorte(); FL.punto = { x: rc.x + r.punto.x * rc.w, y: rc.y + r.punto.y * rc.w }; flMarca(FL.punto);
+          if(r.sensible) dice += ' Este paso hacelo vos, y revisá bien antes de tocar.';
+          else bot.push(['hac', '👉 Hacelo vos', function(){ var p = FL.punto; if(!p) return; FL.punto = null; flMarca(null); enviar('pos', p.x.toFixed(4), p.y.toFixed(4)); setTimeout(function(){ enviar('cl', 'l'); }, 60);
+            flDecir('Listo. ¿Seguimos?', [['seg', '✅ Seguimos', flSeguir]]); }]);
+        }
+        if(r.seguir) bot.push(['seg', '✅ Listo, ¿y ahora?', flSeguir]);
+        if(r.quedan === 0) dice += ' Esa fue tu última pregunta gratis de hoy.';
+        flDecir(dice, bot);
+      });
+  });
+}
+/* en la demo, Flashy se presenta sola */
+if(!REAL) setTimeout(function(){ flDecir('¡Hola! Soy Flashy, la que vive adentro de este mouse. Cuando lo conectes a tu compu te voy a hablar y hacer lo que me pidas. Tocame cuando quieras.', null, 7000); }, 1500);
 })();
 </script>
 </body>

@@ -60,6 +60,11 @@ Cuidados (siempre):
 Respondé SOLO con JSON: {"decir":"...","elemento":número o null,"accion":"clic" | "escribir" | null,"texto":"","abrir":"https://..." o null,"seguir":true,"sensible":false}`;
 
 module.exports = async (req, res) => {
+  // el mouse del celular pregunta desde la página que sirve la compu (otra dirección): permitirlo
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'content-type');
+  if (req.method === 'OPTIONS') return res.status(204).end();
   const KEY = process.env.ANTHROPIC_API_KEY;
   if (req.method === 'GET') return res.status(200).json({ ok: !!KEY });
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
