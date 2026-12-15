@@ -12,6 +12,7 @@
 html,body{margin:0;height:100%;background:radial-gradient(120% 80% at 50% 0%,#262836 0%,#14151c 70%);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 .wrap{max-width:460px;margin:0 auto;padding:10px 12px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;min-height:100%}
 .top{width:100%;display:flex;justify-content:space-between;align-items:center}
+.top>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;min-width:0}
 h1{font-size:17px;margin:0}h1 b{color:var(--rosa)}
 .demo{font-size:11px;color:var(--sub);border:1px solid #3a3d4c;border-radius:999px;padding:3px 9px}
 /* pantalla de muestra */
@@ -330,7 +331,7 @@ body.real .estado{display:inline-block}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><div><span class="demo">DEMO</span><span class="estado" id="estado">🔴 Conectando…</span><button class="modo" id="bForma">✨ Otras formas</button><button class="modo" id="bPiel">🖱️ Normal</button><button class="modo" id="bAct">🔑 Activar</button><button class="modo" id="bVel">🐇 Normal</button><button class="modo" id="bPad">✚ Flechas</button><button class="modo" id="bModo">🎮 Control</button><button class="tam" id="bTam">🔍 Mouse grande</button></div></div>
+  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><div><span class="demo">DEMO</span><span class="estado" id="estado">🔴 Conectando…</span><button class="modo" id="bForma">✨ Otras formas</button><button class="modo" id="bPiel">🎨 Pieles</button><button class="modo" id="bAct">🔑 Activar</button><button class="modo" id="bVel">🐇 Normal</button><button class="modo" id="bPad">✚ Flechas</button><button class="modo" id="bModo">🎮 Control</button><button class="tam" id="bTam">🔍 Mouse grande</button></div></div>
 
   <!-- pantalla de muestra: lo que pasaría en tu compu -->
   <div class="pc" id="pc">
@@ -890,7 +891,7 @@ $('camX').onclick = function(){ vib(8); camara(false); };
 $('camSw').onclick = function(){ vib(8); CAMSRC = CAMSRC === 'pc' ? 'cel' : 'pc'; try{ localStorage.setItem('fmouse-cam', CAMSRC); }catch(e){} camPrender(); };
 document.addEventListener('visibilitychange', function(){ if(!document.body.classList.contains('camara')) return; if(document.hidden) camApagar(); else camPrender(); });
 /* 🎨 pieles: cada clic hace algo divertido (el dinosaurio ruge, el autito toca bocina) */
-var PIELES = [['', '🖱️ Normal'], ['dino', '🦖 Dinosaurio'], ['tortuga', '🐢 Tortuga'], ['auto', '🚗 Autito']], PIEL = '', AC = null;
+var PIELES = [['', '🎨 Pieles'], ['dino', '🦖 Dinosaurio'], ['tortuga', '🐢 Tortuga'], ['auto', '🚗 Autito']], PIEL = '', AC = null;
 function sonido(tipo){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime, g = AC.createGain(); g.connect(AC.destination);
   function osc(tp, f1, f2, ini, dur, vol){ var o = AC.createOscillator(), gg = AC.createGain(); o.type = tp; o.frequency.setValueAtTime(f1, t + ini); o.frequency.exponentialRampToValueAtTime(f2, t + ini + dur);
     gg.gain.setValueAtTime(0.0001, t + ini); gg.gain.exponentialRampToValueAtTime(vol, t + ini + .03); gg.gain.exponentialRampToValueAtTime(0.0001, t + ini + dur); o.connect(gg); gg.connect(g); o.start(t + ini); o.stop(t + ini + dur + .05); }
