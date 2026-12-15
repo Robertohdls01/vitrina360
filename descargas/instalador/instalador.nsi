@@ -3,7 +3,7 @@ Unicode true
 !include "MUI2.nsh"
 
 !define NOMBRE "Flashy Mouse"
-!define VERSION "7"
+!define VERSION "8"
 !define EMPRESA "Pro Video JSRHG"
 !define DESINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\FlashyMouse"
 
@@ -40,7 +40,7 @@ VIAddVersionKey "LegalCopyright" "${EMPRESA}"
 !insertmacro MUI_LANGUAGE "Spanish"
 
 !define PS '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe"'
-!define ARGS '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\FlashyMouse.ps1"'
+!define ARGS '-NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\FlashyMouse.ps1"'
 
 Function Abrir
   Exec '${PS} ${ARGS}'
