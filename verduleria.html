@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ShopRevista Verdulería · Pro Video JSRHG</title>
+<meta name="description" content="Entrá a la verdulería desde el celular: Flashy te atiende, elegís en las góndolas y heladeras, y el pedido llega por WhatsApp.">
+<style>
+:root{--fondo:#f4f1e8;--madera:#b98b5e;--madera2:#8e6440;--verde:#5f9b62;--texto:#2c2b28;--suave:#7b776d;--rosa:#d77aa5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 6px;max-width:560px;margin:auto}
+header h1{margin:0;font-size:17px;line-height:1.15}
+header h1 small{display:block;font-size:11px;font-weight:600;color:var(--suave)}
+.btnc{border:0;border-radius:12px;padding:8px 11px;font:700 13px system-ui;background:#fff;color:var(--texto);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.btnc.on{background:var(--verde);color:#fff}
+.dueno-aviso{display:none;max-width:560px;margin:0 auto 6px;padding:8px 12px;background:#fff5d6;border-radius:12px;font-size:13px}
+body.dueno .dueno-aviso{display:block}
+
+/* ---------- el local ---------- */
+.local{position:relative;max-width:560px;margin:0 auto;aspect-ratio:3/4;background:linear-gradient(#e9dfcd 0 60%,#d8cbb2 60%);border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 3px #d2c3a5}
+.local::after{content:"";position:absolute;left:0;right:0;top:60%;height:40%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 40px,transparent 40px 80px);pointer-events:none}
+.gondola{position:absolute;display:grid;gap:4px;padding:5px;background:var(--madera2);border-radius:8px;box-shadow:0 4px 0 #6b4a2e}
+.pared{left:3%;right:3%;top:3%;height:33%;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr}
+.izq{left:3%;width:19%;top:40%;height:44%;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
+.caj{position:relative;border:0;padding:0;border-radius:6px;background:linear-gradient(#cfa57a,#b98b5e);overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;min-width:0}
+.caj .emo{font-size:clamp(22px,6.5vw,34px);filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.caj img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.caj .cartel{position:absolute;left:2px;right:2px;bottom:2px;background:#fffdf6;border-radius:4px;font:800 9px/1.2 system-ui;color:#3b3a35;padding:2px 2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.caj .cartel b{display:block;font-weight:700;color:var(--verde)}
+.caj.vacio{background:repeating-linear-gradient(45deg,#c8a27a 0 6px,#bf9871 6px 12px)}
+.caj.vacio .cartel{color:#a19b8f}
+body.dueno .caj{outline:2px dashed #fff;outline-offset:-3px}
+
+.heladeras{position:absolute;right:3%;width:30%;top:39%;height:47%;display:flex;flex-direction:column;gap:6px}
+.heladera{flex:1;position:relative;border:0;padding:6px;border-radius:10px;background:#dfe6ea;box-shadow:0 4px 0 #a9b4ba,inset 0 0 0 3px #c7d1d6;cursor:pointer}
+.heladera .vidrio{position:absolute;inset:7px 7px 16px;border-radius:6px;background:linear-gradient(135deg,rgba(210,235,250,.95),rgba(180,215,235,.85));display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;overflow:hidden}
+.heladera .vidrio::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.55) 0 18%,transparent 30%);pointer-events:none}
+.heladera .item{display:flex;align-items:center;justify-content:center;font-size:clamp(14px,4vw,22px);background:rgba(255,255,255,.35);border-radius:4px;overflow:hidden;position:relative}
+.heladera .item img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.heladera .nom{position:absolute;bottom:1px;left:0;right:0;text-align:center;font:800 9px system-ui;color:#4d5a61}
+.heladera .manija{position:absolute;left:5px;top:30%;width:4px;height:30%;border-radius:3px;background:#9aa7ad}
+
+.flashy{position:absolute;left:28%;width:36%;bottom:13%;height:36%;border-radius:22px 22px 0 0;overflow:hidden;background:#3a3d4f}
+.flashy video{width:100%;height:100%;object-fit:cover;object-position:50% 15%;display:block}
+.flashy.habla{animation:salta .35s ease-in-out infinite}
+@keyframes salta{50%{transform:translateY(-3px)}}
+.mostrador{position:absolute;left:22%;width:48%;bottom:3%;height:14%;border-radius:8px 8px 4px 4px;background:linear-gradient(#c79b6d,#a87a4f);box-shadow:0 -3px 0 #8e6440 inset,0 4px 10px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font:800 11px system-ui;color:#fff7e6;letter-spacing:.5px}
+.balanza{position:absolute;left:54%;width:20%;bottom:14.5%;height:10%;border:0;border-radius:8px 8px 4px 4px;background:#eef0f2;box-shadow:0 3px 0 #b7bdc2;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px}
+.balanza .plato{position:absolute;top:-9px;left:10%;right:10%;height:9px;border-radius:50% 50% 4px 4px;background:#d5dadf}
+.balanza .visor{background:#1f3324;color:#7cf08f;font:700 12px ui-monospace,monospace;border-radius:4px;padding:1px 5px;min-width:70%;text-align:center}
+.balanza .sobre{position:absolute;top:-30px;font-size:22px}
+.canastos{position:absolute;left:3%;bottom:3%;width:17%;height:10%;border:0;background:none;cursor:pointer;padding:0}
+.canastos .c{position:absolute;bottom:0;width:80%;height:70%;border-radius:4px 4px 12px 12px;background:repeating-linear-gradient(90deg,#d94f4f 0 5px,#c64242 5px 10px);box-shadow:0 3px 0 #9e3232}
+.canastos .c:nth-child(1){left:0}.canastos .c:nth-child(2){left:10%;bottom:5px;opacity:.85}
+.canastos .n{position:absolute;right:-4px;top:-6px;background:var(--verde);color:#fff;border-radius:999px;font:800 12px system-ui;padding:2px 7px}
+
+/* ---------- abajo ---------- */
+.abajo{max-width:560px;margin:8px auto 0;padding:0 10px 24px}
+.dice{background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.1);min-height:44px}
+.fila{display:flex;gap:6px;margin-top:8px}
+.fila input{flex:1;min-width:0;border:1px solid #d8d2c4;border-radius:12px;padding:10px;font-size:15px;background:#fff}
+.fila button{border:0;border-radius:12px;padding:0 13px;font:800 14px system-ui;color:#fff;background:var(--verde)}
+.fila .mic{background:#8a8577}.fila .mic.on{background:#c0504d}
+.pedido{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.pedido b{font-size:17px}.pedido small{display:block;color:var(--suave);font-size:11px}
+.pedido button{border:0;border-radius:12px;padding:10px 14px;font:800 14px system-ui;background:#3d9b56;color:#fff}
+.atiende{display:block;width:100%;margin-top:8px;border:0;border-radius:12px;padding:10px;font:700 14px system-ui;background:#fff;color:var(--texto);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+footer{text-align:center;font-size:11px;color:var(--suave);margin-top:14px}
+
+/* ---------- ventanas ---------- */
+.capa{position:fixed;inset:0;background:rgba(30,28,24,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.capa.on{display:flex}
+.hoja{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#fffdf8;border-radius:20px 20px 0 0;padding:14px 14px 22px}
+.hoja h2{margin:0 0 8px;font-size:18px}
+.cerrar{float:right;border:0;background:#eee9dd;border-radius:10px;padding:6px 10px;font:800 13px system-ui}
+.pesa{display:flex;gap:12px;align-items:center}
+.pesa .foto{width:92px;height:92px;border-radius:14px;background:#efe6d6;display:flex;align-items:center;justify-content:center;font-size:48px;overflow:hidden;flex-shrink:0}
+.pesa .foto img{width:100%;height:100%;object-fit:cover}
+.cant{font:800 30px ui-monospace,monospace;text-align:center;background:#1f3324;color:#7cf08f;border-radius:12px;padding:8px;margin:12px 0 8px}
+.opc{display:flex;flex-wrap:wrap;gap:6px}
+.opc button{flex:1 0 22%;border:0;border-radius:12px;padding:11px 6px;font:800 14px system-ui;background:#efe9db;color:var(--texto)}
+.opc button.on{background:var(--verde);color:#fff}
+.grande{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;padding:13px;font:800 16px system-ui;background:var(--verde);color:#fff}
+.nota{font-size:12px;color:var(--suave);margin-top:6px}
+.lista .it{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee6d6}
+.lista .it span{flex:1}.lista .it button{border:0;background:#f3e2e2;border-radius:8px;padding:4px 8px}
+.campo{display:block;margin:8px 0}
+.campo label{display:block;font-size:12px;font-weight:700;color:var(--suave);margin-bottom:3px}
+.campo input,.campo select,.campo textarea{width:100%;border:1px solid #d8d2c4;border-radius:10px;padding:9px;font-size:15px;background:#fff;font-family:inherit}
+.dos{display:flex;gap:8px}.dos .campo{flex:1}
+.helgrande{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:linear-gradient(135deg,#d9eef9,#bfdff0);border-radius:14px;padding:10px;border:6px solid #dfe6ea}
+.helgrande button{border:0;border-radius:10px;background:rgba(255,255,255,.6);padding:0;aspect-ratio:1;position:relative;overflow:hidden;font-size:44px}
+.helgrande button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.helgrande button span{position:absolute;left:4px;right:4px;bottom:4px;background:#fff;border-radius:6px;font:800 12px system-ui;padding:3px}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#2c2b28;color:#fff;padding:8px 14px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;z-index:80;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>🥕 <span id="nomLocal">La Verdulería de Flashy</span><small>ShopRevista · tocá, elegí y pedí</small></h1>
+  <button class="btnc" id="bDueno">✏️ Soy el dueño</button>
+</header>
+<div class="dueno-aviso">✏️ <b>Modo dueño:</b> tocá un cuadradito para ponerle nombre, precio y foto. O decile a Flashy los nombres en orden. <button class="btnc" id="bNombres">🗣️ Decirle los nombres</button> <button class="btnc" id="bAjustes">⚙️ Mi negocio</button></div>
+
+<div class="local" id="local">
+  <div class="gondola pared" id="gPared"></div>
+  <div class="gondola izq" id="gIzq"></div>
+  <div class="heladeras"><button class="heladera" data-h="hel1"><span class="manija"></span><div class="vidrio" id="vHel1"></div></button><button class="heladera" data-h="hel2"><span class="manija"></span><div class="vidrio" id="vHel2"></div></button></div>
+  <div class="flashy" id="flashy"><video id="vid" muted playsinline loop preload="auto" poster="/flashy/flashy-cara.jpg" src="/flashy/flashy-habla.mp4"></video></div>
+  <div class="mostrador">VERDULERÍA</div>
+  <button class="balanza" id="balanza" aria-label="Balanza"><span class="plato"></span><span class="sobre" id="sobre"></span><span class="visor" id="visor">0,000 kg</span></button>
+  <button class="canastos" id="canastos" aria-label="Mi canasto"><span class="c"></span><span class="c"></span><span class="n" id="nCanasto">0</span></button>
+</div>
+
+<div class="abajo">
+  <div class="dice" id="dice"></div>
+  <div class="fila"><input id="txt" placeholder="Pedile a Flashy: 2 kilos de papa y una lechuga" maxlength="200" enterkeyhint="send"><button class="mic" id="mic">🎤</button><button id="dale">Dale</button></div>
+  <div class="pedido"><div><small>Mi canasto · total aproximado</small><b id="total">$0</b></div><button id="verCanasto">🧺 Ver y pedir</button></div>
+  <button class="atiende" id="atiende">💬 Hablar con quien atiende</button>
+  <footer>Demo de ShopRevista · Pro Video JSRHG</footer>
+</div>
+
+<!-- balanza grande: elegir cuánto -->
+<div class="capa" id="cPesa"><div class="hoja">
+  <button class="cerrar" data-cierra>✕</button><h2 id="pNom">Producto</h2>
+  <div class="pesa"><div class="foto" id="pFoto"></div><div><div id="pPrecio"></div><div class="nota" id="pNota"></div></div></div>
+  <div class="cant" id="pCant">1 kg</div>
+  <div class="opc" id="pOpc"></div>
+  <button class="grande" id="pPoner">🧺 Poner en el canasto</button>
+</div></div>
+<!-- heladera abierta -->
+<div class="capa" id="cHel"><div class="hoja"><button class="cerrar" data-cierra>✕</button><h2>🧊 Heladera</h2><div class="helgrande" id="helGrande"></div><div class="nota">Tocá lo que quieras llevar.</div></div></div>
+<!-- canasto -->
+<div class="capa" id="cCan"><div class="hoja"><button class="cerrar" data-cierra>✕</button><h2>🧺 Mi canasto</h2><div class="lista" id="lista"></div>
+  <div class="campo"><label>Tu nombre</label><input id="cliNom" maxlength="40" placeholder="Para que sepan de quién es el pedido"></div>
+  <div class="campo"><label>¿Retirás o te lo mandan?</label><select id="cliEnt"><option>Retiro en el local</option><option>Envío a domicilio</option></select></div>
+  <div class="campo" id="campoDir" style="display:none"><label>Dirección</label><input id="cliDir" maxlength="80"></div>
+  <div class="nota">⚖️ El total es <b>aproximado</b>. Cuando arman tu pedido lo pesan de verdad y te confirman el <b>precio final</b> por WhatsApp.</div>
+  <button class="grande" id="enviar">📲 Mandar pedido por WhatsApp</button>
+</div></div>
+<!-- dueño: editar un cuadradito -->
+<div class="capa" id="cEdit"><div class="hoja"><button class="cerrar" data-cierra>✕</button><h2>✏️ Este cuadradito</h2>
+  <div class="campo"><label>Nombre del cartel</label><input id="eNom" maxlength="24" placeholder="Zanahoria"></div>
+  <div class="dos"><div class="campo"><label>Precio $</label><input id="ePre" type="number" inputmode="numeric" min="0"></div>
+    <div class="campo"><label>Se vende por</label><select id="eUni"><option value="kg">Kilo</option><option value="u">Unidad</option><option value="atado">Atado</option></select></div></div>
+  <div class="campo" id="campoPeso"><label>Peso aproximado de 1 unidad (gramos), para cuando piden por unidad</label><input id="ePeso" type="number" inputmode="numeric" min="0" placeholder="200"></div>
+  <div class="campo"><label>Foto (sacala normal, de tus productos)</label><input id="eFoto" type="file" accept="image/*"></div>
+  <div class="dos"><button class="grande" id="eGuardar">Guardar</button><button class="grande" id="eBorrar" style="background:#b55">Vaciar</button></div>
+</div></div>
+<!-- dueño: nombres en orden -->
+<div class="capa" id="cNom"><div class="hoja"><button class="cerrar" data-cierra>✕</button><h2>🗣️ Decile a Flashy los nombres</h2>
+  <div class="nota">Escribilos (o dictalos con el 🎤 del teclado) <b>en orden</b>: primero la pared de atrás de izquierda a derecha, después la góndola del costado y las heladeras. Separalos con comas.</div>
+  <div class="campo"><textarea id="nLista" rows="4" placeholder="tomate, papa, cebolla, zanahoria, lechuga, banana…"></textarea></div>
+  <button class="grande" id="nPoner">Poner los carteles</button>
+</div></div>
+<!-- dueño: datos del negocio -->
+<div class="capa" id="cAju"><div class="hoja"><button class="cerrar" data-cierra>✕</button><h2>⚙️ Mi negocio</h2>
+  <div class="campo"><label>Nombre del negocio</label><input id="aNom" maxlength="40"></div>
+  <div class="campo"><label>WhatsApp del negocio (con código, ej. 5492231234567)</label><input id="aWa" inputmode="numeric" maxlength="16"></div>
+  <div class="campo"><label>¿Quién atiende?</label><input id="aQuien" maxlength="20" placeholder="Julieta"></div>
+  <button class="grande" id="aGuardar">Guardar</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var $ = function(id){ return document.getElementById(id); };
+var CLAVE = 'shoprevista-verduleria-v1';
+/* lugares: 10 en la pared, 3 al costado, 4 y 4 en las heladeras */
+var LUGARES = [];
+for(var i = 0; i < 10; i++) LUGARES.push('pared');
+for(i = 0; i < 3; i++) LUGARES.push('izq');
+for(i = 0; i < 4; i++) LUGARES.push('hel1');
+for(i = 0; i < 4; i++) LUGARES.push('hel2');
+var EJEMPLO = [['Tomate','🍅',2200,'kg',150],['Papa','🥔',1100,'kg',200],['Cebolla','🧅',1300,'kg',150],['Zanahoria','🥕',1200,'kg',100],['Lechuga','🥬',1500,'u',0],
+  ['Banana','🍌',1900,'kg',180],['Manzana','🍎',2500,'kg',200],['Naranja','🍊',1600,'kg',220],['Frutilla','🍓',5500,'kg',20],['Limón','🍋',2000,'kg',120],
+  ['Palta','🥑',1800,'u',0],['Zapallo','🎃',900,'kg',1500],['Morrón','🫑',3800,'kg',200],
+  ['Ensalada mixta','🥗',2500,'u',0],['Ensalada de frutas','🍨',3200,'u',0],['Jugo de naranja','🧃',2800,'u',0],['Verdura cortada','🥒',2200,'u',0],
+  ['Rúcula','🌿',1200,'atado',0],['Choclo','🌽',900,'u',0],['Brócoli','🥦',2600,'u',0],['Uvas','🍇',4200,'kg',0]];
+var D;
+try{ D = JSON.parse(localStorage.getItem(CLAVE) || 'null'); }catch(e){ D = null; }
+if(!D){ D = { local:'La Verdulería de Flashy', wa:'', quien:'Julieta', prod: EJEMPLO.map(function(x){ return { n:x[0], e:x[1], p:x[2], u:x[3], g:x[4], f:'' }; }) }; }
+var CANASTO = [];
+function guardar(){ try{ localStorage.setItem(CLAVE, JSON.stringify(D)); }catch(e){ toast('No pude guardar las fotos: son muy pesadas'); } }
+function plata(n){ return '$' + Math.round(n).toLocaleString('es-AR'); }
+function toast(t){ var e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.style.opacity = 0; }, 1800); }
+function unidad(p){ return p.u === 'kg' ? 'el kilo' : p.u === 'atado' ? 'el atado' : 'la unidad'; }
+
+/* ---------- Flashy habla ---------- */
+var voz = null;
+function elegirVoz(){ var vs = speechSynthesis.getVoices(); ['es-AR','es-419','es-US','es-MX','es-ES'].some(function(l){ voz = vs.filter(function(v){ return v.lang.replace('_','-') === l; })[0]; return !!voz; }); if(!voz) voz = vs.filter(function(v){ return /^es/i.test(v.lang); })[0] || null; }
+try{ speechSynthesis.onvoiceschanged = elegirVoz; elegirVoz(); }catch(e){}
+function boca(on){ $('flashy').classList.toggle('habla', on); var v = $('vid'); if(on){ var p = v.play(); if(p && p.catch) p.catch(function(){}); } else { v.pause(); try{ v.currentTime = 0; }catch(e){} } }
+function decir(t){ $('dice').textContent = t; try{ speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = voz ? voz.lang : 'es-AR'; if(voz) u.voice = voz; u.rate = 1.05;
+  u.onstart = function(){ boca(true); }; u.onend = u.onerror = function(){ boca(false); }; speechSynthesis.speak(u); setTimeout(function(){ if(!speechSynthesis.speaking) boca(false); }, 600 + t.length * 70); }catch(e){} }
+
+/* ---------- dibujar el local ---------- */
+function cuadrito(p, i){ var b = document.createElement('button'); b.className = 'caj' + (p && p.n ? '' : ' vacio');
+  b.innerHTML = (p && p.f ? '<img alt="">' : '<span class="emo">' + (p && p.e ? p.e : '') + '</span>') + '<span class="cartel">' + (p && p.n ? esc(p.n) + (p.p ? '<b>' + plata(p.p) + '</b>' : '') : (document.body.classList.contains('dueno') ? '+ agregar' : '')) + '</span>';
+  if(p && p.f) b.querySelector('img').src = p.f; b.onclick = function(){ tocar(i); }; return b; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+function pintar(){
+  $('nomLocal').textContent = D.local; ['gPared','gIzq','vHel1','vHel2'].forEach(function(id){ $(id).innerHTML = ''; });
+  LUGARES.forEach(function(zona, i){ var p = D.prod[i] || {};
+    if(zona === 'pared') $('gPared').appendChild(cuadrito(p, i));
+    else if(zona === 'izq') $('gIzq').appendChild(cuadrito(p, i));
+    else { var it = document.createElement('div'); it.className = 'item'; it.innerHTML = (p.f ? '<img alt="">' : (p.e || '')) + '<span class="nom">' + esc((p.n || '').split(' ')[0]) + '</span>'; if(p.f) it.querySelector('img').src = p.f; $(zona === 'hel1' ? 'vHel1' : 'vHel2').appendChild(it); } });
+  var tot = CANASTO.reduce(function(a, x){ return a + x.aprox; }, 0); $('total').textContent = plata(tot); $('nCanasto').textContent = CANASTO.length;
+}
+
+/* ---------- tocar un producto: a la balanza ---------- */
+var ELEGIDO = -1, CANT = 1, MODO = 'kg';
+function tocar(i){ if(document.body.classList.contains('dueno')) return editar(i); var p = D.prod[i]; if(!p || !p.n) return; abrirPesa(i); }
+function opciones(p){ return p.u === 'kg' ? [['½ kg', .5, 'kg'], ['1 kg', 1, 'kg'], ['2 kg', 2, 'kg'], ['3 kg', 3, 'kg'], ['1 unidad', 1, 'u'], ['2 unidades', 2, 'u'], ['3 unidades', 3, 'u'], ['6 unidades', 6, 'u']]
+  : [['1', 1, 'u'], ['2', 2, 'u'], ['3', 3, 'u'], ['4', 4, 'u'], ['6', 6, 'u']]; }
+function textoCant(p, c, m){ if(m === 'kg') return (c === .5 ? '½' : String(c).replace('.', ',')) + ' kg'; var nom = p.u === 'atado' ? (c === 1 ? 'atado' : 'atados') : (c === 1 ? 'unidad' : 'unidades'); return c + ' ' + nom; }
+function aprox(p, c, m){ if(p.u !== 'kg') return p.p * c; if(m === 'kg') return p.p * c; return p.p * c * ((p.g || 200) / 1000); }
+function abrirPesa(i){ var p = D.prod[i]; ELEGIDO = i; var o = opciones(p); CANT = o[1] ? o[1][1] : 1; MODO = o[1] ? o[1][2] : 'u'; if(p.u !== 'kg'){ CANT = 1; MODO = 'u'; }
+  $('pNom').textContent = p.n; $('pFoto').innerHTML = p.f ? '<img alt="">' : (p.e || '🧺'); if(p.f) $('pFoto').querySelector('img').src = p.f;
+  $('pPrecio').innerHTML = '<b>' + plata(p.p) + '</b> ' + unidad(p);
+  $('pOpc').innerHTML = ''; o.forEach(function(x){ var b = document.createElement('button'); b.textContent = x[0]; b.onclick = function(){ CANT = x[1]; MODO = x[2]; pesaPintar(); }; $('pOpc').appendChild(b); });
+  pesaPintar(); $('cPesa').classList.add('on');
+  $('sobre').textContent = p.e || '🧺';
+  decir(p.n + ', ' + plata(p.p) + ' ' + unidad(p) + '. ¿Cuánto te pongo?'); }
+function pesaPintar(){ var p = D.prod[ELEGIDO]; $('pCant').textContent = textoCant(p, CANT, MODO) + ' ≈ ' + plata(aprox(p, CANT, MODO));
+  $('visor').textContent = MODO === 'kg' ? CANT.toFixed(3).replace('.', ',') + ' kg' : CANT + ' u';
+  $('pNota').textContent = p.u === 'kg' && MODO === 'u' ? 'Por unidad el precio es aproximado: lo pesan cuando arman tu pedido.' : (p.u === 'kg' ? 'Siempre puede pasarse un poquito: el precio final lo confirman al pesarlo.' : '');
+  [].forEach.call($('pOpc').children, function(b, k){ var x = opciones(p)[k]; b.classList.toggle('on', x[1] === CANT && x[2] === MODO); }); }
+$('pPoner').onclick = function(){ var p = D.prod[ELEGIDO]; var a = aprox(p, CANT, MODO); CANASTO.push({ n:p.n, cant:textoCant(p, CANT, MODO), aprox:a });
+  $('cPesa').classList.remove('on'); $('visor').textContent = '0,000 kg'; $('sobre').textContent = '';
+  pintar(); decir('¡Listo! ' + textoCant(p, CANT, MODO) + ' de ' + p.n.toLowerCase() + ' al canasto, más o menos ' + plata(a) + '. ¿Algo más?'); };
+
+/* ---------- heladeras ---------- */
+[].forEach.call(document.querySelectorAll('.heladera'), function(h){ h.onclick = function(){ var z = h.getAttribute('data-h'); $('helGrande').innerHTML = '';
+  LUGARES.forEach(function(zona, i){ if(zona !== z) return; var p = D.prod[i] || {}; var b = document.createElement('button');
+    b.innerHTML = (p.f ? '<img alt="">' : (p.e || '')) + '<span>' + (p.n ? esc(p.n) + (p.p ? ' · ' + plata(p.p) : '') : (document.body.classList.contains('dueno') ? '+ agregar' : '—')) + '</span>'; if(p.f) b.querySelector('img').src = p.f;
+    b.onclick = function(){ $('cHel').classList.remove('on'); tocar(i); }; $('helGrande').appendChild(b); });
+  $('cHel').classList.add('on'); if(!document.body.classList.contains('dueno')) decir('Mirá lo que hay en la heladera. Tocá lo que quieras.'); }; });
+
+/* ---------- canasto y pedido ---------- */
+function verCanasto(){ var l = $('lista'); l.innerHTML = '';
+  if(!CANASTO.length) l.innerHTML = '<div class="nota">Tu canasto está vacío. Tocá un producto o pedíselo a Flashy.</div>';
+  CANASTO.forEach(function(x, k){ var d = document.createElement('div'); d.className = 'it'; d.innerHTML = '<span><b>' + esc(x.n) + '</b> · ' + esc(x.cant) + '</span><b>≈ ' + plata(x.aprox) + '</b><button>✕</button>';
+    d.querySelector('button').onclick = function(){ CANASTO.splice(k, 1); pintar(); verCanasto(); }; l.appendChild(d); });
+  var t = document.createElement('div'); t.className = 'it'; t.innerHTML = '<span><b>Total aproximado</b></span><b>' + plata(CANASTO.reduce(function(a, x){ return a + x.aprox; }, 0)) + '</b>'; l.appendChild(t);
+  $('cCan').classList.add('on'); }
+$('verCanasto').onclick = verCanasto; $('canastos').onclick = verCanasto; $('balanza').onclick = verCanasto;
+$('cliEnt').onchange = function(){ $('campoDir').style.display = this.selectedIndex ? 'block' : 'none'; };
+$('enviar').onclick = function(){ if(!CANASTO.length){ toast('Tu canasto está vacío'); return; }
+  var txt = '🧺 *Pedido de ' + ($('cliNom').value.trim() || 'un cliente') + '* (ShopRevista)\n' + CANASTO.map(function(x){ return '• ' + x.n + ': ' + x.cant + ' (≈ ' + plata(x.aprox) + ')'; }).join('\n') +
+    '\n\nTotal aproximado: ' + plata(CANASTO.reduce(function(a, x){ return a + x.aprox; }, 0)) + '\n' + $('cliEnt').value + ($('cliEnt').selectedIndex && $('cliDir').value ? ': ' + $('cliDir').value : '') + '\n\n¿Me confirman el precio final cuando lo pesen? ¡Gracias!';
+  if(!D.wa){ alert('En la demo el pedido queda así:\n\n' + txt + '\n\n(El dueño pone su WhatsApp en "Mi negocio".)'); return; }
+  location.href = 'https://wa.me/' + D.wa.replace(/\D/g, '') + '?text=' + encodeURIComponent(txt); };
+$('atiende').onclick = function(){ var q = D.quien || 'quien atiende';
+  if(!D.wa){ decir('Te conecto con ' + q + ' por WhatsApp. En la demo todavía no hay número cargado.'); return; }
+  decir('Te conecto con ' + q + '.'); setTimeout(function(){ location.href = 'https://wa.me/' + D.wa.replace(/\D/g, '') + '?text=' + encodeURIComponent('¡Hola ' + q + '! Tengo una consulta sobre mi pedido.'); }, 900); };
+
+/* ---------- pedirle a Flashy hablando (sin IA: entiende cantidades y nombres) ---------- */
+function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9½,. ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+var NUM = { 'un':1, 'una':1, 'uno':1, 'dos':2, 'tres':3, 'cuatro':4, 'cinco':5, 'seis':6, 'siete':7, 'ocho':8, 'nueve':9, 'diez':10, 'medio':.5, 'media':.5, '½':.5 };
+function buscarProd(t){ var mejor = -1, largo = 0; D.prod.forEach(function(p, i){ if(!p || !p.n) return; var n = norm(p.n), raiz = n.replace(/(es|s)$/, '');
+  if((t.indexOf(n) >= 0 || t.indexOf(raiz) >= 0) && raiz.length > largo){ mejor = i; largo = raiz.length; } }); return mejor; }
+function pedir(frase){ var t = norm(frase); if(!t) return;
+  if(/^(hola|buenas|buen dia)/.test(t)) return decir('¡Hola! ¿Qué te llevás hoy? Tocá lo que quieras o pedímelo: por ejemplo, dos kilos de papa y una lechuga.');
+  if(/gracias|nada mas|eso es todo|listo/.test(t)) return CANASTO.length ? (decir('¡Perfecto! Revisá tu canasto y mandá el pedido. El precio final te lo confirman cuando lo pesan.'), verCanasto()) : decir('¡De nada! Cuando quieras, acá estoy.');
+  var partes = t.split(/,| y | mas | tambien /), hechos = [], faltan = [];
+  partes.forEach(function(pa){ pa = pa.trim(); if(!pa) return; var i = buscarProd(pa); if(i < 0){ var w = pa.replace(/^(\d+([.,]\d+)?|un|una|uno|dos|tres|cuatro|cinco|seis|medio|media|½)\s*(kilos?|kg|k|gramos|unidades|unidad|atados?)?\s*(de)?\s*/, ''); if(w) faltan.push(w); return; }
+    var p = D.prod[i], m = pa.match(/(\d+([.,]\d+)?|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|medio|media|½)/), c = 1;
+    if(m) c = NUM[m[1]] != null ? NUM[m[1]] : parseFloat(m[1].replace(',', '.'));
+    var porKilo = /kilo|kg|\bk\b/.test(pa) || /medio|media|½/.test(pa), gramos = /(\d+)\s*gramos/.exec(pa);
+    var modo = p.u === 'kg' ? (porKilo || gramos ? 'kg' : 'u') : 'u'; if(gramos){ c = parseInt(gramos[1], 10) / 1000; }
+    if(/medio kilo|1\/2/.test(pa)){ c = .5; modo = 'kg'; }
+    var a = aprox(p, c, modo); CANASTO.push({ n:p.n, cant:textoCant(p, c, modo), aprox:a }); hechos.push(textoCant(p, c, modo) + ' de ' + p.n.toLowerCase()); });
+  pintar();
+  var r = hechos.length ? 'Listo, al canasto: ' + hechos.join(', ') + '.' : '';
+  if(faltan.length) r += (r ? ' ' : '') + 'No encontré ' + faltan.join(', ') + '. Fijate en las góndolas o preguntale a ' + (D.quien || 'quien atiende') + '.';
+  decir((r || 'No te entendí bien. Decime, por ejemplo: dos kilos de papa.') + (hechos.length ? ' ¿Algo más?' : '')); }
+function mandar(){ var v = $('txt').value.trim(); $('txt').value = ''; if(v) pedir(v); }
+$('dale').onclick = mandar; $('txt').onkeydown = function(e){ if(e.key === 'Enter'){ e.preventDefault(); mandar(); } };
+$('mic').onclick = function(){ var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR){ toast('Usá el 🎤 del teclado'); $('txt').focus(); return; }
+  var r = new SR(); r.lang = 'es-AR'; r.interimResults = false; $('mic').classList.add('on'); speechSynthesis.cancel();
+  r.onresult = function(e){ $('txt').value = e.results[0][0].transcript; mandar(); }; r.onend = r.onerror = function(){ $('mic').classList.remove('on'); }; try{ r.start(); }catch(e){ $('mic').classList.remove('on'); } };
+
+/* ---------- modo dueño ---------- */
+$('bDueno').onclick = function(){ var on = document.body.classList.toggle('dueno'); this.classList.toggle('on', on); this.textContent = on ? '✅ Listo' : '✏️ Soy el dueño'; pintar();
+  decir(on ? 'Modo dueño. Tocá cada cuadradito para ponerle nombre, precio y foto, o decime los nombres en orden.' : '¡Quedó lindo el local!'); };
+var EDIT = -1;
+function editar(i){ EDIT = i; var p = D.prod[i] || {}; $('eNom').value = p.n || ''; $('ePre').value = p.p || ''; $('eUni').value = p.u || 'kg'; $('ePeso').value = p.g || ''; $('eFoto').value = '';
+  $('campoPeso').style.display = $('eUni').value === 'kg' ? 'block' : 'none'; $('cEdit').classList.add('on'); }
+$('eUni').onchange = function(){ $('campoPeso').style.display = this.value === 'kg' ? 'block' : 'none'; };
+function achicar(file, listo){ var fr = new FileReader(); fr.onload = function(){ var im = new Image(); im.onload = function(){ var L = 360, k = Math.min(1, L / Math.max(im.width, im.height)), c = document.createElement('canvas');
+  c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); listo(c.toDataURL('image/jpeg', .72)); }; im.src = fr.result; }; fr.readAsDataURL(file); }
+$('eGuardar').onclick = function(){ var p = D.prod[EDIT] || (D.prod[EDIT] = {}); p.n = $('eNom').value.trim(); p.p = Number($('ePre').value) || 0; p.u = $('eUni').value; p.g = Number($('ePeso').value) || 0;
+  var f = $('eFoto').files[0]; var fin = function(){ guardar(); pintar(); $('cEdit').classList.remove('on'); toast('✅ Guardado'); };
+  if(f) achicar(f, function(u){ p.f = u; fin(); }); else fin(); };
+$('eBorrar').onclick = function(){ D.prod[EDIT] = {}; guardar(); pintar(); $('cEdit').classList.remove('on'); };
+$('bNombres').onclick = function(){ $('nLista').value = ''; $('cNom').classList.add('on'); };
+$('nPoner').onclick = function(){ var ns = $('nLista').value.split(/,|\n| y |;/).map(function(x){ return x.trim(); }).filter(Boolean); if(!ns.length) return;
+  ns.slice(0, LUGARES.length).forEach(function(n, k){ var p = D.prod[k] || (D.prod[k] = {}); if(norm(p.n || '') !== norm(n)){ p.n = n.charAt(0).toUpperCase() + n.slice(1); p.f = ''; p.p = p.p || 0; p.e = ''; } });
+  guardar(); pintar(); $('cNom').classList.remove('on'); decir('¡Listo! Puse ' + ns.length + ' carteles. Ahora tocá cada cuadradito y subile su foto y su precio.'); };
+$('bAjustes').onclick = function(){ $('aNom').value = D.local; $('aWa').value = D.wa; $('aQuien').value = D.quien; $('cAju').classList.add('on'); };
+$('aGuardar').onclick = function(){ D.local = $('aNom').value.trim() || D.local; D.wa = $('aWa').value.replace(/\D/g, ''); D.quien = $('aQuien').value.trim() || 'quien atiende'; guardar(); pintar(); $('cAju').classList.remove('on'); toast('✅ Guardado'); };
+
+[].forEach.call(document.querySelectorAll('[data-cierra]'), function(b){ b.onclick = function(){ b.closest('.capa').classList.remove('on'); if(b.closest('#cPesa')){ $('visor').textContent = '0,000 kg'; $('sobre').textContent = ''; } }; });
+[].forEach.call(document.querySelectorAll('.capa'), function(c){ c.addEventListener('click', function(e){ if(e.target === c) c.classList.remove('on'); }); });
+
+pintar();
+$('dice').textContent = '¡Hola! Soy Flashy y hoy te atiendo yo. Tocá lo que quieras de las góndolas o la heladera, o pedímelo escribiendo o con el micrófono.';
+document.addEventListener('click', function una(){ document.removeEventListener('click', una); }, { once:true });
+})();
+</script>
+</body>
+</html>
