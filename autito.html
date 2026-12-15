@@ -105,7 +105,7 @@ function conectar(){
     .then(function(g){ return g.getPrimaryService(0xfff0); })
     .then(function(s){ return s.getCharacteristic(AUTO.gen === 'leg' ? LEG.chr : GEN2.chr); })
     .then(function(c){ AUTO.car = c; clearInterval(AUTO.timer);
-      AUTO.timer = setInterval(enviar, AUTO.gen === 'leg' ? 120 : 20);   // los viejos piden un paquete cada ~10 ms; los nuevos alcanzan con pocos
+      AUTO.timer = setInterval(enviar, 10);   // el motor necesita la orden repetida cada ~10 ms; si llega más espaciada, solo da tironcitos
       $('est').textContent = '✅ Conectado: ' + (AUTO.dev.name || 'autito'); $('bCon').textContent = '🔌 Desconectar'; decir('¡Listo, ya tengo el autito! ¿Adónde vamos?'); })
     .catch(function(e){ if(e && e.name === 'NotFoundError') $('est').textContent = 'No elegiste ningún autito.'; else $('est').textContent = 'No pude conectar: ' + ((e && e.message) || 'probá de nuevo con el autito prendido y cerca.'); });
 }
