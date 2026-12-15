@@ -253,6 +253,15 @@ body.forma-touch .pc{width:46%;align-self:flex-end;border-width:3px;margin-botto
 body.forma-touch.real .pc{display:none}
 @media (min-aspect-ratio:4/3){.frueda,.tbtn2 .nb{height:44px}body.forma-touch .hoja{height:46%;min-height:0}body.forma-touch .wrap{gap:5px;padding-top:4px}body.forma-touch .top h1{font-size:14px}.tops button{padding:6px 10px;font-size:12px}.tbtn2 .nb{height:38px}.tzona{min-height:70px}body.forma-touch .hoja .fila button{font-size:12px}body.forma-touch .pc{position:fixed;right:10px;bottom:70px;width:22%;z-index:20;pointer-events:none;opacity:.9}}
 /* ver la pantalla de la compu adentro del celular */
+/* 📱 Tu compu en el celu */
+.cbar{display:none} #cTxt{position:absolute;left:-200px;top:0;width:10px;height:10px;opacity:0}
+body.compu .ver{display:block!important;position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0;z-index:30;box-shadow:none}
+body.compu .verb{display:none}
+body.compu .cbar{display:flex;position:absolute;right:8px;bottom:8px;gap:6px;z-index:2}
+.cbar button{border:0;border-radius:10px;height:38px;min-width:42px;padding:0 10px;font:800 14px system-ui;color:#fff;background:rgba(20,20,30,.72);box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+.cbar button.on{background:#c4558c} .cbar #cSalir{background:rgba(90,30,50,.8)}
+body.compu .flb{bottom:auto;top:10px;right:10px;width:46px;height:46px;z-index:42}
+body.compu .flc{z-index:43;bottom:auto;top:10px;left:10px;right:auto;width:min(52%,380px);max-height:70vh}
 /* 🤖 Flashy adentro del mouse */
 .flb{position:fixed;right:14px;bottom:16px;width:58px;height:58px;border-radius:50%;overflow:hidden;z-index:40;box-shadow:0 0 0 3px #e889b8,0 6px 16px rgba(0,0,0,.55);background:#2a2c3a;animation:flflota 3s ease-in-out infinite}
 .flb video{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
@@ -392,11 +401,11 @@ body.real .estado{display:inline-block}
   <!-- forma principal: toda la pantalla es un touchpad, con las opciones arriba -->
   <div class="tfull" id="tfull">
     <div class="tops">
-      <button data-v="abc">⌨️ Escribir</button><button data-v="num">🔢 Números</button><button data-v="mis">⭐ Botones</button><button data-v="ata">⚡ Atajos</button><button data-v="cop">📋 Copiados</button><button id="bVer">🖥️ Pantalla</button><button id="bCam">📷 Cámara</button><button id="bJuego">🎮 Juego</button>
+      <button data-v="abc">⌨️ Escribir</button><button data-v="num">🔢 Números</button><button data-v="mis">⭐ Botones</button><button data-v="ata">⚡ Atajos</button><button data-v="cop">📋 Copiados</button><button id="bCompu">📱 Tu compu en el celu</button><button id="bVer">🖥️ Pantalla</button><button id="bCam">📷 Cámara</button><button id="bJuego">🎮 Juego</button>
     </div>
     <div class="cam" id="cam"><video id="camVid" playsinline muted autoplay></video><img id="camImg" alt=""><span id="camTxt">Prendiendo la cámara…</span>
       <div class="camb"><button id="camSw">💻 Compu</button><button id="camX">✖</button></div></div>
-    <div class="ver" id="ver"><img id="verImg" alt=""><span id="verTxt">Conectando con la pantalla…</span><i id="vMarca"></i><div class="verb"><button id="vMenos">➖</button><b id="vZ">1×</b><button id="vMas">➕</button><button id="vGrande">⛶</button></div></div>
+    <div class="ver" id="ver"><img id="verImg" alt=""><span id="verTxt">Conectando con la pantalla…</span><i id="vMarca"></i><div class="cbar"><button id="cTec">⌨️</button><button id="cMenos">➖</button><button id="cMas">➕</button><button id="cFlashy">🤖</button><button id="cSalir">✖ Salir</button></div><input id="cTxt" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Teclado"><div class="verb"><button id="vMenos">➖</button><b id="vZ">1×</b><button id="vMas">➕</button><button id="vGrande">⛶</button></div></div>
     <div class="hoja" id="hoja"></div>
     <div class="tbtn2"><button class="nb" id="fA">CLIC</button><div class="frueda" id="fRueda"><div class="rayas" id="fRayas"></div></div><button class="nb der" id="fB">DERECHO</button></div>
     <div class="juego" id="juego">
@@ -733,19 +742,61 @@ function vCaja(){ var im = $('verImg'), r = im.getBoundingClientRect(), nw = im.
 $('vMas').onclick = function(e){ e.stopPropagation(); vib(8); vZoom(VZ * 1.5); };
 $('vMenos').onclick = function(e){ e.stopPropagation(); vib(8); vZoom(VZ / 1.5); };
 $('vGrande').onclick = function(e){ e.stopPropagation(); vib(10); var on = document.body.classList.toggle('vergrande'); this.textContent = on ? '🗗' : '⛶'; if(on) cerrarHoja(); if(on && innerHeight > innerWidth) toast('📱 Girá el celular de costado para verla bien grande'); setTimeout(medir, 60); };
-(function(){ var img = $('verImg'), D = {}, d0 = 0, z0 = 1, mov = 0, t0 = 0, max = 0;
+/* tocar la pantalla de la compu: 1 toque = clic · 2 toques = doble clic · mantener = clic derecho
+   arrastrar 1 dedo = mover la flecha (o correr la imagen con zoom) · 2 dedos = bajar/subir la página o pellizcar para agrandar */
+function vPunto(x, y){ var c = vCaja(), fx = (x - c.left) / c.width, fy = (y - c.top) / c.height; if(fx < 0 || fx > 1 || fy < 0 || fy > 1) return null;
+  var rc = vRecorte(); return { x: rc.x + fx * rc.w, y: rc.y + fy * rc.w }; }
+(function(){ var img = $('verImg'), D = {}, d0 = 0, z0 = 1, mov = 0, t0 = 0, max = 0, largo = null, hizoLargo = false, ultTap = 0, modo2 = '', y2 = 0, accS = 0, ultPos = 0;
   function n(){ return Object.keys(D).length; }
-  function dist(){ var p = Object.keys(D).map(function(k){ return D[k]; }); return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
-  img.addEventListener('pointerdown', function(e){ e.preventDefault(); img.setPointerCapture(e.pointerId); if(!n()){ mov = 0; t0 = Date.now(); max = 0; }
-    D[e.pointerId] = { x:e.clientX, y:e.clientY }; max = Math.max(max, n()); if(n() === 2){ d0 = dist(); z0 = VZ; } });
+  function pts(){ return Object.keys(D).map(function(k){ return D[k]; }); }
+  function dist(){ var p = pts(); return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
+  function medioY(){ var p = pts(); return (p[0].y + p[1].y) / 2; }
+  img.addEventListener('pointerdown', function(e){ e.preventDefault(); img.setPointerCapture(e.pointerId);
+    if(!n()){ mov = 0; t0 = Date.now(); max = 0; hizoLargo = false; }
+    D[e.pointerId] = { x:e.clientX, y:e.clientY }; max = Math.max(max, n());
+    clearTimeout(largo);
+    if(n() === 1){ var x0 = e.clientX, y0 = e.clientY; largo = setTimeout(function(){ if(mov < 10 && n() === 1){ var p = vPunto(x0, y0); if(!p) return; hizoLargo = true; vib(30);
+        enviar('pos', p.x.toFixed(4), p.y.toFixed(4)); setTimeout(function(){ enviar('cl', 'r'); }, 40); toast('Clic derecho'); } }, 550); }
+    if(n() === 2){ d0 = dist(); z0 = VZ; modo2 = ''; y2 = medioY(); accS = 0; } });
   img.addEventListener('pointermove', function(e){ var d = D[e.pointerId]; if(!d) return; var dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; mov += Math.abs(dx) + Math.abs(dy);
-    if(n() >= 2){ if(d0 > 10) vZoom(z0 * dist() / d0); return; }
-    if(VZ > 1){ var c = vCaja(); VCX -= dx / c.width / VZ; VCY -= dy / c.height / VZ; vMandar(); } });
-  function fin(e){ if(!D[e.pointerId]) return; var d = D[e.pointerId]; delete D[e.pointerId]; if(n()) return;
-    if(max === 1 && mov < 10 && Date.now() - t0 < 400){ var c = vCaja(), fx = (d.x - c.left) / c.width, fy = (d.y - c.top) / c.height;
-      if(fx < 0 || fx > 1 || fy < 0 || fy > 1) return; var rc = vRecorte(); fx = rc.x + fx * rc.w; fy = rc.y + fy * rc.w;
-      vib(12); enviar('pos', fx.toFixed(4), fy.toFixed(4)); setTimeout(function(){ enviar('cl', 'l'); }, 40); } }
+    if(n() >= 2){
+      if(!modo2){ if(Math.abs(dist() - d0) > 18) modo2 = 'zoom'; else if(Math.abs(medioY() - y2) > 14) modo2 = 'rueda'; }
+      if(modo2 === 'zoom' && d0 > 10) vZoom(z0 * dist() / d0);
+      if(modo2 === 'rueda'){ var my = medioY(); accS += (my - y2); y2 = my; while(Math.abs(accS) >= 28){ var paso = accS > 0 ? 1 : -1; enviar('sc', 120 * paso); accS -= 28 * paso; } }
+      return; }
+    if(VZ > 1){ var c = vCaja(); VCX -= dx / c.width / VZ; VCY -= dy / c.height / VZ; vMandar(); }
+    else if(mov > 10 && Date.now() - ultPos > 40){ var p = vPunto(e.clientX, e.clientY); if(p){ ultPos = Date.now(); enviar('pos', p.x.toFixed(4), p.y.toFixed(4)); } } });
+  function fin(e){ if(!D[e.pointerId]) return; var d = D[e.pointerId]; delete D[e.pointerId]; clearTimeout(largo); if(n()) return;
+    if(hizoLargo || max !== 1 || mov >= 10 || Date.now() - t0 > 450) return;
+    var p = vPunto(d.x, d.y); if(!p) return; vib(12);
+    var doble = Date.now() - ultTap < 320; ultTap = doble ? 0 : Date.now();
+    enviar('pos', p.x.toFixed(4), p.y.toFixed(4)); setTimeout(function(){ enviar('cl', 'l'); }, 40); }
   ['pointerup','pointercancel'].forEach(function(ev){ img.addEventListener(ev, fin); }); })();
+
+/* 📱 Tu compu en el celu: la pantalla de la compu ocupa todo el celular y la manejás tocando directo */
+function compu(on){
+  document.body.classList.toggle('compu', on);
+  if(on){ if(!document.body.classList.contains('viendo')) $('bVer').click(); cerrarHoja();
+    if(innerHeight > innerWidth) toast('📱 Girá el celular de costado');
+    if(!REAL) toast('📱 Conectá el mouse a tu compu para verla acá');
+    try{ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){}); }catch(e){} }
+  else { try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} $('cTxt').blur(); }
+  setTimeout(function(){ if(typeof medir === 'function') medir(); }, 80); }
+$('bCompu').onclick = function(){ vib(10); compu(true); };
+$('cSalir').onclick = function(){ vib(10); compu(false); };
+$('cMas').onclick = function(){ vib(8); vZoom(VZ * 1.5); };
+$('cMenos').onclick = function(){ vib(8); vZoom(VZ / 1.5); };
+$('cFlashy').onclick = function(){ vib(8); $('flb').click(); };
+/* teclado del celular: lo que escribís va directo a la compu */
+(function(){ var t = $('cTxt'), BASE = '··';
+  function reset(){ t.value = BASE; try{ t.setSelectionRange(2, 2); }catch(e){} }
+  $('cTec').onclick = function(){ vib(8); if(document.activeElement === t){ t.blur(); return; } reset(); t.focus(); };
+  t.addEventListener('input', function(){ var v = t.value;
+    if(v.length < BASE.length){ for(var i = 0; i < BASE.length - v.length; i++) enviar('key', 'back'); }
+    else if(v.indexOf(BASE) === 0 && v.length > BASE.length) enviar('txt', v.slice(BASE.length));
+    reset(); });
+  t.addEventListener('keydown', function(e){ e.stopPropagation(); if(e.key === 'Enter'){ e.preventDefault(); enviar('key', 'enter'); } });
+  t.addEventListener('focus', function(){ $('cTec').classList.add('on'); }); t.addEventListener('blur', function(){ $('cTec').classList.remove('on'); }); })();
 document.addEventListener('visibilitychange', function(){ if(REAL && document.body.classList.contains('viendo')) enviar('ver', document.hidden ? 0 : 1); });
 /* 🎮 modo juego (extra): mantener apretado = tecla apretada en la compu */
 var JMODO = 'wasd', JAPR = {};

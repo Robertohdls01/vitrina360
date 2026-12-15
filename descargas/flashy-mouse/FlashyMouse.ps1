@@ -512,6 +512,8 @@ public static class FlashyMouse
 '@
 
 Add-Type -TypeDefinition $codigo -ReferencedAssemblies System.Windows.Forms, System.Drawing, System.Core
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+function Avisar($texto) { [System.Windows.Forms.MessageBox]::Show($texto, 'Flashy Mouse') | Out-Null }
 
 $carpeta = Split-Path -Parent $MyInvocation.MyCommand.Path
 $archivo = Join-Path $carpeta 'mouse.html'
@@ -519,8 +521,7 @@ try {
     Invoke-WebRequest -Uri 'https://www.vitrina360app.com.ar/mouse.html' -UseBasicParsing -OutFile $archivo -TimeoutSec 15
 } catch {
     if (-not (Test-Path $archivo)) {
-        Write-Host 'No pude bajar la pagina del mouse. Fijate que la compu tenga internet y volve a abrirlo.' -ForegroundColor Red
-        Read-Host 'Enter para salir'; exit
+        Avisar 'No pude bajar la página del mouse. Fijate que la compu tenga internet y volvé a abrirlo.'; exit
     }
 }
 $pagina = [IO.File]::ReadAllText($archivo, [Text.Encoding]::UTF8)
@@ -539,36 +540,51 @@ $qr = @"
 p{color:#a7adbd;line-height:1.5}.f{margin-top:20px;font-size:12px;color:#6d7385}</style></head><body><div class="c">
 <h1>&#9889; <b>Flashy</b> Mouse</h1><p>Escaneá este código con la cámara del celular.<br>El celular tiene que estar en el <b>mismo wifi</b> que esta compu.</p>
 <div id="qr"></div><p>O escribí esto en el navegador del celular:<br><code>$link</code></p>
-<p>Para apagarlo, cerrá la ventana negra de Flashy Mouse.</p><div class="f">Pro Video JSRHG</div></div>
+<p>Flashy Mouse queda prendido en el <b>iconito de Flashy, al lado del reloj</b>. Para apagarlo: clic derecho ahí → Cerrar Flashy Mouse.</p><div class="f">Pro Video JSRHG</div></div>
 <script>var q=qrcode(0,'M');q.addData('$link');q.make();document.getElementById('qr').innerHTML=q.createImgTag(8,0);</script></body></html>
 "@
 
 try {
     [FlashyMouse]::Start($puerto, $codigoSeguro, $pagina, $qr)
 } catch {
-    Write-Host "No pude abrir el puerto $puerto. Puede que Flashy Mouse ya este abierto en otra ventana." -ForegroundColor Red
-    Read-Host 'Enter para salir'; exit
+    Avisar "Flashy Mouse ya está abierto. Buscá el iconito de Flashy al lado del reloj."
+    Start-Process "http://localhost:$puerto/qr"
+    exit
 }
 
-Clear-Host
-Write-Host ''
-Write-Host '   FLASHY MOUSE esta prendido' -ForegroundColor Magenta
-Write-Host ''
-Write-Host '   1) Escanea el QR que se abrio en el navegador con el celular.'
-Write-Host "   2) O escribi en el celular:  $link" -ForegroundColor Cyan
-Write-Host '   3) Si Windows pregunta por el firewall, marca "Redes privadas" y toca Permitir.'
-Write-Host ''
-Write-Host '   Para apagarlo, cerra esta ventana.' -ForegroundColor DarkGray
-Write-Host ''
-Start-Process "http://localhost:$puerto/qr"
+# sin ventana negra: queda un iconito de Flashy al lado del reloj
+Add-Type -Name Ventana -Namespace Consola -MemberDefinition '[DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);'
+[Consola.Ventana]::ShowWindow([Consola.Ventana]::GetConsoleWindow(), 0) | Out-Null
 
-$antes = -1
-while ($true) {
+$urlQr = "http://localhost:$puerto/qr"
+$icono = New-Object System.Windows.Forms.NotifyIcon
+$archivoIcono = Join-Path $carpeta 'flashy-mouse.ico'
+if (Test-Path $archivoIcono) { $icono.Icon = New-Object System.Drawing.Icon $archivoIcono } else { $icono.Icon = [System.Drawing.SystemIcons]::Application }
+$icono.Text = 'Flashy Mouse · prendido'
+$menu = New-Object System.Windows.Forms.ContextMenuStrip
+$itemQr = $menu.Items.Add('Mostrar el QR para conectar el celular')
+$itemQr.add_Click({ Start-Process $urlQr })
+$menu.Items.Add('-') | Out-Null
+$itemSalir = $menu.Items.Add('Cerrar Flashy Mouse')
+$itemSalir.add_Click({ $icono.Visible = $false; [System.Windows.Forms.Application]::Exit() })
+$icono.ContextMenuStrip = $menu
+$icono.add_MouseClick({ param($s, $e) if ($e.Button -eq [System.Windows.Forms.MouseButtons]::Left) { Start-Process $urlQr } })
+$icono.Visible = $true
+$icono.ShowBalloonTip(6000, 'Flashy Mouse está prendido', 'Escaneá el QR con el celular. Quedo acá, al lado del reloj.', [System.Windows.Forms.ToolTipIcon]::Info)
+Start-Process $urlQr
+
+$script:antes = 0
+$reloj = New-Object System.Windows.Forms.Timer
+$reloj.Interval = 1000
+$reloj.add_Tick({
     $ahora = [FlashyMouse]::Conectados
-    if ($ahora -ne $antes) {
-        if ($ahora -gt 0) { Write-Host "   Celular conectado ($ahora)" -ForegroundColor Green }
-        elseif ($antes -gt 0) { Write-Host '   Celular desconectado' -ForegroundColor Yellow }
-        $antes = $ahora
+    if ($ahora -ne $script:antes) {
+        if ($ahora -gt 0) { $icono.Text = 'Flashy Mouse · celular conectado'; $icono.ShowBalloonTip(3000, 'Flashy Mouse', 'Celular conectado. ¡A usarlo!', [System.Windows.Forms.ToolTipIcon]::Info) }
+        else { $icono.Text = 'Flashy Mouse · prendido' }
+        $script:antes = $ahora
     }
-    Start-Sleep -Milliseconds 500
-}
+})
+$reloj.Start()
+[System.Windows.Forms.Application]::Run()
+$reloj.Stop(); $icono.Dispose()
+[Environment]::Exit(0)

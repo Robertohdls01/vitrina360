@@ -3,7 +3,7 @@ Unicode true
 !include "MUI2.nsh"
 
 !define NOMBRE "Flashy Mouse"
-!define VERSION "6"
+!define VERSION "7"
 !define EMPRESA "Pro Video JSRHG"
 !define DESINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\FlashyMouse"
 
@@ -27,7 +27,7 @@ VIAddVersionKey "LegalCopyright" "${EMPRESA}"
 !define MUI_WELCOMEPAGE_TITLE "Bienvenido a ${NOMBRE}"
 !define MUI_WELCOMEPAGE_TEXT "Tu celular se convierte en el mouse, el teclado y la pantalla de esta compu, por el wifi de tu casa.$\r$\n$\r$\nSe instala solo para tu usuario y no necesita permisos de administrador.$\r$\n$\r$\nTocá Siguiente para continuar."
 !define MUI_FINISHPAGE_TITLE "¡Listo! ${NOMBRE} quedó instalado"
-!define MUI_FINISHPAGE_TEXT "Lo vas a encontrar en el escritorio y en el menú Inicio.$\r$\n$\r$\nAl abrirlo se muestra un código QR: escanealo con el celular (en el mismo wifi). La primera vez, si Windows pregunta por el firewall, tocá Permitir."
+!define MUI_FINISHPAGE_TEXT "Lo vas a encontrar en el escritorio y en el menú Inicio.$\r$\n$\r$\nAl abrirlo se muestra un código QR: escanealo con el celular (en el mismo wifi). Flashy Mouse queda en el iconito de Flashy al lado del reloj. La primera vez, si Windows pregunta por el firewall, tocá Permitir."
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir ${NOMBRE} ahora"
 !define MUI_FINISHPAGE_RUN_FUNCTION Abrir
@@ -40,7 +40,7 @@ VIAddVersionKey "LegalCopyright" "${EMPRESA}"
 !insertmacro MUI_LANGUAGE "Spanish"
 
 !define PS '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe"'
-!define ARGS '-NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\FlashyMouse.ps1"'
+!define ARGS '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\FlashyMouse.ps1"'
 
 Function Abrir
   Exec '${PS} ${ARGS}'
