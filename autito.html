@@ -80,6 +80,7 @@ var PLAN = (function(){ try{ return localStorage.getItem('flashy-plan') || ''; }
 var LEG = { svc:0xfff0, chr:0xfff1 };                                                   // Shell Racing Legends ("SL-…"): 8 bytes sin cifrar
 var GEN2 = { svc:0xfff0, chr:'d44bc439-abfd-45a2-b575-925416129600' };                   // Shell Motorsport 2020 ("QCAR-…"): 16 bytes cifrados AES
 var CLAVE = new Uint8Array([0x34,0x52,0x2a,0x5b,0x7a,0x6e,0x49,0x2c,0x08,0x09,0x0a,0x9d,0x8d,0x2a,0x23,0xf8]);
+var FUERZA = 70; /* adentro de la casa, no a fondo (regla de seguridad); con Turbo va a 100 */
 var AUTO = { dev:null, car:null, gen:'', mov:{ up:0, down:0, left:0, right:0 }, turbo:0, luz:0, timer:null, aesKey:null, ocupado:false };
 
 function aes(bloque){ // AES-128-ECB de un bloque = primer bloque de AES-CBC con IV en cero
@@ -88,7 +89,9 @@ function aes(bloque){ // AES-128-ECB de un bloque = primer bloque de AES-CBC con
 }
 function paquete(){
   var m = AUTO.mov;
-  if(AUTO.gen === 'leg') return Promise.resolve(new Uint8Array([1, m.up, m.down, m.left, m.right, AUTO.luz, AUTO.turbo, 0]));
+  // en los "SL-" el valor de adelante/atrás es la FUERZA del motor (0 a 100): con 1 apenas zumba
+  var F = AUTO.turbo ? 100 : FUERZA;
+  if(AUTO.gen === 'leg') return Promise.resolve(new Uint8Array([1, m.up ? F : 0, m.down ? F : 0, m.left, m.right, AUTO.luz, AUTO.turbo, 0]));
   return aes(new Uint8Array([0, 0x43, 0x54, 0x4c, m.up, m.down, m.left, m.right, AUTO.turbo ? 0x64 : 0x50, 0, 0, 0, 0, 0, 0, 0]));
 }
 function enviar(){
