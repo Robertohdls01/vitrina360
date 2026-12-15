@@ -53,7 +53,7 @@ h1{font-size:20px;margin:0}.sub{color:var(--sub);font-size:14px;margin:0}
       <button data-m="izquierda">⬅</button><button class="v">·</button><button data-m="derecha">➡</button>
       <button class="v">·</button><button data-m="atras">⬇</button><button class="v">·</button>
     </div>
-    <div class="fila"><select id="selModo" class="btn" title="Modo de manejo"><option value="0">Modo 0</option><option value="1">Modo 1</option><option value="2">Modo 2</option><option value="3">Modo 3</option><option value="4">Modo 4</option></select> <button class="btn" id="bTurbo">⚡ Turbo</button><button class="btn" id="bLuz">💡 Luces</button><button class="btn" id="bMic">🎤 Decile a Flashy</button></div>
+    <div class="fila"><div id="rit" style="font:700 14px system-ui;margin:6px 0"></div><select id="selModo" class="btn" title="Modo de manejo"><option value="0">Modo 0</option><option value="1">Modo 1</option><option value="2">Modo 2</option><option value="3">Modo 3</option><option value="4">Modo 4</option></select> <button class="btn" id="bTurbo">⚡ Turbo</button><button class="btn" id="bLuz">💡 Luces</button><button class="btn" id="bMic">🎤 Decile a Flashy</button></div>
     <p class="nota">Por voz: «adelante», «un poquito a la izquierda», «atrás», «derecha mucho», «pará», «turbo», «luces».</p>
   </div>
 
@@ -95,10 +95,11 @@ function paquete(){
   if(AUTO.gen === 'leg') return Promise.resolve(new Uint8Array([MODO, m.up, m.down, m.left, m.right, AUTO.luz, AUTO.turbo, 0]));
   return aes(new Uint8Array([0, 0x43, 0x54, 0x4c, m.up, m.down, m.left, m.right, AUTO.turbo ? 0x64 : 0x50, 0, 0, 0, 0, 0, 0, 0]));
 }
+var ENV = 0;
 function enviar(){
   if(!AUTO.car || AUTO.ocupado) return; AUTO.ocupado = true;
   paquete().then(function(p){ return AUTO.car.writeValueWithoutResponse ? AUTO.car.writeValueWithoutResponse(p) : AUTO.car.writeValue(p); })
-    .catch(function(){}).then(function(){ AUTO.ocupado = false; });
+    .then(function(){ ENV++; }).catch(function(){}).then(function(){ AUTO.ocupado = false; });
 }
 function conectar(){
   if(!navigator.bluetooth){ $('est').textContent = 'Este navegador no tiene Bluetooth. Usá Chrome en Android o en la compu.'; return; }
@@ -109,7 +110,7 @@ function conectar(){
     .then(function(g){ return g.getPrimaryService(0xfff0); })
     .then(function(s){ return s.getCharacteristic(AUTO.gen === 'leg' ? LEG.chr : GEN2.chr); })
     .then(function(c){ AUTO.car = c; clearInterval(AUTO.timer);
-      AUTO.timer = setInterval(enviar, 40);   // el motor necesita la orden repetida cada ~10 ms; si llega más espaciada, solo da tironcitos
+      AUTO.timer = setInterval(enviar, 5); setInterval(function(){ var m = AUTO.mov; var anda = m.up || m.down || m.left || m.right; $('rit').textContent = AUTO.car ? ('📶 ' + ENV + ' órdenes por segundo' + (anda ? ' (andando)' : '')) : ''; ENV = 0; }, 1000);   // el motor necesita la orden repetida cada ~10 ms; si llega más espaciada, solo da tironcitos
       $('est').textContent = '✅ Conectado: ' + (AUTO.dev.name || 'autito'); $('bCon').textContent = '🔌 Desconectar'; decir('¡Listo, ya tengo el autito! ¿Adónde vamos?'); })
     .catch(function(e){ if(e && e.name === 'NotFoundError') $('est').textContent = 'No elegiste ningún autito.'; else $('est').textContent = 'No pude conectar: ' + ((e && e.message) || 'probá de nuevo con el autito prendido y cerca.'); });
 }
