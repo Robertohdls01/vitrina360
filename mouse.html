@@ -258,6 +258,7 @@ body.forma-touch.real .pc{display:none}
 body.compu .ver{display:block!important;position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0;z-index:30;box-shadow:none}
 body.compu .verb{display:none}
 body.compu .cbar{display:flex;position:absolute;right:8px;bottom:8px;gap:6px;z-index:2}
+body.compu #cSalir{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:46;height:44px;font-size:15px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .cbar button{border:0;border-radius:10px;height:38px;min-width:42px;padding:0 10px;font:800 14px system-ui;color:#fff;background:rgba(20,20,30,.72);box-shadow:0 0 0 1px rgba(255,255,255,.15)}
 .cbar button.on{background:#c4558c} .cbar #cSalir{background:rgba(90,30,50,.8)}
 body.compu .flb{bottom:auto;top:10px;right:10px;width:46px;height:46px;z-index:42}
@@ -810,14 +811,21 @@ $('bSon').onclick = function(){ vib(10); sonPrender(!SON.on); };
 $('cSon').onclick = function(){ vib(8); sonPrender(!SON.on); };
 /* 📱 Tu compu en el celu: la pantalla de la compu ocupa todo el celular y la manejás tocando directo */
 function compu(on){
+  var antes = document.body.classList.contains('compu');
   document.body.classList.toggle('compu', on);
-  if(on){ if(!document.body.classList.contains('viendo')) $('bVer').click(); cerrarHoja();
+  if(on && !antes){ try{ history.pushState({ compu:1 }, ''); }catch(e){} }
+  if(!on && antes && history.state && history.state.compu){ try{ history.back(); }catch(e){} }
+  if(on){ document.body.classList.remove('flabierta'); if(!document.body.classList.contains('viendo')) $('bVer').click(); cerrarHoja();
     if(innerHeight > innerWidth) toast('📱 Girá el celular de costado');
     if(!REAL) toast('📱 Conectá el mouse a tu compu para verla acá');
     try{ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){}); }catch(e){} }
   else { try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){} $('cTxt').blur(); }
   setTimeout(function(){ if(typeof medir === 'function') medir(); }, 80); }
-$('bCompu').onclick = function(){ vib(10); compu(true); };
+$('bCompu').onclick = function(){ vib(10); compu(!document.body.classList.contains('compu')); };
+/* salir también con el botón "atrás" del celular, o al salir de pantalla completa */
+var COMPU_FS = false;
+document.addEventListener('fullscreenchange', function(){ if(document.fullscreenElement){ COMPU_FS = true; return; } if(COMPU_FS && document.body.classList.contains('compu')){ COMPU_FS = false; compu(false); } });
+window.addEventListener('popstate', function(){ if(document.body.classList.contains('compu')) compu(false); });
 $('cSalir').onclick = function(){ vib(10); compu(false); };
 $('cMas').onclick = function(){ vib(8); vZoom(VZ * 1.5); };
 $('cMenos').onclick = function(){ vib(8); vZoom(VZ / 1.5); };
