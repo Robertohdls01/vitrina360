@@ -552,6 +552,20 @@ try {
     exit
 }
 
+# cartel por si la ventana se llega a ver (y título que avisa)
+$Host.UI.RawUI.WindowTitle = 'Flashy Mouse - NO CERRAR mientras uses el mouse'
+Clear-Host
+Write-Host ''
+Write-Host '   FLASHY MOUSE esta prendido' -ForegroundColor Magenta
+Write-Host "   Si el QR no se abrio, escribi en el celular:  $link" -ForegroundColor Cyan
+Write-Host ''
+Write-Host '   ========================================================' -ForegroundColor Yellow
+Write-Host '    MIENTRAS USES EL MOUSE, NO CIERRES ESTA VENTANA.' -ForegroundColor Yellow
+Write-Host '    Si la cerras, el mouse se apaga y hay que volver a abrirlo.' -ForegroundColor Yellow
+Write-Host '    Flashy Mouse queda en el iconito al lado del reloj.' -ForegroundColor Yellow
+Write-Host '   ========================================================' -ForegroundColor Yellow
+Start-Sleep -Milliseconds 1500
+
 # sin ventana negra: queda un iconito de Flashy al lado del reloj
 Add-Type -Name Ventana -Namespace Consola -MemberDefinition '[DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow(); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);'
 [Consola.Ventana]::ShowWindow([Consola.Ventana]::GetConsoleWindow(), 0) | Out-Null
