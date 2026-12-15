@@ -19,7 +19,7 @@ async function listar() {
 const PRECIO_ARS = () => Number(process.env.MUNDIAL_PRECIO_ARS) || 5900;
 const SERV_ARS = () => Number(process.env.SERVICIOS_PRECIO_ARS) || 3900;
 // Flashy Maestra y Contigo: planes mensuales (Básico con el modelo rápido; Plus con el modelo más inteligente)
-const FLASHY = () => ({ 'flashy-basico': { titulo: 'Flashy Básico', ars: Number(process.env.FLASHY_BASICO_ARS) || 4400, usd: 3 }, 'flashy-plus': { titulo: 'Flashy Plus', ars: Number(process.env.FLASHY_PLUS_ARS) || 14500, usd: 10 } });
+const FLASHY = () => ({ 'flashy-basico': { titulo: 'Flashy Básico', ars: Number(process.env.FLASHY_BASICO_ARS) || 4400, usd: 3 }, 'flashy-plus': { titulo: 'Flashy Plus', ars: Number(process.env.FLASHY_PLUS_ARS) || 14500, usd: 10 }, 'compu-ia': { titulo: 'Flashy IA · Tu compu en tu celu', ars: Number(process.env.COMPU_IA_ARS) || 3900, usd: 3 }, 'compu-ia-plus': { titulo: 'Flashy IA Plus · Tu compu en tu celu', ars: Number(process.env.COMPU_IA_PLUS_ARS) || 7900, usd: 6 } });
 const DIARIO = () => ({ ars: Number(process.env.DIARIO_PRECIO_ARS) || 2900, usd: Number(process.env.DIARIO_PRECIO_USD) || 3 });
 const okCod = c => /^[A-Z0-9]{8}$/.test(String(c || ''));
 const nuevoCod = () => Array.from(crypto.randomBytes(8), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
@@ -28,7 +28,7 @@ const METODOS = ['mp', 'paypal', 'astropay', 'binance', 'transf'];
 // Dónde pagar a mano (se muestra después de pedir el código). AstroPay (Astrotag) y Binance se agregan cuando estén.
 const DATOS_PAGO = { paypal: 'robertohdls01@gmail.com', binance: 'https://app.binance.com/uni-qr/SmWw4LdS' };
 // ShopGuía: pases por días para turistas (pago único). Precios en pesos (Mercado Pago) y en dólares (resto del mundo).
-const CURSOS = { curso: { titulo: 'Curso con Flashy · Creá tus videos con IA', ars: 9900, dias: 60, pag: '/curso' }, cocina: { titulo: 'Cociná fácil con Flashy', ars: 9900, dias: 60, pag: '/cocina' },
+const CURSOS = { compu: { titulo: 'Tu compu en tu celu · con Flashy (para siempre)', ars: Number(process.env.COMPU_ARS) || 9900, dias: 36500, pag: '/compu' }, curso: { titulo: 'Curso con Flashy · Creá tus videos con IA', ars: 9900, dias: 60, pag: '/curso' }, cocina: { titulo: 'Cociná fácil con Flashy', ars: 9900, dias: 60, pag: '/cocina' },
   'curso-canva': { titulo: 'Curso con Flashy · Diseñá con Canva', ars: 9900, dias: 60, pag: '/aprende/canva' },
   'curso-capcut': { titulo: 'Curso con Flashy · Editá con CapCut', ars: 9900, dias: 60, pag: '/aprende/capcut' },
   'curso-vender': { titulo: 'Curso con Flashy · Vendé al mundo', ars: 9900, dias: 60, pag: '/aprende/vender' },
@@ -69,6 +69,8 @@ async function estado(cod) {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const q = req.query || {};
+  // el mouse del celular (servido por la compu) consulta su código desde otra dirección
+  if (req.method === 'GET' && q.codigo) res.setHeader('Access-Control-Allow-Origin', '*');
   try {
     if (req.method === 'GET' && q.admin) {
       if (!esAdmin(q.admin)) return res.status(403).json({ error: 'Clave incorrecta.' });
@@ -409,7 +411,7 @@ module.exports = async (req, res) => {
         if (!process.env.MP_ACCESS_TOKEN) return res.status(503).json({ error: 'Mercado Pago todavía no está configurado. Pagá por transferencia y avisanos por WhatsApp.' });
         const origin = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host), vuelta = origin + cur.pag + '?pagado=1&codigo=' + codigo;
         try {
-          const pref = await mp('POST', '/checkout/preferences', { items: [{ title: cur.titulo + ` (${cur.dias} días)`, quantity: 1, unit_price: cur.ars, currency_id: 'ARS' }], external_reference: b.producto + ':' + codigo, back_urls: { success: vuelta, pending: vuelta, failure: origin + cur.pag }, auto_return: 'approved' });
+          const pref = await mp('POST', '/checkout/preferences', { items: [{ title: cur.dias >= 3650 ? cur.titulo : cur.titulo + ` (${cur.dias} días)`, quantity: 1, unit_price: cur.ars, currency_id: 'ARS' }], external_reference: b.producto + ':' + codigo, back_urls: { success: vuelta, pending: vuelta, failure: origin + cur.pag }, auto_return: 'approved' });
           await guardar(DIR + codigo + '.json', f);
           return res.status(200).json({ codigo, url: pref.init_point });
         } catch (e) { console.error('curso mp', e.status || '', e.message); return res.status(502).json({ error: 'No se pudo conectar con Mercado Pago. Probá en un rato.' }); }

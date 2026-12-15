@@ -262,6 +262,18 @@ body.compu .cbar{display:flex;position:absolute;right:8px;bottom:8px;gap:6px;z-i
 .cbar button.on{background:#c4558c} .cbar #cSalir{background:rgba(90,30,50,.8)}
 body.compu .flb{bottom:auto;top:10px;right:10px;width:46px;height:46px;z-index:42}
 body.compu .flc{z-index:43;bottom:auto;top:10px;left:10px;right:auto;width:min(52%,380px);max-height:70vh}
+/* ⭐ activar la versión completa */
+#bAct{display:none} body.real #bAct{display:inline-block} body.real.activado #bAct{background:#3f8d5c}
+.actc{display:none;position:fixed;inset:0;z-index:60;background:rgba(10,10,16,.7);align-items:flex-end;justify-content:center}
+.actc.on{display:flex}
+.acth{width:100%;max-width:520px;background:#262836;color:#f1f2f7;border-radius:20px 20px 0 0;padding:16px;font:14px/1.45 system-ui;position:relative;max-height:90vh;overflow:auto}
+.acth h3{margin:0 0 6px;font-size:18px} .acth ul{margin:8px 0;padding-left:4px;list-style:none} .acth li{margin:4px 0}
+.actx{position:absolute;top:8px;right:10px;border:0;background:none;color:#9aa0b5;font-size:17px}
+.actp{margin:10px 0} .actp s{color:#8b90a3} .actp b{font-size:24px;color:#7fd492;margin:0 6px} .actp span{font-size:12px;color:#9aa0b5}
+.actb{display:block;text-align:center;text-decoration:none;background:#3f8d5c;color:#fff;border-radius:12px;padding:12px;font:800 16px system-ui}
+.actf{display:flex;gap:6px;margin-top:10px} .actf input{flex:1;min-width:0;border:1px solid #444862;background:#32354a;color:#fff;border-radius:10px;padding:10px;font-size:15px;text-transform:uppercase}
+.actf button{border:0;border-radius:10px;padding:0 14px;font:800 14px system-ui;background:#c4558c;color:#fff}
+.actm{margin-top:8px;font-size:13px;color:#ffd27a;min-height:18px}
 /* 🤖 Flashy adentro del mouse */
 .flb{position:fixed;right:14px;bottom:16px;width:58px;height:58px;border-radius:50%;overflow:hidden;z-index:40;box-shadow:0 0 0 3px #e889b8,0 6px 16px rgba(0,0,0,.55);background:#2a2c3a;animation:flflota 3s ease-in-out infinite}
 .flb video{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
@@ -317,7 +329,7 @@ body.real .estado{display:inline-block}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><div><span class="demo">DEMO</span><span class="estado" id="estado">🔴 Conectando…</span><button class="modo" id="bForma">✨ Otras formas</button><button class="modo" id="bPiel">🖱️ Normal</button><button class="modo" id="bVel">🐇 Normal</button><button class="modo" id="bPad">✚ Flechas</button><button class="modo" id="bModo">🎮 Control</button><button class="tam" id="bTam">🔍 Mouse grande</button></div></div>
+  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><div><span class="demo">DEMO</span><span class="estado" id="estado">🔴 Conectando…</span><button class="modo" id="bForma">✨ Otras formas</button><button class="modo" id="bPiel">🖱️ Normal</button><button class="modo" id="bAct">🔑 Activar</button><button class="modo" id="bVel">🐇 Normal</button><button class="modo" id="bPad">✚ Flechas</button><button class="modo" id="bModo">🎮 Control</button><button class="tam" id="bTam">🔍 Mouse grande</button></div></div>
 
   <!-- pantalla de muestra: lo que pasaría en tu compu -->
   <div class="pc" id="pc">
@@ -464,6 +476,14 @@ body.real .estado{display:inline-block}
 </div></div>
 </div>
 
+<div class="actc" id="actc"><div class="acth"><button class="actx" id="actX">✕</button>
+  <h3>⭐ Tu compu en tu celu · completo</h3>
+  <p>El mouse y el teclado son gratis. Con la versión completa tenés también:</p>
+  <ul><li>🖥️ Ver la pantalla de la compu y agrandarla</li><li>📱 Tu compu en el celu, a pantalla completa</li><li>🔊 El sonido de la compu en el celu</li><li>📷 Cámara · 🎮 Modo juego · 🦖 Pieles para chicos</li><li>🤖 Flashy con IA: el primer mes incluido</li></ul>
+  <div class="actp"><s>$15.000</s> <b>$9.900</b> <span>pago único, para siempre</span></div>
+  <a class="actb" href="https://www.vitrina360app.com.ar/compu" target="_blank" rel="noopener">Comprar</a>
+  <div class="actf"><input id="actCod" maxlength="12" placeholder="Ya tengo mi código" autocapitalize="characters"><button id="actOk">Activar</button></div>
+  <div class="actm" id="actMsg"></div></div></div>
 <div class="flb" id="flb" title="Flashy"><video id="flVid" muted playsinline loop preload="auto" poster="https://www.vitrina360app.com.ar/flashy/flashy-cara.jpg" src="https://www.vitrina360app.com.ar/flashy/flashy-habla.mp4"></video></div>
 <div class="flc" id="flc"><button class="flx" id="flX">✕</button><div class="fld" id="flDice"></div><div class="fla" id="flAcc"></div>
   <div class="flf"><input id="flIn" maxlength="300" placeholder="Pedile algo a Flashy…" enterkeyhint="send"><button id="flDale">Dale</button></div>
@@ -889,6 +909,29 @@ try{ forma(localStorage.getItem('fmouse-forma') || 'touch'); }catch(e){ forma('t
 if(REAL){ document.body.classList.add('real'); tam(true); conectar(); }
 
 pintarCop();
+
+/* ⭐ versión completa: el mouse y el teclado son gratis; lo demás se activa con el código de compra */
+var ACT = false, PAGAS = ['bVer','bCompu','bSon','bCam','bJuego','bPiel','vGrande','cSon'];
+function actPintar(){ document.body.classList.toggle('activado', ACT); $('bAct').textContent = ACT ? '⭐ Completo' : '🔑 Activar'; }
+function actVerificar(c, avisar){ c = String(c || '').trim().toUpperCase(); if(!c) return;
+  $('actMsg').textContent = avisar ? 'Revisando tu código…' : '';
+  fetch('https://www.vitrina360app.com.ar/api/mundial?codigo=' + encodeURIComponent(c)).then(function(r){ return r.json(); }).then(function(j){
+    if(j && j.activo && (j.producto === 'compu' || j.producto === '*')){ ACT = true; try{ localStorage.setItem('fmouse-codigo', c); localStorage.setItem('fmouse-act', '1'); }catch(e){} FL.codigo = c; actPintar();
+      if(avisar){ $('actc').classList.remove('on'); flDecir('¡Listo' + flN() + '! Ya tenés la versión completa. Tocá Tu compu en el celu para probarla.', null, 6000); } }
+    else if(avisar) $('actMsg').textContent = j && j.estado === 'pendiente' ? 'Ese código todavía no tiene el pago acreditado. Probá en un ratito.' : 'Ese código no es de Tu compu en tu celu, o no está activo.';
+  }).catch(function(){ if(avisar) $('actMsg').textContent = 'No me pude conectar. Fijate que el celular tenga internet.'; }); }
+try{ ACT = localStorage.getItem('fmouse-act') === '1'; }catch(e){}
+actPintar();
+if(REAL){ try{ var cg = localStorage.getItem('fmouse-codigo'); if(cg) actVerificar(cg, false); }catch(e){} }
+function actAbrir(){ $('actMsg').textContent = ''; $('actc').classList.add('on'); }
+$('bAct').onclick = function(){ vib(10); if(ACT){ flDecir('Ya tenés la versión completa' + flN() + '. ¡Que la disfrutes!', null, 4000); return; } actAbrir(); };
+$('actX').onclick = function(){ $('actc').classList.remove('on'); };
+$('actOk').onclick = function(){ actVerificar($('actCod').value, true); };
+$('actCod').addEventListener('keydown', function(e){ e.stopPropagation(); if(e.key === 'Enter') actVerificar(this.value, true); });
+/* lo que es de la versión completa: si no está activada, en vez de abrirse muestra cómo conseguirla */
+document.addEventListener('click', function(e){ if(!REAL || ACT) return; var b = e.target.closest && e.target.closest('button'); if(!b || PAGAS.indexOf(b.id) < 0) return;
+  if(b.id === 'bVer' && document.body.classList.contains('viendo')) return;
+  e.stopPropagation(); e.preventDefault(); actAbrir(); flDecir('Eso es de la versión completa' + flN() + '. Si ya la compraste, poné tu código.', null, 5000); }, true);
 
 /* ================= 🤖 Flashy adentro del mouse =================
    Te saluda, te habla (y mueve la boca), hace lo que le pedís en la compu y, con IA, mira la pantalla

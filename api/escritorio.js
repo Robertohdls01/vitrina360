@@ -13,7 +13,10 @@ async function planDe(cod, req) {
   try {
     const r = await fetch('https://' + (req.headers['x-forwarded-host'] || req.headers.host) + '/api/mundial?codigo=' + cod);
     const j = r.ok ? await r.json() : {};
-    if (j.activo && (j.producto === 'flashy-escritorio' || j.producto === 'flashy-plus' || j.producto === '*')) p = 'pago';
+    if (j.activo && (j.producto === 'flashy-escritorio' || j.producto === 'compu-ia' || j.producto === '*')) p = 'pago';
+    if (j.activo && (j.producto === 'flashy-plus' || j.producto === 'compu-ia-plus')) p = 'plus';
+    // Tu compu en tu celu: el primer mes de Flashy IA viene incluido
+    if (j.activo && j.producto === 'compu' && j.hasta && Date.parse(j.hasta) - 36500 * 864e5 + 30 * 864e5 > Date.now()) p = 'pago';
   } catch (e) {}
   PLANES_CACHE.set(cod, { p, t: Date.now() }); if (PLANES_CACHE.size > 3000) PLANES_CACHE.clear();
   return p;
@@ -80,7 +83,7 @@ module.exports = async (req, res) => {
   const cod = String(b.codigo || '').trim().toUpperCase();
   const plan = await planDe(cod, req);
   const kd = (plan ? cod : ip) + '|d' + dia, nd = (VECES.get(kd) || 0) + 1; VECES.set(kd, nd);
-  if (plan && nd > Number(process.env.LIMITE_ESCRITORIO_PAGO_DIA || 120)) return res.status(429).json({ decir: '¡Por hoy trabajamos un montón! Seguimos mañana.' });
+  if (plan && nd > (plan === 'plus' ? Number(process.env.LIMITE_ESCRITORIO_PLUS_DIA || 400) : Number(process.env.LIMITE_ESCRITORIO_PAGO_DIA || 120))) return res.status(429).json({ decir: '¡Por hoy trabajamos un montón! Seguimos mañana.' });
   if (!plan && nd > Number(process.env.LIMITE_ESCRITORIO_DIA || 10)) return res.status(429).json({ decir: 'Se terminaron las preguntas gratis de hoy. Para que te ayude todos los días, pedí Flashy Escritorio completo en Pro Video.', prueba: true });
 
   if (b.modo === 'pagina') return pagina(b, res, KEY, plan, nd);
