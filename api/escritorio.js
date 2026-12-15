@@ -103,7 +103,7 @@ module.exports = async (req, res) => {
     const model = process.env.IA_MODEL_ESCRITORIO || 'claude-sonnet-5-5';
     const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
       headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model, max_tokens: 500, thinking: { type: 'disabled' }, system: SISTEMA(t(b.nombre, 30), w, h), messages: msgs }) });
+      body: JSON.stringify({ model, max_tokens: 500, thinking: { type: /haiku/.test(model) ? 'disabled' : 'between_tools' }, system: SISTEMA(t(b.nombre, 30), w, h), messages: msgs }) });
     if (!r.ok) { const tx = await r.text().catch(() => ''); console.error('escritorio ia', r.status, tx.slice(0, 300)); throw new Error('ia ' + r.status); }
     const j = await r.json();
     const raw = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
@@ -136,7 +136,7 @@ async function pagina(b, res, KEY, plan, nd) {
     const model = process.env.IA_MODEL_CHROME || process.env.IA_MODEL_ESCRITORIO || 'claude-sonnet-5-5';
     const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
       headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model, max_tokens: 450, thinking: { type: 'disabled' }, system: SISTEMA_PAGINA(t(b.nombre, 30)), messages: msgs }) });
+      body: JSON.stringify({ model, max_tokens: 450, thinking: { type: /haiku/.test(model) ? 'disabled' : 'between_tools' }, system: SISTEMA_PAGINA(t(b.nombre, 30)), messages: msgs }) });
     if (!r.ok) { const tx = await r.text().catch(() => ''); console.error('chrome ia', r.status, tx.slice(0, 300)); throw new Error('ia ' + r.status); }
     const j = await r.json();
     const raw = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
