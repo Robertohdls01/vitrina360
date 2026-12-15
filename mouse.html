@@ -59,6 +59,25 @@ h1{font-size:17px;margin:0}h1 b{color:var(--rosa)}
 .palma{position:absolute;left:0;right:0;top:36%;bottom:0}
 .palma .logo{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;color:rgba(255,255,255,.18);font-weight:800;font-size:13px;letter-spacing:1px}
 .palma .logo i{display:block;font-style:normal;font-size:10px;font-weight:500;margin-top:3px;letter-spacing:0}
+/* 🎨 pieles para los chicos: dinosaurio, tortuga y autito (dibujos propios) */
+.piel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;display:none}
+.btn,.palma{z-index:2}
+.mouse[data-piel="dino"] #pielDino,.mouse[data-piel="tortuga"] #pielTortuga,.mouse[data-piel="auto"] #pielAuto{display:block}
+.mouse[data-piel] .logo,.mouse[data-piel] .luz{display:none}
+.mouse[data-piel] .btn span{color:rgba(255,255,255,.75);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.mouse[data-piel="dino"]{background:radial-gradient(90% 55% at 38% 22%,#86d673 0%,#4c9a43 50%,#2f6e2e 100%)}
+.mouse[data-piel="tortuga"]{background:radial-gradient(90% 55% at 38% 22%,#c3e39c 0%,#8dbb67 50%,#5c8c3f 100%)}
+.mouse[data-piel="auto"]{background:radial-gradient(90% 55% at 38% 22%,#ff7a7a 0%,#d63a3a 50%,#9c2020 100%)}
+.piel .boca,.piel .ojo,.piel .pata,.piel .faro{transform-box:fill-box;transform-origin:center}
+.piel .boca{transform:scaleY(.12);transition:transform .12s}
+.piel .dsup,.piel .dinf{transition:transform .12s}
+.mouse.abre .piel .boca{transform:scaleY(1)} .mouse.abre .piel .dsup{transform:translateY(-12px)} .mouse.abre .piel .dinf{transform:translateY(12px)}
+#pielTortuga .ojo{transition:transform .1s} .mouse.abre #pielTortuga .ojo{transform:scaleY(.1)}
+.mouse.anda .piel .pata{animation:pata .28s ease-in-out infinite alternate}
+@keyframes pata{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.mouse.anda .piel .llanta line{animation:llanta .2s linear infinite}
+@keyframes llanta{to{stroke-dashoffset:-11}}
+.mouse.abre #pielAuto .faro{animation:faro .12s 3 alternate} @keyframes faro{to{opacity:.2}}
 .luz{position:absolute;left:50%;bottom:5%;width:34%;height:4px;transform:translateX(-50%);border-radius:4px;background:var(--rosa);box-shadow:0 0 12px var(--rosa);opacity:.7}
 /* panel extra (doble toque en la ruedita) */
 .panel{position:absolute;left:8%;right:8%;top:31%;bottom:14%;border-radius:18px;background:rgba(12,13,18,.92);box-shadow:inset 0 0 0 1px rgba(226,85,154,.35);display:none;flex-direction:column;padding:8px;gap:6px;z-index:4}
@@ -289,7 +308,7 @@ body.real .estado{display:inline-block}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><div><span class="demo">DEMO</span><span class="estado" id="estado">🔴 Conectando…</span><button class="modo" id="bForma">✨ Otras formas</button><button class="modo" id="bVel">🐇 Normal</button><button class="modo" id="bPad">✚ Flechas</button><button class="modo" id="bModo">🎮 Control</button><button class="tam" id="bTam">🔍 Mouse grande</button></div></div>
+  <div class="top"><h1>⚡ <b>Flashy</b> Mouse</h1><div><span class="demo">DEMO</span><span class="estado" id="estado">🔴 Conectando…</span><button class="modo" id="bForma">✨ Otras formas</button><button class="modo" id="bPiel">🖱️ Normal</button><button class="modo" id="bVel">🐇 Normal</button><button class="modo" id="bPad">✚ Flechas</button><button class="modo" id="bModo">🎮 Control</button><button class="tam" id="bTam">🔍 Mouse grande</button></div></div>
 
   <!-- pantalla de muestra: lo que pasaría en tu compu -->
   <div class="pc" id="pc">
@@ -315,6 +334,41 @@ body.real .estado{display:inline-block}
       <div class="btn der" id="bDer"><span>DERECHO</span></div>
       <div class="rueda" id="rueda"><div class="rayas" id="rayas"></div></div>
       <div class="palma" id="palma"><div class="logo">PRO VIDEO<i>deslizá para mover</i></div></div>
+      <svg class="piel" id="pielDino" viewBox="0 0 290 470" preserveAspectRatio="none">
+        <circle cx="70" cy="250" r="14" fill="#3f8a3a"/><circle cx="225" cy="300" r="18" fill="#3f8a3a"/><circle cx="90" cy="380" r="11" fill="#3f8a3a"/><circle cx="205" cy="410" r="9" fill="#3f8a3a"/>
+        <g fill="#f2a65a" stroke="#c77b33" stroke-width="3"><path d="M145 192 l15 22 -15 22 -15 -22z"/><path d="M145 246 l14 21 -14 21 -14 -21z"/><path d="M145 298 l13 20 -13 20 -13 -20z"/><path d="M145 348 l12 18 -12 18 -12 -18z"/><path d="M145 396 l10 16 -10 16 -10 -16z"/></g>
+        <ellipse cx="126" cy="26" rx="7" ry="4" fill="#2b5a28"/><ellipse cx="164" cy="26" rx="7" ry="4" fill="#2b5a28"/>
+        <g class="ojo"><circle cx="92" cy="74" r="19" fill="#fff"/><circle cx="96" cy="78" r="9" fill="#1d1f2a"/><circle cx="99" cy="74" r="3" fill="#fff"/></g>
+        <g class="ojo"><circle cx="198" cy="74" r="19" fill="#fff"/><circle cx="194" cy="78" r="9" fill="#1d1f2a"/><circle cx="197" cy="74" r="3" fill="#fff"/></g>
+        <path d="M70 50 q22 -14 44 0 M176 50 q22 -14 44 0" stroke="#2b5a28" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <ellipse class="boca" cx="145" cy="134" rx="96" ry="22" fill="#6b1428"/>
+        <g class="dsup" fill="#fff"><path d="M60 124 h170 l-8 3 -8 12 -8 -12 -9 0 -8 12 -8 -12 -9 0 -8 12 -8 -12 -9 0 -8 12 -8 -12 -9 0 -8 12 -8 -12 -9 0 -8 12 -8 -12z"/></g>
+        <g class="dinf" fill="#fff"><path d="M64 144 h162 l-8 -3 -8 -11 -8 11 -9 0 -8 -11 -8 11 -9 0 -8 -11 -8 11 -9 0 -8 -11 -8 11 -9 0 -8 -11 -8 11 -9 0 -8 -11 -8 11z"/></g>
+      </svg>
+      <svg class="piel" id="pielTortuga" viewBox="0 0 290 470" preserveAspectRatio="none">
+        <g class="pata" fill="#a7d17f" stroke="#6f9a4a" stroke-width="3"><ellipse cx="22" cy="215" rx="20" ry="30"/></g><g class="pata" fill="#a7d17f" stroke="#6f9a4a" stroke-width="3"><ellipse cx="268" cy="215" rx="20" ry="30"/></g>
+        <g class="pata" fill="#a7d17f" stroke="#6f9a4a" stroke-width="3"><ellipse cx="34" cy="425" rx="18" ry="26"/></g><g class="pata" fill="#a7d17f" stroke="#6f9a4a" stroke-width="3"><ellipse cx="256" cy="425" rx="18" ry="26"/></g>
+        <ellipse cx="145" cy="318" rx="118" ry="138" fill="#7a9b3e" stroke="#4e6b28" stroke-width="9"/>
+        <g fill="#90b24d" stroke="#4e6b28" stroke-width="5"><path d="M145 268 l34 20 v40 l-34 20 -34 -20 v-40z"/><path d="M145 200 l26 14 v26 l-26 16 -26 -16 v-26z"/><path d="M145 372 l26 14 v26 l-26 16 -26 -16 v-26z"/><path d="M68 262 l24 14 v28 l-24 14 -22 -14 v-28z"/><path d="M222 262 l22 14 v28 l-22 14 -24 -14 v-28z"/><path d="M76 350 l22 14 v26 l-22 14 -20 -14 v-26z"/><path d="M214 350 l20 14 v26 l-20 14 -22 -14 v-26z"/></g>
+        <g class="ojo"><circle cx="100" cy="78" r="21" fill="#fff"/><circle cx="104" cy="82" r="10" fill="#1d1f2a"/><circle cx="107" cy="78" r="3.5" fill="#fff"/></g>
+        <g class="ojo"><circle cx="190" cy="78" r="21" fill="#fff"/><circle cx="186" cy="82" r="10" fill="#1d1f2a"/><circle cx="189" cy="78" r="3.5" fill="#fff"/></g>
+        <path d="M112 128 q33 24 66 0" stroke="#3f5f22" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <circle cx="76" cy="118" r="10" fill="#f4a6b8" opacity=".6"/><circle cx="214" cy="118" r="10" fill="#f4a6b8" opacity=".6"/>
+      </svg>
+      <svg class="piel" id="pielAuto" viewBox="0 0 290 470" preserveAspectRatio="none">
+        <g class="llanta"><rect x="-4" y="100" width="24" height="74" rx="8" fill="#16171d"/><line x1="8" y1="104" x2="8" y2="170" stroke="#4a4d5a" stroke-width="14" stroke-dasharray="4 7"/></g>
+        <g class="llanta"><rect x="270" y="100" width="24" height="74" rx="8" fill="#16171d"/><line x1="282" y1="104" x2="282" y2="170" stroke="#4a4d5a" stroke-width="14" stroke-dasharray="4 7"/></g>
+        <g class="llanta"><rect x="-4" y="330" width="24" height="78" rx="8" fill="#16171d"/><line x1="8" y1="334" x2="8" y2="404" stroke="#4a4d5a" stroke-width="14" stroke-dasharray="4 7"/></g>
+        <g class="llanta"><rect x="270" y="330" width="24" height="78" rx="8" fill="#16171d"/><line x1="282" y1="334" x2="282" y2="404" stroke="#4a4d5a" stroke-width="14" stroke-dasharray="4 7"/></g>
+        <rect x="128" y="0" width="12" height="470" fill="#fff" opacity=".85"/><rect x="150" y="0" width="12" height="470" fill="#fff" opacity=".85"/>
+        <g class="faro"><ellipse cx="72" cy="22" rx="30" ry="13" fill="#ffe680"/><ellipse cx="218" cy="22" rx="30" ry="13" fill="#ffe680"/></g>
+        <path d="M58 182 q87 -34 174 0 l-16 52 q-71 -18 -142 0z" fill="#25324f" stroke="#141a2b" stroke-width="4"/>
+        <path d="M78 196 q30 -12 56 -10" stroke="#8fa6d6" stroke-width="5" fill="none" opacity=".7" stroke-linecap="round"/>
+        <rect x="74" y="240" width="142" height="120" rx="22" fill="#000" opacity=".12"/>
+        <path d="M74 372 q71 14 142 0 l10 38 q-81 16 -162 0z" fill="#25324f" stroke="#141a2b" stroke-width="4"/>
+        <rect x="52" y="448" width="50" height="14" rx="6" fill="#ff4d4d"/><rect x="188" y="448" width="50" height="14" rx="6" fill="#ff4d4d"/>
+        <circle cx="145" cy="300" r="26" fill="#fff"/><text x="145" y="309" font-size="24" font-weight="900" text-anchor="middle" fill="#d63a3a" font-family="system-ui">PV</text>
+      </svg>
       <div class="panel" id="panel">
         <div class="tabs" id="tabs">
           <button data-v="cop" class="on" aria-label="Copiados">📋</button>
@@ -558,7 +612,7 @@ function aplicar(){ if(mouse.classList.contains('extra')){ mouse.style.transform
   mouse.style.transform = 'translate(' + T.tx + 'px,' + T.ty + 'px) rotateX(' + (T.rx + G.y) + 'deg) rotateY(' + (T.ry + G.x) + 'deg) rotateZ(' + T.rz + 'deg)';
   som.style.transform = 'translateX(' + (T.tx * .8) + 'px) scaleX(' + (1 - Math.abs(T.ry) / 90) + ')'; }
 function reposo(){ T = { rx:14, ry:0, rz:0, tx:0, ty:0 }; mouse.classList.remove('vivo'); mouse.classList.add('vuelve'); setTimeout(function(){ mouse.classList.remove('vuelve'); }, 720); aplicar(); clearTimeout(quieto); quieto = setTimeout(function(){ esc.classList.add('quieto'); }, 900); }
-function mover(dx, dy){ esc.classList.remove('quieto'); mouse.classList.add('vivo');
+function mover(dx, dy){ esc.classList.remove('quieto'); mouse.classList.add('vivo'); mouse.classList.add('anda'); clearTimeout(mover.a); mover.a = setTimeout(function(){ mouse.classList.remove('anda'); }, 260);
   var mx = Math.max(30, (innerWidth - mouse.offsetWidth) / 2 + 40), my = Math.max(30, innerHeight * .09);
   T.tx = Math.max(-mx, Math.min(mx, T.tx + dx * .8)); T.ty = Math.max(-my, Math.min(my, T.ty + dy * .7));
   T.ry = Math.max(-16, Math.min(16, dx * 2.2)); T.rx = 14 - Math.max(-10, Math.min(10, dy * 1.6)); T.rz = Math.max(-5, Math.min(5, dx * .5)); aplicar();
@@ -741,6 +795,28 @@ $('bCam').onclick = function(){ vib(10); camara(!document.body.classList.contain
 $('camX').onclick = function(){ vib(8); camara(false); };
 $('camSw').onclick = function(){ vib(8); CAMSRC = CAMSRC === 'pc' ? 'cel' : 'pc'; try{ localStorage.setItem('fmouse-cam', CAMSRC); }catch(e){} camPrender(); };
 document.addEventListener('visibilitychange', function(){ if(!document.body.classList.contains('camara')) return; if(document.hidden) camApagar(); else camPrender(); });
+/* 🎨 pieles: cada clic hace algo divertido (el dinosaurio ruge, el autito toca bocina) */
+var PIELES = [['', '🖱️ Normal'], ['dino', '🦖 Dinosaurio'], ['tortuga', '🐢 Tortuga'], ['auto', '🚗 Autito']], PIEL = '', AC = null;
+function sonido(tipo){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var t = AC.currentTime, g = AC.createGain(); g.connect(AC.destination);
+  function osc(tp, f1, f2, ini, dur, vol){ var o = AC.createOscillator(), gg = AC.createGain(); o.type = tp; o.frequency.setValueAtTime(f1, t + ini); o.frequency.exponentialRampToValueAtTime(f2, t + ini + dur);
+    gg.gain.setValueAtTime(0.0001, t + ini); gg.gain.exponentialRampToValueAtTime(vol, t + ini + .03); gg.gain.exponentialRampToValueAtTime(0.0001, t + ini + dur); o.connect(gg); gg.connect(g); o.start(t + ini); o.stop(t + ini + dur + .05); }
+  if(tipo === 'dino'){ osc('sawtooth', 150, 55, 0, .55, .35); osc('square', 92, 48, .02, .5, .12); }
+  else if(tipo === 'auto'){ osc('square', 440, 440, 0, .14, .18); osc('square', 440, 440, .2, .16, .18); }
+  else if(tipo === 'tortuga'){ osc('sine', 520, 900, 0, .12, .25); }
+  else if(tipo === 'motor'){ osc('sawtooth', 70, 110, 0, .35, .08); }
+}catch(e){} }
+function ponerPiel(p, avisar){ PIEL = p; if(p) mouse.setAttribute('data-piel', p); else mouse.removeAttribute('data-piel');
+  var d = PIELES.filter(function(x){ return x[0] === p; })[0] || PIELES[0]; $('bPiel').textContent = d[1]; try{ localStorage.setItem('fmouse-piel', p); }catch(e){}
+  if(!avisar) return;
+  if(p && document.body.classList.contains('forma-touch')) forma('mouse');
+  var dice = { dino:'¡Grrr! Soy el dinosaurio. Cada vez que hagas clic, abro la boca.', tortuga:'¡Hola! Soy la tortuga. Cuando me movés, camino con mis patitas.', auto:'¡Brum brum! Soy el autito. Tocá derecho y toco bocina.' }[p];
+  if(dice) flDecir(dice, null, 4500); else toast('🖱️ Mouse normal');
+  sonido(p); }
+$('bPiel').onclick = function(){ vib(10); var i = PIELES.map(function(x){ return x[0]; }).indexOf(PIEL); ponerPiel(PIELES[(i + 1) % PIELES.length][0], true); };
+[['bIzq', 'l'], ['bDer', 'r']].forEach(function(b){ $(b[0]).addEventListener('pointerdown', function(){ if(!PIEL) return;
+  mouse.classList.add('abre'); clearTimeout(ponerPiel.t); ponerPiel.t = setTimeout(function(){ mouse.classList.remove('abre'); }, 380);
+  if(PIEL === 'dino' && b[1] === 'l') sonido('dino'); else if(PIEL === 'auto') sonido(b[1] === 'r' ? 'auto' : 'motor'); else if(PIEL === 'tortuga') sonido('tortuga'); }); });
+try{ ponerPiel(localStorage.getItem('fmouse-piel') || '', false); }catch(e){}
 $('bForma').onclick = function(){ vib(10); forma(document.body.classList.contains('forma-touch') ? 'mouse' : 'touch'); };
 try{ forma(localStorage.getItem('fmouse-forma') || 'touch'); }catch(e){ forma('touch'); }
 
