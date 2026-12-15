@@ -3,7 +3,7 @@ Unicode true
 !include "MUI2.nsh"
 
 !define NOMBRE "Flashy Escritorio"
-!define VERSION "2"
+!define VERSION "3"
 !define EMPRESA "Pro Video JSRHG"
 !define DESINST "Software\Microsoft\Windows\CurrentVersion\Uninstall\FlashyEscritorio"
 !define ICONO "..\flashy-escritorio\flashy-escritorio.ico"
@@ -41,7 +41,7 @@ VIAddVersionKey "LegalCopyright" "${EMPRESA}"
 !insertmacro MUI_LANGUAGE "Spanish"
 
 !define PS '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe"'
-!define ARGS '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\FlashyEscritorio.ps1"'
+!define ARGS '-NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\FlashyEscritorio.ps1"'
 
 Function Abrir
   Exec '${PS} ${ARGS}'
