@@ -101,16 +101,21 @@ function enviar(){
   paquete().then(function(p){ return AUTO.car.writeValueWithoutResponse ? AUTO.car.writeValueWithoutResponse(p) : AUTO.car.writeValue(p); })
     .then(function(){ ENV++; }).catch(function(){}).then(function(){ AUTO.ocupado = false; });
 }
+function enchufar(d){ // conecta (o reconecta) sin mover nada: arranca siempre quieto
+  return d.gatt.connect()
+    .then(function(g){ return g.getPrimaryService(0xfff0); })
+    .then(function(s){ return s.getCharacteristic(AUTO.gen === 'leg' ? LEG.chr : GEN2.chr); })
+    .then(function(c){ AUTO.mov = { up:0, down:0, left:0, right:0 }; AUTO.car = c; AUTO.ocupado = false; clearInterval(AUTO.timer); AUTO.timer = setInterval(enviar, 10); $('est').textContent = '✅ Conectado: ' + (d.name || 'autito'); $('bCon').textContent = '🔌 Desconectar'; });
+}
 function conectar(){
   if(!navigator.bluetooth){ $('est').textContent = 'Este navegador no tiene Bluetooth. Usá Chrome en Android o en la compu.'; return; }
   navigator.bluetooth.requestDevice({ filters:[{ namePrefix:'SL-' }, { namePrefix:'QCAR' }], optionalServices:[0xfff0, 0x180f] })
     .then(function(d){ AUTO.dev = d; AUTO.gen = /^SL-/.test(d.name || '') ? 'leg' : 'gen2'; $('est').textContent = 'Conectando con ' + (d.name || 'el autito') + '…';
-      d.addEventListener('gattserverdisconnected', function(){ AUTO.car = null; clearInterval(AUTO.timer); $('est').textContent = 'Se desconectó el autito.'; $('bCon').textContent = '🔗 Conectar el autito'; });
-      return d.gatt.connect(); })
-    .then(function(g){ return g.getPrimaryService(0xfff0); })
-    .then(function(s){ return s.getCharacteristic(AUTO.gen === 'leg' ? LEG.chr : GEN2.chr); })
-    .then(function(c){ AUTO.car = c; clearInterval(AUTO.timer);
-      AUTO.timer = setInterval(enviar, 5); setInterval(function(){ var m = AUTO.mov; var anda = m.up || m.down || m.left || m.right; $('rit').textContent = AUTO.car ? ('📶 ' + ENV + ' órdenes por segundo' + (anda ? ' (andando)' : '')) : ''; ENV = 0; }, 1000);   // el motor necesita la orden repetida cada ~10 ms; si llega más espaciada, solo da tironcitos
+      d.addEventListener('gattserverdisconnected', function(){ AUTO.car = null; clearInterval(AUTO.timer); AUTO.mov = { up:0, down:0, left:0, right:0 }; document.querySelectorAll('.pad button').forEach(function(b){ b.classList.remove('on'); });
+        if(AUTO.manual){ $('est').textContent = 'Se desconectó el autito.'; $('bCon').textContent = '🔗 Conectar el autito'; return; }
+        $('est').textContent = '🔄 Se cortó, reconectando…'; setTimeout(function(){ enchufar(d).catch(function(){ $('est').textContent = 'Se desconectó el autito. Tocá Conectar.'; $('bCon').textContent = '🔗 Conectar el autito'; }); }, 400); });
+      AUTO.manual = false; return enchufar(d); })
+    .then(function(){ if(!AUTO.rit) AUTO.rit = setInterval(function(){ var m = AUTO.mov; var anda = m.up || m.down || m.left || m.right; $('rit').textContent = AUTO.car ? ('📶 ' + ENV + ' órdenes por segundo' + (anda ? ' (andando)' : '')) : ''; ENV = 0; }, 1000);   // el motor necesita la orden repetida cada ~10 ms; si llega más espaciada, solo da tironcitos
       $('est').textContent = '✅ Conectado: ' + (AUTO.dev.name || 'autito'); $('bCon').textContent = '🔌 Desconectar'; decir('¡Listo, ya tengo el autito! ¿Adónde vamos?'); })
     .catch(function(e){ if(e && e.name === 'NotFoundError') $('est').textContent = 'No elegiste ningún autito.'; else $('est').textContent = 'No pude conectar: ' + ((e && e.message) || 'probá de nuevo con el autito prendido y cerca.'); });
 }
@@ -140,7 +145,7 @@ document.querySelectorAll('.pad button[data-m]').forEach(function(b){
   b.addEventListener('pointerdown', function(e){ e.preventDefault(); if(!AUTO.car){ decir('Primero conectá el autito.'); return; } PILOTO = false; b.classList.add('on'); clearTimeout(CORTE); poner(d); try{ b.setPointerCapture(e.pointerId); }catch(_){} });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ b.addEventListener(ev, function(){ if(b.classList.contains('on')){ b.classList.remove('on'); poner(''); } }); });
 });
-$('bCon').onclick = function(){ if(AUTO.dev && AUTO.dev.gatt && AUTO.dev.gatt.connected){ parar(); AUTO.dev.gatt.disconnect(); return; } conectar(); };
+$('bCon').onclick = function(){ if(AUTO.dev && AUTO.dev.gatt && AUTO.dev.gatt.connected){ parar(); AUTO.manual = true; AUTO.dev.gatt.disconnect(); return; } conectar(); };
 $('selModo').value = String(MODO); $('selModo').onchange = function(){ MODO = Number(this.value); try{ localStorage.setItem('autito-modo', MODO); }catch(e){} $('est').textContent = 'Probando modo ' + MODO + ': mantené apretado adelante.'; };
 $('bTurbo').onclick = function(){ var on = !AUTO.turbo; orden({ accion: on ? 'prender' : 'apagar', aparato:'autito', valor:'turbo' }); this.classList.toggle('on', on); };
 $('bLuz').onclick = function(){ var on = !AUTO.luz; orden({ accion: on ? 'prender' : 'apagar', aparato:'autito', valor:'luces' }); this.classList.toggle('on', on); };
