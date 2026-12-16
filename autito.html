@@ -93,7 +93,7 @@ function paquete(){
   // en los "SL-" el valor de adelante/atrás es la FUERZA del motor (0 a 100): con 1 apenas zumba
   var F = AUTO.turbo ? 100 : FUERZA;
   if(AUTO.gen === 'leg') return Promise.resolve(new Uint8Array([MODO, m.up, m.down, m.left, m.right, AUTO.luz, AUTO.turbo, 0]));
-  return aes(new Uint8Array([0, 0x43, 0x54, 0x4c, m.up, m.down, m.left, m.right, AUTO.turbo ? 0x64 : 0x50, 0, 0, 0, 0, 0, 0, 0]));
+  return aes(new Uint8Array([0, 0x43, 0x54, 0x4c, m.up, m.down, m.left, m.right, AUTO.luz ? 0 : 1, AUTO.turbo ? 0x64 : 0x50, 0, 0, 0, 0, 0, 0]));   // byte 8 = luces, byte 9 = velocidad (0x50 normal, 0x64 turbo)
 }
 var ENV = 0;
 function enviar(){
