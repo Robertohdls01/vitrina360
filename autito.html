@@ -136,7 +136,7 @@ function orden(o){
   if(o.accion === 'prender' || o.accion === 'apagar'){ var on = o.accion === 'prender' ? 1 : 0; if(o.valor === 'luces') AUTO.luz = on; if(o.valor === 'turbo') AUTO.turbo = on; enviar(); return Promise.resolve(true); }
   return Promise.reject(new Error('El autito no sabe ' + o.accion + '.'));
 }
-function mover(dir, ms){ return orden({ accion: /izq|der|izquierda|derecha/.test(dir) && !/adelante/.test(dir) ? 'girar' : 'avanzar', aparato:'autito', valor:{ dir:dir, ms:ms } }); }
+function mover(dir, ms){ return orden({ accion: /izq|der|izquierda|derecha/.test(dir) && !/adelante/.test(dir) ? 'girar' : 'avanzar', aparato:'autito', valor:{ dir:dir, ms:Math.max(700, Math.min(1200, ms || 700)) } }); }   // pulsos muy cortos no alcanzan para arrancar el motor
 function parar(){ PILOTO = false; orden({ accion:'parar', aparato:'autito' }); $('bSola').textContent = '▶ Que maneje Flashy'; document.querySelectorAll('.pad button').forEach(function(b){ b.classList.remove('on'); }); }
 
 /* ---------- botones (mantener apretado) ---------- */
