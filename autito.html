@@ -53,7 +53,7 @@ h1{font-size:20px;margin:0}.sub{color:var(--sub);font-size:14px;margin:0}
       <button data-m="izquierda">⬅</button><button class="v">·</button><button data-m="derecha">➡</button>
       <button class="v">·</button><button data-m="atras">⬇</button><button class="v">·</button>
     </div>
-    <div class="fila"><div id="rit" style="font:700 14px system-ui;margin:6px 0"></div><select id="selModo" class="btn" title="Modo de manejo"><option value="0">Modo 0</option><option value="1">Modo 1</option><option value="2">Modo 2</option><option value="3">Modo 3</option><option value="4">Modo 4</option></select> <button class="btn" id="bTurbo">⚡ Turbo</button><button class="btn" id="bLuz">💡 Luces</button><button class="btn" id="bMic">🎤 Decile a Flashy</button></div>
+    <div class="fila"><div id="rit" style="font:700 14px system-ui;margin:6px 0"></div><select id="selCambio" class="btn" title="Cambio (velocidad máxima)"><option value="1">1ª suave</option><option value="2">2ª</option><option value="3">3ª</option><option value="4">4ª rápida</option></select> <select id="selModo" class="btn" title="Modo de manejo" style="display:none"><option value="0">Modo 0</option><option value="1">Modo 1</option><option value="2">Modo 2</option><option value="3">Modo 3</option><option value="4">Modo 4</option></select> <button class="btn" id="bTurbo">⚡ Turbo</button><button class="btn" id="bLuz">💡 Luces</button><button class="btn" id="bMic">🎤 Decile a Flashy</button></div>
     <p class="nota">Por voz: «adelante», «un poquito a la izquierda», «atrás», «derecha mucho», «pará», «turbo», «luces».</p>
   </div>
 
@@ -93,9 +93,20 @@ function paquete(){
   // en los "SL-" el valor de adelante/atrás es la FUERZA del motor (0 a 100): con 1 apenas zumba
   var F = AUTO.turbo ? 100 : FUERZA;
   if(AUTO.gen === 'leg') return Promise.resolve(new Uint8Array([MODO, m.up, m.down, m.left, m.right, AUTO.luz, AUTO.turbo, 0]));
-  return aes(new Uint8Array([0, 0x43, 0x54, 0x4c, m.up, m.down, m.left, m.right, AUTO.luz ? 0 : 1, AUTO.turbo ? 0x64 : 0x50, 0, 0, 0, 0, 0, 0]));   // byte 8 = luces, byte 9 = velocidad (0x50 normal, 0x64 turbo)
+  return aes(new Uint8Array([0, 0x43, 0x54, 0x4c, m.up, m.down, m.left, m.right, AUTO.luz ? 0 : 1, velocidad(), 0, 0, 0, 0, 0, 0]));   // byte 8 = luces, byte 9 = velocidad (0x50 normal, 0x64 turbo)
 }
 var ENV = 0;
+/* acelerador: cada cambio tiene su velocidad máxima; al arrancar sube de a poco (como pisar el acelerador despacio) */
+var CAMBIOS = [0, 45, 58, 70, 80], CAMBIO = 2; try{ CAMBIO = Number(localStorage.getItem('autito-cambio')) || 2; }catch(e){}
+var VEL = { act:0, ini:38, paso:0.4 }; // paso: cuánto sube cada 10 ms (de 38 a 80 tarda ~1 s)
+function velocidad(){
+  var m = AUTO.mov, anda = m.up || m.down;
+  var tope = AUTO.turbo ? 100 : CAMBIOS[PILOTO ? Math.min(CAMBIO, 2) : CAMBIO];   // Flashy sola maneja como mucho en 2ª
+  if(!anda){ VEL.act = 0; return CAMBIOS[CAMBIO]; }
+  if(VEL.act < VEL.ini) VEL.act = VEL.ini;
+  VEL.act = VEL.act < tope ? Math.min(tope, VEL.act + VEL.paso) : tope;
+  return Math.round(VEL.act);
+}
 function enviar(){
   if(!AUTO.car || AUTO.ocupado) return; AUTO.ocupado = true;
   paquete().then(function(p){ return AUTO.car.writeValueWithoutResponse ? AUTO.car.writeValueWithoutResponse(p) : AUTO.car.writeValue(p); })
@@ -146,6 +157,7 @@ document.querySelectorAll('.pad button[data-m]').forEach(function(b){
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ b.addEventListener(ev, function(){ if(b.classList.contains('on')){ b.classList.remove('on'); poner(''); } }); });
 });
 $('bCon').onclick = function(){ if(AUTO.dev && AUTO.dev.gatt && AUTO.dev.gatt.connected){ parar(); AUTO.manual = true; AUTO.dev.gatt.disconnect(); return; } conectar(); };
+$('selCambio').value = String(CAMBIO); $('selCambio').onchange = function(){ CAMBIO = Number(this.value); try{ localStorage.setItem('autito-cambio', CAMBIO); }catch(e){} decir('Puse ' + CAMBIO + 'ª.'); };
 $('selModo').value = String(MODO); $('selModo').onchange = function(){ MODO = Number(this.value); try{ localStorage.setItem('autito-modo', MODO); }catch(e){} $('est').textContent = 'Probando modo ' + MODO + ': mantené apretado adelante.'; };
 $('bTurbo').onclick = function(){ var on = !AUTO.turbo; orden({ accion: on ? 'prender' : 'apagar', aparato:'autito', valor:'turbo' }); this.classList.toggle('on', on); };
 $('bLuz').onclick = function(){ var on = !AUTO.luz; orden({ accion: on ? 'prender' : 'apagar', aparato:'autito', valor:'luces' }); this.classList.toggle('on', on); };
