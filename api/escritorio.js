@@ -83,8 +83,8 @@ module.exports = async (req, res) => {
   const cod = String(b.codigo || '').trim().toUpperCase();
   const plan = await planDe(cod, req);
   const kd = (plan ? cod : ip) + '|d' + dia, nd = (VECES.get(kd) || 0) + 1; VECES.set(kd, nd);
-  if (plan && nd > (plan === 'plus' ? Number(process.env.LIMITE_ESCRITORIO_PLUS_DIA || 400) : Number(process.env.LIMITE_ESCRITORIO_PAGO_DIA || 120))) return res.status(429).json({ decir: '¡Por hoy trabajamos un montón! Seguimos mañana.' });
-  if (!plan && nd > Number(process.env.LIMITE_ESCRITORIO_DIA || 10)) return res.status(429).json({ decir: 'Se terminaron las preguntas gratis de hoy. Para que te ayude todos los días, pedí Flashy Escritorio completo en Pro Video.', prueba: true });
+  if (plan && nd > (plan === 'plus' ? Number(process.env.LIMITE_ESCRITORIO_PLUS_DIA || 40) : Number(process.env.LIMITE_ESCRITORIO_PAGO_DIA || 15))) return res.status(429).json({ decir: '¡Por hoy trabajamos un montón! Seguimos mañana.' });
+  if (!plan && nd > Number(process.env.LIMITE_ESCRITORIO_DIA || 10)) return res.status(429).json({ decir: 'Se terminaron las preguntas gratis de hoy. Para que te ayude todos los días, sacá Flashy IA en vitrina360app.com.ar/escritorio.', prueba: true });
 
   if (b.modo === 'pagina') return pagina(b, res, KEY, plan, nd);
   const im = String(b.imagen || '').match(/^data:image\/(jpeg|png);base64,([A-Za-z0-9+/=]+)$/);

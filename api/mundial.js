@@ -19,7 +19,7 @@ async function listar() {
 const PRECIO_ARS = () => Number(process.env.MUNDIAL_PRECIO_ARS) || 5900;
 const SERV_ARS = () => Number(process.env.SERVICIOS_PRECIO_ARS) || 3900;
 // Flashy Maestra y Contigo: planes mensuales (Básico con el modelo rápido; Plus con el modelo más inteligente)
-const FLASHY = () => ({ 'flashy-basico': { titulo: 'Flashy Básico', ars: Number(process.env.FLASHY_BASICO_ARS) || 4400, usd: 3 }, 'flashy-plus': { titulo: 'Flashy Plus', ars: Number(process.env.FLASHY_PLUS_ARS) || 14500, usd: 10 }, 'compu-ia': { titulo: 'Flashy IA · Tu compu en tu celu', ars: Number(process.env.COMPU_IA_ARS) || 3900, usd: 3 }, 'compu-ia-plus': { titulo: 'Flashy IA Plus · Tu compu en tu celu', ars: Number(process.env.COMPU_IA_PLUS_ARS) || 7900, usd: 6 } });
+const FLASHY = () => ({ 'flashy-basico': { titulo: 'Flashy Básico', ars: Number(process.env.FLASHY_BASICO_ARS) || 4400, usd: 3 }, 'flashy-plus': { titulo: 'Flashy Plus', ars: Number(process.env.FLASHY_PLUS_ARS) || 14500, usd: 10 }, 'compu-ia': { titulo: 'Flashy IA (compu y celu)', ars: Number(process.env.COMPU_IA_ARS) || 3900, usd: 3 }, 'compu-ia-plus': { titulo: 'Flashy IA Plus (compu y celu)', ars: Number(process.env.COMPU_IA_PLUS_ARS) || 7900, usd: 6 } });
 const DIARIO = () => ({ ars: Number(process.env.DIARIO_PRECIO_ARS) || 2900, usd: Number(process.env.DIARIO_PRECIO_USD) || 3 });
 const okCod = c => /^[A-Z0-9]{8}$/.test(String(c || ''));
 const nuevoCod = () => Array.from(crypto.randomBytes(8), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
