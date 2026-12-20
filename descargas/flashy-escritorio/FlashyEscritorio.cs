@@ -692,9 +692,9 @@ public static class FlashyEscritorio
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-            // flota suave; al hablar, salta un poquito
+            // flota suave; al hablar, se mece despacito (antes saltaba muy rápido)
             double ahora = Environment.TickCount / 1000.0;
-            int dy = (int)(Math.Sin(ahora * 2.2) * 3 + (habla > 0 ? Math.Abs(Math.Sin(ahora * 14)) * -4 : 0));
+            int dy = (int)(Math.Sin(ahora * 2.2) * 3 + (habla > 0 ? Math.Abs(Math.Sin(ahora * 5)) * -2 : 0));
             if (foto != null) g.DrawImage(foto, new Rectangle(0, 5 + dy, T, T));
             else using (SolidBrush b = new SolidBrush(Color.FromArgb(226, 85, 154))) g.FillEllipse(b, 2, 7 + dy, T - 4, T - 4);
         }
