@@ -157,13 +157,25 @@
   }
   function sacarMarca() { if (marca) { marca.remove(); marca = null; } host.style.top = '14px'; }
 
-  function hacerlo(el, accion, texto) {
+  // nunca lo hace sola: comprar, pagar, enviar, borrar, iniciar sesión (eso siempre lo hace la persona)
+  const DELICADO = /compr|pag(ar|o)|envi(ar|á)|elimin|borr|confirm|inici(ar|á) sesi|ingres(ar|á)|log ?in|sign ?in|buy|pay|checkout|delete|suscrib|transfer/i;
+  function textoDe(el) { return ((el.innerText || el.value || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.title || '')).slice(0, 200); }
+  function enviarBusqueda(el) {
+    const f = el.form;
+    if (f) { try { f.requestSubmit ? f.requestSubmit() : f.submit(); return; } catch (e) {} }
+    ['keydown', 'keypress', 'keyup'].forEach(tipo => el.dispatchEvent(new KeyboardEvent(tipo, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true })));
+    const cerca = el.closest('form, [role=search], div');
+    const b = cerca && cerca.querySelector('button[type=submit], input[type=submit], button[aria-label*="usc" i], button[aria-label*="earch" i]');
+    if (b) b.click();
+  }
+  function hacerlo(el, accion, texto, buscar) {
     if (!el || !document.contains(el)) return decir('No encuentro ese botón. ¿Me preguntás de nuevo?');
     if (el.type === 'password') return decir('La contraseña la escribís vos. Yo no la toco.');
     if (accion === 'escribir' && texto && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) {
       el.focus();
       const set = Object.getOwnPropertyDescriptor(el.tagName === 'INPUT' ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype, 'value').set;
       set.call(el, texto); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+      if (buscar || el.type === 'search' || el.getAttribute('role') === 'searchbox' || /search|busc|^q$|field-keywords/i.test((el.name || '') + ' ' + (el.id || ''))) setTimeout(() => enviarBusqueda(el), 250);
     } else if (accion === 'escribir' && texto && el.isContentEditable) { el.focus(); document.execCommand('insertText', false, texto); }
     else { el.focus({ preventScroll: true }); el.click(); }
     sacarMarca();
@@ -185,12 +197,24 @@
       const el = Number.isInteger(r.elemento) ? refs[r.elemento] : null;
       const bot = [];
       let txt = r.decir;
+      const pide = /\b(entr|abr|and[aá]|ir a|llev|vamos|busc|pon[eé]|escrib|toc|apret|clic|seleccion|eleg|mostr|hacelo|dale)/i.test(pregunta) && !/^listo, ya lo hice/i.test(pregunta);
+      const buscar = /busc/i.test(pregunta);
+      let auto = null;
       if (el) {
         marcar(el);
-        if (r.sensible) txt += ' Este paso hacelo vos, y revisá bien antes de tocar.';
-        else if (el.type !== 'password') bot.push(['hac', '👉 Hacelo vos', () => hacerlo(el, r.accion, r.texto)]);
+        const delicado = r.sensible || el.type === 'password' || DELICADO.test(textoDe(el));
+        if (delicado) txt += ' Este paso hacelo vos, y revisá bien antes de tocar.';
+        else if (pide) { txt += ' Ya lo hago.'; auto = () => hacerlo(el, r.accion, r.texto, buscar); }
+        else bot.push(['hac', '👉 Hacelo vos', () => hacerlo(el, r.accion, r.texto, buscar)]);
       }
-      if (r.abrir) bot.push(['vam', '🌐 Vamos', () => { SEGUIR = true; guardar({ llegamos: true }); location.href = r.abrir; }]);
+      if (r.abrir) {
+        const ir = () => { SEGUIR = true; guardar({ llegamos: true }); location.href = r.abrir; };
+        if (pide && !auto) { txt += ' Vamos.'; auto = ir; } else bot.push(['vam', '🌐 Vamos', ir]);
+      }
+      if (auto) {
+        const t = setTimeout(auto, 1300);
+        bot.unshift(['no', '✋ Esperá', () => { clearTimeout(t); decir('Dale, no toco nada.', [['hac', '👉 Hacelo vos', auto]]); }]);
+      }
       if (r.seguir) bot.push(['seg', '✅ Listo, ¿y ahora?', () => preguntar('Listo, ya lo hice. ¿Cuál es el siguiente paso?')]);
       if (r.quedan === 0) txt += ' Esa fue tu última pregunta gratis de hoy.';
       decir(txt, bot);
