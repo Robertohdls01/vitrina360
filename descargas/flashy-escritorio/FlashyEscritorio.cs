@@ -579,6 +579,7 @@ public static class FlashyEscritorio
     {
         public static int GuardX = -1, GuardY = -1;
         Bitmap foto;
+        Bitmap[] boca; // cuadros de Flashy hablando (mueve la boca)
         System.Windows.Forms.Timer reloj;
         bool arrastrando, movio, acompanando;
         Point desde;
@@ -589,6 +590,19 @@ public static class FlashyEscritorio
         public Avatar(string archivo)
         {
             try { foto = new Bitmap(archivo); } catch { foto = null; }
+            try
+            {
+                string tira = Path.Combine(Path.GetDirectoryName(archivo), "flashy-habla.png");
+                if (File.Exists(tira))
+                {
+                    using (Bitmap t = new Bitmap(tira))
+                    {
+                        int n = t.Width / t.Height; boca = new Bitmap[n];
+                        for (int i = 0; i < n; i++) boca[i] = t.Clone(new Rectangle(i * t.Height, 0, t.Height, t.Height), t.PixelFormat);
+                    }
+                }
+            }
+            catch { boca = null; }
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             TopMost = true;
@@ -695,7 +709,9 @@ public static class FlashyEscritorio
             // flota suave; al hablar, se mece despacito (antes saltaba muy rápido)
             double ahora = Environment.TickCount / 1000.0;
             int dy = (int)(Math.Sin(ahora * 2.2) * 3 + (habla > 0 ? Math.Abs(Math.Sin(ahora * 5)) * -2 : 0));
-            if (foto != null) g.DrawImage(foto, new Rectangle(0, 5 + dy, T, T));
+            Bitmap cara = foto;
+            if (habla > 0 && boca != null && boca.Length > 0) cara = boca[(Environment.TickCount / 83) % boca.Length];   // 12 cuadros por segundo
+            if (cara != null) g.DrawImage(cara, new Rectangle(0, 5 + dy, T, T));
             else using (SolidBrush b = new SolidBrush(Color.FromArgb(226, 85, 154))) g.FillEllipse(b, 2, 7 + dy, T - 4, T - 4);
         }
     }
