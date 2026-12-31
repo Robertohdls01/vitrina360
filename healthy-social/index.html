@@ -6,6 +6,12 @@
 <title>Healthy Social · La red social sana para toda la familia</title>
 <meta name="description" content="Healthy Social: la red social sana para toda la familia. Gratis. Pro Video JSRHG.">
 <meta name="theme-color" content="#357A4E">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Healthy Social">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -92,6 +98,10 @@ footer{padding-bottom:96px}
 @keyframes flLate{50%{opacity:.3}}
 .tarjeta.recien{box-shadow:0 0 0 3px #7BC293,0 1px 3px rgba(0,0,0,.06);transition:box-shadow .6s}
 @media (prefers-reduced-motion:reduce){.fl-globo,.fl-globo .punto{animation:none}}
+.instalar{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #CFE2CF;border-radius:16px;padding:10px 12px;margin:10px auto 0;max-width:560px;width:calc(100% - 24px);box-sizing:border-box}
+.instalar img{width:40px;height:40px;border-radius:10px;flex:none}
+.instalar .txt{flex:1;min-width:0;font-size:14px}
+.instalar .txt b{display:block;font-size:15px}
 </style>
 </head>
 <body>
@@ -172,7 +182,7 @@ const T = {
 let lang = (() => { try { return localStorage.getItem("hs_lang") || null; } catch { return null; } })()
   || ((navigator.language || "es").startsWith("hi") ? "hi" : (navigator.language || "es").startsWith("es") ? "es" : "en");
 const t = (k) => (T[lang] && T[lang][k]) || T.es[k] || k;
-function setLang(l) { lang = l; try { localStorage.setItem("hs_lang", l); } catch {} document.documentElement.lang = l; render(); }
+function setLang(l) { lang = l; try { localStorage.setItem("hs_lang", l); } catch {} document.documentElement.lang = l; render(); if (typeof pintarInstalar === "function") pintarInstalar(); }
 
 // ---------- utilidades seguras para armar la página ----------
 function h(tag, attrs, ...kids) {
@@ -495,6 +505,35 @@ async function alEntrar(session) {
   render();
 }
 
+
+// ---------- Instalar como app ----------
+const TI = {
+  es: { titulo: "Instalá Healthy Social", sub: "Tenela en tu celular como una app, con su ícono.", boton: "Instalar", ios: "Tocá Compartir ⬆️ abajo y después \"Agregar a inicio\".", cerrar: "Ahora no" },
+  en: { titulo: "Install Healthy Social", sub: "Keep it on your phone like an app, with its icon.", boton: "Install", ios: "Tap Share ⬆️ below, then \"Add to Home Screen\".", cerrar: "Not now" },
+  hi: { titulo: "Healthy Social इंस्टॉल करें", sub: "इसे अपने फ़ोन पर ऐप की तरह, अपने आइकन के साथ रखें।", boton: "इंस्टॉल करें", ios: "नीचे शेयर ⬆️ पर टैप करें, फिर \"होम स्क्रीन पर जोड़ें\"।", cerrar: "अभी नहीं" }
+};
+const ti = (k) => (TI[lang] || TI.es)[k];
+let promptInstalar = null;
+const instalarBox = document.createElement("div");
+document.getElementById("app").before(instalarBox);
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+const yaInstalada = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function pintarInstalar() {
+  if (yaInstalada() || lsGet("hs_instalar_no") === "1" || (!promptInstalar && !esIOS)) { instalarBox.replaceChildren(); return; }
+  instalarBox.replaceChildren(h("div", { class: "instalar", role: "region", "aria-label": ti("titulo") },
+    h("img", { src: "/icon-192.png", alt: "" }),
+    h("div", { class: "txt" }, h("b", {}, ti("titulo")), esIOS && !promptInstalar ? ti("ios") : ti("sub")),
+    promptInstalar ? h("button", { type: "button", class: "btn chico", onclick: async () => {
+      const p = promptInstalar; promptInstalar = null; p.prompt();
+      try { await p.userChoice; } catch {}
+      pintarInstalar();
+    } }, ti("boton")) : null,
+    h("button", { type: "button", class: "icono", "aria-label": ti("cerrar"), title: ti("cerrar"), onclick: () => { lsSet("hs_instalar_no", "1"); pintarInstalar(); } }, "✕")));
+}
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); promptInstalar = e; pintarInstalar(); });
+window.addEventListener("appinstalled", () => { promptInstalar = null; pintarInstalar(); });
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+pintarInstalar();
 document.documentElement.lang = lang;
 sb.auth.onAuthStateChange((evento, session) => {
   if (evento === "SIGNED_IN" || evento === "SIGNED_OUT" || evento === "INITIAL_SESSION") {
