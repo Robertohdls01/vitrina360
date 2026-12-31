@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Healthy Social · La red social sana para toda la familia</title>
+<meta name="description" content="Healthy Social: la red social sana para toda la familia. Gratis. Pro Video JSRHG.">
+<meta name="theme-color" content="#357A4E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#357A4E;--verde2:#2F6B45;--fondo:#F3F7F1;--texto:#1F2E25;--suave:#5B6E61;--linea:#E2EADF;--tarjeta:#fff;--alerta:#9A5B00}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--texto);font-family:Nunito,"Noto Sans Devanagari",system-ui,sans-serif;font-size:16px;line-height:1.45}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.marca{font-family:Fredoka,"Noto Sans Devanagari",sans-serif;font-weight:700;color:var(--verde2)}
+header.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--linea);padding:12px 16px;display:flex;align-items:center;gap:10px}
+header.top .marca{font-size:22px;flex:1}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--verde);display:flex;align-items:center;justify-content:center;flex:none}
+.btn{border:0;border-radius:14px;background:var(--verde);color:#fff;font-weight:700;padding:13px 18px;min-height:46px}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.sec{background:#fff;color:var(--texto);border:1.5px solid #C9D5C6}
+.btn.chico{min-height:38px;padding:8px 12px;font-size:14px}
+.icono{width:44px;height:44px;border:0;border-radius:50%;background:#EEF3EC;display:flex;align-items:center;justify-content:center;flex:none}
+.tarjeta{background:var(--tarjeta);border-radius:18px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.pad{padding:14px}
+.col{display:flex;flex-direction:column;gap:12px}
+.fila{display:flex;align-items:center;gap:10px}
+.suave{color:var(--suave)}
+.chico{font-size:13px}
+label{font-weight:700;font-size:14px;display:block;margin-bottom:4px}
+input[type=text],input[type=email],input[type=password],textarea,select{width:100%;border:1.5px solid #C9D5C6;border-radius:12px;padding:12px;background:#fff;min-height:46px}
+textarea{resize:vertical;min-height:80px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #9CC9AB;outline-offset:1px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px}
+.check input{width:22px;height:22px;margin-top:1px;flex:none}
+.idiomas{display:flex;gap:6px}
+.idiomas button{border:1.5px solid #C9D5C6;background:#fff;border-radius:99px;padding:6px 12px;font-size:14px;min-height:36px}
+.idiomas button[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
+.barrita{background:#fff;border-bottom:1px solid var(--linea);padding:10px 0 12px}
+.barrita h2{margin:0 16px 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--suave)}
+.reels{display:flex;gap:12px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+.reel{flex:none;width:66px;text-align:center;font-size:11px;line-height:1.2;color:#2F4A38;text-decoration:none}
+.reel .aro{width:60px;height:60px;border-radius:50%;padding:3px;margin:0 auto 4px}
+.reel .cara{width:100%;height:100%;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-weight:700;font-size:15px;color:var(--texto)}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.sello{font-size:11px;font-weight:700;border-radius:99px;padding:4px 8px;white-space:nowrap}
+.sello.ok{color:var(--verde2);background:#E6F2E9}
+.sello.esp{color:var(--alerta);background:#FFF2DA}
+.sello.no{color:#8A2E2E;background:#F8E3E1}
+.foto{width:100%;border-radius:14px;display:block;margin-top:10px;background:#EEF3EC;max-height:520px;object-fit:cover}
+.acciones{display:flex;gap:8px;margin-top:10px}
+.acciones button{border:0;background:#F1F5EF;border-radius:12px;padding:8px 12px;min-height:40px;font-size:14px;display:flex;align-items:center;gap:6px}
+.acciones button[aria-pressed=true]{background:#E6F2E9;color:var(--verde2);font-weight:700}
+.comentario{background:#F6F8F5;border-radius:12px;padding:8px 10px;font-size:14px}
+.aviso{background:#E6F2E9;border-radius:14px;padding:12px 14px;font-size:14px;color:#2F4A38}
+.error{background:#F8E3E1;color:#7A2525;border-radius:12px;padding:10px 12px;font-size:14px}
+.oculto{display:none!important}
+footer{text-align:center;font-size:13px;color:var(--suave);padding:18px 16px 28px}
+.codigo{font-family:Fredoka,monospace;font-size:26px;letter-spacing:.12em;font-weight:700;color:var(--verde2)}
+.vacio{text-align:center;padding:30px 16px}
+.preview{max-width:100%;max-height:220px;border-radius:12px;display:block}
+.fl-fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;border:0;border-radius:99px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.18);padding:5px 14px 5px 5px;display:flex;align-items:center;gap:8px;font-family:Fredoka,sans-serif;font-weight:700;color:var(--verde2);font-size:16px}
+.fl-fab img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #E6F2E9}
+.fl-panel{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);max-height:min(82vh,680px);z-index:21;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.fl-cab{display:flex;align-items:center;gap:10px;padding:12px 14px 0}
+.fl-cara{width:56px;height:56px;border-radius:50%;overflow:hidden;flex:none;border:3px solid #E6F2E9;background:#EEF3EC}
+.fl-cara img,.fl-cara video{width:100%;height:100%;object-fit:cover;display:block}
+.fl-modos{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 14px}
+.fl-modos button{border:1.5px solid #C9D5C6;background:#fff;border-radius:12px;padding:8px 6px;min-height:42px;font-size:14px;font-weight:700}
+.fl-modos button[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
+.fl-lista{flex:1;overflow-y:auto;padding:4px 14px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.fl-msg{max-width:88%;border-radius:16px;padding:10px 12px;font-size:15px}
+.fl-msg.ella{background:#F1F5EF;align-self:flex-start;border-bottom-left-radius:4px}
+.fl-msg.yo{background:var(--verde);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.fl-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fl-chips button{border:1.5px solid #C9D5C6;background:#fff;border-radius:99px;padding:6px 12px;min-height:36px;font-size:14px}
+.fl-leer{margin:8px 0 0;padding-left:18px;font-size:14px}
+.fl-pie{display:flex;gap:8px;align-items:center;padding:0 14px}
+.fl-pie input{flex:1}
+.fl-mic.on{background:#F8E3E1;color:#8A2E2E}
+footer{padding-bottom:96px}
+.fl-globo{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;max-width:min(300px,calc(100% - 32px));background:#fff;border-radius:16px 16px 4px 16px;box-shadow:0 4px 16px rgba(0,0,0,.18);padding:10px 12px;font-size:15px;display:flex;gap:8px;align-items:flex-start;animation:flEntra .25s ease-out}
+.fl-globo.ok{border:2px solid #7BC293;background:#F1FAF3}
+.fl-globo.no{border:2px solid #E3A7A0}
+.fl-globo .punto{width:10px;height:10px;border-radius:50%;background:#F2B544;flex:none;margin-top:6px;animation:flLate 1s infinite}
+.fl-globo.ok .punto{background:#3E9A5E;animation:none}
+.fl-globo.no .punto{background:#C2554A;animation:none}
+@keyframes flEntra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes flLate{50%{opacity:.3}}
+.tarjeta.recien{box-shadow:0 0 0 3px #7BC293,0 1px 3px rgba(0,0,0,.06);transition:box-shadow .6s}
+@media (prefers-reduced-motion:reduce){.fl-globo,.fl-globo .punto{animation:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="vacio suave" id="cargando">…</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+"use strict";
+const SUPABASE_URL = "https://xsffighdhkkkdybpmrjf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_c9hF_d9bXE37iITWRqzK5g_uOcJmd37";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ---------- textos en 3 idiomas ----------
+const T = {
+  es: {
+    lema:"La red social sana para toda la familia", sub:"Gratis. Sin nada feo: Flashy revisa cada foto y cada mensaje antes de publicarse.",
+    entrar:"Entrar", crear:"Crear cuenta gratis", yaTengo:"Ya tengo cuenta", noTengo:"No tengo cuenta",
+    nombre:"Tu nombre", mail:"Tu mail", clave:"Contraseña (mínimo 8)", novedades:"Quiero recibir novedades de Healthy Social y Pro Video por mail.",
+    revisaMail:"Te mandamos un mail para confirmar tu cuenta. Abrilo y después volvé a entrar.",
+    bienvenida:"¡Bienvenido/a!", sinGrupo:"Para empezar, creá el grupo de tu familia o unite al de alguien con su código.",
+    nombreGrupo:"Nombre del grupo (ej.: Familia Pérez)", crearGrupo:"Crear grupo", codigo:"Código de invitación", unirme:"Unirme",
+    novedadesPV:"Novedades de Pro Video", queContas:"¿Qué querés contarle a tu familia?", foto:"Foto", publicar:"Publicar",
+    revisando:"Flashy lo está revisando", aprobado:"Revisado por Flashy", rechazado:"No se publicó",
+    pendienteAdmin:"Queda esperando que el admin del grupo lo apruebe.",
+    meGusta:"Me gusta", comentar:"Comentar", escribiComentario:"Escribí un comentario", enviar:"Enviar",
+    vacio:"Todavía no hay publicaciones. ¡Sé el primero en saludar a la familia!",
+    invitar:"Invitar a la familia", tuCodigo:"Código de este grupo", compartir:"Compartir por WhatsApp", copiar:"Copiar código", copiado:"¡Copiado!",
+    msgInvitar:"¡Sumate a nuestro grupo familiar en Healthy Social, la red social sana! Entrá a {url} y usá el código {code}",
+    otroGrupo:"Crear o unirme a otro grupo", salir:"Salir", grupo:"Grupo",
+    esperaTuOk:"Espera tu OK", pendientes:"Para aprobar (sos admin)", aprobar:"Aprobar", rechazar:"Rechazar",
+    borrar:"Borrar", hace:"hace", min:"min", h:"h", d:"d", ahora:"ahora",
+    errGenerico:"Algo salió mal. Probá de nuevo.", errCodigo:"Ese código no existe.", errLogin:"Mail o contraseña incorrectos.",
+    errFoto:"La foto tiene que ser JPG, PNG o WEBP.", cerrar:"Cerrar", miembros:"miembros"
+  },
+  en: {
+    lema:"The healthy social network for the whole family", sub:"Free. Nothing nasty: Flashy checks every photo and message before it's posted.",
+    entrar:"Log in", crear:"Create free account", yaTengo:"I have an account", noTengo:"I don't have an account",
+    nombre:"Your name", mail:"Your email", clave:"Password (at least 8)", novedades:"I want to get news from Healthy Social and Pro Video by email.",
+    revisaMail:"We sent you an email to confirm your account. Open it and then log in again.",
+    bienvenida:"Welcome!", sinGrupo:"To start, create your family group or join someone's with their code.",
+    nombreGrupo:"Group name (e.g. The Smith Family)", crearGrupo:"Create group", codigo:"Invite code", unirme:"Join",
+    novedadesPV:"News from Pro Video", queContas:"What do you want to tell your family?", foto:"Photo", publicar:"Post",
+    revisando:"Flashy is checking it", aprobado:"Checked by Flashy", rechazado:"Not posted",
+    pendienteAdmin:"It's waiting for the group admin to approve it.",
+    meGusta:"Like", comentar:"Comment", escribiComentario:"Write a comment", enviar:"Send",
+    vacio:"No posts yet. Be the first to say hi to the family!",
+    invitar:"Invite family", tuCodigo:"This group's code", compartir:"Share on WhatsApp", copiar:"Copy code", copiado:"Copied!",
+    msgInvitar:"Join our family group on Healthy Social, the healthy social network! Go to {url} and use the code {code}",
+    otroGrupo:"Create or join another group", salir:"Log out", grupo:"Group",
+    esperaTuOk:"Waiting for your OK", pendientes:"To approve (you're admin)", aprobar:"Approve", rechazar:"Reject",
+    borrar:"Delete", hace:"", min:"min ago", h:"h ago", d:"d ago", ahora:"now",
+    errGenerico:"Something went wrong. Try again.", errCodigo:"That code doesn't exist.", errLogin:"Wrong email or password.",
+    errFoto:"The photo must be JPG, PNG or WEBP.", cerrar:"Close", miembros:"members"
+  },
+  hi: {
+    lema:"पूरे परिवार के लिए स्वस्थ सोशल नेटवर्क", sub:"मुफ़्त। कुछ भी गलत नहीं: फ्लैशी हर फ़ोटो और संदेश को पोस्ट होने से पहले जाँचती है।",
+    entrar:"लॉग इन", crear:"मुफ़्त खाता बनाएँ", yaTengo:"मेरा खाता है", noTengo:"मेरा खाता नहीं है",
+    nombre:"आपका नाम", mail:"आपका ईमेल", clave:"पासवर्ड (कम से कम 8)", novedades:"मैं Healthy Social और Pro Video की खबरें ईमेल पर पाना चाहता/चाहती हूँ।",
+    revisaMail:"हमने आपका खाता पक्का करने के लिए ईमेल भेजा है। उसे खोलें और फिर लॉग इन करें।",
+    bienvenida:"स्वागत है!", sinGrupo:"शुरू करने के लिए अपने परिवार का ग्रुप बनाएँ या किसी के कोड से जुड़ें।",
+    nombreGrupo:"ग्रुप का नाम (जैसे: शर्मा परिवार)", crearGrupo:"ग्रुप बनाएँ", codigo:"आमंत्रण कोड", unirme:"जुड़ें",
+    novedadesPV:"Pro Video की खबरें", queContas:"आप अपने परिवार को क्या बताना चाहते हैं?", foto:"फ़ोटो", publicar:"पोस्ट करें",
+    revisando:"फ्लैशी जाँच रही है", aprobado:"फ्लैशी ने जाँचा", rechazado:"पोस्ट नहीं हुआ",
+    pendienteAdmin:"यह ग्रुप एडमिन की मंज़ूरी का इंतज़ार कर रहा है।",
+    meGusta:"पसंद", comentar:"टिप्पणी", escribiComentario:"टिप्पणी लिखें", enviar:"भेजें",
+    vacio:"अभी कोई पोस्ट नहीं है। परिवार को सबसे पहले नमस्ते कहें!",
+    invitar:"परिवार को बुलाएँ", tuCodigo:"इस ग्रुप का कोड", compartir:"WhatsApp पर भेजें", copiar:"कोड कॉपी करें", copiado:"कॉपी हो गया!",
+    msgInvitar:"Healthy Social पर हमारे परिवार के ग्रुप से जुड़ें! {url} पर जाएँ और कोड {code} डालें",
+    otroGrupo:"नया ग्रुप बनाएँ या जुड़ें", salir:"लॉग आउट", grupo:"ग्रुप",
+    esperaTuOk:"आपके OK का इंतज़ार", pendientes:"मंज़ूरी के लिए (आप एडमिन हैं)", aprobar:"मंज़ूर करें", rechazar:"अस्वीकार करें",
+    borrar:"हटाएँ", hace:"", min:"मिनट पहले", h:"घंटे पहले", d:"दिन पहले", ahora:"अभी",
+    errGenerico:"कुछ गलत हो गया। फिर से कोशिश करें।", errCodigo:"यह कोड मौजूद नहीं है।", errLogin:"ईमेल या पासवर्ड गलत है।",
+    errFoto:"फ़ोटो JPG, PNG या WEBP होनी चाहिए।", cerrar:"बंद करें", miembros:"सदस्य"
+  }
+};
+let lang = (() => { try { return localStorage.getItem("hs_lang") || null; } catch { return null; } })()
+  || ((navigator.language || "es").startsWith("hi") ? "hi" : (navigator.language || "es").startsWith("es") ? "es" : "en");
+const t = (k) => (T[lang] && T[lang][k]) || T.es[k] || k;
+function setLang(l) { lang = l; try { localStorage.setItem("hs_lang", l); } catch {} document.documentElement.lang = l; render(); }
+
+// ---------- utilidades seguras para armar la página ----------
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "style") el.setAttribute("style", v);
+    else if (k === "html") continue; // nunca se usa innerHTML con datos
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+}
+const svg = (path, size = 20, color = "currentColor") => {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("width", size); s.setAttribute("height", size); s.setAttribute("viewBox", "0 0 24 24");
+  s.setAttribute("fill", "none"); s.setAttribute("stroke", color); s.setAttribute("stroke-width", "2");
+  s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true");
+  path.split("|").forEach(d => { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); s.append(p); });
+  return s;
+};
+const ICON = {
+  casa:"M3 11l9-7 9 7|M5 10v10h14V10|M12 17s-3-1.8-3-3.6A1.6 1.6 0 0 1 12 12a1.6 1.6 0 0 1 3 1.4C15 15.2 12 17 12 17z",
+  corazon:"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z",
+  globo:"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z",
+  foto:"M4 7h3l2-2h6l2 2h3v12H4z|M12 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+  persona:"M10 8a4 4 0 1 0 0-.01|M3 20c1-4 4-6 7-6|M18 13v6|M15 16h6",
+  salir:"M15 4h4v16h-4|M10 8l-4 4 4 4|M6 12h10",
+  escudo:"M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z|M8.5 12l2.5 2.5 4.5-5"
+};
+const COLORES = ["#F6D9C4","#DCEBFA","#DDF0E2","#FDEBC8","#F7DDE7","#E6E1F6"];
+const colorDe = (id) => COLORES[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORES.length];
+const iniciales = (n) => (n || "?").trim().split(/\s+/).slice(0, 2).map(p => p[0]).join("").toUpperCase();
+function haceCuanto(fecha) {
+  const s = (Date.now() - new Date(fecha).getTime()) / 1000;
+  if (s < 60) return t("ahora");
+  const pre = t("hace") ? t("hace") + " " : "";
+  if (s < 3600) return pre + Math.floor(s / 60) + " " + t("min");
+  if (s < 86400) return pre + Math.floor(s / 3600) + " " + t("h");
+  return pre + Math.floor(s / 86400) + " " + t("d");
+}
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+// ---------- estado ----------
+const S = { session: null, perfil: null, grupos: [], grupoId: null, posts: [], promos: [], fotoUrls: {}, modoAuth: "crear", aviso: "", error: "", mostrarInvitar: false, mostrarOtro: false, abiertos: new Set(), cargando: false };
+
+// ---------- pantalla ----------
+const app = document.getElementById("app");
+function render() {
+  const foco = document.activeElement && document.activeElement.id;
+  app.replaceChildren();
+  if (!S.session) app.append(pantallaAuth());
+  else if (!S.grupos.length || S.mostrarOtro) app.append(pantallaGrupo());
+  else app.append(pantallaInicio());
+  app.append(h("footer", {}, "Healthy Social · Pro Video JSRHG"));
+  if (foco) { const el = document.getElementById(foco); if (el) el.focus(); }
+  if (window.flPintar) { flPintar(); flAvisoAdmin(); }
+}
+
+function selectorIdioma() {
+  return h("div", { class: "idiomas", role: "group", "aria-label": "Idioma / Language / भाषा" },
+    [["es", "Español"], ["en", "English"], ["hi", "हिन्दी"]].map(([c, n]) =>
+      h("button", { type: "button", "aria-pressed": String(lang === c), onclick: () => setLang(c) }, n)));
+}
+function logo(size = 38) {
+  return h("div", { class: "logo", style: `width:${size}px;height:${size}px` }, svg(ICON.casa, Math.round(size * .6), "#fff"));
+}
+const msgs = () => [S.error && h("div", { class: "error", role: "alert" }, S.error), S.aviso && h("div", { class: "aviso", role: "status" }, S.aviso)];
+
+function pantallaAuth() {
+  const crear = S.modoAuth === "crear";
+  const form = h("form", { class: "col", onsubmit: async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target); S.error = ""; S.aviso = "";
+    const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+    try {
+      if (crear) {
+        const { data, error } = await sb.auth.signUp({ email: f.get("mail").trim(), password: f.get("clave"),
+          options: { emailRedirectTo: location.origin, data: { display_name: f.get("nombre").trim(), lang, accepts_news: f.get("news") === "on" } } });
+        if (error) throw error;
+        if (!data.session) { S.aviso = t("revisaMail"); S.modoAuth = "entrar"; }
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email: f.get("mail").trim(), password: f.get("clave") });
+        if (error) { S.error = t("errLogin"); }
+      }
+    } catch (err) { S.error = (err && err.message) || t("errGenerico"); }
+    btn.disabled = false; render();
+  } },
+    crear && h("div", {}, h("label", { for: "nombre" }, t("nombre")), h("input", { id: "nombre", name: "nombre", type: "text", required: true, maxlength: "60", autocomplete: "name" })),
+    h("div", {}, h("label", { for: "mail" }, t("mail")), h("input", { id: "mail", name: "mail", type: "email", required: true, autocomplete: "email" })),
+    h("div", {}, h("label", { for: "clave" }, t("clave")), h("input", { id: "clave", name: "clave", type: "password", required: true, minlength: "8", autocomplete: crear ? "new-password" : "current-password" })),
+    crear && h("label", { class: "check" }, h("input", { type: "checkbox", name: "news" }), t("novedades")),
+    h("button", { class: "btn", type: "submit" }, crear ? t("crear") : t("entrar")),
+    h("button", { class: "btn sec", type: "button", onclick: () => { S.modoAuth = crear ? "entrar" : "crear"; S.error = ""; render(); } }, crear ? t("yaTengo") : t("noTengo"))
+  );
+  return h("main", { class: "col pad", style: "padding-top:32px" },
+    h("div", { class: "fila" }, logo(44), h("div", { class: "marca", style: "font-size:26px" }, "Healthy Social")),
+    selectorIdioma(),
+    h("h1", { style: "margin:0;font-family:Fredoka,'Noto Sans Devanagari',sans-serif;font-weight:600;font-size:30px;line-height:1.15" }, t("lema")),
+    h("div", { class: "aviso fila", style: "align-items:flex-start" }, svg(ICON.escudo, 22, "#2F6B45"), h("span", {}, t("sub"))),
+    msgs(), h("div", { class: "tarjeta" }, form));
+}
+
+function pantallaGrupo() {
+  const crearF = h("form", { class: "col", onsubmit: async (e) => {
+    e.preventDefault(); S.error = "";
+    const nombre = new FormData(e.target).get("g").trim(); if (!nombre) return;
+    const { data, error } = await sb.rpc("create_group", { p_name: nombre });
+    if (error) { S.error = t("errGenerico"); render(); return; }
+    S.mostrarOtro = false; await cargarGrupos(data.id); S.mostrarInvitar = true; render();
+  } }, h("label", { for: "g" }, t("nombreGrupo")), h("input", { id: "g", name: "g", type: "text", required: true, maxlength: "60" }), h("button", { class: "btn", type: "submit" }, t("crearGrupo")));
+  const unirF = h("form", { class: "col", onsubmit: async (e) => {
+    e.preventDefault(); S.error = "";
+    const code = new FormData(e.target).get("c").trim(); if (!code) return;
+    const { data, error } = await sb.rpc("join_group", { p_code: code });
+    if (error) { S.error = t("errCodigo"); render(); return; }
+    S.mostrarOtro = false; await cargarGrupos(data.id); render();
+  } }, h("label", { for: "c" }, t("codigo")), h("input", { id: "c", name: "c", type: "text", required: true, maxlength: "12", autocapitalize: "characters", value: new URLSearchParams(location.search).get("codigo") || "" }), h("button", { class: "btn sec", type: "submit" }, t("unirme")));
+  return h("main", { class: "col pad", style: "padding-top:28px" },
+    h("div", { class: "fila" }, logo(40), h("div", { class: "marca", style: "font-size:24px;flex:1" }, "Healthy Social"),
+      S.grupos.length ? h("button", { class: "btn sec chico", onclick: () => { S.mostrarOtro = false; render(); } }, t("cerrar")) : null),
+    h("h1", { style: "margin:0;font-family:Fredoka,'Noto Sans Devanagari',sans-serif;font-weight:600;font-size:26px" }, t("bienvenida") + (S.perfil ? " " + S.perfil.display_name : "")),
+    h("p", { class: "suave", style: "margin:0" }, t("sinGrupo")), msgs(),
+    h("div", { class: "tarjeta" }, crearF), h("div", { class: "tarjeta" }, unirF),
+    h("button", { class: "btn sec", onclick: salir }, t("salir")));
+}
+
+function barrita() {
+  if (!S.promos.length) return null;
+  return h("section", { class: "barrita", "aria-label": t("novedadesPV") }, h("h2", {}, t("novedadesPV")),
+    h("div", { class: "reels" }, S.promos.map(p => {
+      const titulo = p["title_" + lang] || p.title_es;
+      const inner = [h("div", { class: "aro", style: `background:${p.ring}` }, h("div", { class: "cara", style: `background:${p.bg}` }, p.initials)), titulo];
+      return p.url ? h("a", { class: "reel", href: p.url, target: "_blank", rel: "noopener" }, inner) : h("div", { class: "reel" }, inner);
+    })));
+}
+
+function pantallaInicio() {
+  const g = S.grupos.find(x => x.id === S.grupoId) || S.grupos[0];
+  const esAdmin = g && g.role === "admin";
+  const top = h("header", { class: "top" }, logo(36), h("div", { class: "marca" }, "Healthy Social"),
+    h("button", { class: "icono", "aria-label": t("invitar"), title: t("invitar"), onclick: () => { S.mostrarInvitar = !S.mostrarInvitar; render(); } }, svg(ICON.persona)),
+    h("button", { class: "icono", "aria-label": t("salir"), title: t("salir"), onclick: salir }, svg(ICON.salir)));
+  const selector = h("div", { class: "fila pad", style: "padding-bottom:0" },
+    h("label", { for: "grupoSel", style: "margin:0" }, t("grupo")),
+    h("select", { id: "grupoSel", style: "flex:1", onchange: async (e) => {
+      if (e.target.value === "__nuevo") { S.mostrarOtro = true; render(); return; }
+      S.grupoId = e.target.value; lsSet("hs_grupo", S.grupoId); await cargarPosts(); render();
+    } }, S.grupos.map(x => h("option", { value: x.id, selected: x.id === g.id }, x.name)), h("option", { value: "__nuevo" }, "+ " + t("otroGrupo"))));
+  const invitar = S.mostrarInvitar && g ? h("section", { class: "tarjeta col", style: "margin:12px 14px 0", "aria-label": t("invitar") },
+    h("div", { class: "suave chico" }, t("tuCodigo")), h("div", { class: "codigo" }, g.invite_code),
+    h("div", { class: "fila", style: "flex-wrap:wrap" },
+      h("a", { class: "btn", style: "text-decoration:none;display:inline-flex;align-items:center", target: "_blank", rel: "noopener",
+        href: "https://wa.me/?text=" + encodeURIComponent(t("msgInvitar").replace("{url}", location.origin + "/?codigo=" + g.invite_code).replace("{code}", g.invite_code)) }, t("compartir")),
+      h("button", { class: "btn sec", onclick: async (e) => { try { await navigator.clipboard.writeText(g.invite_code); e.target.textContent = t("copiado"); } catch {} } }, t("copiar")))) : null;
+  const compositor = componer(g);
+  const yo = S.session.user.id;
+  const pend = esAdmin ? S.posts.filter(p => p.status === "pending") : [];
+  const lista = S.posts.filter(p => p.status === "approved" || (p.author_id === yo && !(esAdmin && p.status === "pending")));
+  return h("div", {}, top, barrita(), selector, invitar, msgs().map(m => m && h("div", { style: "margin:12px 14px 0" }, m)),
+    h("main", { class: "col pad" }, compositor,
+      pend.length ? h("section", { class: "col", "aria-label": t("pendientes") }, h("h2", { style: "margin:4px 0 0;font-size:15px" }, t("pendientes")), pend.map(p => tarjetaPost(p, true))) : null,
+      lista.length ? lista.map(p => tarjetaPost(p, false)) : h("div", { class: "tarjeta vacio suave" }, t("vacio"))));
+}
+
+function componer(g) {
+  let archivo = null;
+  const prev = h("div", {});
+  const input = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", class: "oculto", id: "fotoIn", onchange: (e) => {
+    archivo = e.target.files[0] || null; prev.replaceChildren();
+    if (archivo && !/^image\/(jpeg|png|webp)$/.test(archivo.type)) { archivo = null; prev.append(h("div", { class: "error" }, t("errFoto"))); return; }
+    if (archivo) prev.append(h("img", { class: "preview", src: URL.createObjectURL(archivo), alt: "" }));
+  } });
+  const form = h("form", { class: "tarjeta col", onsubmit: async (e) => {
+    e.preventDefault(); S.error = "";
+    const texto = new FormData(e.target).get("txt").trim();
+    if (!texto && !archivo) return;
+    const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+    try {
+      let path = null;
+      if (archivo) {
+        const blob = await achicar(archivo);
+        path = `${g.id}/${crypto.randomUUID()}.jpg`;
+        const up = await sb.storage.from("fotos").upload(path, blob, { contentType: "image/jpeg" });
+        if (up.error) throw up.error;
+      }
+      const { data, error } = await sb.from("posts").insert({ group_id: g.id, author_id: S.session.user.id, body: texto || null, image_path: path }).select().single();
+      if (error) throw error;
+      const conFlashy = !!window.flAviso;
+      if (conFlashy) flAviso("reviso");
+      const rv = await sb.functions.invoke("revisar", { body: { tipo: "publicacion", id: data.id } });
+      if (conFlashy) flResultado(rv && rv.data, data.id);
+      await cargarPosts();
+    } catch (err) { S.error = t("errGenerico"); if (window.flGlobo) flGlobo.replaceChildren(); }
+    render();
+  } },
+    h("label", { for: "txt", class: "oculto" }, t("queContas")),
+    h("textarea", { id: "txt", name: "txt", maxlength: "2000", placeholder: t("queContas") }), prev,
+    h("div", { class: "fila" },
+      h("label", { for: "fotoIn", class: "btn sec chico", style: "margin:0;display:inline-flex;align-items:center;gap:6px;cursor:pointer" }, svg(ICON.foto, 18), t("foto")), input,
+      h("div", { style: "flex:1" }), h("button", { class: "btn", type: "submit" }, t("publicar"))));
+  return form;
+}
+
+function tarjetaPost(p, paraAprobar) {
+  const yo = S.session.user.id;
+  const autor = p.autor || { display_name: "?" };
+  let sello = null;
+  if (p.status === "approved") sello = h("span", { class: "sello ok" }, "✓ " + t("aprobado"));
+  else if (p.status === "pending") sello = h("span", { class: "sello esp" }, paraAprobar ? t("esperaTuOk") : t("revisando"));
+  else sello = h("span", { class: "sello no" }, t("rechazado"));
+  const likes = p.likes || [];
+  const yoLike = likes.some(l => l.user_id === yo);
+  const coms = (p.comentarios || []).filter(c => c.status === "approved" || c.author_id === yo);
+  const abierto = S.abiertos.has(p.id);
+  const card = h("article", { class: "tarjeta" + (window.F && p.id === F.recien ? " recien" : "") },
+    h("div", { class: "fila" },
+      h("div", { class: "avatar", style: `background:${colorDe(p.author_id)}` }, iniciales(autor.display_name)),
+      h("div", { style: "flex:1;min-width:0" }, h("div", { style: "font-weight:700" }, autor.display_name), h("div", { class: "suave chico" }, haceCuanto(p.created_at))),
+      sello),
+    p.body ? h("p", { style: "margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere" }, p.body) : null,
+    p.image_path && S.fotoUrls[p.image_path] ? h("img", { class: "foto", src: S.fotoUrls[p.image_path], alt: "", loading: "lazy" }) : null,
+    p.status === "pending" && p.author_id === yo ? h("p", { class: "suave chico", style: "margin:8px 0 0" }, t("pendienteAdmin")) : null,
+    p.status === "rejected" && p.review_note ? h("p", { class: "suave chico", style: "margin:8px 0 0" }, p.review_note.replace(/^flashy:\s*/, "")) : null,
+    paraAprobar ? h("div", { class: "acciones" },
+      h("button", { onclick: () => revisarAdmin("post", p.id, "approved") }, t("aprobar")),
+      h("button", { onclick: () => revisarAdmin("post", p.id, "rejected") }, t("rechazar"))) : null,
+    p.status === "approved" ? h("div", { class: "acciones" },
+      h("button", { "aria-pressed": String(yoLike), onclick: () => toggleLike(p, yoLike) }, svg(ICON.corazon, 18), `${t("meGusta")} · ${likes.length}`),
+      h("button", { "aria-expanded": String(abierto), onclick: () => { abierto ? S.abiertos.delete(p.id) : S.abiertos.add(p.id); render(); } }, svg(ICON.globo, 18), `${t("comentar")} · ${coms.length}`),
+      p.author_id === yo || (S.grupos.find(x => x.id === p.group_id) || {}).role === "admin" ? h("button", { onclick: () => borrarPost(p) }, t("borrar")) : null) : null,
+    p.status !== "approved" && p.author_id === yo && !paraAprobar ? h("div", { class: "acciones" }, h("button", { onclick: () => borrarPost(p) }, t("borrar"))) : null,
+    abierto && p.status === "approved" ? h("div", { class: "col", style: "margin-top:10px;gap:8px" },
+      coms.map(c => h("div", { class: "comentario" }, h("b", {}, (c.autor || {}).display_name || "?"), " ", c.body,
+        c.status === "pending" ? h("span", { class: "suave chico" }, " · " + t("revisando")) : null,
+        c.status === "rejected" ? h("span", { class: "suave chico" }, " · " + t("rechazado")) : null,
+        c.status === "pending" && (S.grupos.find(x => x.id === p.group_id) || {}).role === "admin"
+          ? h("span", {}, " ", h("button", { class: "btn chico", style: "min-height:32px;padding:4px 10px", onclick: () => revisarAdmin("comment", c.id, "approved") }, t("aprobar"))) : null)),
+      h("form", { class: "fila", onsubmit: async (e) => {
+        e.preventDefault(); const txt = new FormData(e.target).get("c").trim(); if (!txt) return;
+        const { data, error } = await sb.from("comments").insert({ post_id: p.id, author_id: yo, body: txt }).select().single();
+        if (!error) { if (window.flAviso) flAviso("revisoCom"); const rv = await sb.functions.invoke("revisar", { body: { tipo: "comentario", id: data.id } }); if (window.flResultado) flResultado(rv && rv.data, null, true); }
+        await cargarPosts(); render();
+      } }, h("label", { for: "c_" + p.id, class: "oculto" }, t("escribiComentario")),
+        h("input", { id: "c_" + p.id, name: "c", type: "text", maxlength: "500", placeholder: t("escribiComentario") }),
+        h("button", { class: "btn chico", type: "submit" }, t("enviar")))) : null);
+  return card;
+}
+
+// ---------- datos ----------
+async function cargarPerfil() {
+  const { data } = await sb.from("profiles").select("*").eq("id", S.session.user.id).maybeSingle();
+  S.perfil = data;
+  if (data && !lsGet("hs_lang") && T[data.lang]) lang = data.lang;
+}
+async function cargarGrupos(preferido) {
+  const { data } = await sb.from("group_members").select("role, groups(id, name, invite_code)").eq("user_id", S.session.user.id);
+  S.grupos = (data || []).filter(r => r.groups).map(r => ({ ...r.groups, role: r.role }));
+  const guardado = preferido || lsGet("hs_grupo");
+  S.grupoId = S.grupos.some(g => g.id === guardado) ? guardado : (S.grupos[0] && S.grupos[0].id);
+  if (S.grupoId) { lsSet("hs_grupo", S.grupoId); await cargarPosts(); }
+}
+async function cargarPosts() {
+  if (!S.grupoId) { S.posts = []; return; }
+  const { data } = await sb.from("posts")
+    .select("*, autor:profiles!posts_author_id_fkey(display_name), likes(user_id), comentarios:comments(id, body, status, author_id, created_at, autor:profiles!comments_author_id_fkey(display_name))")
+    .eq("group_id", S.grupoId).order("created_at", { ascending: false }).limit(50);
+  S.posts = (data || []).map(p => ({ ...p, comentarios: (p.comentarios || []).sort((a, b) => a.created_at.localeCompare(b.created_at)) }));
+  const faltan = S.posts.map(p => p.image_path).filter(x => x && !S.fotoUrls[x]);
+  if (faltan.length) {
+    const { data: urls } = await sb.storage.from("fotos").createSignedUrls(faltan, 3600);
+    (urls || []).forEach(u => { if (u.signedUrl) S.fotoUrls[u.path] = u.signedUrl; });
+  }
+}
+async function cargarPromos() {
+  const { data } = await sb.from("promos").select("*").eq("active", true).order("sort");
+  S.promos = data || [];
+}
+async function toggleLike(p, yoLike) {
+  if (yoLike) await sb.from("likes").delete().eq("post_id", p.id).eq("user_id", S.session.user.id);
+  else await sb.from("likes").insert({ post_id: p.id, user_id: S.session.user.id });
+  await cargarPosts(); render();
+}
+async function borrarPost(p) {
+  await sb.from("posts").delete().eq("id", p.id);
+  if (p.image_path) await sb.storage.from("fotos").remove([p.image_path]);
+  await cargarPosts(); render();
+}
+async function revisarAdmin(tipo, id, status) {
+  const fn = tipo === "post" ? "admin_review_post" : "admin_review_comment";
+  const args = tipo === "post" ? { p_post: id, p_status: status } : { p_comment: id, p_status: status };
+  const { error } = await sb.rpc(fn, args);
+  if (error) S.error = t("errGenerico");
+  await cargarPosts(); render();
+}
+async function salir() { await sb.auth.signOut(); }
+
+// achica la foto antes de subirla (máx. 1280 px, JPG)
+function achicar(file) {
+  return new Promise((ok, mal) => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 1280, k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => b ? ok(b) : mal(new Error("foto")), "image/jpeg", 0.85);
+    };
+    img.onerror = mal; img.src = URL.createObjectURL(file);
+  });
+}
+
+// ---------- arranque ----------
+async function alEntrar(session) {
+  S.session = session; S.error = ""; S.aviso = "";
+  if (!session) { S.perfil = null; S.grupos = []; S.posts = []; render(); return; }
+  await Promise.all([cargarPerfil(), cargarPromos()]);
+  await cargarGrupos();
+  render();
+}
+
+document.documentElement.lang = lang;
+sb.auth.onAuthStateChange((evento, session) => {
+  if (evento === "SIGNED_IN" || evento === "SIGNED_OUT" || evento === "INITIAL_SESSION") {
+    if ((S.session && S.session.user.id) === (session && session.user.id) && evento !== "INITIAL_SESSION") return;
+    setTimeout(() => alEntrar(session), 0);
+  }
+});
+setInterval(async () => { if (S.session && S.grupoId && document.visibilityState === "visible" && !document.activeElement.matches("textarea,input")) { await cargarPosts(); render(); } }, 30000);
+</script>
+<script src="/flashy.js"></script>
+</body>
+</html>
