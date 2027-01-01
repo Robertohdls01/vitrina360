@@ -39,6 +39,13 @@ footer{font-size:12px;opacity:.6;text-align:center;padding:10px}
 #set.on{display:flex}
 .visor{position:relative;flex:1;overflow:hidden}
 video#cam{width:100%;height:100%;object-fit:cover;display:block}
+#fondoCv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hojaFondo{position:absolute;left:10px;right:10px;bottom:90px;background:rgba(20,16,30,.96);border-radius:18px;padding:14px;z-index:6}
+.hojaFondo h3{margin:0 0 10px;font-size:16px}
+.fondos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fondos button{border:2px solid transparent;border-radius:12px;padding:10px 4px;background:#2a2340;color:#fff;font-weight:700;font-size:13px}
+.fondos button[aria-pressed=true]{border-color:var(--rosa)}
+.hojaFondo small{display:block;margin-top:8px;opacity:.75}
 .prompter{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));background:rgba(27,20,32,.86);border-radius:18px;padding:10px 14px}
 .prompter .esc{font-size:12px;opacity:.75;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .prompter .frase{font-size:22px;font-weight:700;line-height:1.3;margin-top:4px}
@@ -94,6 +101,23 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
 <section id="set" aria-label="Set de grabación">
   <div class="visor">
     <video id="cam" playsinline muted autoplay></video>
+    <canvas id="fondoCv" hidden></canvas>
+    <div class="hojaFondo" id="hojaFondo" hidden>
+      <h3>🖼️ Elegí tu fondo</h3>
+      <div class="fondos">
+        <button data-f="ninguno" aria-pressed="true">🚫 Sin fondo</button>
+        <button data-f="estudio">📺 Estudio de TV</button>
+        <button data-f="noticias">🗞️ Noticias</button>
+        <button data-f="playa">🏖️ Playa</button>
+        <button data-f="oficina">🏢 Oficina</button>
+        <button data-f="liso">🟩 Color liso</button>
+        <button data-f="foto">📷 Tu foto</button>
+        <button data-f="desenfoque">🌫️ Desenfocar</button>
+        <button data-f="cerrar">✖️ Listo</button>
+      </div>
+      <input type="file" id="fotoFondo" accept="image/*" hidden>
+      <small>Funciona sin pantalla verde. Queda mejor con buena luz y con la pared un poco lejos.</small>
+    </div>
     <div class="marco" id="marco"></div>
     <div class="prompter"><div class="esc" id="esc">Escena 1 de 1</div><div class="frase" id="frase" aria-live="polite"></div><div id="tono" style="margin-top:6px;font-size:14px;color:#F7B3D6;font-weight:700"></div></div>
     <div class="escucha" id="escucha" hidden>🎤 Te escucho</div>
@@ -109,6 +133,7 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
     <button class="redondo" id="bMic" aria-pressed="false" aria-label="Manos libres: manejá a Flashy con la voz" title="Manos libres">🎤</button>
     <button class="redondo" id="bNivel" aria-label="Cambiar el nivel de la directora" title="Cambiar el nivel">🌱</button>
     <button class="redondo" id="bVoz" aria-pressed="true" aria-label="Voz de Flashy" title="Voz de Flashy">🔊</button>
+    <button class="redondo" id="bFondo" aria-label="Fondo virtual" title="Fondo virtual">🖼️</button>
     <button class="redondo" id="bGirar" aria-label="Cambiar de cámara" title="Cambiar de cámara">🔄</button>
     <button class="redondo" id="bSalir" aria-label="Terminar el rodaje" title="Terminar el rodaje">✕</button>
   </div>
@@ -417,7 +442,8 @@ async function empezarGrabacion() {
   if (window.speechSynthesis) speechSynthesis.cancel();
   if (ANDROID) pausarEscucha();
   try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true } }); } catch { micStream = null; }
-  const paraGrabar = new MediaStream([...stream.getVideoTracks(), ...(micStream ? micStream.getAudioTracks() : [])]);
+  const pistaVideo = (fondo !== "ninguno" && fondoStream) ? fondoStream.getVideoTracks() : stream.getVideoTracks();
+  const paraGrabar = new MediaStream([...pistaVideo, ...(micStream ? micStream.getAudioTracks() : [])]);
   $("msg").textContent = manosLibres ? "¡Acción! Decí tu frase. Cuando termines, quedate callado: yo digo ¡corten!" : fr().accion;
   trozos = []; stats = { brillo: [], mov: [], cajas: [], sinPersona: 0 }; previo = null;
   const tipo = tipoVideo();
@@ -564,6 +590,111 @@ function programarRepeticion() {
   clearTimeout(arranqueTimer);
   arranqueTimer = setTimeout(() => { if (manosLibres && !grabando && !$("barraDespues").hidden) $("bRepetir").click(); }, 4500);
 }
+
+// ---------- fondo virtual (sin pantalla verde: recorta a la persona en el celular) ----------
+let fondo = "ninguno", segmentador = null, cargandoSeg = false, fondoStream = null, fotoFondo = null, dibujando = false;
+const fcv = $("fondoCv"), fcx = fcv.getContext("2d");
+const persCv = document.createElement("canvas"), pcx = persCv.getContext("2d");
+const mascCv = document.createElement("canvas"), mcx = mascCv.getContext("2d");
+const fondoCv2 = document.createElement("canvas"), bcx = fondoCv2.getContext("2d");
+async function cargarSegmentador() {
+  if (segmentador || cargandoSeg) return segmentador; cargandoSeg = true;
+  try {
+    const v = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
+    const files = await v.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    segmentador = await v.ImageSegmenter.createFromOptions(files, {
+      baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite", delegate: "GPU" },
+      runningMode: "VIDEO", outputConfidenceMasks: true, outputCategoryMask: false
+    });
+  } catch (e) { segmentador = null; }
+  cargandoSeg = false; return segmentador;
+}
+// los fondos se dibujan acá mismo: nada de imágenes de otros
+function pintarFondo(w, h) {
+  fondoCv2.width = w; fondoCv2.height = h; const c = bcx;
+  const grad = (y0, y1, a, b) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+  if (fondo === "estudio") {
+    c.fillStyle = grad(0, h, "#0b1e4a", "#02060f"); c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6; i++) { c.fillStyle = `rgba(80,160,255,${0.08 + (i % 2) * 0.06})`; c.fillRect(i * w / 6 + 8, h * 0.08, w / 6 - 16, h * 0.55); }
+    c.fillStyle = "rgba(255,255,255,.08)"; for (let i = 0; i < 14; i++) { c.beginPath(); c.arc(w * (i + .5) / 14, h * 0.05, 5, 0, 7); c.fill(); }
+    c.fillStyle = grad(h * 0.72, h, "#1c2f66", "#0a1230"); c.fillRect(0, h * 0.72, w, h * 0.28);
+    c.fillStyle = "#4fa3ff"; c.fillRect(0, h * 0.72, w, 4);
+  } else if (fondo === "noticias") {
+    c.fillStyle = grad(0, h, "#11255e", "#050b1f"); c.fillRect(0, 0, w, h);
+    c.strokeStyle = "rgba(120,180,255,.18)"; c.lineWidth = 2;
+    for (let i = 1; i < 8; i++) { c.beginPath(); c.ellipse(w * 0.75, h * 0.35, i * w * 0.05, i * h * 0.04, 0, 0, 7); c.stroke(); }
+    c.fillStyle = "#c8102e"; c.fillRect(0, h * 0.8, w, h * 0.07);
+    c.fillStyle = "#fff"; c.font = `bold ${Math.round(h * 0.04)}px sans-serif`; c.fillText("● EN VIVO", w * 0.04, h * 0.85);
+    c.fillStyle = "#0a1a44"; c.fillRect(0, h * 0.87, w, h * 0.13);
+  } else if (fondo === "playa") {
+    c.fillStyle = grad(0, h * 0.55, "#7ec8f2", "#d9f1ff"); c.fillRect(0, 0, w, h * 0.55);
+    c.fillStyle = "#fff6c9"; c.beginPath(); c.arc(w * 0.8, h * 0.16, h * 0.06, 0, 7); c.fill();
+    c.fillStyle = grad(h * 0.55, h * 0.72, "#2a8fc2", "#58b9d9"); c.fillRect(0, h * 0.55, w, h * 0.17);
+    c.fillStyle = "rgba(255,255,255,.6)"; for (let i = 0; i < 5; i++) c.fillRect(0, h * (0.58 + i * 0.03), w, 2);
+    c.fillStyle = grad(h * 0.72, h, "#f2dca6", "#e0c27f"); c.fillRect(0, h * 0.72, w, h * 0.28);
+  } else if (fondo === "oficina") {
+    c.fillStyle = grad(0, h, "#efe6da", "#d8cbb8"); c.fillRect(0, 0, w, h);
+    c.fillStyle = "#cfe8f7"; c.fillRect(w * 0.55, h * 0.12, w * 0.35, h * 0.42);
+    c.strokeStyle = "#fff"; c.lineWidth = 8; c.strokeRect(w * 0.55, h * 0.12, w * 0.35, h * 0.42);
+    c.beginPath(); c.moveTo(w * 0.725, h * 0.12); c.lineTo(w * 0.725, h * 0.54); c.stroke();
+    c.fillStyle = "#6a8f5a"; c.beginPath(); c.ellipse(w * 0.15, h * 0.58, w * 0.06, h * 0.1, 0, 0, 7); c.fill();
+    c.fillStyle = "#8b5e3c"; c.fillRect(w * 0.12, h * 0.66, w * 0.06, h * 0.08);
+    c.fillStyle = "#a27b5c"; c.fillRect(0, h * 0.82, w, h * 0.18);
+  } else if (fondo === "liso") {
+    c.fillStyle = grad(0, h, "#cfe9d4", "#a9d3b3"); c.fillRect(0, 0, w, h);
+  } else if (fondo === "foto" && fotoFondo) {
+    const r = Math.max(w / fotoFondo.width, h / fotoFondo.height), iw = fotoFondo.width * r, ih = fotoFondo.height * r;
+    c.drawImage(fotoFondo, (w - iw) / 2, (h - ih) / 2, iw, ih);
+  }
+}
+function dibujarFondo() {
+  if (fondo === "ninguno" || !segmentador || !video.videoWidth) { dibujando = false; return; }
+  const w = video.videoWidth, h = video.videoHeight, espejo = mirando === "user";
+  if (fcv.width !== w || fcv.height !== h) { fcv.width = w; fcv.height = h; persCv.width = w; persCv.height = h; pintarFondo(w, h); }
+  let res = null;
+  try { res = segmentador.segmentForVideo(video, performance.now()); } catch {}
+  const m = res && res.confidenceMasks && res.confidenceMasks[0];
+  if (m) {
+    const mw = m.width, mh = m.height, datos = m.getAsFloat32Array();
+    if (mascCv.width !== mw || mascCv.height !== mh) { mascCv.width = mw; mascCv.height = mh; }
+    const img = mcx.createImageData(mw, mh);
+    for (let i = 0; i < datos.length; i++) { img.data[i * 4 + 3] = Math.max(0, Math.min(255, (datos[i] - 0.35) * 600)); }
+    mcx.putImageData(img, 0, 0);
+    res.close && res.close();
+  }
+  // persona recortada
+  pcx.save(); pcx.globalCompositeOperation = "source-over"; pcx.clearRect(0, 0, w, h);
+  pcx.drawImage(video, 0, 0, w, h);
+  pcx.globalCompositeOperation = "destination-in"; pcx.filter = "blur(2px)"; pcx.drawImage(mascCv, 0, 0, w, h); pcx.restore();
+  // armado final (en espejo con la cámara de adelante, como te ves)
+  fcx.save(); if (espejo) { fcx.translate(w, 0); fcx.scale(-1, 1); }
+  if (fondo === "desenfoque") { fcx.filter = "blur(14px)"; fcx.drawImage(video, 0, 0, w, h); fcx.filter = "none"; }
+  else { if (espejo) { fcx.save(); fcx.translate(w, 0); fcx.scale(-1, 1); fcx.drawImage(fondoCv2, 0, 0); fcx.restore(); } else fcx.drawImage(fondoCv2, 0, 0); }
+  fcx.drawImage(persCv, 0, 0); fcx.restore();
+  requestAnimationFrame(dibujarFondo);
+}
+async function ponerFondo(f) {
+  document.querySelectorAll(".fondos button[data-f]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === f)));
+  fondo = f; fcv.width = 0;
+  if (f === "ninguno") { fcv.hidden = true; video.style.visibility = ""; hablar("Listo, sin fondo."); return; }
+  if (!segmentador) { hablar("Dame un segundito que preparo el recorte…"); await cargarSegmentador(); }
+  if (!segmentador) { fondo = "ninguno"; hablar("Uy, no pude preparar el fondo. Probá con internet o desde Chrome."); return; }
+  fcv.hidden = false; video.style.visibility = "hidden";
+  if (!fondoStream) fondoStream = fcv.captureStream(30);
+  if (!dibujando) { dibujando = true; requestAnimationFrame(dibujarFondo); }
+  hablar(conNombre("¡Listo el fondo{n}! Si ves que te recorta mal, poné más luz o alejate un poco de la pared."));
+}
+$("bFondo").onclick = () => { $("hojaFondo").hidden = !$("hojaFondo").hidden; };
+document.querySelectorAll(".fondos button[data-f]").forEach(b => b.onclick = () => {
+  const f = b.dataset.f;
+  if (f === "cerrar") { $("hojaFondo").hidden = true; return; }
+  if (f === "foto") { $("fotoFondo").click(); return; }
+  ponerFondo(f);
+});
+$("fotoFondo").onchange = (e) => {
+  const file = e.target.files && e.target.files[0]; if (!file) return;
+  const im = new Image(); im.onload = () => { fotoFondo = im; ponerFondo("foto"); }; im.src = URL.createObjectURL(file);
+};
 
 // ---------- botones ----------
 $("bMic").onclick = () => activarManosLibres(!manosLibres);
