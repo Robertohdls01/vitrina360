@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flashy Compras · Tu ayudante en el súper</title>
+<meta name="description" content="Dictale tu lista a Flashy, apuntá a los precios y te dice cuál conviene. Te va sumando lo que gastás. Pro Video JSRHG.">
+<meta name="theme-color" content="#EAF5EC">
+<style>
+:root{--verde:#3E8E5A;--verde2:#2F7147;--suave:#EAF5EC;--suave2:#D6EBDB;--texto:#1F3326;--gris:#5F7466;--ama:#F3E6B5}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--suave);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,textarea,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--verde2);outline-offset:2px}
+.pantalla{display:none;max-width:560px;margin:0 auto;padding:18px 16px 110px}
+.pantalla.on{display:block}
+h1{font-size:26px;margin:6px 0 4px}
+h2{font-size:19px;margin:18px 0 8px}
+p{line-height:1.45}
+.sub{color:var(--gris);margin-top:0}
+label{font-weight:700;display:block;margin:14px 0 6px}
+input,textarea,select{width:100%;border:2px solid var(--suave2);border-radius:14px;padding:12px;background:#fff;color:var(--texto);font-size:17px}
+textarea{min-height:150px;resize:vertical}
+.btn{border:0;border-radius:999px;background:var(--verde);color:#fff;font-weight:700;padding:13px 20px;font-size:17px;min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover{background:var(--verde2)}
+.btn.sec{background:#fff;color:var(--verde2);border:2px solid var(--suave2)}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.fila .btn{flex:1 1 auto}
+.nota{font-size:14px;color:var(--gris)}
+footer{margin-top:26px;font-size:13px;color:var(--gris);text-align:center}
+/* compras */
+.total{position:sticky;top:0;z-index:5;background:var(--verde);color:#fff;border-radius:0 0 18px 18px;margin:-18px -16px 12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.total b{font-size:26px}
+.total small{display:block;opacity:.9}
+.visor{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:52vh;width:100%}
+.visor video{width:100%;height:100%;object-fit:cover;display:block}
+.mira{position:absolute;left:12%;right:12%;top:32%;bottom:32%;border:3px dashed rgba(255,255,255,.85);border-radius:14px}
+.mira span{position:absolute;top:-28px;left:0;right:0;text-align:center;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000}
+.globo{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:16px;padding:12px;margin:12px 0}
+.cara{width:42px;height:42px;border-radius:50%;background:var(--suave2);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.globo p{margin:0}
+.item{background:#fff;border-radius:16px;padding:12px;margin-top:10px}
+.item h3{margin:0 0 4px;font-size:20px}
+.ops{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.op{display:flex;justify-content:space-between;gap:8px;background:var(--suave);border-radius:12px;padding:8px 10px;font-size:15px}
+.op.mejor{background:var(--ama);font-weight:700}
+.lista{list-style:none;padding:0;margin:0}
+.lista li{display:flex;justify-content:space-between;gap:8px;padding:9px 4px;border-bottom:1px solid var(--suave2)}
+.lista li.hecho span:first-child{text-decoration:line-through;color:var(--gris)}
+.lista li.actual{font-weight:800}
+.barra{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--suave2);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:6}
+.barra .btn{flex:1;padding:12px 8px;font-size:15px}
+.escucha{font-size:13px;color:var(--verde2);font-weight:700;margin-top:6px;min-height:18px}
+dialog{border:0;border-radius:18px;padding:18px;max-width:420px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.cargando{opacity:.6;pointer-events:none}
+</style>
+</head>
+<body>
+
+<section class="pantalla on" id="inicio" aria-label="Armá tu lista">
+  <h1>🛒 Flashy Compras</h1>
+  <p class="sub">Tu ayudante en el súper: te lee la lista, te dice qué conviene y te va sumando lo que gastás.</p>
+
+  <label for="nombre">¿Cómo te llamás?</label>
+  <input id="nombre" autocomplete="given-name" placeholder="Roberto">
+
+  <label for="lista">Tu lista (un producto por renglón)</label>
+  <textarea id="lista" placeholder="fideos&#10;huevos blancos&#10;leche&#10;yerba"></textarea>
+  <div class="fila"><button class="btn sec" id="bDictar" type="button">🎤 Dictar la lista</button></div>
+  <p class="nota" id="dictando" aria-live="polite"></p>
+
+  <label for="tope">¿Cuánto querés gastar como máximo? (opcional)</label>
+  <input id="tope" inputmode="numeric" placeholder="Ej: 30000">
+
+  <label for="billetera">Tu billetera para pagar (opcional)</label>
+  <select id="billetera">
+    <option value="">Ninguna</option>
+    <option value="https://www.mercadopago.com.ar/">Mercado Pago</option>
+    <option value="https://www.bancoprovincia.com.ar/cuentadni/">Cuenta DNI (Banco Provincia)</option>
+    <option value="https://www.modo.com.ar/">MODO</option>
+    <option value="otra">Otra (pego el link)</option>
+  </select>
+  <input id="billeteraLink" placeholder="https://…" hidden aria-label="Link de tu billetera">
+  <p class="nota">Flashy solo abre tu billetera. Tu clave no se guarda nunca: entrás vos con tu huella o tu clave, como siempre.</p>
+
+  <div class="fila"><button class="btn" id="empezar" type="button">¡Vamos al súper!</button></div>
+  <p class="nota">La cámara se prende solo cuando tocás el botón. Las fotos de los precios se leen en tu celular y no se mandan a ningún lado.</p>
+  <footer>Flashy es una asistente virtual, no una persona · Pro Video JSRHG</footer>
+</section>
+
+<section class="pantalla" id="super" aria-label="Haciendo las compras">
+  <div class="total" aria-live="polite"><div><small>Vas gastando</small><b id="total">$0</b></div><div style="text-align:right"><small id="cuenta">0 de 0</small><small id="topeTxt"></small></div></div>
+
+  <div class="visor"><video id="cam" playsinline muted autoplay></video><div class="mira"><span>Poné el cartel del precio acá adentro</span></div></div>
+  <div class="escucha" id="escucha" aria-live="polite"></div>
+
+  <div class="globo"><div class="cara" aria-hidden="true">🛒</div><p id="msg" aria-live="polite">¡Hola!</p></div>
+
+  <div class="item" id="itemBox">
+    <h3 id="itemNombre">—</h3>
+    <div class="ops" id="ops"></div>
+    <div class="fila">
+      <button class="btn sec" id="bLeer" type="button">📸 Leer precio</button>
+      <button class="btn sec" id="bConviene" type="button">⚖️ ¿Cuál conviene?</button>
+    </div>
+    <div class="fila">
+      <button class="btn sec" id="bPrecio" type="button">✍️ Poner precio a mano</button>
+      <button class="btn sec" id="bSaltear" type="button">⏭️ No hay / después</button>
+    </div>
+  </div>
+
+  <h2>Tu lista</h2>
+  <ul class="lista" id="ulLista"></ul>
+  <div class="fila"><button class="btn sec" id="bAgregar" type="button">➕ Agregar algo</button><button class="btn sec" id="bVoz" type="button" aria-pressed="true">🔊 Voz</button><button class="btn sec" id="bMic" type="button" aria-pressed="false">🎤 Manos libres</button></div>
+  <footer>Flashy es una asistente virtual, no una persona · Pro Video JSRHG</footer>
+
+  <div class="barra">
+    <button class="btn" id="bLlevo" type="button">✅ Lo llevo</button>
+    <button class="btn sec" id="bPagar" type="button">💳 Pagar</button>
+  </div>
+</section>
+
+<dialog id="dlgPrecio" aria-labelledby="dlgTit">
+  <h2 id="dlgTit" style="margin-top:0">¿Cuánto sale?</h2>
+  <label for="inPrecio">Precio de una unidad</label>
+  <input id="inPrecio" inputmode="decimal" placeholder="Ej: 1250">
+  <label for="inCant">¿Cuántas llevás?</label>
+  <input id="inCant" inputmode="numeric" value="1">
+  <div class="fila"><button class="btn" id="dlgOk" type="button">Sumar</button><button class="btn sec" id="dlgNo" type="button">Cancelar</button></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const video = $("cam");
+let nombre = "", items = [], actual = 0, total = 0, tope = 0, billetera = "", vozOn = true, stream = null;
+const fmt = (n) => "$" + Math.round(n).toLocaleString("es-AR");
+const conNombre = (t) => t.replace(/\{n\}/g, nombre ? ", " + nombre : "");
+const guardar = () => { try { localStorage.setItem("fc_estado", JSON.stringify({ nombre, items, actual, total, tope, billetera })); } catch {} };
+
+// ---------- voz de Flashy ----------
+let flashyHabla = false, finVoz = 0;
+function vozEs() {
+  const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  return vs.find(v => v.lang === "es-AR") || vs.find(v => v.lang === "es-US") || vs.find(v => v.lang === "es-MX") || vs.find(v => v.lang.startsWith("es")) || null;
+}
+function hablar(txt, despues) {
+  $("msg").textContent = txt;
+  if (!vozOn || !window.speechSynthesis) { if (despues) setTimeout(despues, 600); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").replace(/\$(\d)/g, "$1 pesos ").replace(/(\d)\.(\d{3})/g, "$1$2"));
+  const v = vozEs(); if (v) u.voice = v; u.lang = v ? v.lang : "es-AR"; u.rate = 1.02; u.pitch = 1.1;
+  flashyHabla = true;
+  let hecho = false; const fin = () => { if (hecho) return; hecho = true; flashyHabla = false; finVoz = Date.now(); if (despues) despues(); };
+  u.onend = fin; u.onerror = fin; setTimeout(fin, Math.min(15000, 1500 + txt.length * 85));
+  speechSynthesis.speak(u);
+}
+
+// ---------- leer precios (en el celular, sin mandar nada) ----------
+function numero(s) {   // "1.250,50" → 1250.5 ; "1250" → 1250
+  s = s.replace(/\s/g, "");
+  if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+  else s = s.replace(/[.,](?=\d{3}(\D|$))/g, "").replace(",", ".");
+  return parseFloat(s);
+}
+function entenderCartel(texto) {
+  const t = texto.replace(/[Oo](?=\d)|(?<=\d)[Oo]/g, "0").replace(/S\s?(?=\d)/g, "$").replace(/\n/g, " ");
+  const precios = [...t.matchAll(/\$\s?(\d{1,3}(?:[.\s]\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/g)].map(m => numero(m[1])).filter(n => n > 0 && n < 10000000);
+  // precio por kilo / litro impreso en el cartel
+  let porUnidad = null;
+  const pu = t.match(/(?:x|por|p\/)\s?(kg|kilo|lt|litro|l)\b[^$\d]{0,12}\$?\s?(\d{1,3}(?:[.\s]\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/i)
+        || t.match(/\$\s?(\d{1,3}(?:[.\s]\d{3})*(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s?(?:x|por|el|\/)\s?(kg|kilo|lt|litro|l)\b/i);
+  if (pu) { const n = numero(/\d/.test(pu[1]) ? pu[1] : pu[2]); if (n > 0) porUnidad = n; }
+  // tamaño del paquete
+  let cantidad = null, unidad = null;
+  const tm = t.match(/(\d+(?:[.,]\d+)?)\s?(kg|kilo|kilos|g|gr|grs|gramos|l|lt|lts|litro|litros|ml|cc|cm3)\b/i);
+  if (tm) {
+    let c = parseFloat(tm[1].replace(",", ".")); const u = tm[2].toLowerCase();
+    if (/^(kg|kilo|kilos)$/.test(u)) { cantidad = c; unidad = "kg"; }
+    else if (/^(g|gr|grs|gramos)$/.test(u)) { cantidad = c / 1000; unidad = "kg"; }
+    else if (/^(l|lt|lts|litro|litros)$/.test(u)) { cantidad = c; unidad = "l"; }
+    else { cantidad = c / 1000; unidad = "l"; }
+  }
+  // el precio del producto: el más grande que no sea el de por kilo
+  let precio = null;
+  const otros = precios.filter(p => p !== porUnidad);
+  if (otros.length) precio = Math.max(...otros); else if (precios.length) precio = precios[0];
+  if (!porUnidad && precio && cantidad) porUnidad = precio / cantidad;
+  return { precio, cantidad, unidad, porUnidad };
+}
+let ocupado = false;
+async function leerPrecio() {
+  if (ocupado) return;
+  if (!window.Tesseract) { hablar("Todavía estoy preparando el lector. Probá en unos segundos, o poné el precio a mano."); return; }
+  if (!video.videoWidth) { hablar("No veo la cámara. Revisá que le hayas dado permiso."); return; }
+  ocupado = true; $("bLeer").classList.add("cargando"); hablar("Dejame leer…");
+  // recorte del recuadro, agrandado y en grises para leer mejor
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const sx = vw * 0.12, sy = vh * 0.32, sw = vw * 0.76, sh = vh * 0.36;
+  const c = document.createElement("canvas"); const esc = Math.max(1, 1400 / sw);
+  c.width = sw * esc; c.height = sh * esc; const x = c.getContext("2d");
+  x.filter = "grayscale(1) contrast(1.6)"; x.drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  let texto = "";
+  try { const r = await Tesseract.recognize(c, "spa"); texto = r.data.text || ""; } catch { texto = ""; }
+  ocupado = false; $("bLeer").classList.remove("cargando");
+  const info = entenderCartel(texto);
+  if (!info.precio) { hablar("No pude leer el precio. Acercate un poco, que no haya reflejo, y probá de nuevo. O ponelo a mano."); return; }
+  const it = items[actual]; it.opciones = it.opciones || [];
+  it.opciones.push(info); guardar(); pintar();
+  let d = "Leí " + fmt(info.precio);
+  if (info.cantidad) d += info.unidad === "kg" ? (info.cantidad < 1 ? " por " + Math.round(info.cantidad * 1000) + " gramos" : " por " + info.cantidad + " kilo") : (info.cantidad < 1 ? " por " + Math.round(info.cantidad * 1000) + " mililitros" : " por " + info.cantidad + " litro");
+  if (info.porUnidad) d += ", o sea " + fmt(info.porUnidad) + " el " + (info.unidad === "l" ? "litro" : "kilo");
+  hablar(d + ". " + (it.opciones.length === 1 ? "Si querés comparar, leé otro cartel." : "¿Te digo cuál conviene?"));
+}
+function cualConviene() {
+  const it = items[actual]; const ops = (it && it.opciones) || [];
+  if (ops.length < 2) { hablar("Leeme por lo menos dos carteles y te digo cuál conviene."); return; }
+  const conUnidad = ops.filter(o => o.porUnidad);
+  let mejor, motivo;
+  if (conUnidad.length >= 2) { mejor = conUnidad.reduce((a, b) => a.porUnidad <= b.porUnidad ? a : b); motivo = "sale " + fmt(mejor.porUnidad) + " el " + (mejor.unidad === "l" ? "litro" : "kilo") + ", es el más barato por cantidad"; }
+  else { mejor = ops.reduce((a, b) => a.precio <= b.precio ? a : b); motivo = "es el de menor precio. No pude leer el tamaño del paquete, fijate que traigan la misma cantidad"; }
+  it.mejor = ops.indexOf(mejor); guardar(); pintar();
+  hablar(conNombre("Te conviene el de " + fmt(mejor.precio) + "{n}: " + motivo + ". Si lo llevás, tocá Lo llevo."));
+}
+
+// ---------- la lista y la cuenta ----------
+function pendientes() { return items.filter(i => !i.hecho); }
+function irAlSiguiente() {
+  const i = items.findIndex((it, k) => k > actual && !it.hecho && !it.salteado);
+  const j = i >= 0 ? i : items.findIndex(it => !it.hecho);
+  if (j < 0) { fin(); return; }
+  actual = j; items[j].salteado = false; guardar(); pintar();
+  hablar(conNombre("Seguimos con la lista{n}. Ahora: " + items[j].nombre + "."));
+}
+function sumar(precio, cant) {
+  const it = items[actual];
+  it.hecho = true; it.precio = precio; it.cant = cant; total += precio * cant; guardar(); pintar();
+  let t = "Sumé " + (cant > 1 ? cant + " por " : "") + fmt(precio) + ". Vas gastando " + fmt(total) + ".";
+  if (tope && total > tope) t += " Ojo, te pasaste del tope que pusiste por " + fmt(total - tope) + ".";
+  else if (tope && total > tope * 0.85) t += " Ya estás cerca del tope.";
+  hablar(t, () => setTimeout(irAlSiguiente, 500));
+}
+function loLlevo() {
+  const it = items[actual]; if (!it || it.hecho) { irAlSiguiente(); return; }
+  const ops = it.opciones || [];
+  const elegido = it.mejor != null ? ops[it.mejor] : ops[ops.length - 1];
+  $("inPrecio").value = elegido && elegido.precio ? String(Math.round(elegido.precio)) : "";
+  $("inCant").value = "1"; $("dlgPrecio").showModal(); setTimeout(() => $("inPrecio").focus(), 50);
+}
+$("dlgOk").onclick = () => {
+  const p = numero($("inPrecio").value || ""), c = Math.max(1, parseInt($("inCant").value || "1", 10) || 1);
+  if (!(p > 0)) { $("inPrecio").focus(); return; }
+  $("dlgPrecio").close(); sumar(p, c);
+};
+$("dlgNo").onclick = () => $("dlgPrecio").close();
+function pintar() {
+  $("total").textContent = fmt(total);
+  const hechos = items.filter(i => i.hecho).length;
+  $("cuenta").textContent = hechos + " de " + items.length;
+  $("topeTxt").textContent = tope ? "Tope " + fmt(tope) : "";
+  const it = items[actual];
+  $("itemNombre").textContent = it ? (it.hecho ? "✅ " : "👉 ") + it.nombre : "—";
+  $("ops").innerHTML = "";
+  ((it && it.opciones) || []).forEach((o, k) => {
+    const d = document.createElement("div"); d.className = "op" + (it.mejor === k ? " mejor" : "");
+    const a = document.createElement("span"); a.textContent = (it.mejor === k ? "⭐ " : "") + fmt(o.precio) + (o.cantidad ? (o.unidad === "kg" ? " · " + (o.cantidad < 1 ? Math.round(o.cantidad * 1000) + " g" : o.cantidad + " kg") : " · " + (o.cantidad < 1 ? Math.round(o.cantidad * 1000) + " ml" : o.cantidad + " l")) : "");
+    const b = document.createElement("span"); b.textContent = o.porUnidad ? fmt(o.porUnidad) + (o.unidad === "l" ? "/l" : "/kg") : "";
+    d.append(a, b); $("ops").append(d);
+  });
+  const ul = $("ulLista"); ul.innerHTML = "";
+  items.forEach((x, k) => {
+    const li = document.createElement("li"); li.className = (x.hecho ? "hecho " : "") + (k === actual ? "actual" : "");
+    const a = document.createElement("span"); a.textContent = x.nombre;
+    const b = document.createElement("span"); b.textContent = x.hecho ? fmt(x.precio * x.cant) : (x.salteado ? "después" : "");
+    li.append(a, b); li.onclick = () => { actual = k; guardar(); pintar(); hablar("Vamos con " + x.nombre + "."); };
+    ul.append(li);
+  });
+}
+function fin() {
+  pintar();
+  const faltan = items.filter(i => !i.hecho).map(i => i.nombre);
+  let t = conNombre("¡Terminamos la lista{n}! El total es " + fmt(total) + ".");
+  if (faltan.length) t = conNombre("Casi listo{n}. No encontramos: " + faltan.join(", ") + ". Por ahora el total es " + fmt(total) + ".");
+  hablar(t + (billetera ? " Cuando llegues a la caja, tocá Pagar y te abro la billetera." : ""));
+}
+
+// ---------- pagar: Flashy abre la billetera, vos entrás y pagás ----------
+$("bPagar").onclick = () => {
+  if (!billetera) { hablar("El total es " + fmt(total) + ". No cargaste una billetera, así que pagá como siempre."); return; }
+  hablar("Son " + fmt(total) + ". Te abro la billetera: entrá con tu huella o tu clave y escaneá el QR de la caja.", () => { window.open(billetera, "_blank", "noopener"); });
+};
+
+// ---------- manos libres por voz ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let manos = false, rec = null, ultima = 0;
+const normal = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function oir(txt) {
+  $("escucha").textContent = "🎤 Escuché: «" + txt.trim().slice(-30) + "»";
+  if (flashyHabla || Date.now() - finVoz < 800 || Date.now() - ultima < 1800) return;
+  const t = normal(txt); ultima = Date.now();
+  if (/\b(lee|lei|leer|precio)\b/.test(t)) leerPrecio();
+  else if (/conviene|cual llevo|compar/.test(t)) cualConviene();
+  else if (/lo llevo|llevo este|me lo llevo|agregalo|sumalo/.test(t)) loLlevo();
+  else if (/\b(siguiente|seguimos|no hay|despues|saltea)\b/.test(t)) { items[actual].salteado = true; irAlSiguiente(); }
+  else if (/cuanto (llevo|voy|gaste|van)|total/.test(t)) hablar("Vas gastando " + fmt(total) + ".");
+  else if (/que (me )?falta|lista/.test(t)) { const f = pendientes().map(i => i.nombre); hablar(f.length ? "Te falta: " + f.join(", ") + "." : "No te falta nada."); }
+  else if (/pagar|billetera/.test(t)) $("bPagar").click();
+  else ultima = 0;
+}
+function escuchar() {
+  if (!SR || !manos) return;
+  try {
+    rec = new SR(); rec.lang = "es-AR"; rec.continuous = true; rec.interimResults = false;
+    rec.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) oir(e.results[i][0].transcript); };
+    rec.onend = () => { rec = null; if (manos) setTimeout(escuchar, 300); };
+    rec.onerror = (e) => { if (e.error === "not-allowed") $("escucha").textContent = "🎤 Permití el micrófono"; };
+    rec.start();
+  } catch {}
+}
+$("bMic").onclick = () => {
+  manos = !manos; $("bMic").setAttribute("aria-pressed", String(manos));
+  if (manos) { escuchar(); hablar("Manos libres. Decime: leé el precio, cuál conviene, lo llevo, siguiente, cuánto llevo o qué me falta."); }
+  else { try { rec && rec.stop(); } catch {} $("escucha").textContent = ""; hablar("Listo, apagué el micrófono."); }
+};
+
+// ---------- dictar la lista ----------
+$("bDictar").onclick = () => {
+  if (!SR) { $("dictando").textContent = "Tu navegador no deja dictar. Abrilo en Chrome o escribí la lista."; return; }
+  const r = new SR(); r.lang = "es-AR"; r.interimResults = false;
+  $("dictando").textContent = "🎤 Te escucho… decí los productos separados por coma o con \"y\".";
+  r.onresult = (e) => {
+    const t = e.results[0][0].transcript;
+    const nuevos = t.split(/,| y | e |\. /i).map(s => s.trim()).filter(Boolean);
+    $("lista").value = ($("lista").value.trim() ? $("lista").value.trim() + "\n" : "") + nuevos.join("\n");
+    $("dictando").textContent = "Listo, agregué " + nuevos.length + ".";
+  };
+  r.onerror = () => { $("dictando").textContent = "No te escuché bien, probá de nuevo."; };
+  r.start();
+};
+$("billetera").onchange = () => { $("billeteraLink").hidden = $("billetera").value !== "otra"; };
+
+// ---------- arrancar ----------
+$("empezar").onclick = async () => {
+  nombre = $("nombre").value.trim();
+  items = $("lista").value.split(/\n/).map(s => s.trim()).filter(Boolean).map(n => ({ nombre: n }));
+  if (!items.length) { $("lista").focus(); $("dictando").textContent = "Escribí o dictá por lo menos un producto."; return; }
+  tope = numero($("tope").value || "0") || 0;
+  billetera = $("billetera").value === "otra" ? $("billeteraLink").value.trim() : $("billetera").value;
+  if (billetera && !/^https:\/\//.test(billetera)) billetera = "";
+  total = 0; actual = 0; guardar();
+  try { localStorage.setItem("fc_nombre", nombre); } catch {}
+  $("inicio").classList.remove("on"); $("super").classList.add("on"); pintar();
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    video.srcObject = stream; await video.play();
+  } catch { hablar("No pude abrir la cámara. Igual te ayudo con la lista y la cuenta: poné los precios a mano."); return; }
+  hablar(conNombre("¡Hola{n}! Soy Flashy, tu ayudante de compras. Tenés " + items.length + (items.length === 1 ? " producto" : " productos") + " en la lista. Empecemos por: " + items[0].nombre + ". Apuntá al cartel del precio y tocá Leer precio."));
+};
+$("bLeer").onclick = leerPrecio;
+$("bConviene").onclick = cualConviene;
+$("bLlevo").onclick = loLlevo;
+$("bPrecio").onclick = loLlevo;
+$("bSaltear").onclick = () => { if (items[actual]) items[actual].salteado = true; irAlSiguiente(); };
+$("bAgregar").onclick = () => { const n = prompt("¿Qué agrego a la lista?"); if (n && n.trim()) { items.push({ nombre: n.trim() }); guardar(); pintar(); hablar("Agregué " + n.trim() + "."); } };
+$("bVoz").onclick = () => { vozOn = !vozOn; $("bVoz").setAttribute("aria-pressed", String(vozOn)); $("bVoz").textContent = vozOn ? "🔊 Voz" : "🔇 Voz"; if (!vozOn && window.speechSynthesis) speechSynthesis.cancel(); };
+try { const n = localStorage.getItem("fc_nombre"); if (n) $("nombre").value = n; } catch {}
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
+</script>
+</body>
+</html>
