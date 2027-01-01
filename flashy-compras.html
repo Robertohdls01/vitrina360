@@ -87,7 +87,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <p class="nota">Flashy solo abre tu billetera. Tu clave no se guarda nunca: entrás vos con tu huella o tu clave, como siempre.</p>
 
   <div class="fila"><button class="btn" id="empezar" type="button">¡Vamos al súper!</button></div>
-  <p class="nota">La cámara se prende solo cuando tocás el botón. Las fotos de los precios se leen en tu celular y no se mandan a ningún lado.</p>
+  <p class="nota">La cámara se prende solo cuando tocás el botón. Las fotos de los precios se leen en tu celular y no se mandan a ningún lado. Flashy se acuerda de lo que pagaste en este celular, para avisarte si algo subió.</p>
   <footer>Flashy es una asistente virtual, no una persona · Pro Video JSRHG</footer>
 </section>
 
@@ -101,6 +101,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
   <div class="item" id="itemBox">
     <h3 id="itemNombre">—</h3>
+    <div class="nota" id="antes"></div>
     <div class="ops" id="ops"></div>
     <div class="fila">
       <button class="btn sec" id="bLeer" type="button">📸 Leer precio</button>
@@ -137,6 +138,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 const $ = (id) => document.getElementById(id);
 const video = $("cam");
 let nombre = "", items = [], actual = 0, total = 0, tope = 0, billetera = "", vozOn = true, stream = null;
+function normal(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 const fmt = (n) => "$" + Math.round(n).toLocaleString("es-AR");
 const conNombre = (t) => t.replace(/\{n\}/g, nombre ? ", " + nombre : "");
 const guardar = () => { try { localStorage.setItem("fc_estado", JSON.stringify({ nombre, items, actual, total, tope, billetera })); } catch {} };
@@ -213,7 +215,8 @@ async function leerPrecio() {
   let d = "Leí " + fmt(info.precio);
   if (info.cantidad) d += info.unidad === "kg" ? (info.cantidad < 1 ? " por " + Math.round(info.cantidad * 1000) + " gramos" : " por " + info.cantidad + " kilo") : (info.cantidad < 1 ? " por " + Math.round(info.cantidad * 1000) + " mililitros" : " por " + info.cantidad + " litro");
   if (info.porUnidad) d += ", o sea " + fmt(info.porUnidad) + " el " + (info.unidad === "l" ? "litro" : "kilo");
-  hablar(d + ". " + (it.opciones.length === 1 ? "Si querés comparar, leé otro cartel." : "¿Te digo cuál conviene?"));
+  const cmp = compararConAntes(it.nombre, info.precio, info.porUnidad);
+  hablar(d + ". " + (cmp ? cmp + " " : "") + (it.opciones.length === 1 ? "Si querés comparar, leé otro cartel." : "¿Te digo cuál conviene?"));
 }
 function cualConviene() {
   const it = items[actual]; const ops = (it && it.opciones) || [];
@@ -226,6 +229,30 @@ function cualConviene() {
   hablar(conNombre("Te conviene el de " + fmt(mejor.precio) + "{n}: " + motivo + ". Si lo llevás, tocá Lo llevo."));
 }
 
+// ---------- memoria de precios (queda solo en tu celular) ----------
+const clave = (n) => normal(n).replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+function historial() { try { return JSON.parse(localStorage.getItem("fc_precios") || "{}"); } catch { return {}; } }
+function anotarPrecio(nombre, precio, porUnidad) {
+  const h = historial(), k = clave(nombre);
+  h[k] = (h[k] || []).concat([{ precio, porUnidad: porUnidad || null, fecha: Date.now() }]).slice(-12);
+  try { localStorage.setItem("fc_precios", JSON.stringify(h)); } catch {}
+}
+function ultimoPrecio(nombre) { const l = historial()[clave(nombre)]; return l && l.length ? l[l.length - 1] : null; }
+function haceCuanto(f) {
+  const d = Math.round((Date.now() - f) / 86400000);
+  return d <= 0 ? "hoy" : d === 1 ? "ayer" : d < 30 ? "hace " + d + " días" : d < 60 ? "hace un mes" : "hace " + Math.round(d / 30) + " meses";
+}
+function compararConAntes(nombre, precio, porUnidad) {   // devuelve la frase o ""
+  const u = ultimoPrecio(nombre); if (!u) return "";
+  const antes = (porUnidad && u.porUnidad) ? u.porUnidad : u.precio, ahora = (porUnidad && u.porUnidad) ? porUnidad : precio;
+  if (!antes || !ahora) return "";
+  const pct = Math.round((ahora - antes) / antes * 100);
+  const cuando = haceCuanto(u.fecha);
+  if (pct >= 3) return "Ojo: " + cuando + " lo pagaste " + fmt(u.precio) + ". Subió un " + pct + "%.";
+  if (pct <= -3) return "¡Bajó! " + cuando + " lo pagaste " + fmt(u.precio) + ", ahora está un " + Math.abs(pct) + "% más barato.";
+  return "Está igual que " + cuando + ", cuando lo pagaste " + fmt(u.precio) + ".";
+}
+
 // ---------- la lista y la cuenta ----------
 function pendientes() { return items.filter(i => !i.hecho); }
 function irAlSiguiente() {
@@ -233,12 +260,16 @@ function irAlSiguiente() {
   const j = i >= 0 ? i : items.findIndex(it => !it.hecho);
   if (j < 0) { fin(); return; }
   actual = j; items[j].salteado = false; guardar(); pintar();
-  hablar(conNombre("Seguimos con la lista{n}. Ahora: " + items[j].nombre + "."));
+  const u = ultimoPrecio(items[j].nombre);
+  hablar(conNombre("Seguimos con la lista{n}. Ahora: " + items[j].nombre + "." + (u ? " La última vez, " + haceCuanto(u.fecha) + ", lo pagaste " + fmt(u.precio) + "." : "")));
 }
 function sumar(precio, cant) {
   const it = items[actual];
+  const op = it.opciones && it.opciones.find(o => Math.round(o.precio) === Math.round(precio));
+  const cmp = (it.opciones && it.opciones.length) ? "" : compararConAntes(it.nombre, precio, null);
+  anotarPrecio(it.nombre, precio, op ? op.porUnidad : null);
   it.hecho = true; it.precio = precio; it.cant = cant; total += precio * cant; guardar(); pintar();
-  let t = "Sumé " + (cant > 1 ? cant + " por " : "") + fmt(precio) + ". Vas gastando " + fmt(total) + ".";
+  let t = "Sumé " + (cant > 1 ? cant + " por " : "") + fmt(precio) + ". " + (cmp ? cmp + " " : "") + "Vas gastando " + fmt(total) + ".";
   if (tope && total > tope) t += " Ojo, te pasaste del tope que pusiste por " + fmt(total - tope) + ".";
   else if (tope && total > tope * 0.85) t += " Ya estás cerca del tope.";
   hablar(t, () => setTimeout(irAlSiguiente, 500));
@@ -263,6 +294,8 @@ function pintar() {
   $("topeTxt").textContent = tope ? "Tope " + fmt(tope) : "";
   const it = items[actual];
   $("itemNombre").textContent = it ? (it.hecho ? "✅ " : "👉 ") + it.nombre : "—";
+  const u = it && ultimoPrecio(it.nombre);
+  $("antes").textContent = u ? "Última vez: " + fmt(u.precio) + " (" + haceCuanto(u.fecha) + ")" : "";
   $("ops").innerHTML = "";
   ((it && it.opciones) || []).forEach((o, k) => {
     const d = document.createElement("div"); d.className = "op" + (it.mejor === k ? " mejor" : "");
@@ -296,7 +329,6 @@ $("bPagar").onclick = () => {
 // ---------- manos libres por voz ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let manos = false, rec = null, ultima = 0;
-const normal = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function oir(txt) {
   $("escucha").textContent = "🎤 Escuché: «" + txt.trim().slice(-30) + "»";
   if (flashyHabla || Date.now() - finVoz < 800 || Date.now() - ultima < 1800) return;
