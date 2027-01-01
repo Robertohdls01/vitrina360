@@ -30,6 +30,9 @@ label.t{font-weight:700;font-size:15px}
 textarea,input[type=text]{width:100%;border-radius:16px;border:2px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;padding:12px 14px;font-size:16px}
 textarea{min-height:180px;resize:vertical;line-height:1.45}
 .nota{font-size:13px;opacity:.75}
+.modo{text-align:left;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;border-radius:16px;padding:10px 14px;line-height:1.35}
+.modo small{opacity:.8}
+.modo[aria-checked=true]{border-color:var(--rosa);background:rgba(224,68,155,.18)}
 footer{font-size:12px;opacity:.6;text-align:center;padding:10px}
 /* set */
 #set{position:fixed;inset:0;display:none;flex-direction:column;background:#000}
@@ -71,6 +74,12 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
   <p>Escribí o pegá lo que querés decir en tu video. Flashy lo divide en escenas, te dice cada frase, cuenta <b>"3, 2, 1, ¡acción!"</b>, graba, y después de cada toma te dice cómo mejorarla.</p>
   <label class="t" for="nombre">Tu nombre (opcional)</label>
   <input id="nombre" type="text" maxlength="30" autocomplete="given-name" placeholder="Por ejemplo: Roberto">
+  <span class="t">¿Cómo querés que te dirija?</span>
+  <div id="modos" role="radiogroup" aria-label="Modo de la directora" style="display:grid;gap:8px">
+    <button type="button" class="modo" data-m="principiante" role="radio">🌱 <b>Principiante</b><br><small>Con mucha paciencia y palabras simples. Te anima en cada toma.</small></button>
+    <button type="button" class="modo" data-m="semi" role="radio">🎯 <b>Semi-profesional</b><br><small>Clara y directa: órdenes concretas, sin vueltas.</small></button>
+    <button type="button" class="modo" data-m="pro" role="radio">🎬 <b>Profesional</b><br><small>Habla como en un set de rodaje. Exigente, pero siempre con respeto.</small></button>
+  </div>
   <label class="t" for="guion">Tu guion</label>
   <textarea id="guion" placeholder="Hola, soy Roberto de Pro Video.&#10;&#10;Hoy les quiero mostrar algo que hicimos con inteligencia artificial.&#10;&#10;Con Flashy Photo, tu celular se convierte en tu fotógrafa personal.&#10;&#10;Probala gratis, el link está en la descripción."></textarea>
   <p class="nota">Dejá un renglón en blanco entre escena y escena. Si no, Flashy la divide sola en frases cortas.</p>
@@ -94,6 +103,7 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
   </div>
   <div class="barra" id="barraAntes">
     <button class="btn" id="bGrabar">🎬 Grabar esta escena</button>
+    <button class="redondo" id="bNivel" aria-label="Cambiar el nivel de la directora" title="Cambiar el nivel">🌱</button>
     <button class="redondo" id="bVoz" aria-pressed="true" aria-label="Voz de Flashy" title="Voz de Flashy">🔊</button>
     <button class="redondo" id="bGirar" aria-label="Cambiar de cámara" title="Cambiar de cámara">🔄</button>
     <button class="redondo" id="bSalir" aria-label="Terminar el rodaje" title="Terminar el rodaje">✕</button>
@@ -105,6 +115,7 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
     <button class="btn sec" id="bVer">▶️ Ver toma</button>
     <button class="btn sec" id="bRepetir">🔁 Repetir</button>
     <button class="btn verde" id="bSeguir">➡️ Siguiente</button>
+    <button class="btn" id="bSubir" hidden>⬆️ Subir de nivel</button>
   </div>
   <canvas id="analisis" width="64" height="96" hidden></canvas>
 </section>
@@ -137,6 +148,7 @@ function vozEs() {
 const conNombre = (t) => t.replace(/\{n\}/g, nombre ? ", " + nombre : "");
 const elegir = (a) => a[Math.floor(Math.random() * a.length)];
 function hablar(txt, despues) {
+  txt = conGlosario(txt);
   $("msg").textContent = txt;
   if (!vozOn || !window.speechSynthesis) { if (despues) setTimeout(despues, Math.min(6000, 800 + txt.length * 45)); return; }
   speechSynthesis.cancel();
@@ -148,6 +160,82 @@ function hablar(txt, despues) {
   setTimeout(fin, Math.min(20000, 1500 + txt.length * 90));
   speechSynthesis.speak(u);
 }
+
+// ---------- los tres modos de la directora ----------
+let modo = "principiante";
+const FR = {
+  principiante: {
+    hola: (n) => "¡Hola{n}! Soy Flashy y hoy soy tu directora. Tranqui, vamos despacito. Tu guion tiene " + n + " escenas. Apoyá el celular firme, a la altura de tu cara, y alejate un paso. Yo te digo cada frase, cuento hasta tres y grabo. ¿Listo?",
+    escena: (i, f) => (i === 0 ? "Arrancamos{n}. " : "¡Muy bien! Vamos con la escena " + (i + 1) + ". ") + "Tenés que decir: " + f + ". Cuando estés listo, tocá Grabar.",
+    previa: "Bueno, respirá hondo… ",
+    accion: "¡Acción! Decí tu frase tranquilo. Cuando termines, tocá ¡Corte!",
+    corte: "¡Corte! ",
+    bien: ["¡Muy buena toma{n}! Salió natural y bien encuadrada.", "¡Excelente{n}! Esa toma quedó para el reel.", "¡Me encantó{n}! Buena luz, bien encuadrado y bien dicho."],
+    mejorar: ["Bien{n}, pero para la próxima: ", "¡Vamos bien{n}! Un detalle: ", "Casi{n}, te doy un consejo: "],
+    cierre: " ¿La repetimos o seguimos?",
+    repetir: ["¡Dale, otra vez! Vos podés.", "Repetimos, tranqui, sale seguro."],
+    fin: "¡Terminamos el rodaje{n}! Lo hiciste muy bien."
+  },
+  semi: {
+    hola: (n) => "Hola{n}, soy Flashy, tu directora. En este nivel te hablo como en un set de grabación, así aprendés cómo se dice cada cosa. Son " + n + " escenas. Cámara firme a la altura de los ojos, un paso atrás. Vamos.",
+    escena: (i, f) => "Escena " + (i + 1) + ", toma uno. Tu texto: " + f + ". Tocá Grabar cuando estés en posición.",
+    previa: "¡Silencio, se rueda! ",
+    accion: "¡Acción! Tocá ¡Corte! al terminar.",
+    corte: "¡Corten! ",
+    bien: ["Toma buena, se imprime. Seguimos.", "Esa va. Próxima escena.", "Toma aprobada. Avanzamos."],
+    mejorar: ["Corregí esto: ", "Para la próxima toma: ", "Ajustá: "],
+    cierre: " ¿Repetimos o seguimos?",
+    repetir: ["Otra vez, desde el principio.", "Repetimos."],
+    fin: "Rodaje terminado{n}. Buen trabajo."
+  },
+  pro: {
+    hola: (n) => "Buenas{n}. Flashy, dirección. Tenemos " + n + " escenas en el plan de rodaje. Cámara fija a la altura de los ojos, marcá tu posición un paso atrás. Cuando digo acción, texto completo y sin pisarse. Vamos.",
+    escena: (i, f) => "Escena " + (i + 1) + ", toma uno. Texto: " + f + ". Avisá cuando estés en posición.",
+    previa: "¡Silencio, se rueda! Cámara… ",
+    accion: "¡Acción! Texto completo, mirada a cámara. ¡Corte! cuando termines.",
+    corte: "¡Corten! ",
+    bien: ["Toma buena, se imprime. Siguiente.", "Esa va. Cambio de escena.", "Perfecto, toma aprobada. Seguimos."],
+    mejorar: ["No sirve todavía. ", "Vamos de nuevo, concentración: ", "Esa no va. "],
+    cierre: " Por favor, hagámoslo bien. ¿Otra toma o seguimos?",
+    repetir: ["Vamos de nuevo desde arriba. Concentración.", "Otra toma. Posiciones, por favor."],
+    fin: "Se terminó el rodaje{n}. Gracias a todo el equipo."
+  }
+};
+const fr = () => FR[modo];
+const GLOSARIO = [
+  ["Silencio, se rueda", "así se avisa que empieza a grabar y todos hacen silencio"],
+  ["Corten", "así se termina una toma"],
+  ["se imprime", "quiere decir que la toma salió bien y se guarda"],
+  ["toma uno", "cada intento de grabar una escena se llama toma"],
+  ["en posición", "es tu lugar marcado para grabar"],
+  ["fuera de plano", "quiere decir que la cámara no te ve entero"],
+  ["la marca", "es el lugar exacto donde te tenés que parar"],
+  ["te comiste el texto", "quiere decir que dijiste muy rápido o te salteaste palabras"]
+];
+let aprendidos = new Set();
+function conGlosario(txt) {
+  if (modo !== "semi") return txt;
+  for (const [term, expl] of GLOSARIO) {
+    if (!aprendidos.has(term) && txt.toLowerCase().includes(term.toLowerCase())) {
+      aprendidos.add(term);
+      return txt + " (Dato de set: \"" + term + "\" " + expl + ".)";
+    }
+  }
+  return txt;
+}
+const ORDEN = ["principiante", "semi", "pro"], ICONO = { principiante: "🌱", semi: "🎯", pro: "🎬" }, NOMBRE = { principiante: "Principiante", semi: "Semi-profesional", pro: "Profesional" };
+let buenasSeguidas = 0, yaOfrecido = false;
+function ponerNivel(m, avisar) {
+  modo = m; try { localStorage.setItem("fd_modo", modo); } catch {}
+  pintarModos(); const b = $("bNivel"); if (b) b.textContent = ICONO[modo];
+  buenasSeguidas = 0; yaOfrecido = false;
+  if (avisar) hablar(conNombre({ principiante: "Listo{n}, vuelvo a nivel principiante. Vamos con calma.", semi: "¡Subimos a semi-profesional{n}! Ahora te hablo más directo.", pro: "Nivel profesional{n}. A partir de ahora, esto es un set de rodaje." }[modo]));
+}
+function pintarModos() { document.querySelectorAll(".modo").forEach(b => b.setAttribute("aria-checked", String(b.dataset.m === modo))); }
+document.querySelectorAll(".modo").forEach(b => b.onclick = () => ponerNivel(b.dataset.m, false));
+try { const m = localStorage.getItem("fd_modo"); if (FR[m]) modo = m; } catch {}
+pintarModos();
+setTimeout(() => { const b = $("bNivel"); if (b) b.textContent = ICONO[modo]; }, 0);
 
 // ---------- guion en escenas ----------
 function dividir(texto) {
@@ -230,9 +318,20 @@ function devolucion() {
   if (mv !== null && mv < 1.2) consejos.push("mové un poco las manos mientras hablás, queda más natural");
   else if (mv !== null && mv > 14) consejos.push("se movió mucho la imagen, dejá el celular bien apoyado");
   if (dur < palabras / 4) consejos.push("fue muy rápido, hablá más tranquilo");
-  if (!consejos.length) return elegir(["¡Muy buena toma{n}! Salió natural y bien encuadrada.", "¡Excelente{n}! Esa toma quedó para el reel.", "¡Me encantó{n}! Buena luz, bien encuadrado y bien dicho."]);
+  if (!consejos.length) {
+    buenasSeguidas++;
+    const sig = ORDEN[ORDEN.indexOf(modo) + 1];
+    if (sig && buenasSeguidas >= 3 && !yaOfrecido) {
+      yaOfrecido = true; $("bSubir").hidden = false; $("bSubir").textContent = "⬆️ Subir a " + NOMBRE[sig];
+      return elegir(fr().bien) + conNombre(" Ya te salen muy bien las tomas{n}. ¿Querés subir al nivel " + NOMBRE[sig] + "? Tocá el botón Subir.");
+    }
+    return elegir(fr().bien);
+  }
+  buenasSeguidas = 0;
   const lista = consejos.slice(0, 2);
-  return conNombre(elegir(["Bien{n}, pero para la próxima: ", "¡Vamos bien{n}! Un detalle: ", "Casi{n}, te doy un consejo: "])) + lista.join(", y además, ") + ". ¿La repetimos o seguimos?";
+  let txt = lista.join(modo === "principiante" ? ", y además, " : "; ");
+  if (modo === "pro" || modo === "semi") txt = txt.replace("estás muy lejos, acercate un par de pasos a la cámara", "estás fuera de plano, acercate dos pasos a tu marca").replace("ponete más al medio de la pantalla", "perdiste la marca, volvé al centro del cuadro").replace("mové un poco las manos mientras hablás, queda más natural", "estás muy rígido, acompañá el texto con las manos").replace("fue muy rápido, hablá más tranquilo", "te comiste el texto, bajá el ritmo").replace("se te corta la cabeza, alejá un poquito el celular", "te corto la cabeza en el encuadre, abrí el plano alejando la cámara");
+  return conNombre(elegir(fr().mejorar)) + txt.charAt(0).toUpperCase() + txt.slice(1) + "." + fr().cierre;
 }
 
 // ---------- flujo del rodaje ----------
@@ -240,7 +339,7 @@ function mostrarEscena(hablarla) {
   $("esc").textContent = "Escena " + (actual + 1) + " de " + escenas.length;
   $("frase").textContent = escenas[actual];
   $("barraAntes").hidden = false; $("barraGrabando").hidden = true; $("barraDespues").hidden = true;
-  if (hablarla) hablar(conNombre((actual === 0 ? "Arrancamos{n}. " : elegir(["Vamos con la escena " + (actual + 1) + ". ", "Siguiente escena. "])) + "Tenés que decir: " + escenas[actual].replace(/[.!?…]+$/, "") + ". Cuando estés listo, tocá Grabar."));
+  if (hablarla) hablar(conNombre(fr().escena(actual, escenas[actual].replace(/[.!?…]+$/, ""))));
 }
 function cuenta(n, fin) {
   if (n === 0) { $("cuenta").textContent = ""; fin(); return; }
@@ -254,11 +353,11 @@ function tipoVideo() {
 function grabar() {
   $("barraAntes").hidden = true;
   cargarDetector();
-  hablar("Silencio en el set… ", () => cuenta(3, empezarGrabacion));
+  hablar(fr().previa, () => cuenta(3, empezarGrabacion));
 }
 function empezarGrabacion() {
   if (window.speechSynthesis) speechSynthesis.cancel();
-  $("msg").textContent = "¡Acción! Decí tu frase. Cuando termines, tocá ¡Corte!";
+  $("msg").textContent = fr().accion;
   trozos = []; stats = { brillo: [], mov: [], cajas: [], sinPersona: 0 }; previo = null;
   const tipo = tipoVideo();
   try { grabadora = new MediaRecorder(stream, tipo ? { mimeType: tipo } : undefined); }
@@ -285,7 +384,7 @@ function terminarToma() {
   tomas[actual] = { blob, url: URL.createObjectURL(blob), ext: tipo.includes("mp4") ? "mp4" : "webm", frase: escenas[actual] };
   $("barraDespues").hidden = false;
   $("bSeguir").textContent = actual < escenas.length - 1 ? "➡️ Siguiente" : "🏁 Terminar";
-  hablar("¡Corte! " + conNombre(devolucion()));
+  hablar(fr().corte + conNombre(devolucion()));
 }
 function siguiente() {
   if (actual < escenas.length - 1) { actual++; mostrarEscena(true); }
@@ -296,7 +395,7 @@ function terminarRodaje() {
   if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
   $("set").classList.remove("on"); $("final").classList.add("on");
   const hechas = tomas.filter(Boolean).length;
-  $("finalMsg").textContent = conNombre(hechas ? "¡Terminamos el rodaje{n}! Grabaste " + hechas + (hechas === 1 ? " escena" : " escenas") + ". Acá las tenés para descargar." : "No llegaste a grabar ninguna escena. ¡Probá de nuevo cuando quieras!");
+  $("finalMsg").textContent = conNombre(hechas ? fr().fin + " Grabaste " + hechas + (hechas === 1 ? " escena" : " escenas") + ". Acá las tenés para descargar." : "No llegaste a grabar ninguna escena. ¡Probá de nuevo cuando quieras!");
   hablar($("finalMsg").textContent);
   const box = $("tomas"); box.replaceChildren();
   tomas.forEach((t, i) => {
@@ -325,12 +424,14 @@ $("empezar").onclick = async () => {
   actual = 0; tomas = [];
   $("inicio").style.display = "none"; $("set").classList.add("on");
   mostrarEscena(false);
-  hablar(conNombre("¡Hola{n}! Soy Flashy y hoy soy tu directora. Tu guion tiene " + escenas.length + (escenas.length === 1 ? " escena" : " escenas") + ". Apoyá el celular firme, a la altura de tu cara, y alejate un paso. Yo te digo cada frase, cuento hasta tres y grabo. ¿Listo?"), () => mostrarEscena(true));
+  hablar(conNombre(fr().hola(escenas.length)), () => mostrarEscena(true));
 };
 $("bGrabar").onclick = grabar;
 $("bCorte").onclick = corte;
-$("bRepetir").onclick = () => { hablar(elegir(["¡Dale, otra vez!", "Repetimos. Vos podés."])); mostrarEscena(false); setTimeout(grabar, 1200); };
-$("bSeguir").onclick = siguiente;
+$("bRepetir").onclick = () => { hablar(elegir(fr().repetir)); mostrarEscena(false); setTimeout(grabar, 1800); };
+$("bSeguir").onclick = () => { $("bSubir").hidden = true; siguiente(); };
+$("bSubir").onclick = () => { const sig = ORDEN[ORDEN.indexOf(modo) + 1]; $("bSubir").hidden = true; if (sig) ponerNivel(sig, true); };
+$("bNivel").onclick = () => { ponerNivel(ORDEN[(ORDEN.indexOf(modo) + 1) % ORDEN.length], true); };
 $("bSalir").onclick = terminarRodaje;
 $("bVer").onclick = () => { const t = tomas[actual]; if (!t) return; const v = $("verToma"); v.src = t.url; v.hidden = false; $("cerrarVer").hidden = false; v.play().catch(() => {}); };
 function cerrarVer() { const v = $("verToma"); v.pause(); v.hidden = true; $("cerrarVer").hidden = true; }
