@@ -174,7 +174,7 @@ const FR = {
     escena: (i, f) => (i === 0 ? "Arrancamos{n}. " : "¡Muy bien! Vamos con la escena " + (i + 1) + ". ") + "Tenés que decir: " + f + ". Cuando estés listo, tocá Grabar.",
     previa: "Bueno, respirá hondo… ",
     accion: "¡Acción! Decí tu frase tranquilo. Cuando termines, tocá ¡Corte!",
-    corte: "¡Corte! ",
+    corte: "¡Corten! ",
     bien: ["¡Muy buena toma{n}! Salió natural y bien encuadrada.", "¡Excelente{n}! Esa toma quedó para el reel.", "¡Me encantó{n}! Buena luz, bien encuadrado y bien dicho."],
     mejorar: ["Bien{n}, pero para la próxima: ", "¡Vamos bien{n}! Un detalle: ", "Casi{n}, te doy un consejo: "],
     cierre: " ¿La repetimos o seguimos?",
@@ -341,7 +341,9 @@ function medirCuadro() {
 const prom = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 
 // ---------- la devolución de la directora ----------
+let tomaBuena = false;
 function devolucion() {
+  tomaBuena = false;
   const consejos = [];
   const br = prom(stats.brillo), mv = prom(stats.mov), dur = (Date.now() - inicioToma) / 1000;
   const palabras = escenas[actual].split(/\s+/).length;
@@ -359,7 +361,7 @@ function devolucion() {
   else if (mv !== null && mv > 14) consejos.push("se movió mucho la imagen, dejá el celular bien apoyado");
   if (dur < palabras / 4) consejos.push("fue muy rápido, hablá más tranquilo");
   if (!consejos.length) {
-    buenasSeguidas++;
+    buenasSeguidas++; tomaBuena = true;
     const sig = ORDEN[ORDEN.indexOf(modo) + 1];
     if (sig && buenasSeguidas >= 3 && !yaOfrecido) {
       yaOfrecido = true; $("bSubir").hidden = false; $("bSubir").textContent = "⬆️ Subir a " + NOMBRE[sig];
@@ -367,7 +369,7 @@ function devolucion() {
     }
     return elegir(fr().bien);
   }
-  buenasSeguidas = 0;
+  buenasSeguidas = 0; tomaBuena = false;
   const lista = consejos.slice(0, 2);
   let txt = lista.join(modo === "principiante" ? ", y además, " : "; ");
   if (modo === "pro" || modo === "semi") txt = txt.replace("estás muy lejos, acercate un par de pasos a la cámara", "estás fuera de plano, acercate dos pasos a tu marca").replace("ponete más al medio de la pantalla", "perdiste la marca, volvé al centro del cuadro").replace("mové un poco las manos mientras hablás, queda más natural", "estás muy rígido, acompañá el texto con las manos").replace("fue muy rápido, hablá más tranquilo", "te comiste el texto, bajá el ritmo").replace("se te corta la cabeza, alejá un poquito el celular", "te corto la cabeza en el encuadre, abrí el plano alejando la cámara");
@@ -386,7 +388,7 @@ function mostrarEscena(hablarla) {
   if (hablarla) {
     const intro = conNombre({ principiante: "Esta va " + T.txt + ". Escuchá cómo suena:", semi: "Intención: " + T.txt + ". Así:", pro: "Intención de la escena: " + T.txt + ". Referencia:" }[modo]);
     hablar(conNombre(fr().escena(actual, escenas[actual].replace(/[.!?…]+$/, ""))), () => {
-      hablar(intro, () => hablar(escenas[actual], () => { $("msg").textContent = (manosLibres ? "Ahora vos. Cuando estés listo, decime \"grabá\"." : "Ahora vos. Cuando estés listo, tocá Grabar."); }, T));
+      hablar(intro, () => hablar(escenas[actual], () => { $("msg").textContent = (manosLibres ? "Ahora vos. Cuando estés listo, decime \"listo\"." : "Ahora vos. Cuando estés listo, tocá Grabar."); }, T));
     });
   }
 }
@@ -441,7 +443,14 @@ function terminarToma() {
   tomas[actual] = { blob, url: URL.createObjectURL(blob), ext: tipo.includes("mp4") ? "mp4" : "webm", frase: escenas[actual] };
   $("barraDespues").hidden = false;
   $("bSeguir").textContent = actual < escenas.length - 1 ? "➡️ Siguiente" : "🏁 Terminar";
-  hablar(fr().corte + conNombre(devolucion()));
+  const dev = conNombre(devolucion());
+  const ultima = actual >= escenas.length - 1;
+  if (manosLibres && tomaBuena && $("bSubir").hidden) {
+    // la directora corta sola y sigue: el protagonista no tiene que decir nada
+    hablar(fr().corte + dev + (ultima ? " ¡Y con esto terminamos el rodaje!" : " Vamos con la próxima escena."), () => setTimeout(() => { if (!$("barraDespues").hidden) siguiente(); }, 700));
+  } else if (manosLibres) {
+    hablar(fr().corte + dev + " ¿La repetimos? Decime «repetir», o «siguiente» para seguir.");
+  } else hablar(fr().corte + dev);
 }
 function siguiente() {
   if (actual < escenas.length - 1) { actual++; mostrarEscena(true); }
@@ -511,7 +520,7 @@ function activarManosLibres(on) {
   $("bMic").setAttribute("aria-pressed", String(on)); $("escucha").hidden = !on; $("escucha").textContent = SR ? "🎤 Te escucho" : "🎤 Solo corte automático (abrilo en Chrome)";
   if (on) {
     escuchar();
-    hablar(conNombre("¡Manos libres activado{n}! Podés alejarte. Decime \"grabá\" o \"listo\" para empezar, \"corte\" para terminar la toma, y después \"repetir\" o \"siguiente\". Si te quedás callado un par de segundos al terminar tu frase, yo corto sola."));
+    hablar(conNombre("¡Manos libres activado{n}! Podés alejarte. Cuando estés listo decime \"listo\" y actuá tu frase. Cuando termines, quedate quieto y callado un momento: yo digo \"¡corten!\". Si la toma salió bien, seguimos solos con la próxima escena; si no, me decís \"repetir\" o \"siguiente\"."));
   } else { try { rec && rec.stop(); } catch {} rec = null; hablar("Listo, manos libres apagado."); }
 }
 // corte automático: cuando terminaste de hablar y te quedás en silencio
