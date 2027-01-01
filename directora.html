@@ -388,7 +388,10 @@ function mostrarEscena(hablarla) {
   if (hablarla) {
     const intro = conNombre({ principiante: "Esta va " + T.txt + ". Escuchá cómo suena:", semi: "Intención: " + T.txt + ". Así:", pro: "Intención de la escena: " + T.txt + ". Referencia:" }[modo]);
     hablar(conNombre(fr().escena(actual, escenas[actual].replace(/[.!?…]+$/, ""))), () => {
-      hablar(intro, () => hablar(escenas[actual], () => { $("msg").textContent = (manosLibres ? "Ahora vos. Cuando estés listo, decime \"listo\"." : "Ahora vos. Cuando estés listo, tocá Grabar."); }, T));
+      hablar(intro, () => hablar(escenas[actual], () => {
+        if (manosLibres) hablar("Ahora vos. Andá a tu lugar: arranco en 5 segundos.", () => programarArranque(3500));
+        else $("msg").textContent = "Ahora vos. Cuando estés listo, tocá Grabar.";
+      }, T));
     });
   }
 }
@@ -402,6 +405,8 @@ function tipoVideo() {
   return tipos.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
 }
 function grabar() {
+  clearTimeout(arranqueTimer);
+  if (grabando || $("barraAntes").hidden) return;
   $("barraAntes").hidden = true;
   cargarDetector();
   hablar(fr().previa, () => cuenta(3, empezarGrabacion));
@@ -411,9 +416,9 @@ const ANDROID = /Android/i.test(navigator.userAgent);
 async function empezarGrabacion() {
   if (window.speechSynthesis) speechSynthesis.cancel();
   if (ANDROID) pausarEscucha();
-  try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch { micStream = null; }
+  try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true } }); } catch { micStream = null; }
   const paraGrabar = new MediaStream([...stream.getVideoTracks(), ...(micStream ? micStream.getAudioTracks() : [])]);
-  $("msg").textContent = fr().accion;
+  $("msg").textContent = manosLibres ? "¡Acción! Decí tu frase. Cuando termines, quedate callado: yo digo ¡corten!" : fr().accion;
   trozos = []; stats = { brillo: [], mov: [], cajas: [], sinPersona: 0 }; previo = null;
   const tipo = tipoVideo();
   try { grabadora = new MediaRecorder(paraGrabar, tipo ? { mimeType: tipo } : undefined); }
@@ -449,7 +454,8 @@ function terminarToma() {
     // la directora corta sola y sigue: el protagonista no tiene que decir nada
     hablar(fr().corte + dev + (ultima ? " ¡Y con esto terminamos el rodaje!" : " Vamos con la próxima escena."), () => setTimeout(() => { if (!$("barraDespues").hidden) siguiente(); }, 700));
   } else if (manosLibres) {
-    hablar(fr().corte + dev + " ¿La repetimos? Decime «repetir», o «siguiente» para seguir.");
+    if ((intentos[actual] || 0) < 2) hablar(fr().corte + dev + " La repetimos en 5 segundos. Si preferís seguir, decime «siguiente».", programarRepeticion);
+    else hablar(fr().corte + dev + (ultima ? " Terminamos así; después podés rehacerla." : " Seguimos con la próxima; después podés rehacerla."), () => setTimeout(() => { if (!$("barraDespues").hidden) siguiente(); }, 700));
   } else hablar(fr().corte + dev);
 }
 function siguiente() {
@@ -520,7 +526,7 @@ function activarManosLibres(on) {
   $("bMic").setAttribute("aria-pressed", String(on)); $("escucha").hidden = !on; $("escucha").textContent = SR ? "🎤 Te escucho" : "🎤 Solo corte automático (abrilo en Chrome)";
   if (on) {
     escuchar();
-    hablar(conNombre("¡Manos libres activado{n}! Podés alejarte. Cuando estés listo decime \"listo\" y actuá tu frase. Cuando termines, quedate quieto y callado un momento: yo digo \"¡corten!\". Si la toma salió bien, seguimos solos con la próxima escena; si no, me decís \"repetir\" o \"siguiente\"."));
+    hablar(conNombre("¡Manos libres activado{n}! Podés alejarte. No hace falta tocar nada: unos segundos después de leerte la frase, arranco sola con la cuenta. Vos actuá y, cuando termines, quedate quieto y callado un momento: yo digo \"¡corten!\". Si salió bien seguimos con la próxima escena, y si no, la repetimos."), () => programarArranque(4000));
   } else { try { rec && rec.stop(); } catch {} rec = null; hablar("Listo, manos libres apagado."); }
 }
 // corte automático: cuando terminaste de hablar y te quedás en silencio
@@ -539,13 +545,25 @@ function vigilarSilencio() {
     if (!grabando) return;
     analizador.getFloatTimeDomainData(buf);
     let rms = 0; for (const x of buf) rms += x * x; rms = Math.sqrt(rms / buf.length);
-    if (piso === null) { muestras.push(rms); if (muestras.length >= 6) piso = Math.max(0.004, muestras.reduce((a, b) => a + b) / muestras.length); return; }
-    const voz = rms > Math.max(0.02, piso * 2.6);
+    if (piso === null) { muestras.push(rms); if (muestras.length >= 5) piso = Math.max(0.0015, Math.min(...muestras)); return; }
+    if (rms < piso) piso = piso * 0.9 + rms * 0.1;        // el ruido de fondo se va ajustando
+    const voz = rms > Math.max(0.005, piso * 2);
     if (voz) { hablo += 100; silencio = 0; } else silencio += 100;
-    if (hablo >= 900 && silencio >= 1900) corte();
+    if (hablo >= 700 && silencio >= 1800) corte();
   }, 100);
 }
 function dejarDeVigilar() { clearInterval(nivelTimer); nivelTimer = null; }
+
+// arranque y repetición automáticos: para manejar todo de lejos sin tocar el celular
+let arranqueTimer = null, intentos = [];
+function programarArranque(ms) {
+  clearTimeout(arranqueTimer);
+  arranqueTimer = setTimeout(() => { if (manosLibres && !grabando && !$("barraAntes").hidden) grabar(); }, ms);
+}
+function programarRepeticion() {
+  clearTimeout(arranqueTimer);
+  arranqueTimer = setTimeout(() => { if (manosLibres && !grabando && !$("barraDespues").hidden) $("bRepetir").click(); }, 4500);
+}
 
 // ---------- botones ----------
 $("bMic").onclick = () => activarManosLibres(!manosLibres);
@@ -565,7 +583,7 @@ $("empezar").onclick = async () => {
 };
 $("bGrabar").onclick = grabar;
 $("bCorte").onclick = corte;
-$("bRepetir").onclick = () => { hablar(elegir(fr().repetir)); mostrarEscena(false); setTimeout(grabar, 1800); };
+$("bRepetir").onclick = () => { clearTimeout(arranqueTimer); intentos[actual] = (intentos[actual] || 0) + 1; hablar(elegir(fr().repetir)); mostrarEscena(false); setTimeout(grabar, 1800); };
 $("bSeguir").onclick = () => { $("bSubir").hidden = true; siguiente(); };
 $("bSubir").onclick = () => { const sig = ORDEN[ORDEN.indexOf(modo) + 1]; $("bSubir").hidden = true; if (sig) ponerNivel(sig, true); };
 $("bNivel").onclick = () => { ponerNivel(ORDEN[(ORDEN.indexOf(modo) + 1) % ORDEN.length], true); };
