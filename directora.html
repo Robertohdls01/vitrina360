@@ -159,7 +159,8 @@ function hablar(txt, despues, tono) {
   const u = new SpeechSynthesisUtterance(txt.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ""));
   const v = vozEs(); if (v) u.voice = v;
   u.lang = v ? v.lang : "es-AR"; u.rate = tono ? tono.rate : 1.0; u.pitch = tono ? tono.pitch : 1.1;
-  let hecho = false; const fin = () => { if (hecho) return; hecho = true; finVoz = Date.now(); if (despues) despues(); };
+  flashyHabla = true;
+  let hecho = false; const fin = () => { if (hecho) return; hecho = true; flashyHabla = false; finVoz = Date.now(); if (despues) despues(); };
   u.onend = fin; u.onerror = fin;
   setTimeout(fin, Math.min(20000, 1500 + txt.length * 90));
   speechSynthesis.speak(u);
@@ -293,7 +294,9 @@ function dividir(texto) {
 // ---------- cámara ----------
 async function abrirCamara() {
   if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: mirando, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: true, noiseSuppression: true } });
+  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: mirando, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
+  // soltamos el micrófono: así Flashy puede escuchar tus órdenes; se vuelve a tomar solo al grabar
+  stream.getAudioTracks().forEach(t => { t.stop(); stream.removeTrack(t); });
   video.srcObject = stream;
   video.style.transform = mirando === "user" ? "scaleX(-1)" : "";
   await video.play();
@@ -401,13 +404,18 @@ function grabar() {
   cargarDetector();
   hablar(fr().previa, () => cuenta(3, empezarGrabacion));
 }
-function empezarGrabacion() {
+let micStream = null;
+const ANDROID = /Android/i.test(navigator.userAgent);
+async function empezarGrabacion() {
   if (window.speechSynthesis) speechSynthesis.cancel();
+  if (ANDROID) pausarEscucha();
+  try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch { micStream = null; }
+  const paraGrabar = new MediaStream([...stream.getVideoTracks(), ...(micStream ? micStream.getAudioTracks() : [])]);
   $("msg").textContent = fr().accion;
   trozos = []; stats = { brillo: [], mov: [], cajas: [], sinPersona: 0 }; previo = null;
   const tipo = tipoVideo();
-  try { grabadora = new MediaRecorder(stream, tipo ? { mimeType: tipo } : undefined); }
-  catch { grabadora = new MediaRecorder(stream); }
+  try { grabadora = new MediaRecorder(paraGrabar, tipo ? { mimeType: tipo } : undefined); }
+  catch { grabadora = new MediaRecorder(paraGrabar); }
   grabadora.ondataavailable = (e) => { if (e.data && e.data.size) trozos.push(e.data); };
   grabadora.onstop = terminarToma;
   grabadora.start(500);
@@ -426,6 +434,8 @@ function corte() {
   try { grabadora.stop(); } catch { terminarToma(); }
 }
 function terminarToma() {
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+  seguirEscucha();
   const tipo = (grabadora && grabadora.mimeType) || "video/webm";
   const blob = new Blob(trozos, { type: tipo });
   tomas[actual] = { blob, url: URL.createObjectURL(blob), ext: tipo.includes("mp4") ? "mp4" : "webm", frase: escenas[actual] };
@@ -461,14 +471,17 @@ function terminarRodaje() {
 
 // ---------- manos libres: comandos de voz y corte automático ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let manosLibres = false, rec = null, finVoz = 0;
+let manosLibres = false, rec = null, finVoz = 0, flashyHabla = false, pausada = false, ultimaOrden = 0;
 if (!SR) { /* sin reconocimiento de voz: igual queda el corte automático por silencio */ }
 function normal(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 function visible(id) { return !$(id).hidden; }
 function oir(texto) {
-  if ((window.speechSynthesis && speechSynthesis.speaking) || Date.now() - finVoz < 1200) return;
   const t = normal(texto);
-  if (grabando) { if (/\bcort(e|en|a|ar)\b|\bcorte\b/.test(t)) corte(); return; }
+  $("escucha").textContent = "🎤 Escuché: «" + texto.trim().slice(-28) + "»";
+  if (flashyHabla || Date.now() - finVoz < 900) return;
+  if (Date.now() - ultimaOrden < 2000) return;
+  const antes = ultimaOrden; ultimaOrden = Date.now();
+  if (grabando) { if (/\bcort(e|en|a|ar)\b|\bcorte\b/.test(t)) corte(); else ultimaOrden = antes; return; }
   if (/terminar el rodaje|fin del rodaje|terminamos/.test(t)) { terminarRodaje(); return; }
   if (visible("barraAntes") && /\b(grab(a|ar|emos)|listo|lista|accion|arranc|dale|vamos)\b/.test(t)) { grabar(); return; }
   if (visible("barraDespues")) {
@@ -476,20 +489,26 @@ function oir(texto) {
     if (/\b(siguiente|seguimos|segui|proxima|avanz)/.test(t)) { $("bSeguir").click(); return; }
     if (/\b(subir|subi|subamos)\b/.test(t) && !$("bSubir").hidden) { $("bSubir").click(); return; }
   }
+  ultimaOrden = antes;
 }
 function escuchar() {
-  if (!SR || !manosLibres) return;
+  if (!SR || !manosLibres || pausada) return;
   try {
-    rec = new SR(); rec.lang = "es-AR"; rec.continuous = true; rec.interimResults = false;
-    rec.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) oir(e.results[i][0].transcript); };
-    rec.onend = () => { if (manosLibres) setTimeout(escuchar, 250); };
-    rec.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") { manosLibres = !!manosLibres; $("escucha").textContent = "🎤 Corte automático"; } };
+    rec = new SR(); rec.lang = "es-AR"; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) oir(e.results[i][0].transcript); };
+    rec.onend = () => { rec = null; if (manosLibres && !pausada) setTimeout(escuchar, 300); };
+    rec.onerror = (e) => {
+      const m = { "not-allowed": "🎤 Permití el micrófono", "service-not-allowed": "🎤 Abrilo en Chrome", "audio-capture": "🎤 Micrófono ocupado", "network": "🎤 Necesito internet para escucharte" }[e.error];
+      if (m) $("escucha").textContent = m;
+    };
     rec.start();
   } catch {}
 }
+function pausarEscucha() { pausada = true; try { rec && rec.abort(); } catch {} rec = null; }
+function seguirEscucha() { pausada = false; if (manosLibres && !rec) setTimeout(escuchar, 400); }
 function activarManosLibres(on) {
   manosLibres = on;
-  $("bMic").setAttribute("aria-pressed", String(on)); $("escucha").hidden = !on; $("escucha").textContent = "🎤 Te escucho";
+  $("bMic").setAttribute("aria-pressed", String(on)); $("escucha").hidden = !on; $("escucha").textContent = SR ? "🎤 Te escucho" : "🎤 Solo corte automático (abrilo en Chrome)";
   if (on) {
     escuchar();
     hablar(conNombre("¡Manos libres activado{n}! Podés alejarte. Decime \"grabá\" o \"listo\" para empezar, \"corte\" para terminar la toma, y después \"repetir\" o \"siguiente\". Si te quedás callado un par de segundos al terminar tu frase, yo corto sola."));
@@ -498,10 +517,11 @@ function activarManosLibres(on) {
 // corte automático: cuando terminaste de hablar y te quedás en silencio
 let audioCtx = null, analizador = null, nivelTimer = null;
 function vigilarSilencio() {
-  if (!manosLibres || !stream || !stream.getAudioTracks().length) return;
+  if (!manosLibres || !micStream || !micStream.getAudioTracks().length) return;
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const src = audioCtx.createMediaStreamSource(stream);
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const src = audioCtx.createMediaStreamSource(micStream);
     analizador = audioCtx.createAnalyser(); analizador.fftSize = 1024; src.connect(analizador);
   } catch { return; }
   const buf = new Float32Array(analizador.fftSize);
