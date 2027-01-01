@@ -95,6 +95,10 @@ body.aroOn{background:#fff8ec}
   </div>
   <label class="t" for="guion">Tu guion</label>
   <textarea id="guion" placeholder="[alegre] ¡Hola, soy Roberto de Pro Video!&#10;&#10;[misterioso] Hoy les quiero mostrar algo que hicimos con inteligencia artificial…&#10;&#10;Con Flashy Photo, tu celular se convierte en tu fotógrafa personal.&#10;&#10;Probala gratis, el link está en la descripción."></textarea>
+  <div id="avisoGuion" class="nota" hidden style="background:#fff3d6;color:#3a2a00;border-radius:12px;padding:10px;margin-top:8px">
+    <b>Este guion trae indicaciones de video</b> (escenas, cámara, música…). Flashy solo tiene que leer lo que vos decís.
+    <div style="margin-top:8px"><button type="button" id="bLimpiar" class="btn">✨ Dejar solo lo que digo</button></div>
+  </div>
   <p class="nota">Dejá un renglón en blanco entre escena y escena. Si querés, marcá el tono al principio entre corchetes: [alegre], [entusiasmo], [misterioso], [serio], [tranquilo], [sorpresa]. Si no marcás nada, Flashy elige el tono según la frase.</p>
   <button class="btn" id="empezar">🎬 Empezar el rodaje</button>
   <p class="nota" id="error" role="alert" hidden></p>
@@ -318,8 +322,47 @@ function sacarTono(txt, i, total) {
 }
 
 // ---------- guion en escenas ----------
+// ---------- guiones pegados de otras IAs (Meta, ChatGPT…): dejar solo lo que se dice ----------
+let guionLimpiado = false;
+function limpiarGuion(texto) {
+  let t = texto.replace(/\r/g, "").replace(/\*\*|__|#+ /g, "").trim();
+  const tecnico = /(video (vertical|horizontal)|\b9:16\b|\b16:9\b|\bduraci[oó]n\b|\bm[uú]sica\b|\bsonido\b|\bestilo\b|\biluminaci[oó]n\b|\bsin logos\b|\btransici[oó]n\b|\bformato\b|\bresoluci[oó]n\b|\bplano (general|medio|corto|detalle)\b|\bprimer plano\b|\bc[aá]mara (lenta|fija|en mano)\b|\bfondo (oscuro|desenfocado)\b|\btexto en pantalla\b|\bc[oó]digo qr\b|\bhashtags?\b|\bt[ií]tulo\b|\bdescripci[oó]n\b)/i;
+  const tieneEscenas = /(^|\n)\s*(escena|toma|parte|clip)\s*\d+/i.test(t);
+  const tieneComillas = /["“«][^"”»]{3,}["”»]/.test(t);
+  const tieneDialogo = /(^|\n)\s*(di[aá]logo|narrador|voz( en off)?|locutor|dice|habla)\s*:/i.test(t);
+  if (!tieneEscenas && !tieneComillas && !tieneDialogo) return texto;   // ya es un guion limpio
+  let bloques = tieneEscenas ? t.split(/(?:^|\n)\s*(?:escena|toma|parte|clip)\s*\d+[^:\n]*:?/i) : t.split(/\n\s*\n/);
+  const frases = [];
+  for (let b of bloques) {
+    b = b.replace(/\(\s*\d+\s*[-–a]\s*\d+\s*s(eg\w*)?\s*\)/gi, " ").trim(); if (!b) continue;
+    let tags = (b.match(/\[[^\]]+\]/g) || []).join(" ");
+    const mt = b.match(/\btono\s+([a-záéíóúñ]+)/i) || b.match(/\bcon\s+(entusiasmo|misterio|alegr[ií]a|tristeza|sorpresa|seriedad|calma)\b/i);
+    if (mt && !/\[(alegre|entusiasmo|misterioso|serio|tranquilo|sorpresa|pregunta|triste|cierre)\]/i.test(tags)) {
+      const w = normal(mt[1]); const mapa = { misterio: "misterioso", alegria: "alegre", tristeza: "triste", seriedad: "serio", calma: "tranquilo", entusiasmado: "entusiasmo", alegre: "alegre", misterioso: "misterioso", serio: "serio", tranquilo: "tranquilo", triste: "triste", sorpresa: "sorpresa", entusiasmo: "entusiasmo" };
+      if (mapa[w]) tags = ("[" + mapa[w] + "] " + tags).trim();
+    }
+    let dicho = [];
+    // 1) "Diálogo: …", "Narrador: …", "Roberto: …"
+    for (const l of b.split(/\n/)) {
+      const m = l.match(/^\s*(?:di[aá]logo|narrador|voz(?: en off)?|locutor|dice|habla|[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\s*:\s*(.+)$/);
+      if (m && !tecnico.test(l.split(":")[0])) dicho.push(m[1].replace(/^["“«]|["”»]$/g, "").trim());
+    }
+    // 2) lo que está entre comillas, salvo los textos de pantalla
+    if (!dicho.length) {
+      const re = /(texto en pantalla|cartel|subt[ií]tulo|leyenda|placa|pantalla)?[^"“«\n]{0,25}["“«]([^"”»]{3,})["”»]/gi; let m;
+      while ((m = re.exec(b))) { const antes = b.slice(Math.max(0, m.index - 30), m.index + 25); if (!/texto en pantalla|cartel|subt[ií]tulo|leyenda|placa|en la pantalla|aparece/i.test(antes)) dicho.push(m[2].trim()); }
+    }
+    // 3) sin diálogo marcado: quedarse con las oraciones que no son técnicas
+    if (!dicho.length && !tieneComillas && !tieneDialogo) dicho = b.split(/\n/).filter(l => l.trim() && !tecnico.test(l));
+    if (dicho.length) frases.push((tags ? tags + " " : "") + dicho.join(" "));
+  }
+  if (!frases.length) return texto;
+  guionLimpiado = true;
+  return frases.join("\n\n");
+}
 function dividir(texto) {
-  const t = texto.replace(/\r/g, "").trim();
+  guionLimpiado = false;
+  const t = limpiarGuion(texto).replace(/\r/g, "").trim();
   if (!t) return [];
   let partes = t.split(/\n\s*\n/).map(s => s.replace(/\s+/g, " ").trim()).filter(Boolean);
   if (partes.length === 1) {
@@ -897,6 +940,12 @@ $("fotoFondo").onchange = (e) => {
 // ---------- botones ----------
 $("bMic").onclick = () => activarManosLibres(!manosLibres);
 try { $("nombre").value = localStorage.getItem("ff_nombre") || ""; } catch {}
+function revisarGuion() {
+  const v = $("guion").value; guionLimpiado = false; const l = limpiarGuion(v);
+  $("avisoGuion").hidden = !(guionLimpiado && l.trim() !== v.trim());
+}
+$("guion").addEventListener("input", revisarGuion);
+$("bLimpiar").onclick = () => { $("guion").value = limpiarGuion($("guion").value); $("avisoGuion").hidden = true; };
 $("empezar").onclick = async () => {
   escenas = dividir($("guion").value);
   $("error").hidden = true;
@@ -908,7 +957,7 @@ $("empezar").onclick = async () => {
   actual = 0; tomas = [];
   $("inicio").style.display = "none"; $("set").classList.add("on");
   mostrarEscena(false);
-  hablar(conNombre(fr().hola(escenas.length)), () => {
+  hablar((guionLimpiado ? "Tu guion traía indicaciones de video: me quedé solo con lo que tenés que decir. " : "") + conNombre(fr().hola(escenas.length)), () => {
     if (!revisarLuz()) { mostrarEscena(true); return; }
     let n = 0; const esperar = () => { if ((!ofreceLuz && !flashyHabla) || n++ > 25) { ofreceLuz = false; mostrarEscena(true); } else setTimeout(esperar, 400); };
     setTimeout(esperar, 2500);
