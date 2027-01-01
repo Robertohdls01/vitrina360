@@ -42,6 +42,8 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
 #fondoCv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .parar{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:7;background:#d62828;color:#fff;border:0;border-radius:999px;padding:14px 16px;font-weight:900;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .dronAnim{position:absolute;left:50%;top:22%;font-size:40px;transform:translateX(-50%);transition:transform .8s ease, top .8s ease, opacity .8s;z-index:5;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.visor.aro{box-shadow:inset 0 0 0 26px #fff8ec, 0 0 60px 20px #fff8ec}
+body.aroOn{background:#fff8ec}
 .hojaFondo{position:absolute;left:10px;right:10px;bottom:90px;background:rgba(20,16,30,.96);border-radius:18px;padding:14px;z-index:6}
 .hojaFondo h3{margin:0 0 10px;font-size:16px}
 .fondos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -111,6 +113,8 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
       <div class="fondos">
         <button data-a="simulado">🧪 Dron de prueba</button>
         <button data-a="puente">🔌 Dron real</button>
+        <button data-a="luzSimulada">💡 Luz de prueba</button>
+        <button data-a="luzReal">💡 Luz WiFi / Bluetooth</button>
         <button data-a="desconectar">⏏️ Desconectar</button>
       </div>
       <small id="estadoAparato">Sin aparato. En el guion podés marcar la toma del dron: [dron: alejarse], [dron: subir], [dron: girar], [dron: seguir] o [dron: quieto].</small>
@@ -147,6 +151,7 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
     <button class="redondo" id="bMic" aria-pressed="false" aria-label="Manos libres: manejá a Flashy con la voz" title="Manos libres">🎤</button>
     <button class="redondo" id="bNivel" aria-label="Cambiar el nivel de la directora" title="Cambiar el nivel">🌱</button>
     <button class="redondo" id="bVoz" aria-pressed="true" aria-label="Voz de Flashy" title="Voz de Flashy">🔊</button>
+    <button class="redondo" id="bLuz" aria-pressed="false" aria-label="Prender o apagar la luz" title="Luz">💡</button>
     <button class="redondo" id="bAparato" aria-label="Conectar un dron u otro aparato" title="Aparatos">🛸</button>
     <button class="redondo" id="bFondo" aria-label="Fondo virtual" title="Fondo virtual">🖼️</button>
     <button class="redondo" id="bGirar" aria-label="Cambiar de cámara" title="Cambiar de cámara">🔄</button>
@@ -389,7 +394,7 @@ function devolucion() {
   const consejos = [];
   const br = prom(stats.brillo), mv = prom(stats.mov), dur = (Date.now() - inicioToma) / 1000;
   const palabras = escenas[actual].split(/\s+/).length;
-  if (br !== null && br < 55) consejos.push("está un poco oscuro, buscá más luz, mejor de frente a una ventana");
+  if (br !== null && br < 55) { consejos.push(luzOn ? "sigue un poco oscuro, buscá más luz, mejor de frente a una ventana" : "está un poco oscuro: si querés, prendo la luz, decime «sí» o tocá la lamparita"); if (!luzOn) ofreceLuz = true; }
   else if (br !== null && br > 215) consejos.push("hay demasiada luz, correte un poquito del sol");
   if (stats.cajas.length) {
     const c = stats.cajas.reduce((a, b) => ({ x: a.x + b.x, y: a.y + b.y, w: a.w + b.w, h: a.h + b.h }));
@@ -508,6 +513,7 @@ function siguiente() {
 }
 function terminarRodaje() {
   if (grabando) corte();
+  if (luzOn) ponerLuz(false, true);
   desconectarAparato(true);
   if (manosLibres) { manosLibres = false; try { rec && rec.stop(); } catch {} $("escucha").hidden = true; $("bMic").setAttribute("aria-pressed", "false"); }
   if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
@@ -539,6 +545,11 @@ function oir(texto) {
   const t = normal(texto);
   if (aparato && /\b(parar|pare|frena|frene|stop|alto)\b/.test(t)) { pararAparato(); hablar("¡Parado!"); return; }
   $("escucha").textContent = "🎤 Escuché: «" + texto.trim().slice(-28) + "»";
+  if (!flashyHabla && /\b(prend\w*|encend\w*)\b.*\b(luz|linterna)\b/.test(t)) { ponerLuz(true); return; }
+  if (!flashyHabla && /\bapag\w*\b.*\b(luz|linterna)\b/.test(t)) { ponerLuz(false); return; }
+  if (luzExt && !flashyHabla && /\b(sub\w*|mas)\b.*\bluz\b/.test(t)) { luzA(brillo + 20, "Subo la luz, al " + Math.min(100, brillo + 20) + " por ciento."); return; }
+  if (luzExt && !flashyHabla && /\b(baj\w*|menos)\b.*\bluz\b/.test(t)) { luzA(brillo - 20, "Bajo la luz, al " + Math.max(10, brillo - 20) + " por ciento."); return; }
+  if (ofreceLuz && !flashyHabla && /\b(si|dale|prendela|prende|bueno|ok)\b/.test(t)) { ponerLuz(true); return; }
   if (flashyHabla || Date.now() - finVoz < 900) return;
   if (Date.now() - ultimaOrden < 2000) return;
   const antes = ultimaOrden; ultimaOrden = Date.now();
@@ -644,21 +655,28 @@ const TRADUCTORES = {
       async desconectar() { el.hidden = true; }
     };
   },
+  // luz de prueba: tiñe la pantalla para ensayar sin tener la lámpara
+  luzSimulada: () => ({
+    nombre: "Luz de prueba", capacidades: ["prender", "apagar", "medir", "estado"],
+    async conectar() { return true; },
+    async enviar(o) { const v = document.querySelector(".visor"); if (o.accion === "apagar") v.style.filter = ""; else if (o.accion === "prender") v.style.filter = "brightness(" + (1 + (o.valor && o.valor.brillo || 60) / 120) + ")"; },
+    async desconectar() { document.querySelector(".visor").style.filter = ""; }
+  }),
   // dron real: Flashy habla con un "puente" (una app chiquita en el celular o la compu) que traduce al idioma del dron
-  puente: (url) => {
+  puente: (url, id = "dron-1") => {
     let ws = null;
     return {
       nombre: "Dron real", capacidades: [],
       conectar() { return new Promise((ok) => {
         try { ws = new WebSocket(url); } catch { ok(false); return; }
         const t = setTimeout(() => { try { ws.close(); } catch {} ok(false); }, 4000);
-        ws.onopen = () => { ws.send(JSON.stringify({ accion: "estado", aparato: "dron-1" })); };
+        ws.onopen = () => { ws.send(JSON.stringify({ accion: "estado", aparato: id })); };
         ws.onmessage = (e) => { try { const r = JSON.parse(e.data); if (r.capacidades) { this.capacidades = r.capacidades; clearTimeout(t); ok(true); } } catch {} };
         ws.onerror = () => { clearTimeout(t); ok(false); };
-        ws.onclose = () => { if (aparato && aparato.t === this) { aparato = null; $("bParar").hidden = true; estadoAparato("Se cortó la conexión con el dron."); } };
+        ws.onclose = () => { if (luzExt && luzExt.t === this) { luzExt = null; estadoAparato("Se cortó la conexión con la luz."); } if (aparato && aparato.t === this) { aparato = null; $("bParar").hidden = true; estadoAparato("Se cortó la conexión con el dron."); } };
       }); },
       async enviar(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); },
-      async desconectar() { try { ws && ws.send(JSON.stringify({ accion: "parar", aparato: "dron-1" })); ws && ws.close(); } catch {} }
+      async desconectar() { try { ws && ws.send(JSON.stringify({ accion: id.startsWith("luz") ? "apagar" : "parar", aparato: id })); ws && ws.close(); } catch {} }
     };
   }
 };
@@ -703,10 +721,73 @@ function tomaDron() {   // al decir "¡acción!"
 $("bAparato").onclick = () => { $("hojaFondo").hidden = true; $("hojaAparatos").hidden = !$("hojaAparatos").hidden; };
 document.querySelectorAll("#hojaAparatos button[data-a]").forEach(b => b.onclick = () => {
   const a = b.dataset.a;
-  if (a === "desconectar") desconectarAparato(); else conectarAparato(a);
+  if (a === "desconectar") { desconectarAparato(); desconectarLuz(); }
+  else if (a === "luzSimulada" || a === "luzReal") conectarLuz(a);
+  else conectarAparato(a);
 });
 window.addEventListener("pagehide", () => pararAparato());
 $("bParar").onclick = () => { pararAparato(); hablar("¡Parado!"); };
+
+// ---------- luz: linterna (cámara de atrás) o aro de luz en la pantalla (cámara de adelante) ----------
+let luzOn = false, ofreceLuz = false, luzExt = null, brillo = 60;
+async function conectarLuz(tipo) {
+  await desconectarLuz(true);
+  let t;
+  if (tipo === "luzSimulada") t = TRADUCTORES.luzSimulada();
+  else {
+    const g = (() => { try { return localStorage.getItem("fd_puente_luz") || ""; } catch { return ""; } })();
+    const url = prompt("Dirección del puente de la luz (la muestra la app puente, por ejemplo ws://192.168.0.10:8766):", g || "ws://");
+    if (!url || !/^wss?:\/\//.test(url)) return;
+    try { localStorage.setItem("fd_puente_luz", url); } catch {}
+    t = TRADUCTORES.puente(url, "luz-1");
+  }
+  estadoAparato("Conectando la luz…");
+  if (!(await t.conectar())) { estadoAparato("No pude conectar la luz. Revisá que la app puente esté abierta y en la misma WiFi."); hablar("No pude conectar la luz."); return; }
+  luzExt = { t }; estadoAparato("✅ " + t.nombre + " conectada. Decime «subí la luz», «bajá la luz» o «apagá la luz».");
+  hablar(conNombre("¡" + t.nombre + " conectada{n}! La manejo yo cuando me lo pidas."));
+}
+async function desconectarLuz(callado) { if (!luzExt) return; try { await luzExt.t.enviar({ accion: "apagar", aparato: "luz-1" }); await luzExt.t.desconectar(); } catch {} luzExt = null; if (luzOn) { luzOn = false; $("bLuz").setAttribute("aria-pressed", "false"); } if (!callado) hablar("Desconecté la luz."); }
+async function luzA(nivel, frase) {
+  brillo = Math.max(10, Math.min(100, nivel));
+  try { await luzExt.t.enviar({ accion: "prender", aparato: "luz-1", valor: { brillo } }); } catch {}
+  luzOn = true; $("bLuz").setAttribute("aria-pressed", "true");
+  hablar(frase || ("Luz al " + brillo + " por ciento."));
+}
+function pistaLinterna() {
+  const t = stream && stream.getVideoTracks()[0];
+  try { return t && t.getCapabilities && t.getCapabilities().torch ? t : null; } catch { return null; }
+}
+async function ponerLuz(on, callado) {
+  ofreceLuz = false;
+  if (luzExt) {   // si hay una lámpara conectada, Flashy usa esa
+    if (on) return luzA(Math.max(brillo, 60), callado ? "" : "Voy a poner más iluminación. Prendí la luz al " + Math.max(brillo, 60) + " por ciento.");
+    try { await luzExt.t.enviar({ accion: "apagar", aparato: "luz-1" }); } catch {}
+    luzOn = false; $("bLuz").setAttribute("aria-pressed", "false"); if (!callado) hablar("Apagué la luz."); return;
+  }
+  const t = pistaLinterna(); let como = "";
+  if (t) { try { await t.applyConstraints({ advanced: [{ torch: on }] }); como = "linterna"; } catch { como = ""; } }
+  if (!como) { document.querySelector(".visor").classList.toggle("aro", on); document.body.classList.toggle("aroOn", on); como = "aro"; }
+  luzOn = on; $("bLuz").setAttribute("aria-pressed", String(on));
+  if (callado) return;
+  if (on) hablar(como === "linterna" ? "Listo, prendí la linterna para darte más luz." : "Listo, puse un aro de luz en la pantalla. Subí el brillo del celular al máximo, así te ilumina mejor.");
+  else hablar("Apagué la luz.");
+}
+function brilloAhora() {
+  if (!video.videoWidth) return null;
+  const W = 64, H = 36, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"); x.drawImage(video, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H).data; let s2 = 0;
+  for (let i = 0; i < d.length; i += 4) s2 += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  return s2 / (W * H);
+}
+function revisarLuz() {   // Flashy pregunta; solo prende si le decís que sí
+  if (luzOn || grabando) return false;
+  const b = brilloAhora(); if (b === null || b >= 55) return false;
+  ofreceLuz = true;
+  hablar(conNombre("Está un poco oscuro{n}. ¿Prendo la luz? Decime «sí» o tocá el botón de la lamparita."));
+  return true;
+}
+$("bLuz").onclick = () => ponerLuz(!luzOn);
 
 // ---------- fondo virtual (sin pantalla verde: recorta a la persona en el celular) ----------
 let fondo = "ninguno", segmentador = null, cargandoSeg = false, fondoStream = null, fotoFondo = null, dibujando = false;
@@ -827,7 +908,11 @@ $("empezar").onclick = async () => {
   actual = 0; tomas = [];
   $("inicio").style.display = "none"; $("set").classList.add("on");
   mostrarEscena(false);
-  hablar(conNombre(fr().hola(escenas.length)), () => mostrarEscena(true));
+  hablar(conNombre(fr().hola(escenas.length)), () => {
+    if (!revisarLuz()) { mostrarEscena(true); return; }
+    let n = 0; const esperar = () => { if ((!ofreceLuz && !flashyHabla) || n++ > 25) { ofreceLuz = false; mostrarEscena(true); } else setTimeout(esperar, 400); };
+    setTimeout(esperar, 2500);
+  });
 };
 $("bGrabar").onclick = grabar;
 $("bCorte").onclick = corte;
@@ -841,7 +926,7 @@ function cerrarVer() { const v = $("verToma"); v.pause(); v.hidden = true; $("ce
 $("cerrarVer").onclick = cerrarVer;
 $("verToma").onended = cerrarVer;
 $("bVoz").onclick = () => { vozOn = !vozOn; $("bVoz").setAttribute("aria-pressed", vozOn); $("bVoz").textContent = vozOn ? "🔊" : "🔇"; if (!vozOn && window.speechSynthesis) speechSynthesis.cancel(); };
-$("bGirar").onclick = async () => { mirando = mirando === "user" ? "environment" : "user"; try { await abrirCamara(); } catch {} };
+$("bGirar").onclick = async () => { const habia = luzOn; if (luzOn) await ponerLuz(false, true); mirando = mirando === "user" ? "environment" : "user"; try { await abrirCamara(); } catch {} if (habia) ponerLuz(true); };
 $("bOtraVez").onclick = () => { $("final").classList.remove("on"); $("inicio").style.display = ""; };
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
 </script>
