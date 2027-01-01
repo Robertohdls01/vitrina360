@@ -79,6 +79,14 @@ footer{font-size:12px;opacity:.6;text-align:center;padding:10px}
   <input id="nombre" type="text" maxlength="30" autocomplete="given-name" placeholder="¿Cómo te llamás? (opcional)" style="font:inherit;font-size:17px;padding:12px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;text-align:center;width:min(320px,100%)">
   <button class="btn" id="empezar">📷 Empezar con Flashy</button>
   <p class="nota">La cámara se prende solo cuando tocás el botón. Las fotos quedan en tu celular: no se mandan a ningún lado.</p>
+  <div id="avisoApp" role="alert" hidden style="background:#FFF3D6;color:#4A3200;border-radius:16px;padding:12px 14px;max-width:420px;text-align:left;line-height:1.4">
+    <b>📲 Abrime en <span id="navNombre">Chrome</span> para poder guardar tus fotos.</b><br>
+    <span id="avisoTexto">Adentro de WhatsApp o Facebook las fotos no se pueden guardar.</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <a class="btn" id="bAbrirChrome" href="#" style="font-size:15px;padding:10px 16px;min-height:44px" hidden>Abrir en Chrome</a>
+      <button class="btn" id="bCopiar" type="button" style="font-size:15px;padding:10px 16px;min-height:44px;background:#6B4E00">📋 Copiar link</button>
+    </div>
+  </div>
   <p class="nota" id="errorCam" role="alert" hidden></p>
   <footer>Flashy es una asistente virtual, no una persona · Pro Video JSRHG</footer>
 </section>
@@ -121,8 +129,9 @@ footer{font-size:12px;opacity:.6;text-align:center;padding:10px}
 
 <section id="foto" aria-label="Tu foto">
   <img id="imgFoto" alt="La foto que sacaste">
+  <p id="msgFoto" aria-live="polite" style="margin:0;padding:10px 14px 0;text-align:center;font-size:15px"></p>
   <div class="acciones">
-    <a class="btn" id="bGuardar" download="flashy-foto.jpg">💾 Guardar</a>
+    <a class="btn" id="bGuardar" download="flashy-foto.jpg">💾 Guardar en el celular</a>
     <button class="btn sec" id="bCompartir" hidden>📤 Compartir</button>
     <button class="btn sec" id="bOtra">📷 Sacar otra</button>
   </div>
@@ -154,7 +163,7 @@ let charlando = false, charlaTimer = null, charlaId = 0, ultimoProblema = null, 
 function charlar(txt, despues) {
   charlando = true; clearTimeout(charlaTimer);
   const id = ++charlaId;
-  $("msg").textContent = txt;
+  $("msg").textContent = txt; $("msgFoto").textContent = txt;
   const fin = () => { if (id !== charlaId) return; clearTimeout(charlaTimer); charlando = false; ultimoHablado = ""; ultimaVez = 0; if (despues) despues(); };
   charlaTimer = setTimeout(fin, Math.min(14000, 1500 + txt.length * 70));
   if (!vozOn || !window.speechSynthesis) return;
@@ -420,6 +429,37 @@ $("bGirar").onclick = () => { mirando = mirando === "environment" ? "user" : "en
 $("bVoz").onclick = () => { vozOn = !vozOn; $("bVoz").setAttribute("aria-pressed", vozOn); $("bVoz").textContent = vozOn ? "🔊" : "🔇"; if (!vozOn && window.speechSynthesis) speechSynthesis.cancel(); };
 $("bAuto").onclick = () => { autoOn = !autoOn; $("bAuto").setAttribute("aria-pressed", autoOn); decir(autoOn ? "Listo, saco la foto sola cuando esté todo bien." : "Bueno, la sacás vos cuando te aviso.", true); };
 $("bOtra").onclick = () => { charlar(conNombre(elegir(["¡Dale, vamos con otra!", "¡Otra más! Apuntá y te guío."]))); $("foto").classList.remove("on"); $("camara").classList.add("on"); previo = null; if (!loop) loop = setInterval(analizar, 160); };
+const UA = navigator.userAgent;
+const esIPhone = /iphone|ipad|ipod/i.test(UA);
+const esAndroid = /android/i.test(UA);
+const enApp = /WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|; wv\)|TikTok|musical_ly/i.test(UA) || (esIPhone && !/Safari/i.test(UA) && !/CriOS|FxiOS/i.test(UA));
+if (enApp) {
+  $("avisoApp").hidden = false;
+  if (esAndroid) {
+    $("bAbrirChrome").hidden = false;
+    $("bAbrirChrome").href = "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;end";
+    $("avisoTexto").textContent = "Adentro de WhatsApp o Facebook las fotos no se pueden guardar. Tocá el botón, o los tres puntitos ⋮ de arriba y después \"Abrir en Chrome\".";
+  } else if (esIPhone) {
+    $("navNombre").textContent = "Safari";
+    $("avisoTexto").textContent = "Adentro de WhatsApp o Facebook las fotos no se pueden guardar. Tocá los botones de arriba o abajo y elegí \"Abrir en Safari\", o copiá el link y pegalo en Safari.";
+  }
+}
+$("bCopiar").onclick = async () => {
+  const link = location.origin + location.pathname;
+  try { await navigator.clipboard.writeText(link); $("bCopiar").textContent = "✓ Link copiado"; }
+  catch { prompt("Copiá este link:", link); }
+};
+$("bGuardar").addEventListener("click", async (e) => {
+  const f = fotoBlob && new File([fotoBlob], "flashy-foto.jpg", { type: "image/jpeg" });
+  if (esIPhone && f && navigator.canShare && navigator.canShare({ files: [f] })) {
+    e.preventDefault();
+    charlar("Ahora tocá \"Guardar imagen\" y va a quedar en tu app Fotos.");
+    try { await navigator.share({ files: [f] }); } catch {}
+    return;
+  }
+  if (enApp) charlar(conNombre("Ojo{n}: adentro de WhatsApp o Facebook puede que no se guarde. Si no la encontrás, abrime en Chrome."));
+  else charlar(conNombre(esAndroid ? "¡Listo{n}! La guardé en Descargas. La vas a ver en tu Galería, en el álbum Download." : "¡Listo{n}! La guardé en tu carpeta de descargas."));
+});
 $("bCompartir").onclick = async () => { try { await navigator.share({ files: [new File([fotoBlob], "flashy-foto.jpg", { type: "image/jpeg" })], title: "Foto con Flashy" }); } catch {} };
 // tocar la pantalla para enfocar (en los celulares que lo permiten)
 $("camara").querySelector(".visor").addEventListener("click", async (e) => {
