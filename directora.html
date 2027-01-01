@@ -53,6 +53,8 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
 .marco{position:absolute;inset:8px;border:4px solid transparent;border-radius:16px;pointer-events:none}
 .marco.grabando{border-color:#E24B4B}
 .barra{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 10px calc(12px + env(safe-area-inset-bottom));background:var(--fondo)}
+.redondo[aria-pressed=true]{background:var(--rosa)}
+.escucha{position:absolute;left:12px;top:50%;background:rgba(224,68,155,.9);border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px}
 .redondo{width:50px;height:50px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px}
 /* final */
 #final{max-width:560px;margin:0 auto;padding:24px 18px 40px;display:none;flex-direction:column;gap:12px}
@@ -94,6 +96,7 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
     <video id="cam" playsinline muted autoplay></video>
     <div class="marco" id="marco"></div>
     <div class="prompter"><div class="esc" id="esc">Escena 1 de 1</div><div class="frase" id="frase" aria-live="polite"></div><div id="tono" style="margin-top:6px;font-size:14px;color:#F7B3D6;font-weight:700"></div></div>
+    <div class="escucha" id="escucha" hidden>🎤 Te escucho</div>
     <div class="rec" id="rec" hidden><i></i> GRABANDO <span id="tiempo">0:00</span></div>
     <div class="cuenta" id="cuenta" aria-live="assertive"></div>
     <div class="globo">
@@ -103,6 +106,7 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
   </div>
   <div class="barra" id="barraAntes">
     <button class="btn" id="bGrabar">🎬 Grabar esta escena</button>
+    <button class="redondo" id="bMic" aria-pressed="false" aria-label="Manos libres: manejá a Flashy con la voz" title="Manos libres">🎤</button>
     <button class="redondo" id="bNivel" aria-label="Cambiar el nivel de la directora" title="Cambiar el nivel">🌱</button>
     <button class="redondo" id="bVoz" aria-pressed="true" aria-label="Voz de Flashy" title="Voz de Flashy">🔊</button>
     <button class="redondo" id="bGirar" aria-label="Cambiar de cámara" title="Cambiar de cámara">🔄</button>
@@ -155,7 +159,7 @@ function hablar(txt, despues, tono) {
   const u = new SpeechSynthesisUtterance(txt.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ""));
   const v = vozEs(); if (v) u.voice = v;
   u.lang = v ? v.lang : "es-AR"; u.rate = tono ? tono.rate : 1.0; u.pitch = tono ? tono.pitch : 1.1;
-  let hecho = false; const fin = () => { if (hecho) return; hecho = true; if (despues) despues(); };
+  let hecho = false; const fin = () => { if (hecho) return; hecho = true; finVoz = Date.now(); if (despues) despues(); };
   u.onend = fin; u.onerror = fin;
   setTimeout(fin, Math.min(20000, 1500 + txt.length * 90));
   speechSynthesis.speak(u);
@@ -379,7 +383,7 @@ function mostrarEscena(hablarla) {
   if (hablarla) {
     const intro = conNombre({ principiante: "Esta va " + T.txt + ". Escuchá cómo suena:", semi: "Intención: " + T.txt + ". Así:", pro: "Intención de la escena: " + T.txt + ". Referencia:" }[modo]);
     hablar(conNombre(fr().escena(actual, escenas[actual].replace(/[.!?…]+$/, ""))), () => {
-      hablar(intro, () => hablar(escenas[actual], () => { $("msg").textContent = "Ahora vos. Cuando estés listo, tocá Grabar."; }, T));
+      hablar(intro, () => hablar(escenas[actual], () => { $("msg").textContent = (manosLibres ? "Ahora vos. Cuando estés listo, decime \"grabá\"." : "Ahora vos. Cuando estés listo, tocá Grabar."); }, T));
     });
   }
 }
@@ -411,12 +415,13 @@ function empezarGrabacion() {
   $("rec").hidden = false; $("marco").classList.add("grabando"); $("barraGrabando").hidden = false;
   relojTimer = setInterval(() => { const s = Math.floor((Date.now() - inicioToma) / 1000); $("tiempo").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 250);
   medir = setInterval(medirCuadro, 300);
+  vigilarSilencio();
   const palabras = escenas[actual].split(/\s+/).length;
   autoCorte = setTimeout(corte, Math.max(8000, (palabras / 2.2) * 1000 * 2 + 4000));
 }
 function corte() {
   if (!grabando) return;
-  grabando = false; clearTimeout(autoCorte); clearInterval(relojTimer); clearInterval(medir);
+  grabando = false; clearTimeout(autoCorte); clearInterval(relojTimer); clearInterval(medir); dejarDeVigilar();
   $("rec").hidden = true; $("marco").classList.remove("grabando"); $("barraGrabando").hidden = true;
   try { grabadora.stop(); } catch { terminarToma(); }
 }
@@ -434,6 +439,7 @@ function siguiente() {
 }
 function terminarRodaje() {
   if (grabando) corte();
+  if (manosLibres) { manosLibres = false; try { rec && rec.stop(); } catch {} $("escucha").hidden = true; $("bMic").setAttribute("aria-pressed", "false"); }
   if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
   $("set").classList.remove("on"); $("final").classList.add("on");
   const hechas = tomas.filter(Boolean).length;
@@ -453,7 +459,67 @@ function terminarRodaje() {
   });
 }
 
+// ---------- manos libres: comandos de voz y corte automático ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let manosLibres = false, rec = null, finVoz = 0;
+if (!SR) { /* sin reconocimiento de voz: igual queda el corte automático por silencio */ }
+function normal(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function visible(id) { return !$(id).hidden; }
+function oir(texto) {
+  if ((window.speechSynthesis && speechSynthesis.speaking) || Date.now() - finVoz < 1200) return;
+  const t = normal(texto);
+  if (grabando) { if (/\bcort(e|en|a|ar)\b|\bcorte\b/.test(t)) corte(); return; }
+  if (/terminar el rodaje|fin del rodaje|terminamos/.test(t)) { terminarRodaje(); return; }
+  if (visible("barraAntes") && /\b(grab(a|ar|emos)|listo|lista|accion|arranc|dale|vamos)\b/.test(t)) { grabar(); return; }
+  if (visible("barraDespues")) {
+    if (/\b(repet|otra vez|de nuevo|otra toma)/.test(t)) { $("bRepetir").click(); return; }
+    if (/\b(siguiente|seguimos|segui|proxima|avanz)/.test(t)) { $("bSeguir").click(); return; }
+    if (/\b(subir|subi|subamos)\b/.test(t) && !$("bSubir").hidden) { $("bSubir").click(); return; }
+  }
+}
+function escuchar() {
+  if (!SR || !manosLibres) return;
+  try {
+    rec = new SR(); rec.lang = "es-AR"; rec.continuous = true; rec.interimResults = false;
+    rec.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) oir(e.results[i][0].transcript); };
+    rec.onend = () => { if (manosLibres) setTimeout(escuchar, 250); };
+    rec.onerror = (e) => { if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") { manosLibres = !!manosLibres; $("escucha").textContent = "🎤 Corte automático"; } };
+    rec.start();
+  } catch {}
+}
+function activarManosLibres(on) {
+  manosLibres = on;
+  $("bMic").setAttribute("aria-pressed", String(on)); $("escucha").hidden = !on; $("escucha").textContent = "🎤 Te escucho";
+  if (on) {
+    escuchar();
+    hablar(conNombre("¡Manos libres activado{n}! Podés alejarte. Decime \"grabá\" o \"listo\" para empezar, \"corte\" para terminar la toma, y después \"repetir\" o \"siguiente\". Si te quedás callado un par de segundos al terminar tu frase, yo corto sola."));
+  } else { try { rec && rec.stop(); } catch {} rec = null; hablar("Listo, manos libres apagado."); }
+}
+// corte automático: cuando terminaste de hablar y te quedás en silencio
+let audioCtx = null, analizador = null, nivelTimer = null;
+function vigilarSilencio() {
+  if (!manosLibres || !stream || !stream.getAudioTracks().length) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const src = audioCtx.createMediaStreamSource(stream);
+    analizador = audioCtx.createAnalyser(); analizador.fftSize = 1024; src.connect(analizador);
+  } catch { return; }
+  const buf = new Float32Array(analizador.fftSize);
+  let piso = null, muestras = [], hablo = 0, silencio = 0;
+  nivelTimer = setInterval(() => {
+    if (!grabando) return;
+    analizador.getFloatTimeDomainData(buf);
+    let rms = 0; for (const x of buf) rms += x * x; rms = Math.sqrt(rms / buf.length);
+    if (piso === null) { muestras.push(rms); if (muestras.length >= 6) piso = Math.max(0.004, muestras.reduce((a, b) => a + b) / muestras.length); return; }
+    const voz = rms > Math.max(0.02, piso * 2.6);
+    if (voz) { hablo += 100; silencio = 0; } else silencio += 100;
+    if (hablo >= 900 && silencio >= 1900) corte();
+  }, 100);
+}
+function dejarDeVigilar() { clearInterval(nivelTimer); nivelTimer = null; }
+
 // ---------- botones ----------
+$("bMic").onclick = () => activarManosLibres(!manosLibres);
 try { $("nombre").value = localStorage.getItem("ff_nombre") || ""; } catch {}
 $("empezar").onclick = async () => {
   escenas = dividir($("guion").value);
