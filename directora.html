@@ -40,6 +40,8 @@ footer{font-size:12px;opacity:.6;text-align:center;padding:10px}
 .visor{position:relative;flex:1;overflow:hidden}
 video#cam{width:100%;height:100%;object-fit:cover;display:block}
 #fondoCv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.parar{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:7;background:#d62828;color:#fff;border:0;border-radius:999px;padding:14px 16px;font-weight:900;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.dronAnim{position:absolute;left:50%;top:22%;font-size:40px;transform:translateX(-50%);transition:transform .8s ease, top .8s ease, opacity .8s;z-index:5;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
 .hojaFondo{position:absolute;left:10px;right:10px;bottom:90px;background:rgba(20,16,30,.96);border-radius:18px;padding:14px;z-index:6}
 .hojaFondo h3{margin:0 0 10px;font-size:16px}
 .fondos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -102,6 +104,18 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
   <div class="visor">
     <video id="cam" playsinline muted autoplay></video>
     <canvas id="fondoCv" hidden></canvas>
+    <div class="dronAnim" id="dronAnim" hidden>🛸</div>
+    <button class="parar" id="bParar" hidden aria-label="Parar el dron">🛑 PARAR</button>
+    <div class="hojaFondo" id="hojaAparatos" hidden>
+      <h3>🛸 Conectar un aparato</h3>
+      <div class="fondos">
+        <button data-a="simulado">🧪 Dron de prueba</button>
+        <button data-a="puente">🔌 Dron real</button>
+        <button data-a="desconectar">⏏️ Desconectar</button>
+      </div>
+      <small id="estadoAparato">Sin aparato. En el guion podés marcar la toma del dron: [dron: alejarse], [dron: subir], [dron: girar], [dron: seguir] o [dron: quieto].</small>
+      <small>Seguridad: el dron solo se mueve cuando arranca una toma, y frena con "¡corten!" o con el botón 🛑 PARAR. Siempre a más de 2 metros y más alto que las cabezas.</small>
+    </div>
     <div class="hojaFondo" id="hojaFondo" hidden>
       <h3>🖼️ Elegí tu fondo</h3>
       <div class="fondos">
@@ -133,6 +147,7 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
     <button class="redondo" id="bMic" aria-pressed="false" aria-label="Manos libres: manejá a Flashy con la voz" title="Manos libres">🎤</button>
     <button class="redondo" id="bNivel" aria-label="Cambiar el nivel de la directora" title="Cambiar el nivel">🌱</button>
     <button class="redondo" id="bVoz" aria-pressed="true" aria-label="Voz de Flashy" title="Voz de Flashy">🔊</button>
+    <button class="redondo" id="bAparato" aria-label="Conectar un dron u otro aparato" title="Aparatos">🛸</button>
     <button class="redondo" id="bFondo" aria-label="Fondo virtual" title="Fondo virtual">🖼️</button>
     <button class="redondo" id="bGirar" aria-label="Cambiar de cámara" title="Cambiar de cámara">🔄</button>
     <button class="redondo" id="bSalir" aria-label="Terminar el rodaje" title="Terminar el rodaje">✕</button>
@@ -311,6 +326,8 @@ function dividir(texto) {
     if (cur.trim()) partes.push(cur.trim());
   }
   partes = partes.slice(0, 20);
+  planDron = [];
+  partes = partes.map((p, i) => { const m = p.match(/\[\s*dron[e]?\s*:\s*([^\]]+)\]/i); if (m) { planDron[i] = normal(m[1]).trim(); p = p.replace(m[0], " ").replace(/\s+/g, " ").trim(); } return p; });
   const res = partes.map((p, i) => sacarTono(p, i, partes.length));
   tonos = res.map(r => r.tono);
   return res.map(r => r.texto);
@@ -457,12 +474,13 @@ async function empezarGrabacion() {
   relojTimer = setInterval(() => { const s = Math.floor((Date.now() - inicioToma) / 1000); $("tiempo").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 250);
   medir = setInterval(medirCuadro, 300);
   vigilarSilencio();
+  tomaDron();
   const palabras = escenas[actual].split(/\s+/).length;
   autoCorte = setTimeout(corte, Math.max(8000, (palabras / 2.2) * 1000 * 2 + 4000));
 }
 function corte() {
   if (!grabando) return;
-  grabando = false; clearTimeout(autoCorte); clearInterval(relojTimer); clearInterval(medir); dejarDeVigilar();
+  grabando = false; pararAparato(); clearTimeout(autoCorte); clearInterval(relojTimer); clearInterval(medir); dejarDeVigilar();
   $("rec").hidden = true; $("marco").classList.remove("grabando"); $("barraGrabando").hidden = true;
   try { grabadora.stop(); } catch { terminarToma(); }
 }
@@ -490,6 +508,7 @@ function siguiente() {
 }
 function terminarRodaje() {
   if (grabando) corte();
+  desconectarAparato(true);
   if (manosLibres) { manosLibres = false; try { rec && rec.stop(); } catch {} $("escucha").hidden = true; $("bMic").setAttribute("aria-pressed", "false"); }
   if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
   $("set").classList.remove("on"); $("final").classList.add("on");
@@ -518,6 +537,7 @@ function normal(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u
 function visible(id) { return !$(id).hidden; }
 function oir(texto) {
   const t = normal(texto);
+  if (aparato && /\b(parar|pare|frena|frene|stop|alto)\b/.test(t)) { pararAparato(); hablar("¡Parado!"); return; }
   $("escucha").textContent = "🎤 Escuché: «" + texto.trim().slice(-28) + "»";
   if (flashyHabla || Date.now() - finVoz < 900) return;
   if (Date.now() - ultimaOrden < 2000) return;
@@ -590,6 +610,103 @@ function programarRepeticion() {
   clearTimeout(arranqueTimer);
   arranqueTimer = setTimeout(() => { if (manosLibres && !grabando && !$("barraDespues").hidden) $("bRepetir").click(); }, 4500);
 }
+
+// ---------- aparatos: Flashy universal (mismo idioma de órdenes para cualquier aparato) ----------
+// Cada orden es { accion, aparato, valor? }. Cada tipo de aparato tiene su traductor.
+let planDron = [], aparato = null;
+const TOMAS_DRON = {   // la toma que pide el guion → órdenes simples
+  alejarse: [{ accion: "avanzar", valor: { direccion: "atras", metros: 1.5, velocidad: "baja" } }],
+  acercarse: [{ accion: "avanzar", valor: { direccion: "adelante", metros: 0.8, velocidad: "baja" } }],
+  subir: [{ accion: "avanzar", valor: { direccion: "arriba", metros: 1, velocidad: "baja" } }],
+  bajar: [{ accion: "avanzar", valor: { direccion: "abajo", metros: 0.5, velocidad: "baja" } }],
+  girar: [{ accion: "girar", valor: 180 }],
+  seguir: [{ accion: "avanzar", valor: { direccion: "seguir", velocidad: "baja" } }],
+  quieto: [{ accion: "mirar" }]
+};
+const SINON_DRON = { alejate: "alejarse", alejar: "alejarse", atras: "alejarse", acercate: "acercarse", arriba: "subir", sube: "subir", "desde arriba": "subir", rodear: "girar", gira: "girar", vuelta: "girar", perseguir: "seguir", persigue: "seguir", sigue: "seguir", fijo: "quieto" };
+const TRADUCTORES = {
+  // dron de prueba: se ve en pantalla, sirve para ensayar sin tener el aparato
+  simulado: () => {
+    const el = $("dronAnim");
+    return {
+      nombre: "Dron de prueba", capacidades: ["avanzar", "girar", "parar", "mirar", "estado"],
+      async conectar() { el.hidden = false; el.style.top = "22%"; el.style.transform = "translateX(-50%)"; return true; },
+      async enviar(o) {
+        const d = o.valor && o.valor.direccion;
+        if (o.accion === "parar") { el.style.transform = "translateX(-50%)"; el.style.top = "22%"; }
+        else if (o.accion === "girar") el.style.transform = "translateX(-50%) rotate(" + (o.valor || 90) + "deg)";
+        else if (d === "atras") el.style.transform = "translateX(-50%) scale(.55)";
+        else if (d === "adelante") el.style.transform = "translateX(-50%) scale(1.4)";
+        else if (d === "arriba") el.style.top = "8%";
+        else if (d === "abajo") el.style.top = "32%";
+        else if (d === "seguir") el.style.transform = "translateX(-20%) scale(.8)";
+      },
+      async desconectar() { el.hidden = true; }
+    };
+  },
+  // dron real: Flashy habla con un "puente" (una app chiquita en el celular o la compu) que traduce al idioma del dron
+  puente: (url) => {
+    let ws = null;
+    return {
+      nombre: "Dron real", capacidades: [],
+      conectar() { return new Promise((ok) => {
+        try { ws = new WebSocket(url); } catch { ok(false); return; }
+        const t = setTimeout(() => { try { ws.close(); } catch {} ok(false); }, 4000);
+        ws.onopen = () => { ws.send(JSON.stringify({ accion: "estado", aparato: "dron-1" })); };
+        ws.onmessage = (e) => { try { const r = JSON.parse(e.data); if (r.capacidades) { this.capacidades = r.capacidades; clearTimeout(t); ok(true); } } catch {} };
+        ws.onerror = () => { clearTimeout(t); ok(false); };
+        ws.onclose = () => { if (aparato && aparato.t === this) { aparato = null; $("bParar").hidden = true; estadoAparato("Se cortó la conexión con el dron."); } };
+      }); },
+      async enviar(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); },
+      async desconectar() { try { ws && ws.send(JSON.stringify({ accion: "parar", aparato: "dron-1" })); ws && ws.close(); } catch {} }
+    };
+  }
+};
+function estadoAparato(t) { $("estadoAparato").textContent = t; }
+async function ordenar(o) {   // todas las órdenes pasan por acá
+  if (!aparato) return;
+  const orden = { aparato: "dron-1", ...o };
+  if (orden.accion !== "parar" && !aparato.t.capacidades.includes(orden.accion)) return;   // solo lo que el aparato sabe hacer
+  try { await aparato.t.enviar(orden); } catch {}
+}
+function pararAparato() { ordenar({ accion: "parar" }); }   // "parar" tiene prioridad sobre todo
+async function conectarAparato(tipo) {
+  if (aparato) await desconectarAparato(true);
+  let t;
+  if (tipo === "simulado") t = TRADUCTORES.simulado();
+  else {
+    const guardado = (() => { try { return localStorage.getItem("fd_puente") || ""; } catch { return ""; } })();
+    const url = prompt("Dirección del puente del dron (la muestra la app puente, por ejemplo ws://192.168.0.10:8765):", guardado || "ws://");
+    if (!url || !/^wss?:\/\//.test(url)) return;
+    try { localStorage.setItem("fd_puente", url); } catch {}
+    t = TRADUCTORES.puente(url);
+  }
+  estadoAparato("Conectando…");
+  const ok = await t.conectar();
+  if (!ok) { estadoAparato("No pude conectar el dron. Revisá que la app puente esté abierta y en la misma WiFi."); hablar("No pude conectar el dron."); return; }
+  aparato = { tipo, t }; $("bParar").hidden = false;
+  estadoAparato("✅ " + t.nombre + " conectado. Sabe: " + t.capacidades.join(", ") + ".");
+  hablar(conNombre("¡" + t.nombre + " conectado{n}! Se va a mover solo cuando arranque una toma que lo pida, y frena con corten."));
+}
+async function desconectarAparato(callado) {
+  if (!aparato) return;
+  pararAparato(); try { await aparato.t.desconectar(); } catch {}
+  aparato = null; $("bParar").hidden = true; estadoAparato("Sin aparato.");
+  if (!callado) hablar("Listo, aparato desconectado.");
+}
+function tomaDron() {   // al decir "¡acción!"
+  if (!aparato) return;
+  let k = planDron[actual]; if (!k) return;
+  k = TOMAS_DRON[k] ? k : (SINON_DRON[k] || null); if (!k) return;
+  TOMAS_DRON[k].forEach((o, i) => setTimeout(() => { if (grabando) ordenar(o); }, 400 + i * 600));
+}
+$("bAparato").onclick = () => { $("hojaFondo").hidden = true; $("hojaAparatos").hidden = !$("hojaAparatos").hidden; };
+document.querySelectorAll("#hojaAparatos button[data-a]").forEach(b => b.onclick = () => {
+  const a = b.dataset.a;
+  if (a === "desconectar") desconectarAparato(); else conectarAparato(a);
+});
+window.addEventListener("pagehide", () => pararAparato());
+$("bParar").onclick = () => { pararAparato(); hablar("¡Parado!"); };
 
 // ---------- fondo virtual (sin pantalla verde: recorta a la persona en el celular) ----------
 let fondo = "ninguno", segmentador = null, cargandoSeg = false, fondoStream = null, fotoFondo = null, dibujando = false;
@@ -684,7 +801,7 @@ async function ponerFondo(f) {
   if (!dibujando) { dibujando = true; requestAnimationFrame(dibujarFondo); }
   hablar(conNombre("¡Listo el fondo{n}! Si ves que te recorta mal, poné más luz o alejate un poco de la pared."));
 }
-$("bFondo").onclick = () => { $("hojaFondo").hidden = !$("hojaFondo").hidden; };
+$("bFondo").onclick = () => { $("hojaAparatos").hidden = true; $("hojaFondo").hidden = !$("hojaFondo").hidden; };
 document.querySelectorAll(".fondos button[data-f]").forEach(b => b.onclick = () => {
   const f = b.dataset.f;
   if (f === "cerrar") { $("hojaFondo").hidden = true; return; }
