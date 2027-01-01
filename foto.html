@@ -75,7 +75,9 @@ footer{font-size:12px;opacity:.6;text-align:center;padding:10px}
   <img class="cara" src="/flashy/flashy-cara.jpg" alt="Flashy">
   <h1>Flashy Foto</h1>
   <p>Elegí qué querés sacar (atardecer, luna, estrellas, retrato, paisaje) y apuntá: Flashy te va diciendo, en voz alta, cuándo la foto está nítida, con buena luz y derecha. Cuando está todo bien, te avisa: <b>"¡Ahora, sacá!"</b></p>
-  <button class="btn" id="empezar">📷 Abrir la cámara</button>
+  <label for="nombre" class="oculto">Tu nombre</label>
+  <input id="nombre" type="text" maxlength="30" autocomplete="given-name" placeholder="¿Cómo te llamás? (opcional)" style="font:inherit;font-size:17px;padding:12px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;text-align:center;width:min(320px,100%)">
+  <button class="btn" id="empezar">📷 Empezar con Flashy</button>
   <p class="nota">La cámara se prende solo cuando tocás el botón. Las fotos quedan en tu celular: no se mandan a ningún lado.</p>
   <p class="nota" id="errorCam" role="alert" hidden></p>
   <footer>Flashy es una asistente virtual, no una persona · Pro Video JSRHG</footer>
@@ -139,6 +141,7 @@ const MODOS = {
   retrato:   { nombre: "🙂 Retrato", consejo: "Que la luz le dé de frente a la persona, nunca atrás. Poné los ojos cerca de la línea de arriba.", bmin: 60, bmax: 205, nit: 80, mov: 6, expo: 0, grilla: true, caras: true },
   paisaje:   { nombre: "🏞️ Paisaje", consejo: "Horizonte bien derecho y en una de las líneas, nunca justo en el medio.", bmin: 50, bmax: 210, nit: 80, mov: 5, expo: 0, grilla: true, nivel: 2 }
 };
+let yaSaludo = false;
 let modo = "auto", timerOn = false, contando = false, capac = {}, detectorCaras = ("FaceDetector" in window) ? new FaceDetector({ fastMode: true }) : null, caras = null, buscandoCaras = false;
 let previo = null, okDesde = 0, ultimoHablado = "", ultimaVez = 0, inclinacion = null, fotoBlob = null;
 
@@ -147,12 +150,31 @@ function vozEs() {
   const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
   return vs.find(v => v.lang === "es-AR") || vs.find(v => v.lang === "es-US") || vs.find(v => v.lang === "es-MX") || vs.find(v => v.lang.startsWith("es")) || null;
 }
+let charlando = false, charlaTimer = null, charlaId = 0, ultimoProblema = null, nombre = "";
+function charlar(txt, despues) {
+  charlando = true; clearTimeout(charlaTimer);
+  const id = ++charlaId;
+  $("msg").textContent = txt;
+  const fin = () => { if (id !== charlaId) return; clearTimeout(charlaTimer); charlando = false; ultimoHablado = ""; ultimaVez = 0; if (despues) despues(); };
+  charlaTimer = setTimeout(fin, Math.min(14000, 1500 + txt.length * 70));
+  if (!vozOn || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ""));
+  const v = vozEs(); if (v) u.voice = v;
+  u.lang = v ? v.lang : "es-AR"; u.rate = 1.0; u.pitch = 1.1;
+  u.onend = () => setTimeout(fin, 400);
+  speechSynthesis.speak(u);
+}
+const elegir = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const conNombre = (t) => t.replace(/\{n\}/g, nombre ? ", " + nombre : "").replace(/\{N\}/g, nombre ? nombre + ", " : "");
 function decir(txt, forzar) {
+  if (charlando && !forzar) return;
   $("msg").textContent = txt;
   const ahora = Date.now();
   if (!vozOn || !window.speechSynthesis) return;
-  if (!forzar && (txt === ultimoHablado || ahora - ultimaVez < 2800)) return;
-  ultimoHablado = txt; ultimaVez = ahora;
+  const clave = txt.replace(/^¡(Muy bien|Eso|Bien ahí|Vamos bien|Perfecto|Ahí está)[^!]*! /, "").toLowerCase();
+  if (!forzar && (clave === ultimoHablado || ahora - ultimaVez < 2800)) return;
+  ultimoHablado = clave; ultimaVez = ahora;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(txt.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ""));
   const v = vozEs(); if (v) u.voice = v;
@@ -175,7 +197,13 @@ async function abrir() {
     leerCapacidades(); pintarModos(); aplicarModo(false);
     previo = null; okDesde = 0;
     if (!loop) loop = setInterval(analizar, 160);
-    decir("¡Hola! Soy Flashy. Apuntá a lo que querés sacar y yo te aviso cuándo.", true);
+    if (!yaSaludo) {
+      yaSaludo = true;
+      charlar(conNombre(elegir([
+        "¡Hola{n}! ¿Cómo estás? Soy Flashy, tu asistente virtual para sacar fotos. Te voy a ir diciendo cómo mejorarla y cuándo sacar. ¿Qué querés fotografiar hoy? Elegí abajo: atardecer, luna, estrellas, retrato o paisaje. Si no, lo dejamos en automático.",
+        "¡Hola{n}! ¡Qué bueno verte! Soy Flashy, una asistente virtual, y hoy te ayudo a sacar una foto de las buenas. Contame, ¿qué vamos a sacar? Elegí abajo el tipo de foto, o dejalo en automático y empezamos."
+      ])), () => charlar(conNombre("Bueno{n}, empecemos. Apuntá con la cámara a lo que querés sacar, y yo te voy guiando.")));
+    } else charlar(conNombre("Acá estoy{n}. Apuntá y te sigo guiando."));
   } catch (e) {
     $("errorCam").hidden = false;
     $("errorCam").textContent = "No pude abrir la cámara. Fijate de darle permiso a la página para usar la cámara y probá de nuevo.";
@@ -299,6 +327,9 @@ function analizar() {
   $("marco").classList.toggle("ok", ok);
   $("globo").classList.toggle("ok", ok);
   $("bFoto").classList.toggle("ok", ok);
+  if (!ok && ultimoProblema && ultimoProblema !== msg && !charlando) msg = elegir(["¡Muy bien! ", "¡Eso! ", "¡Bien ahí! ", "¡Vamos bien! "]) + msg.charAt(0).toLowerCase() + msg.slice(1);
+  if (ok && ultimoProblema) msg = conNombre(elegir(["¡Perfecto{n}! ", "¡Ahí está{n}! ", "¡Muy bien{n}! "])) + msg.replace(/^¡Ahora[,!]?\s*/, "¡Ahora ");
+  if (!charlando) ultimoProblema = ok ? null : msg.replace(/^¡(Muy bien|Eso|Bien ahí|Vamos bien)! /, "");
   if (!contando) decir(msg);
   if (ok) { if (!okDesde) okDesde = Date.now(); if (autoOn && !contando && Date.now() - okDesde > 900) sacar(); }
   else okDesde = 0;
@@ -336,7 +367,7 @@ function disparar() {
     $("bCompartir").hidden = !(navigator.canShare && navigator.canShare({ files: [f] }));
     clearInterval(loop); loop = null;
     $("camara").classList.remove("on"); $("foto").classList.add("on");
-    decir("¡Quedó linda! Guardala o sacá otra.", true);
+    charlar(conNombre(elegir(["¡Te quedó hermosa{n}! Guardala o, si querés, sacamos otra.", "¡Qué linda foto{n}! ¿La guardamos? Si no, probamos otra.", "¡Muy buena{n}! Mirala bien: si te gusta, guardala."])));
   }, "image/jpeg", 0.92);
 }
 
@@ -367,20 +398,28 @@ function aplicarModo(hablar) {
   if (capac.expo) { const v = Math.max(capac.expo.min, Math.min(capac.expo.max, M.expo)); $("expo").value = v; ajustar({ exposureCompensation: v }); }
   if (M.estrellas || M.luna) { if (!timerOn) $("bTimer").click(); }
   caras = null; previo = null; okDesde = 0;
-  if (hablar && M.consejo) decir(M.consejo, true);
+  if (hablar) {
+    const intro = { auto: "¡Dale! Lo dejamos en automático. Apuntá y yo te aviso.", atardecer: "¡Qué lindo, un atardecer! Vamos.", luna: "¡Vamos con la luna! Me encanta.", estrellas: "¡Estrellas! Esta es la más difícil, pero vamos juntos.", retrato: "¡Un retrato! Vamos a sacarle una linda foto a esa persona.", paisaje: "¡Un paisaje! Vamos." }[modo];
+    charlar(conNombre(intro + (M.consejo ? " " + M.consejo : "")));
+  }
 }
 
 // ---------- botones ----------
 $("zoom").oninput = (e) => ajustar({ zoom: Number(e.target.value) });
 $("expo").oninput = (e) => ajustar({ exposureCompensation: Number(e.target.value) });
 $("bTimer").onclick = () => { timerOn = !timerOn; $("bTimer").setAttribute("aria-pressed", timerOn); };
-$("empezar").onclick = abrir;
+try { $("nombre").value = localStorage.getItem("ff_nombre") || ""; } catch {}
+$("empezar").onclick = () => {
+  nombre = $("nombre").value.trim().split(/\s+/)[0] || "";
+  try { localStorage.setItem("ff_nombre", nombre); } catch {}
+  abrir();
+};
 $("bCerrar").onclick = cerrar;
 $("bFoto").onclick = sacar;
 $("bGirar").onclick = () => { mirando = mirando === "environment" ? "user" : "environment"; abrir(); };
 $("bVoz").onclick = () => { vozOn = !vozOn; $("bVoz").setAttribute("aria-pressed", vozOn); $("bVoz").textContent = vozOn ? "🔊" : "🔇"; if (!vozOn && window.speechSynthesis) speechSynthesis.cancel(); };
 $("bAuto").onclick = () => { autoOn = !autoOn; $("bAuto").setAttribute("aria-pressed", autoOn); decir(autoOn ? "Listo, saco la foto sola cuando esté todo bien." : "Bueno, la sacás vos cuando te aviso.", true); };
-$("bOtra").onclick = () => { $("foto").classList.remove("on"); $("camara").classList.add("on"); previo = null; if (!loop) loop = setInterval(analizar, 160); };
+$("bOtra").onclick = () => { charlar(conNombre(elegir(["¡Dale, vamos con otra!", "¡Otra más! Apuntá y te guío."]))); $("foto").classList.remove("on"); $("camara").classList.add("on"); previo = null; if (!loop) loop = setInterval(analizar, 160); };
 $("bCompartir").onclick = async () => { try { await navigator.share({ files: [new File([fotoBlob], "flashy-foto.jpg", { type: "image/jpeg" })], title: "Foto con Flashy" }); } catch {} };
 // tocar la pantalla para enfocar (en los celulares que lo permiten)
 $("camara").querySelector(".visor").addEventListener("click", async (e) => {
