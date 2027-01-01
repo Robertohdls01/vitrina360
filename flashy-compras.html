@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Flashy Compras · Tu ayudante en el súper</title>
-<meta name="description" content="Dictale tu lista a Flashy, apuntá a los precios y te dice cuál conviene. Te va sumando lo que gastás. Pro Video JSRHG.">
+<title>Flashy Compras · Tu ayudante de compras</title>
+<meta name="description" content="Dictale tu lista a Flashy: en el súper, el bazar o donde sea, te dice cuál conviene, te va sumando y te guarda tus gastos del mes. Pro Video JSRHG.">
 <meta name="theme-color" content="#EAF5EC">
 <style>
 :root{--verde:#3E8E5A;--verde2:#2F7147;--suave:#EAF5EC;--suave2:#D6EBDB;--texto:#1F3326;--gris:#5F7466;--ama:#F3E6B5}
@@ -62,13 +62,20 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
 <section class="pantalla on" id="inicio" aria-label="Armá tu lista">
   <h1>🛒 Flashy Compras</h1>
-  <p class="sub">Tu ayudante en el súper: te lee la lista, te dice qué conviene y te va sumando lo que gastás.</p>
+  <p class="sub">Tu ayudante de compras, en el súper, el bazar o donde sea: te lee la lista, te dice qué conviene, te va sumando y te guarda tus gastos del mes.</p>
+
+  <label for="rubro">¿Dónde vas a comprar?</label>
+  <select id="rubro">
+    <option>Súper</option><option>Verdulería</option><option>Carnicería</option><option>Bazar</option><option>Ferretería</option>
+    <option>Farmacia</option><option>Ropa</option><option>Librería</option><option>Mascotas</option><option value="otro">Otro…</option>
+  </select>
+  <input id="rubroOtro" placeholder="Ej: Kiosco, regalería…" hidden aria-label="Otro lugar">
 
   <label for="nombre">¿Cómo te llamás?</label>
   <input id="nombre" autocomplete="given-name" placeholder="Roberto">
 
   <label for="lista">Tu lista (un producto por renglón)</label>
-  <textarea id="lista" placeholder="fideos&#10;huevos blancos&#10;leche&#10;yerba"></textarea>
+  <textarea id="lista" placeholder="fideos&#10;huevos blancos&#10;2 vasos&#10;tenedores"></textarea>
   <div class="fila"><button class="btn sec" id="bDictar" type="button">🎤 Dictar la lista</button></div>
   <p class="nota" id="dictando" aria-live="polite"></p>
 
@@ -86,8 +93,27 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <input id="billeteraLink" placeholder="https://…" hidden aria-label="Link de tu billetera">
   <p class="nota">Flashy solo abre tu billetera. Tu clave no se guarda nunca: entrás vos con tu huella o tu clave, como siempre.</p>
 
-  <div class="fila"><button class="btn" id="empezar" type="button">¡Vamos al súper!</button></div>
+  <div class="fila"><button class="btn" id="empezar" type="button">¡Vamos de compras!</button><button class="btn sec" id="bGastos" type="button">📒 Mis gastos</button></div>
   <p class="nota">La cámara se prende solo cuando tocás el botón. Las fotos de los precios se leen en tu celular y no se mandan a ningún lado. Flashy se acuerda de lo que pagaste en este celular, para avisarte si algo subió.</p>
+  <footer>Flashy es una asistente virtual, no una persona · Pro Video JSRHG</footer>
+</section>
+
+<section class="pantalla" id="gastos" aria-label="Mis gastos">
+  <h1>📒 Mis gastos del mes</h1>
+  <p class="sub">Flashy te lleva la cuenta: las compras que hacés con ella y lo que anotes aparte (luz, teléfono, alquiler…).</p>
+  <div class="item"><p style="margin:0" class="nota">Este mes gastaste</p><h3 id="gMes" style="font-size:30px">$0</h3><p class="nota" id="gComp" style="margin:4px 0 0"></p></div>
+  <h2>Anotar un gasto</h2>
+  <p class="nota" style="margin-top:0">Escribí o dictá, por ejemplo: "pagué 60.000 de teléfono" o "40.000 de luz".</p>
+  <div class="fila"><input id="gNuevo" placeholder="pagué 40.000 de luz" style="flex:1 1 200px"><button class="btn" id="gAnotar" type="button">Anotar</button><button class="btn sec" id="gDictar" type="button">🎤</button></div>
+  <p class="nota" id="gAviso" aria-live="polite"></p>
+  <h2>Este mes, por rubro</h2>
+  <ul class="lista" id="gRubros"></ul>
+  <h2>Por mes</h2>
+  <ul class="lista" id="gMeses"></ul>
+  <h2>Compras</h2>
+  <ul class="lista" id="gCompras"></ul>
+  <div class="fila"><button class="btn sec" id="gVolver" type="button">⬅️ Volver</button><button class="btn sec" id="gLeer" type="button">🔊 Que me lo diga Flashy</button></div>
+  <p class="nota">Se guarda solo en este celular: el total de cada compra o gasto, el rubro y la fecha. No se manda a ningún lado.</p>
   <footer>Flashy es una asistente virtual, no una persona · Pro Video JSRHG</footer>
 </section>
 
@@ -137,7 +163,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 <script>
 const $ = (id) => document.getElementById(id);
 const video = $("cam");
-let nombre = "", items = [], actual = 0, total = 0, tope = 0, billetera = "", vozOn = true, stream = null;
+let rubro = "", nombre = "", items = [], actual = 0, total = 0, tope = 0, billetera = "", vozOn = true, stream = null;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function normal(t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 const fmt = (n) => "$" + Math.round(n).toLocaleString("es-AR");
 const conNombre = (t) => t.replace(/\{n\}/g, nombre ? ", " + nombre : "");
@@ -253,6 +280,75 @@ function compararConAntes(nombre, precio, porUnidad) {   // devuelve la frase o 
   return "Está igual que " + cuando + ", cuando lo pagaste " + fmt(u.precio) + ".";
 }
 
+// ---------- registro de gastos (un total por compra, solo en tu celular) ----------
+let compraGuardada = false;
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+function compras() { try { return JSON.parse(localStorage.getItem("fc_compras") || "[]"); } catch { return []; } }
+function registrarCompra() {
+  if (compraGuardada || total <= 0) return false;
+  const l = compras(); l.push({ fecha: Date.now(), total: Math.round(total), productos: items.filter(i => i.hecho).length, rubro: rubro || "Compras" });
+  try { localStorage.setItem("fc_compras", JSON.stringify(l.slice(-400))); } catch {}
+  compraGuardada = true; return true;
+}
+const claveMes = (f) => { const d = new Date(f); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+const nombreMes = (k) => { const [a, m] = k.split("-"); return MESES[+m - 1] + " " + a; };
+function resumen() {
+  const porMes = {}; compras().forEach(c => { const k = claveMes(c.fecha); porMes[k] = (porMes[k] || 0) + c.total; });
+  const hoy = claveMes(Date.now()), d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); const ant = claveMes(d.getTime());
+  return { porMes, este: porMes[hoy] || 0, anterior: porMes[ant] || 0 };
+}
+function fraseMes() {
+  const r = resumen(); const n = compras().filter(c => claveMes(c.fecha) === claveMes(Date.now())).length;
+  let t = "Este mes llevás gastado " + fmt(r.este) + " en " + n + (n === 1 ? " gasto" : " gastos") + ".";
+  const rub = porRubro(); const ks = Object.keys(rub);
+  if (ks.length > 1) t += " " + ks.sort((a, b) => rub[b] - rub[a]).slice(0, 3).map(k => fmt(rub[k]) + " en " + lugar(k)).join(", ") + ".";
+  if (r.anterior) { const pct = Math.round((r.este - r.anterior) / r.anterior * 100); t += " El mes pasado fueron " + fmt(r.anterior) + (pct > 0 ? ", vas un " + pct + "% arriba." : pct < 0 ? ", vas un " + Math.abs(pct) + "% abajo." : "."); }
+  return t;
+}
+function lugar(r) { return ({ "Súper": "el súper", "Verdulería": "la verdulería", "Carnicería": "la carnicería", "Bazar": "el bazar", "Ferretería": "la ferretería", "Farmacia": "la farmacia", "Ropa": "la tienda de ropa", "Librería": "la librería", "Mascotas": "la tienda de mascotas" })[r] || r.toLowerCase(); }
+function porRubro() {
+  const o = {}; const hoy = claveMes(Date.now());
+  compras().filter(c => claveMes(c.fecha) === hoy).forEach(c => { const k = c.rubro || "Súper"; o[k] = (o[k] || 0) + c.total; });
+  return o;
+}
+function verGastos() {
+  const r = resumen();
+  const ur = $("gRubros"); ur.innerHTML = ""; const rub = porRubro();
+  Object.keys(rub).sort((a, b) => rub[b] - rub[a]).forEach(k => { const li = document.createElement("li"); const a = document.createElement("span"); a.textContent = k; const b = document.createElement("span"); b.textContent = fmt(rub[k]); li.append(a, b); ur.append(li); });
+  $("gMes").textContent = fmt(r.este);
+  $("gComp").textContent = r.anterior ? "Mes pasado: " + fmt(r.anterior) : "";
+  const um = $("gMeses"); um.innerHTML = "";
+  Object.keys(r.porMes).sort().reverse().forEach(k => { const li = document.createElement("li"); const a = document.createElement("span"); a.textContent = nombreMes(k); const b = document.createElement("span"); b.textContent = fmt(r.porMes[k]); li.append(a, b); um.append(li); });
+  const uc = $("gCompras"); uc.innerHTML = "";
+  compras().slice().reverse().slice(0, 40).forEach(c => { const li = document.createElement("li"); const a = document.createElement("span"); a.textContent = new Date(c.fecha).toLocaleDateString("es-AR", { day: "numeric", month: "short" }) + " · " + (c.rubro || "Súper") + " · " + (c.manual ? "anotado" : c.productos + (c.productos === 1 ? " producto" : " productos")); const b = document.createElement("span"); b.textContent = fmt(c.total); li.append(a, b); uc.append(li); });
+  if (!compras().length) { const li = document.createElement("li"); li.textContent = "Todavía no hay compras guardadas."; uc.append(li); }
+  document.querySelectorAll(".pantalla").forEach(x => x.classList.remove("on")); $("gastos").classList.add("on");
+}
+function anotarGasto(txt) {
+  const t = txt.trim(); if (!t) return;
+  const mm = t.match(/(\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,\d{1,2})?\s*(mil|lucas)?/i);
+  if (!mm) { $("gAviso").textContent = "No encontré el monto. Probá: pagué 40.000 de luz."; return; }
+  let monto = numero(mm[0].replace(/\s*(mil|lucas)$/i, "")); if (mm[2]) monto *= 1000;
+  const vacias = ["pague", "gaste", "anota", "anote", "de", "del", "en", "por", "el", "la", "los", "las", "pesos", "$", "mil", "lucas", "hoy", "ayer"];
+  let concepto = t.replace(mm[0], " ").split(/\s+/).filter(w => w && !vacias.includes(normal(w).replace(/[.,!]/g, ""))).join(" ").trim();
+  concepto = concepto ? concepto[0].toUpperCase() + concepto.slice(1) : "Otros";
+  const l = compras(); l.push({ fecha: Date.now(), total: Math.round(monto), productos: 0, rubro: concepto, manual: true });
+  try { localStorage.setItem("fc_compras", JSON.stringify(l.slice(-400))); } catch {}
+  $("gNuevo").value = ""; verGastos();
+  $("gAviso").textContent = "Anotado: " + fmt(monto) + " de " + concepto.toLowerCase() + ".";
+  hablar("Anotado, " + fmt(monto) + " de " + concepto.toLowerCase() + ". " + fraseMes());
+}
+$("gAnotar").onclick = () => anotarGasto($("gNuevo").value);
+$("gNuevo").onkeydown = (e) => { if (e.key === "Enter") anotarGasto($("gNuevo").value); };
+$("gDictar").onclick = () => {
+  if (!SR) { $("gAviso").textContent = "Tu navegador no deja dictar. Abrilo en Chrome."; return; }
+  const r = new SR(); r.lang = "es-AR"; $("gAviso").textContent = "🎤 Te escucho…";
+  r.onresult = (e) => anotarGasto(e.results[0][0].transcript); r.onerror = () => { $("gAviso").textContent = "No te escuché, probá de nuevo."; }; r.start();
+};
+$("bGastos").onclick = verGastos;
+$("gVolver").onclick = () => { $("gastos").classList.remove("on"); $("inicio").classList.add("on"); };
+$("gLeer").onclick = () => hablar(fraseMes());
+
 // ---------- la lista y la cuenta ----------
 function pendientes() { return items.filter(i => !i.hecho); }
 function irAlSiguiente() {
@@ -279,7 +375,7 @@ function loLlevo() {
   const ops = it.opciones || [];
   const elegido = it.mejor != null ? ops[it.mejor] : ops[ops.length - 1];
   $("inPrecio").value = elegido && elegido.precio ? String(Math.round(elegido.precio)) : "";
-  $("inCant").value = "1"; $("dlgPrecio").showModal(); setTimeout(() => $("inPrecio").focus(), 50);
+  const mc = it.nombre.match(/^(\d+)\s/); $("inCant").value = mc ? mc[1] : "1"; $("dlgPrecio").showModal(); setTimeout(() => $("inPrecio").focus(), 50);
 }
 $("dlgOk").onclick = () => {
   const p = numero($("inPrecio").value || ""), c = Math.max(1, parseInt($("inCant").value || "1", 10) || 1);
@@ -317,17 +413,18 @@ function fin() {
   const faltan = items.filter(i => !i.hecho).map(i => i.nombre);
   let t = conNombre("¡Terminamos la lista{n}! El total es " + fmt(total) + ".");
   if (faltan.length) t = conNombre("Casi listo{n}. No encontramos: " + faltan.join(", ") + ". Por ahora el total es " + fmt(total) + ".");
-  hablar(t + (billetera ? " Cuando llegues a la caja, tocá Pagar y te abro la billetera." : ""));
+  const nueva = registrarCompra();
+  hablar(t + (nueva ? " Guardé esta compra en tus gastos. " + fraseMes() : "") + (billetera ? " Cuando llegues a la caja, tocá Pagar y te abro la billetera." : ""));
 }
 
 // ---------- pagar: Flashy abre la billetera, vos entrás y pagás ----------
 $("bPagar").onclick = () => {
+  registrarCompra();
   if (!billetera) { hablar("El total es " + fmt(total) + ". No cargaste una billetera, así que pagá como siempre."); return; }
   hablar("Son " + fmt(total) + ". Te abro la billetera: entrá con tu huella o tu clave y escaneá el QR de la caja.", () => { window.open(billetera, "_blank", "noopener"); });
 };
 
 // ---------- manos libres por voz ----------
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let manos = false, rec = null, ultima = 0;
 function oir(txt) {
   $("escucha").textContent = "🎤 Escuché: «" + txt.trim().slice(-30) + "»";
@@ -372,24 +469,26 @@ $("bDictar").onclick = () => {
   r.onerror = () => { $("dictando").textContent = "No te escuché bien, probá de nuevo."; };
   r.start();
 };
+$("rubro").onchange = () => { $("rubroOtro").hidden = $("rubro").value !== "otro"; };
 $("billetera").onchange = () => { $("billeteraLink").hidden = $("billetera").value !== "otra"; };
 
 // ---------- arrancar ----------
 $("empezar").onclick = async () => {
   nombre = $("nombre").value.trim();
+  rubro = $("rubro").value === "otro" ? ($("rubroOtro").value.trim() || "Otros") : $("rubro").value;
   items = $("lista").value.split(/\n/).map(s => s.trim()).filter(Boolean).map(n => ({ nombre: n }));
   if (!items.length) { $("lista").focus(); $("dictando").textContent = "Escribí o dictá por lo menos un producto."; return; }
   tope = numero($("tope").value || "0") || 0;
   billetera = $("billetera").value === "otra" ? $("billeteraLink").value.trim() : $("billetera").value;
   if (billetera && !/^https:\/\//.test(billetera)) billetera = "";
-  total = 0; actual = 0; guardar();
+  total = 0; actual = 0; compraGuardada = false; guardar();
   try { localStorage.setItem("fc_nombre", nombre); } catch {}
   $("inicio").classList.remove("on"); $("super").classList.add("on"); pintar();
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     video.srcObject = stream; await video.play();
   } catch { hablar("No pude abrir la cámara. Igual te ayudo con la lista y la cuenta: poné los precios a mano."); return; }
-  hablar(conNombre("¡Hola{n}! Soy Flashy, tu ayudante de compras. Tenés " + items.length + (items.length === 1 ? " producto" : " productos") + " en la lista. Empecemos por: " + items[0].nombre + ". Apuntá al cartel del precio y tocá Leer precio."));
+  hablar(conNombre("¡Hola{n}! Soy Flashy, tu ayudante de compras" + (rubro ? " en " + lugar(rubro) : "") + ". Tenés " + items.length + (items.length === 1 ? " producto" : " productos") + " en la lista. Empecemos por: " + items[0].nombre + ". Apuntá al cartel del precio y tocá Leer precio."));
 };
 $("bLeer").onclick = leerPrecio;
 $("bConviene").onclick = cualConviene;
