@@ -81,8 +81,8 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
     <button type="button" class="modo" data-m="pro" role="radio">🎬 <b>Profesional</b><br><small>Habla como en un set de rodaje. Exigente, pero siempre con respeto.</small></button>
   </div>
   <label class="t" for="guion">Tu guion</label>
-  <textarea id="guion" placeholder="Hola, soy Roberto de Pro Video.&#10;&#10;Hoy les quiero mostrar algo que hicimos con inteligencia artificial.&#10;&#10;Con Flashy Photo, tu celular se convierte en tu fotógrafa personal.&#10;&#10;Probala gratis, el link está en la descripción."></textarea>
-  <p class="nota">Dejá un renglón en blanco entre escena y escena. Si no, Flashy la divide sola en frases cortas.</p>
+  <textarea id="guion" placeholder="[alegre] ¡Hola, soy Roberto de Pro Video!&#10;&#10;[misterioso] Hoy les quiero mostrar algo que hicimos con inteligencia artificial…&#10;&#10;Con Flashy Photo, tu celular se convierte en tu fotógrafa personal.&#10;&#10;Probala gratis, el link está en la descripción."></textarea>
+  <p class="nota">Dejá un renglón en blanco entre escena y escena. Si querés, marcá el tono al principio entre corchetes: [alegre], [entusiasmo], [misterioso], [serio], [tranquilo], [sorpresa]. Si no marcás nada, Flashy elige el tono según la frase.</p>
   <button class="btn" id="empezar">🎬 Empezar el rodaje</button>
   <p class="nota" id="error" role="alert" hidden></p>
   <p class="nota">La cámara y el micrófono se prenden solo cuando tocás el botón. Los videos quedan en tu celular: no se mandan a ningún lado.</p>
@@ -93,7 +93,7 @@ video#cam{width:100%;height:100%;object-fit:cover;display:block}
   <div class="visor">
     <video id="cam" playsinline muted autoplay></video>
     <div class="marco" id="marco"></div>
-    <div class="prompter"><div class="esc" id="esc">Escena 1 de 1</div><div class="frase" id="frase" aria-live="polite"></div></div>
+    <div class="prompter"><div class="esc" id="esc">Escena 1 de 1</div><div class="frase" id="frase" aria-live="polite"></div><div id="tono" style="margin-top:6px;font-size:14px;color:#F7B3D6;font-weight:700"></div></div>
     <div class="rec" id="rec" hidden><i></i> GRABANDO <span id="tiempo">0:00</span></div>
     <div class="cuenta" id="cuenta" aria-live="assertive"></div>
     <div class="globo">
@@ -147,14 +147,14 @@ function vozEs() {
 }
 const conNombre = (t) => t.replace(/\{n\}/g, nombre ? ", " + nombre : "");
 const elegir = (a) => a[Math.floor(Math.random() * a.length)];
-function hablar(txt, despues) {
-  txt = conGlosario(txt);
-  $("msg").textContent = txt;
+function hablar(txt, despues, tono) {
+  if (!tono) txt = conGlosario(txt);
+  if (!tono) $("msg").textContent = txt;
   if (!vozOn || !window.speechSynthesis) { if (despues) setTimeout(despues, Math.min(6000, 800 + txt.length * 45)); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(txt.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ""));
   const v = vozEs(); if (v) u.voice = v;
-  u.lang = v ? v.lang : "es-AR"; u.rate = 1.0; u.pitch = 1.1;
+  u.lang = v ? v.lang : "es-AR"; u.rate = tono ? tono.rate : 1.0; u.pitch = tono ? tono.pitch : 1.1;
   let hecho = false; const fin = () => { if (hecho) return; hecho = true; if (despues) despues(); };
   u.onend = fin; u.onerror = fin;
   setTimeout(fin, Math.min(20000, 1500 + txt.length * 90));
@@ -237,6 +237,36 @@ try { const m = localStorage.getItem("fd_modo"); if (FR[m]) modo = m; } catch {}
 pintarModos();
 setTimeout(() => { const b = $("bNivel"); if (b) b.textContent = ICONO[modo]; }, 0);
 
+// ---------- el tono de cada frase ----------
+const TONOS = {
+  alegre:     { txt: "con alegría, sonriendo", rate: 1.08, pitch: 1.25, ic: "😄" },
+  entusiasmo: { txt: "con mucho entusiasmo, con energía", rate: 1.1, pitch: 1.3, ic: "🤩" },
+  misterioso: { txt: "con misterio, más despacio y bajando la voz", rate: 0.82, pitch: 0.9, ic: "🤫" },
+  serio:      { txt: "serio y seguro, mirando fijo a cámara", rate: 0.95, pitch: 1.0, ic: "😐" },
+  tranquilo:  { txt: "tranquilo y cálido, sin apurarte", rate: 0.88, pitch: 1.05, ic: "😌" },
+  sorpresa:   { txt: "sorprendido, abriendo bien los ojos", rate: 1.05, pitch: 1.35, ic: "😮" },
+  pregunta:   { txt: "como una pregunta, subiendo la voz al final", rate: 1.0, pitch: 1.2, ic: "🤔" },
+  triste:     { txt: "con emoción, despacio y suave", rate: 0.85, pitch: 0.95, ic: "🥹" },
+  cierre:     { txt: "cerrando con una sonrisa, cálido y claro", rate: 0.95, pitch: 1.15, ic: "👋" }
+};
+const SINONIMOS = { feliz: "alegre", contento: "alegre", energia: "entusiasmo", emocionado: "entusiasmo", misterio: "misterioso", suspenso: "misterioso", calmo: "tranquilo", calma: "tranquilo", suave: "tranquilo", sorprendido: "sorpresa", emocion: "triste", emotivo: "triste", final: "cierre", despedida: "cierre" };
+let tonos = [];
+function sacarTono(txt, i, total) {
+  const m = txt.match(/^\s*\[([^\]]+)\]\s*/);
+  if (m) {
+    const k = m[1].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    const clave = TONOS[k] ? k : (SINONIMOS[k] || null);
+    return { texto: txt.slice(m[0].length).trim(), tono: clave || "tranquilo", propio: m[1] };
+  }
+  let t = "tranquilo";
+  if (/\?\s*$/.test(txt)) t = "pregunta";
+  else if (/…|\.\.\./.test(txt)) t = "misterioso";
+  else if (/!\s*$/.test(txt)) t = "entusiasmo";
+  if (i === 0 && t === "tranquilo") t = "alegre";
+  if (i === total - 1 && total > 1 && t === "tranquilo") t = "cierre";
+  return { texto: txt, tono: t };
+}
+
 // ---------- guion en escenas ----------
 function dividir(texto) {
   const t = texto.replace(/\r/g, "").trim();
@@ -250,7 +280,10 @@ function dividir(texto) {
     }
     if (cur.trim()) partes.push(cur.trim());
   }
-  return partes.slice(0, 20);
+  partes = partes.slice(0, 20);
+  const res = partes.map((p, i) => sacarTono(p, i, partes.length));
+  tonos = res.map(r => r.tono);
+  return res.map(r => r.texto);
 }
 
 // ---------- cámara ----------
@@ -331,7 +364,9 @@ function devolucion() {
   const lista = consejos.slice(0, 2);
   let txt = lista.join(modo === "principiante" ? ", y además, " : "; ");
   if (modo === "pro" || modo === "semi") txt = txt.replace("estás muy lejos, acercate un par de pasos a la cámara", "estás fuera de plano, acercate dos pasos a tu marca").replace("ponete más al medio de la pantalla", "perdiste la marca, volvé al centro del cuadro").replace("mové un poco las manos mientras hablás, queda más natural", "estás muy rígido, acompañá el texto con las manos").replace("fue muy rápido, hablá más tranquilo", "te comiste el texto, bajá el ritmo").replace("se te corta la cabeza, alejá un poquito el celular", "te corto la cabeza en el encuadre, abrí el plano alejando la cámara");
-  return conNombre(elegir(fr().mejorar)) + txt.charAt(0).toUpperCase() + txt.slice(1) + "." + fr().cierre;
+  const pre = conNombre(elegir(fr().mejorar));
+  const arranque = /[:]\s*$/.test(pre) ? txt.charAt(0).toLowerCase() : txt.charAt(0).toUpperCase();
+  return pre + arranque + txt.slice(1) + "." + fr().cierre;
 }
 
 // ---------- flujo del rodaje ----------
@@ -339,7 +374,14 @@ function mostrarEscena(hablarla) {
   $("esc").textContent = "Escena " + (actual + 1) + " de " + escenas.length;
   $("frase").textContent = escenas[actual];
   $("barraAntes").hidden = false; $("barraGrabando").hidden = true; $("barraDespues").hidden = true;
-  if (hablarla) hablar(conNombre(fr().escena(actual, escenas[actual].replace(/[.!?…]+$/, ""))));
+  const T = TONOS[tonos[actual]] || TONOS.tranquilo;
+  $("tono").textContent = "🎭 Decilo " + T.txt;
+  if (hablarla) {
+    const intro = conNombre({ principiante: "Esta va " + T.txt + ". Escuchá cómo suena:", semi: "Intención: " + T.txt + ". Así:", pro: "Intención de la escena: " + T.txt + ". Referencia:" }[modo]);
+    hablar(conNombre(fr().escena(actual, escenas[actual].replace(/[.!?…]+$/, ""))), () => {
+      hablar(intro, () => hablar(escenas[actual], () => { $("msg").textContent = "Ahora vos. Cuando estés listo, tocá Grabar."; }, T));
+    });
+  }
 }
 function cuenta(n, fin) {
   if (n === 0) { $("cuenta").textContent = ""; fin(); return; }
